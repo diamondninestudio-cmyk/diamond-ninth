@@ -1179,17 +1179,22 @@ function generateOffseasonMarkets() {
         annual = +annual.toFixed(1);
 
         const guaranteePct = team && team.isLocalCity ? 90 : 80;
+        const hasOverseasBid = (tier === 'S' && Math.random() < 0.55) || (tier === 'A' && Math.random() < 0.25);
         const rivalTeamObj = pickRandom(game.teams.filter(t => t.id !== game.userTeamId));
-        const rivalOfferTotal = +(years * annual * (1.03 + Math.random() * 0.08)).toFixed(1);
+        const rivalLabel = hasOverseasBid ? pickRandom(['MLB 아메리칸리그 구단', 'NPB 센트럴리그 명문']) : rivalTeamObj.short;
+        const rivalMult = hasOverseasBid ? (1.16 + Math.random() * 0.12) : (1.03 + Math.random() * 0.08);
+        const rivalOfferTotal = +(years * annual * rivalMult).toFixed(1);
 
         p.faOffer = {
             years,
             annual,
+            optionBonus: 0.0,
             guaranteePct,
             optionPct: 100 - guaranteePct,
-            rivalTeam: rivalTeamObj.short,
+            rivalTeam: rivalLabel,
             rivalOfferTotal,
-            hasRivalBidding: tier === 'S' || tier === 'A' || Math.random() < 0.45
+            hasRivalBidding: hasOverseasBid || tier === 'S' || tier === 'A' || Math.random() < 0.45,
+            hasOverseasBid
         };
         return p;
     });
@@ -1378,23 +1383,34 @@ function renderStoveStep2_FaAndMultiYear(box, team) {
             </div>
 
             <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
-                <h3 class="text-base font-black text-rose-400">🔥 KBO FA 단장 협상 테이블 (보장비율·옵션·지방 프리미엄·타팀 머니싸움)</h3>
+                <h3 class="text-base font-black text-rose-400">🔥 KBO FA 단장 협상 테이블 (보장·옵션 증액 · 지방 아파트 한 채(+10억) 프리미엄 · MLB/NPB 경쟁)</h3>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
                     ${game.markets.fa.map(p => {
                         const o = p.faOffer;
-                        const tot = +(o.years * o.annual).toFixed(1);
+                        const optBonus = o.optionBonus || 0;
+                        const tot = +(o.years * o.annual + optBonus).toFixed(1);
+                        const localPremium = team.isLocalCity ? 10.0 : 0.0;
+                        const requiredToBeat = +(o.rivalOfferTotal + localPremium).toFixed(1);
                         return `
-                            <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5 space-y-2">
-                                <div class="flex items-center justify-between">
+                            <div class="bg-slate-950/80 border ${o.hasOverseasBid ? 'border-amber-500/50' : 'border-slate-800'} rounded-xl p-3.5 space-y-2">
+                                <div class="flex items-center justify-between gap-1">
                                     <div onclick="openPlayerDetailModal('${p.id}')" class="cursor-pointer font-bold text-white hover:text-cyan-300"><span class="px-1.5 py-0.5 rounded text-[10px] grade-${p.grade} mr-1">${p.grade}</span>${p.name} (${ROLE_LABELS[p.role]}, ${p.age}세 · OVR ${p.ovr})</div>
-                                    ${o.hasRivalBidding ? `<span class="text-[11px] text-rose-300 font-bold">⚔️ ${o.rivalTeam} 오퍼: ${o.rivalOfferTotal}억</span>` : '<span class="text-[11px] text-slate-400">단독 협상 중</span>'}
+                                    ${o.hasRivalBidding
+                                        ? `<span class="text-[11px] ${o.hasOverseasBid ? 'text-amber-300' : 'text-rose-300'} font-bold">${o.hasOverseasBid ? '🌎' : '⚔️'} ${o.rivalTeam}: ${o.rivalOfferTotal}억</span>`
+                                        : '<span class="text-[11px] text-slate-400">단독 협상 중</span>'}
                                 </div>
-                                <div class="text-slate-300">제시 조건: <b class="text-amber-300">${o.years}년 총 ${tot}억 (연 ${o.annual}억)</b> · 보장 <b class="text-emerald-300">${o.guaranteePct}%</b> / 옵션 ${o.optionPct}%</div>
-                                <div class="text-[11px] text-slate-400">${p.hasAgent ? `에이전트: ${p.agentName} · ` : ''}${team.isLocalCity ? '⚠️ 지방구단 이동 조건(높은 보장비율/총액 우위 필수)' : '수도권 연고지'}</div>
+                                <div class="text-slate-300">제시 조건: <b class="text-amber-300">${o.years}년 총 ${tot}억 (연 ${o.annual}억 + 옵션 ${optBonus.toFixed(1)}억)</b> · 보장 <b class="text-emerald-300">${o.guaranteePct}%</b> / 옵션 ${o.optionPct}%</div>
+                                <div class="text-[11px] text-slate-400">
+                                    ${p.hasAgent ? `에이전트: ${p.agentName} · ` : ''}
+                                    ${team.isLocalCity
+                                        ? `<span class="text-amber-300 font-bold">🏠 지방구단 아파트 한 채 프리미엄(+10억) 필요 → 경쟁 승리 기준 총 ${requiredToBeat}억↑</span>`
+                                        : (o.hasOverseasBid ? '<span class="text-amber-300 font-bold">🌎 MLB/NPB 해외 오퍼 경합 중 (보장 90%↑ 및 총액 우위 필수)</span>' : '수도권 연고지')}
+                                </div>
                                 <div class="flex flex-wrap gap-1.5 pt-1">
-                                    <button onclick="adjustFaGuarantee('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-cyan-800 hover:bg-cyan-700 text-cyan-100 font-bold">🛡️ 보장비율↑/옵션↓</button>
-                                    <button onclick="adjustFaMoney('${p.id}', 1)" class="px-2.5 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-600 text-white font-bold">💰 총액 상향(+연0.8억)</button>
-                                    <button onclick="adjustFaMoney('${p.id}', -1)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">✂️ 감액 압박(-연0.5억)</button>
+                                    <button onclick="adjustFaGuarantee('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-cyan-800 hover:bg-cyan-700 text-cyan-100 font-bold">🛡️ 보장비율↑</button>
+                                    <button onclick="increaseFaOption('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-purple-800 hover:bg-purple-700 text-purple-100 font-bold">📈 옵션 늘리기(+2.5억)</button>
+                                    <button onclick="adjustFaMoney('${p.id}', 1)" class="px-2.5 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-600 text-white font-bold">💰 연봉 상향(+연0.8억)</button>
+                                    <button onclick="adjustFaMoney('${p.id}', -1)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">✂️ 감액(-연0.5억)</button>
                                     <button onclick="signFreeAgent('${p.id}')" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-black">✍️ 최종 계약 제시</button>
                                 </div>
                             </div>
@@ -1454,6 +1470,16 @@ function adjustFaGuarantee(playerId) {
     }
 }
 
+function increaseFaOption(playerId) {
+    const p = game.markets.fa.find(x => x.id === playerId);
+    if (!p) return;
+    p.faOffer.optionBonus = +((p.faOffer.optionBonus || 0) + 2.5).toFixed(1);
+    p.faOffer.optionPct = Math.min(40, (p.faOffer.optionPct || 10) + 5);
+    p.faOffer.guaranteePct = 100 - p.faOffer.optionPct;
+    showToast(`${p.name} 계약에 성과 옵션 +2.5억을 추가해 총액을 키웠습니다. (옵션 비중 ${p.faOffer.optionPct}%)`, 'info');
+    switchTab('stove');
+}
+
 function adjustFaMoney(playerId, dir) {
     const p = game.markets.fa.find(x => x.id === playerId);
     if (!p) return;
@@ -1471,22 +1497,31 @@ function signFreeAgent(playerId) {
     if (idx === -1) return;
     const p = game.markets.fa[idx];
     const o = p.faOffer;
-    const total = +(o.years * o.annual).toFixed(1);
+    const optBonus = o.optionBonus || 0;
+    const total = +(o.years * o.annual + optBonus).toFixed(1);
+    const compFee = (p.grade === 'S' || p.grade === 'A') ? +(o.annual * 0.35).toFixed(1) : 0;
+    const firstYearOutlay = +(o.annual + compFee).toFixed(1);
 
-    if (team.acqBudget < o.annual) {
-        showToast(`첫해 영입예산(${o.annual}억)이 부족합니다.`, 'bad');
+    if (team.acqBudget < firstYearOutlay) {
+        showToast(`첫해 영입예산(연봉 ${o.annual}억 + FA보상금 ${compFee}억 = ${firstYearOutlay}억)이 부족합니다.`, 'bad');
         return;
     }
 
-    const minGuarantee = team.isLocalCity ? 90 : 80;
+    const minGuarantee = (team.isLocalCity || o.hasOverseasBid) ? 85 : 75;
     if (o.guaranteePct < minGuarantee) {
         showToast(`${p.name} 측이 보장 비율 ${minGuarantee}% 이상을 요구합니다! (현재 ${o.guaranteePct}%)`, 'bad');
         return;
     }
 
-    if (o.hasRivalBidding && total < o.rivalOfferTotal) {
+    const localApartmentPremium = team.isLocalCity ? 10.0 : 0.0;
+    const requiredTotal = +(o.rivalOfferTotal + localApartmentPremium).toFixed(1);
+
+    if (o.hasRivalBidding && total < requiredTotal) {
         game.markets.fa.splice(idx, 1);
-        const msg = `💔 [FA 머니싸움 패배] ${p.name} 선수가 더 높은 금액(${o.rivalOfferTotal}억)을 제시한 ${o.rivalTeam} 구단으로 이적했습니다!`;
+        const reasonText = team.isLocalCity
+            ? `지방 연고 이동에 필요한 '아파트 한 채 값(+10억)' 프리미엄 기준(${requiredTotal}억)에 못 미쳐`
+            : `더 높은 총액(${o.rivalOfferTotal}억)을 제시한`;
+        const msg = `💔 [FA 영입 실패] ${p.name} 선수가 ${reasonText} ${o.rivalTeam} 측과 계약했습니다!`;
         addLog(msg, 'bad');
         showToast(msg, 'bad');
         switchTab('stove');
@@ -1494,14 +1529,14 @@ function signFreeAgent(playerId) {
     }
 
     game.markets.fa.splice(idx, 1);
-    team.acqBudget = +(team.acqBudget - o.annual).toFixed(1);
+    team.acqBudget = +(team.acqBudget - firstYearOutlay).toFixed(1);
     p.salary = o.annual;
     p.contractYears = o.years;
     p.squad = 1;
     team.roster.push(p);
     autoAssignLineupAndRotation(team.roster);
 
-    const msg = `🔥 [FA 영입 성공] ${p.name}(${ROLE_LABELS[p.role]}, OVR ${p.ovr}) 선수와 ${o.years}년 총 ${total}억(보장 ${o.guaranteePct}%)에 계약했습니다!`;
+    const msg = `🔥 [FA 영입 성공] ${p.name}(${ROLE_LABELS[p.role]}, OVR ${p.ovr}) 선수와 ${o.years}년 총 ${total}억(옵션 ${optBonus.toFixed(1)}억 · 보장 ${o.guaranteePct}%)에 계약했습니다!${compFee > 0 ? ` (원소속 보상금 ${compFee}억 정산)` : ''}`;
     addLog(msg, 'gold');
     showToast(msg, 'gold');
     publishSportsNews({ category: 'FA 대형 계약', headline: msg, body: `${team.name}이 치열한 영입전 끝에 핵심 전력을 보강했습니다.` });
@@ -2095,34 +2130,49 @@ function renderRosterTab(container) {
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2.5">
-                    <h4 class="text-sm font-black text-cyan-300">🌱 2군 퓨처스 엔트리 (${secondTeam.length}명)</h4>
-                    <div class="flex gap-2.5 overflow-x-auto pb-2 text-xs">
-                        ${secondTeam.map(p => {
-                            const locked = game && p.rookieLockYear === game.year;
-                            return `
-                                <div class="min-w-[205px] shrink-0 bg-slate-950/90 border border-slate-800 rounded-xl p-3 space-y-1.5">
-                                    <div onclick="openPlayerDetailModal('${p.id}', '${team.id}')" class="cursor-pointer font-bold text-white hover:text-cyan-300"><span class="px-1.5 py-0.5 rounded text-[10px] grade-${p.grade} mr-1">${p.grade}</span>${p.name}</div>
-                                    <div class="text-[11px] text-slate-400">${ROLE_LABELS[p.role]} · OVR ${p.ovr}/POT ${p.pot}</div>
-                                    <button onclick="toggleSquad('${p.id}')" ${locked ? 'disabled' : ''} class="w-full py-1 rounded-lg font-bold ${locked ? 'bg-slate-800 text-slate-500' : 'bg-emerald-700 hover:bg-emerald-600 text-white'}">${locked ? '당해 신인 2군 육성중' : '1군 콜업'}</button>
-                                </div>
-                            `;
-                        }).join('')}
-                    </div>
-                </div>
-
-                <div class="bg-slate-900 border border-rose-900/50 rounded-2xl p-4 space-y-2.5">
-                    <h4 class="text-sm font-black text-rose-400">🚑 재활군 & 징계 선수 (${rehabOrSusp.length}명)</h4>
-                    <div class="flex gap-2.5 overflow-x-auto pb-2 text-xs">
-                        ${rehabOrSusp.length ? rehabOrSusp.map(p => `
-                            <div class="min-w-[215px] shrink-0 bg-rose-950/30 border border-rose-800/60 rounded-xl p-3 space-y-1.5">
-                                <div class="font-bold text-rose-200">${p.name} (${ROLE_LABELS[p.role]})</div>
-                                <div class="text-[11px] text-rose-300">${p.injuryWeeks > 0 ? `부상: ${p.injuryName || '재활중'} (${p.injuryWeeks}주)` : `출장정지 징계 (${p.suspendedGames}경기)`}</div>
-                                ${p.injuryWeeks > 0 ? `<button onclick="accelerateRehab('${p.id}')" class="w-full py-1 rounded-lg bg-rose-700 hover:bg-rose-600 text-white font-bold">💉 집중 재활 (운영 1.0억)</button>` : ''}
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+                <h4 class="text-sm font-black text-emerald-300">🏏 1군 선발 라인업 (1~9번 타순 · 지명타자 DH 포함)</h4>
+                <div class="flex gap-2.5 overflow-x-auto pb-2 text-xs">
+                    ${lineup9.map(p => `
+                        <div class="min-w-[225px] shrink-0 bg-slate-950/90 border border-emerald-500/30 rounded-xl p-3 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-black">${p.lineupOrder}번 타자</span>
+                                <span class="px-1.5 py-0.5 rounded text-[10px] grade-${p.grade}">${p.grade}</span>
                             </div>
-                        `).join('') : '<div class="text-slate-500 text-xs">현재 재활·징계 중인 선수가 없습니다.</div>'}
-                    </div>
+                            <div onclick="openPlayerDetailModal('${p.id}', '${team.id}')" class="cursor-pointer font-bold text-white hover:text-cyan-300">${p.name} (OVR ${p.ovr})</div>
+                            <div class="grid grid-cols-2 gap-1 text-[11px]">
+                                <select onchange="changeBatterOrder('${p.id}', Number(this.value))" class="bg-slate-900 border border-slate-700 rounded px-1.5 py-1 text-amber-300 font-bold">
+                                    ${[1,2,3,4,5,6,7,8,9].map(n => `<option value="${n}" ${p.lineupOrder === n ? 'selected' : ''}>${n}번 타순</option>`).join('')}
+                                </select>
+                                <select onchange="changeBatterPos('${p.id}', this.value)" class="bg-slate-900 border border-slate-700 rounded px-1.5 py-1 text-cyan-300 font-bold">
+                                    ${['C','1B','2B','3B','SS','LF','CF','RF','DH'].map(pos => `<option value="${pos}" ${p.role === pos ? 'selected' : ''}>${ROLE_LABELS[pos]}</option>`).join('')}
+                                </select>
+                            </div>
+                            <div class="flex gap-1 pt-1 border-t border-slate-800">
+                                <button onclick="demoteToBench('${p.id}')" class="flex-1 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-bold">백업으로</button>
+                                <button onclick="toggleSquad('${p.id}')" class="flex-1 py-1 rounded bg-slate-800 hover:bg-slate-700 text-rose-300 text-[11px] font-bold">2군 말소</button>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+                <h4 class="text-sm font-black text-lime-300">🧢 1군 백업 야수진 (${benchBatters.length}명 · 대타/대수비)</h4>
+                <div class="flex gap-2.5 overflow-x-auto pb-2 text-xs">
+                    ${benchBatters.length ? benchBatters.map(p => `
+                        <div class="min-w-[210px] shrink-0 bg-slate-950/90 border border-slate-800 rounded-xl p-3 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[11px] text-lime-300 font-bold">${ROLE_LABELS[p.role]} 백업</span>
+                                <span class="px-1.5 py-0.5 rounded text-[10px] grade-${p.grade}">${p.grade}</span>
+                            </div>
+                            <div onclick="openPlayerDetailModal('${p.id}', '${team.id}')" class="cursor-pointer font-bold text-white hover:text-cyan-300">${p.name} (OVR ${p.ovr})</div>
+                            <div class="flex gap-1">
+                                <button onclick="promoteToStartingLineup('${p.id}')" class="flex-1 py-1 rounded bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-bold">선발 투입</button>
+                                <button onclick="toggleSquad('${p.id}')" class="flex-1 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-bold">2군 말소</button>
+                            </div>
+                        </div>
+                    `).join('') : '<div class="text-slate-500 text-xs">1군 백업 야수가 없습니다.</div>'}
                 </div>
             </div>
         </div>
@@ -2426,12 +2476,15 @@ function recordMatchPlayerStats(team, myRuns, oppRuns, isWin, gameIdx) {
 
     if (sp) {
         const st = sp.seasonStats;
-        const ipAdd = +(5 + Math.random() * 2.3).toFixed(1);
-        const spEr = Math.max(0, Math.min(oppRuns, Math.round(oppRuns * (0.55 + Math.random() * 0.35) - (sp.ovr - 75) * 0.06)));
+        const ipAdd = +(5.2 + Math.random() * 1.9).toFixed(1);
+        // 선발투수 ERA가 실제 KBO처럼 2.40~4.60대에 형성되도록 능력치 기반 실점 산정
+        const expectedRunsFor6Ip = Math.max(1.3, 4.3 - (sp.ovr - 72) * 0.11 - (sp.trait.name === '이닝이터' || sp.trait.name === '위기관리능력' ? 0.35 : 0));
+        const baseEr = Math.round(expectedRunsFor6Ip * (ipAdd / 6.0) + (Math.random() * 2.2 - 1.1));
+        const spEr = Math.max(0, Math.min(oppRuns, isWin ? Math.min(3, baseEr) : baseEr));
         st.g += 1;
         st.ip = +(st.ip + ipAdd).toFixed(1);
         st.er += spEr;
-        if (isWin && ipAdd >= 5.0 && Math.random() < 0.68) {
+        if (isWin && ipAdd >= 5.0 && Math.random() < 0.72) {
             st.w += 1;
             sp.careerWins += 1;
         } else if (!isWin && spEr >= 3 && Math.random() < 0.62) {
