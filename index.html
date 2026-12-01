@@ -2039,52 +2039,6 @@ function renderRosterTab(container) {
             </div>
 
             <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2.5">
-                <h4 class="text-sm font-black text-emerald-300">🏏 1군 선발 라인업 (1~9번 타순 · 지명타자 DH 포함)</h4>
-                <div class="flex gap-2.5 overflow-x-auto pb-2 text-xs">
-                    ${lineup9.map(p => `
-                        <div class="min-w-[225px] shrink-0 bg-slate-950/90 border border-emerald-500/30 rounded-xl p-3 space-y-2">
-                            <div class="flex items-center justify-between">
-                                <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-black">${p.lineupOrder}번 타자</span>
-                                <span class="px-1.5 py-0.5 rounded text-[10px] grade-${p.grade}">${p.grade}</span>
-                            </div>
-                            <div onclick="openPlayerDetailModal('${p.id}', '${team.id}')" class="cursor-pointer font-bold text-white hover:text-cyan-300">${p.name} (OVR ${p.ovr})</div>
-                            <div class="grid grid-cols-2 gap-1 text-[11px]">
-                                <select onchange="changeBatterOrder('${p.id}', Number(this.value))" class="bg-slate-900 border border-slate-700 rounded px-1.5 py-1 text-amber-300 font-bold">
-                                    ${[1,2,3,4,5,6,7,8,9].map(n => `<option value="${n}" ${p.lineupOrder === n ? 'selected' : ''}>${n}번 타순</option>`).join('')}
-                                </select>
-                                <select onchange="changeBatterPos('${p.id}', this.value)" class="bg-slate-900 border border-slate-700 rounded px-1.5 py-1 text-cyan-300 font-bold">
-                                    ${['C','1B','2B','3B','SS','LF','CF','RF','DH'].map(pos => `<option value="${pos}" ${p.role === pos ? 'selected' : ''}>${ROLE_LABELS[pos]}</option>`).join('')}
-                                </select>
-                            </div>
-                            <div class="flex gap-1 pt-1 border-t border-slate-800">
-                                <button onclick="demoteToBench('${p.id}')" class="flex-1 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-bold">백업으로</button>
-                                <button onclick="toggleSquad('${p.id}')" class="flex-1 py-1 rounded bg-slate-800 hover:bg-slate-700 text-rose-300 text-[11px] font-bold">2군 말소</button>
-                            </div>
-                        </div>
-                    `).join('')}
-                </div>
-            </div>
-
-            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2.5">
-                <h4 class="text-sm font-black text-lime-300">🧢 1군 백업 야수진 (${benchBatters.length}명 · 대타/대수비)</h4>
-                <div class="flex gap-2.5 overflow-x-auto pb-2 text-xs">
-                    ${benchBatters.length ? benchBatters.map(p => `
-                        <div class="min-w-[210px] shrink-0 bg-slate-950/90 border border-slate-800 rounded-xl p-3 space-y-2">
-                            <div class="flex items-center justify-between">
-                                <span class="text-[11px] text-lime-300 font-bold">${ROLE_LABELS[p.role]} 백업</span>
-                                <span class="px-1.5 py-0.5 rounded text-[10px] grade-${p.grade}">${p.grade}</span>
-                            </div>
-                            <div onclick="openPlayerDetailModal('${p.id}', '${team.id}')" class="cursor-pointer font-bold text-white hover:text-cyan-300">${p.name} (OVR ${p.ovr})</div>
-                            <div class="flex gap-1">
-                                <button onclick="promoteToStartingLineup('${p.id}')" class="flex-1 py-1 rounded bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-bold">선발 투입</button>
-                                <button onclick="toggleSquad('${p.id}')" class="flex-1 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-bold">2군 말소</button>
-                            </div>
-                        </div>
-                    `).join('') : '<div class="text-slate-500 text-xs">1군 백업 야수가 없습니다.</div>'}
-                </div>
-            </div>
-
-            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2.5">
                 <h4 class="text-sm font-black text-amber-300">⚾ 1군 5선발 로테이션 (등판 순번 & 선발↔불펜 전환)</h4>
                 <div class="flex gap-2.5 overflow-x-auto pb-2 text-xs">
                     ${[...starters5, ...extraSp].map(p => `
@@ -2175,6 +2129,42 @@ function renderRosterTab(container) {
                     `).join('') : '<div class="text-slate-500 text-xs">1군 백업 야수가 없습니다.</div>'}
                 </div>
             </div>
+
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+                <h4 class="text-sm font-black text-cyan-300">🌱 2군 퓨처스 육성 엔트리 (${secondTeam.length}명 · 1군 콜업 가능)</h4>
+                <div class="flex gap-2.5 overflow-x-auto pb-2 text-xs">
+                    ${secondTeam.map(p => {
+                        const isRookieLocked = game && p.rookieLockYear === game.year;
+                        return `
+                            <div class="min-w-[210px] shrink-0 bg-slate-950/90 border border-slate-800 rounded-xl p-3 space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[11px] text-cyan-300 font-bold">${ROLE_LABELS[p.role]} · ${p.age}세</span>
+                                    <span class="px-1.5 py-0.5 rounded text-[10px] grade-${p.grade}">${p.grade}</span>
+                                </div>
+                                <div onclick="openPlayerDetailModal('${p.id}', '${team.id}')" class="cursor-pointer font-bold text-white hover:text-cyan-300">${p.name} (OVR ${p.ovr}/POT ${p.pot})</div>
+                                <button onclick="toggleSquad('${p.id}')" ${isRookieLocked ? 'disabled' : ''} class="w-full py-1.5 rounded text-[11px] font-bold ${isRookieLocked ? 'bg-slate-800 text-slate-500' : 'bg-cyan-700 hover:bg-cyan-600 text-white'}">
+                                    ${isRookieLocked ? '신인 육성기간(내년 콜업)' : '⬆️ 1군 콜업'}
+                                </button>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            </div>
+
+            ${rehabOrSusp.length ? `
+                <div class="bg-slate-900 border border-rose-900/50 rounded-2xl p-4 space-y-2.5">
+                    <h4 class="text-sm font-black text-rose-400">🚑 부상자 명단(IL) · 재활군 · 징계 선수 (${rehabOrSusp.length}명)</h4>
+                    <div class="flex gap-2.5 overflow-x-auto pb-2 text-xs">
+                        ${rehabOrSusp.map(p => `
+                            <div class="min-w-[220px] shrink-0 bg-slate-950/90 border border-rose-800/40 rounded-xl p-3 space-y-1.5">
+                                <div class="font-bold text-white">${p.name} (${ROLE_LABELS[p.role]})</div>
+                                <div class="text-[11px] text-rose-300">${p.injuryWeeks > 0 ? `${p.injuryName} · 잔여 ${p.injuryWeeks}주` : `출장정지 잔여 ${p.suspendedGames}경기`}</div>
+                                ${p.injuryWeeks > 0 ? `<button onclick="accelerateRehab('${p.id}')" class="w-full py-1 rounded bg-emerald-800 hover:bg-emerald-700 text-emerald-100 text-[11px] font-bold">💉 집중 재활치료 (-2주 · 1.0억)</button>` : ''}
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            ` : ''}
         </div>
     `;
 }
