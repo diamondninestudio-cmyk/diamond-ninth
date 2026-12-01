@@ -532,17 +532,22 @@ function autoAssignLineupAndRotation(roster) {
 
     const batters = first.filter(p => isBatterRole(p.role)).sort((a, b) => b.ovr - a.ovr);
     const selected9 = [];
-    const catcher = batters.find(b => b.role === 'C');
-    if (catcher) selected9.push(catcher);
+    const requiredPositions = ['C', 'SS', 'CF', '2B', '3B', '1B', 'LF', 'RF', 'DH'];
 
-    const posOrder = ['SS', 'CF', '2B', '3B', '1B', 'LF', 'RF', 'DH'];
-    posOrder.forEach(pos => {
+    // 각 수비 포지션(특히 포수 C 1명)에 가장 OVR이 높은 선수를 중복 없이 우선 배정
+    requiredPositions.forEach(pos => {
         if (selected9.length >= 9) return;
-        const found = batters.find(b => b.role === pos && !selected9.includes(b));
-        if (found) selected9.push(found);
+        const candidate = batters.find(b => b.role === pos && !selected9.includes(b));
+        if (candidate) {
+            selected9.push(candidate);
+        }
     });
+
+    // 포지션 인원이 부족한 경우에만 남은 야수 중 OVR 순으로 채움
     batters.forEach(b => {
-        if (selected9.length < 9 && !selected9.includes(b)) selected9.push(b);
+        if (selected9.length < 9 && !selected9.includes(b)) {
+            selected9.push(b);
+        }
     });
 
     const sortedByOvr = [...selected9].sort((a, b) => b.ovr - a.ovr);
