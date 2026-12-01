@@ -1,0 +1,3598 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>베이스볼 다이너스티26 - Beyond the 9th Inning</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans KR', 'Inter', sans-serif;
+            background-color: #020617;
+            color: #f8fafc;
+        }
+        .tab-active {
+            background: linear-gradient(135deg, #f59e0b, #ea580c);
+            color: #020617;
+            font-weight: 900;
+            border-radius: 0.75rem;
+        }
+        .grade-S { background: linear-gradient(135deg, #f59e0b, #ef4444); color: #fff; font-weight: 900; }
+        .grade-A { background: linear-gradient(135deg, #8b5cf6, #ec4899); color: #fff; font-weight: 800; }
+        .grade-B { background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; font-weight: 700; }
+        .grade-C { background: #10b981; color: #022c22; font-weight: 700; }
+        .grade-D { background: #475569; color: #f1f5f9; font-weight: 600; }
+        ::-webkit-scrollbar { height: 6px; width: 6px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 selection:bg-amber-500 selection:text-slate-950">
+
+<!-- 토스트 알림 컨테이너 -->
+<div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+<!-- 구단 선택 초기 화면 -->
+<div id="teamSelectScreen" class="min-h-screen flex flex-col justify-between p-4 md:p-8 max-w-7xl mx-auto">
+    <div>
+        <div class="text-center space-y-2 mb-6">
+            <span class="inline-block px-3 py-1 rounded-full text-xs font-black bg-amber-500/20 text-amber-300 border border-amber-500/40">BASEBALL DYNASTY 26 · FRONT OFFICE SIMULATOR</span>
+            <h1 class="text-3xl md:text-5xl font-black tracking-tight bg-gradient-to-r from-amber-300 via-orange-400 to-rose-400 bg-clip-text text-transparent">베이스볼 다이너스티26</h1>
+            <p class="text-sm md:text-base font-bold text-slate-200">단장이되어 왕조를 건설하라.</p>
+            <div class="flex flex-wrap justify-center gap-2 pt-2">
+                <button id="btnContinueSave" onclick="loadFromLocalStorage()" class="hidden px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black shadow-lg">▶️ 저장된 게임 이어하기</button>
+                <label class="cursor-pointer px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 text-xs font-bold">
+                    📂 세이브 파일 불러오기
+                    <input type="file" accept=".json" onchange="importSaveFile(event)" class="hidden">
+                </label>
+            </div>
+        </div>
+
+        <div id="teamCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+    </div>
+
+    <footer class="mt-8 pt-4 border-t border-slate-800/80 text-center space-y-0.5">
+        <div class="text-xs font-bold text-slate-400">제작 : 다이아몬드 나인 스튜디오</div>
+        <div class="text-[11px] font-semibold tracking-wider text-amber-400/80">Beyond the 9th Inning.</div>
+    </footer>
+</div>
+
+<!-- 메인 게임 화면 -->
+<div id="mainGameScreen" class="hidden max-w-[1440px] mx-auto p-3 md:p-5 space-y-3">
+    <!-- 상단 상태 바 -->
+    <header class="bg-slate-900/95 border border-slate-800 rounded-2xl p-3.5 shadow-xl flex flex-wrap items-center justify-between gap-3">
+        <div>
+            <div class="flex items-center gap-2 flex-wrap">
+                <span id="hdrYearPhase" class="text-base md:text-lg font-black text-amber-400">2026년 · 스토브리그</span>
+                <span id="hdrCapBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-emerald-300 border border-slate-700">샐러리캡 0.0 / 144.0억</span>
+                <span id="hdrRosterLimit" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-cyan-300 border border-slate-700">1군 28/28명</span>
+            </div>
+            <div id="hdrTeamInfo" class="text-xs text-slate-300 mt-1">구단 정보 로딩 중...</div>
+        </div>
+
+        <div class="flex items-center gap-1.5 flex-wrap">
+            <button id="btnBgmToggle" onclick="toggleBgmMute()" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 text-xs font-bold transition">🎵 BGM ON</button>
+            <button onclick="manualSaveNow()" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 text-xs font-bold transition">💾 저장</button>
+            <button onclick="exportSaveFile()" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 text-xs font-bold transition">📤 파일저장</button>
+            <button onclick="openResetConfirmModal()" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-rose-300 border border-slate-700 text-xs font-bold transition">🗑️ 초기화</button>
+            <button id="btnAdvanceTurn" onclick="handleAdvanceTurn()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 text-xs md:text-sm font-black shadow-lg transition">⏭️ 다음 단계 진행</button>
+        </div>
+    </header>
+
+    <!-- 네비게이션 탭 -->
+    <nav class="bg-slate-900 border border-slate-800 rounded-xl p-1 flex overflow-x-auto text-xs md:text-sm gap-1">
+        <button onclick="switchTab('office')" id="tab-office" class="tab-active px-4 py-2 whitespace-nowrap transition">📊 대시보드 / 순위·타이틀</button>
+        <button onclick="switchTab('stove')" id="tab-stove" class="px-4 py-2 text-slate-400 hover:text-white whitespace-nowrap transition">🔥 스토브 / FA·용병·트레이드</button>
+        <button onclick="switchTab('roster')" id="tab-roster" class="px-4 py-2 text-slate-400 hover:text-white whitespace-nowrap transition">📋 1군·2군 로스터 / 보직·타순</button>
+        <button onclick="switchTab('staff')" id="tab-staff" class="px-4 py-2 text-slate-400 hover:text-white whitespace-nowrap transition">👔 코칭스태프 · 감독 · 병역/상무</button>
+        <button onclick="switchTab('honors')" id="tab-honors" class="px-4 py-2 text-slate-400 hover:text-white whitespace-nowrap transition">🏛️ 왕조·트로피 · 영구결번</button>
+    </nav>
+
+    <!-- 본문 2단 레이아웃 -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <main id="mainContentArea" class="lg:col-span-8 space-y-4"></main>
+
+        <!-- 우측 사이드바: 구단주 목표 / 실시간 뉴스 & 프런트 로그 -->
+        <aside class="lg:col-span-4 space-y-3">
+            <div id="sidebarOwnerBox" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2 text-xs"></div>
+
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2">
+                <div class="flex items-center justify-between">
+                    <h4 class="text-xs font-black text-amber-400">📰 KBO 스포츠 헤드라인</h4>
+                    <span class="text-[10px] text-slate-500">실시간 속보</span>
+                </div>
+                <div id="sidebarNewsList" class="space-y-2 max-h-48 overflow-y-auto text-xs"></div>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2">
+                <h4 class="text-xs font-black text-cyan-300">📟 단장실 업무 로그</h4>
+                <div id="sidebarLogsList" class="space-y-1.5 max-h-72 overflow-y-auto text-[11px]"></div>
+            </div>
+        </aside>
+    </div>
+</div>
+
+<!-- 범용 모달 (선수 상세, 드래프트, 포스트시즌 중계, 대체용병 복귀, 단장 계약/엔딩, 초기화 확인) -->
+<div id="universalModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 md:p-6">
+    <div id="universalModalContent" class="bg-slate-900 border border-slate-700 rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-5 shadow-2xl space-y-4"></div>
+</div>
+
+<script>
+/* ============================================================================
+   1. 기본 데이터 상수 및 구단 / 감독 / 스태프 / 패러디 네임 / 특성 정의
+============================================================================ */
+const SAVE_KEY = 'kbo_gm_sim_2026_v11';
+const SALARY_CAP_LIMIT = 144.0;
+
+// 실제 KBO 10개 구단 홈구장 규격 및 구단 스타일별 영입예산 차등 반영
+const TEAMS_DB = [
+    { id: 'lg', name: '서울 트윈스', short: 'TWN', acqBudget: 74.0, opsBudget: 20.5, ownerWealth: 'high', difficulty: '보통', stadiumName: '잠실 종합야구장 (좌우 100m·중앙 125m)', stadiumType: '큰구장', isLocalCity: false, philosophy: '균형 잡힌 투타 밸런스와 대형 FA 참전 여력을 갖춘 빅마켓 우승권 구단' },
+    { id: 'doosan', name: '잠실 베어스', short: 'BRS', acqBudget: 56.0, opsBudget: 17.5, ownerWealth: 'mid', difficulty: '중상', stadiumName: '잠실 종합야구장 (좌우 100m·중앙 125m)', stadiumType: '큰구장', isLocalCity: false, philosophy: '화수분 2군 육성·알짜 영입 위주와 탄탄한 마운드·수비 야구' },
+    { id: 'kt', name: '수원 위자드', short: 'WIZ', acqBudget: 52.0, opsBudget: 16.5, ownerWealth: 'mid', difficulty: '보통', stadiumName: '수원 파크 (좌우 98m·중앙 120m)', stadiumType: '중립구장', isLocalCity: false, philosophy: '데이터 기반 전력 보강과 핵심 투수진 중심의 실속형 윈나우' },
+    { id: 'kia', name: '광주 타이거즈', short: 'TGR', acqBudget: 68.0, opsBudget: 18.5, ownerWealth: 'high', difficulty: '보통', stadiumName: '광주 챔피언스구장 (좌우 99m·중앙 121m)', stadiumType: '중립구장', isLocalCity: true, philosophy: '화끈한 중심타선 구축과 우승 도전을 위한 적극적 빅딜 지향' },
+    { id: 'ssg', name: '인천 랜더스', short: 'LND', acqBudget: 82.0, opsBudget: 20.0, ownerWealth: 'high', difficulty: '보통', stadiumName: '문학 랜더스파크 (좌우 95m·중앙 120m)', stadiumType: '작은구장', isLocalCity: false, philosophy: '초대형 FA·장타자 공격 투자와 작은 홈구장을 살린 홈런 야구' },
+    { id: 'lotte', name: '부산 자이언츠', short: 'GNT', acqBudget: 64.0, opsBudget: 18.0, ownerWealth: 'high', difficulty: '중상', stadiumName: '사직 야구장 (좌우 95m·중앙 118m·높은 펜스)', stadiumType: '큰구장', isLocalCity: true, philosophy: '열정적 팬심 속 주전급 FA·트레이드 보강과 높은 펜스 사직 구장 운용' },
+    { id: 'samsung', name: '대구 라이온즈', short: 'LNS', acqBudget: 70.0, opsBudget: 18.5, ownerWealth: 'high', difficulty: '중상', stadiumName: '대구 라이온즈파크 (좌우 99.5m·팔각 짧은 좌우중간)', stadiumType: '작은구장', isLocalCity: true, philosophy: '팔각형 타자 친화 구장에 맞춘 거포·선발 영입과 공격적 투자' },
+    { id: 'nc', name: '창원 다이노스', short: 'DIN', acqBudget: 40.0, opsBudget: 15.0, ownerWealth: 'mid', difficulty: '도전', stadiumName: '창원 마산구장 (좌우 101m·중앙 122m)', stadiumType: '중립구장', isLocalCity: true, philosophy: '선택과 집중형 알짜 영입 및 젊은 코어 성장 중심의 합리적 운영' },
+    { id: 'hanwha', name: '대전 이글스', short: 'EGL', acqBudget: 78.0, opsBudget: 19.0, ownerWealth: 'high', difficulty: '도전', stadiumName: '대전 한밭볼파크 (좌 99m·우 95m 몬스터월)', stadiumType: '작은구장', isLocalCity: true, philosophy: '신구장 시대 도약을 위한 과감한 FA 머니싸움과 투타 동시 보강' },
+    { id: 'kiwoom', name: '고척 히어로즈', short: 'HRO', acqBudget: 26.0, opsBudget: 13.5, ownerWealth: 'low', difficulty: '도전', stadiumName: '고척 돔구장 (좌우 99m·중앙 122m·높은 펜스)', stadiumType: '큰구장', isLocalCity: false, philosophy: '초긴축 영입예산 속 신인 드래프트·트레이드·육성으로 승부하는 스몰마켓' }
+];
+
+const ROLE_LABELS = {
+    SP: '선발투수', RP: '불펜투수', C: '포수', '1B': '1루수', '2B': '2루수',
+    '3B': '3루수', SS: '유격수', LF: '좌익수', CF: '중견수', RF: '우익수', DH: '지명타자'
+};
+
+const BULLPEN_ROLES = [
+    { id: 'CLOSER', label: '마무리' },
+    { id: 'SETUP', label: '셋업맨' },
+    { id: 'MIDDLE', label: '중간계투' },
+    { id: 'SPECIALIST', label: '스페셜리스트' },
+    { id: 'LONG', label: '롱릴리프' }
+];
+
+const MANAGER_PROFILES = [
+    { id: 'foreign_mgr', grade: 'S', label: '외국인 감독', desc: '선진 데이터·전술로 시즌 성적 보정이 가장 크지만 강도 높은 훈련으로 부상 빈도가 높습니다.', perfBonus: 2.6, injuryMult: 1.32, rebuildBonus: 0.78, disciplineBonus: 0.7, cost: 8.0 },
+    { id: 'champ_mgr', grade: 'A', label: '국내 우승감독', desc: '승부처 운영과 선수단 장악력이 뛰어나 성적 기대치가 높고 사건사고 예방에 강합니다.', perfBonus: 2.0, injuryMult: 1.18, rebuildBonus: 0.9, disciplineBonus: 0.65, cost: 6.0 },
+    { id: 'exp_mgr', grade: 'B', label: '감독 경험 있는 감독', desc: '안정적인 시즌 운영과 균형 잡힌 전술을 구사합니다.', perfBonus: 1.2, injuryMult: 1.0, rebuildBonus: 1.0, disciplineBonus: 0.85, cost: 3.5 },
+    { id: 'tv_legend_mgr', grade: 'C', label: '레전드 출신 야구방송 감독', desc: '해설/방송 경험과 스타 카리스마로 여론과 젊은 선수 소통에 강점이 있습니다.', perfBonus: 0.8, injuryMult: 0.9, rebuildBonus: 1.2, disciplineBonus: 0.95, cost: 2.2 },
+    { id: 'rookie_mgr', grade: 'D', label: '내부승격 신인감독', desc: '초기 성적 기복은 있으나 리빌딩 및 2군 유망주 육성·잠재력 성장에 특화되어 있습니다.', perfBonus: 0.2, injuryMult: 0.82, rebuildBonus: 1.55, disciplineBonus: 1.1, cost: 1.0 }
+];
+
+const STAFF_TIERS = [
+    { grade: 'D', label: 'D급 초임 코치', bonus: 1, cost: 0 },
+    { grade: 'C', label: 'C급 실무 코치', bonus: 2, cost: 1.5 },
+    { grade: 'B', label: 'B급 베테랑 코치', bonus: 3, cost: 3.0 },
+    { grade: 'A', label: 'A급 명장급 코치', bonus: 4, cost: 5.5 },
+    { grade: 'S', label: 'S급 국가대표급 코치', bonus: 5, cost: 9.0 }
+];
+
+const STAFF_ROLES = [
+    { key: 'pitchCoach', title: '투수 코치', desc: '선발·불펜 투수 성장률 및 제구/피로도 관리 보정' },
+    { key: 'batCoach', title: '타격 코치', desc: '야수진 타격 OVR 성장 및 클러치·장타 시너지 보정' },
+    { key: 'medical', title: '트레이닝/메디컬 코치', desc: '부상 예방, 재활 단축 및 베테랑 에이징 커브 완화' },
+    { key: 'domScout', title: '국내 스카우트 팀장', desc: '8월 11라운드 신인 드래프트 숨은 보석 발굴 확률 상승' },
+    { key: 'forScout', title: '해외 스카우트 팀장', desc: '외국인 용병 및 대체용병 스카우팅 품질 상승' }
+];
+
+const SPRING_CAMPS = [
+    { id: 'US', name: '미국 애리조나/플로리다 캠프', cost: 4.5, buff: 2.4, desc: '최고급 시설과 실전 연습경기로 개막 첫 달 전력 +2.4 버프' },
+    { id: 'JP', name: '일본 오키나와/미야자키 캠프', cost: 3.2, buff: 1.7, desc: '실전 감각과 세밀한 수비 훈련으로 개막 첫 달 전력 +1.7 버프' },
+    { id: 'AU', name: '호주 시드니/질롱 캠프', cost: 2.2, buff: 1.1, desc: '따뜻한 기후 속 유망주 기량 향상 및 개막 첫 달 전력 +1.1 버프' },
+    { id: 'JJ', name: '제주도 서귀포 국내 캠프', cost: 1.0, buff: 0.5, desc: '예산을 아끼며 안정적으로 시즌을 준비 (전력 +0.5 버프)' },
+    { id: 'HOME', name: '구단 2군 전용 훈련장 캠프', cost: 0.0, buff: 0.0, desc: '추가 비용 없이 기본 컨디션만 점검' }
+];
+
+const PITCHER_TRAITS = [
+    { name: '이닝이터', desc: '선발 등판 시 긴 이닝 소화 및 피로 누적 감소' },
+    { name: '닥터K', desc: '위기 상황에서 탈삼진 억제력 상승' },
+    { name: '위기관리능력', desc: '득점권 주자 허용 시 실점 억제' },
+    { name: '강심장', desc: '포스트시즌 및 접전 상황 제구 안정' },
+    { name: '돌직구', desc: '직구 구위로 장타 억제력 향상' }
+];
+
+const BATTER_TRAITS = [
+    { name: '클러치히터', desc: '득점권 및 7회 이후 타점 생산력 상승' },
+    { name: '거포본능', desc: '홈런 및 장타율 보너스' },
+    { name: '선구안장인', desc: '출루율 및 테이블세터 시너지 상승' },
+    { name: '호타준족', desc: '단타·2루타 및 주루 득점 생산력 상승' },
+    { name: '수비요정', desc: '팀 실점 억제 수비 보정' }
+];
+
+const PITCH_STYLES = [
+    { type: 'GROUND', name: '땅볼형 투수', desc: '작은 구장에서 피홈런 억제 유리(+1.2), 큰 구장 보통' },
+    { type: 'BALANCED', name: '보통형 투수', desc: '모든 구장에서 기복 없는 안정적 투구(+0.4)' },
+    { type: 'FLY', label: '뜬볼형 투수', name: '뜬볼형 투수', desc: '큰 구장에서 외야 뜬공 아웃 유리(+1.2), 작은 구장 피홈런 주의(-0.8)' }
+];
+
+// 저작권/라이선스를 피하면서도 실제 KBO 스타들을 연상시키는 패러디 네임 풀
+const PARODY_DOMESTIC_NAMES = [
+    '구자윽', '원태일', '김도형', '양의길', '강백훈', '노시완', '문동주현', '박동원진',
+    '오지환우', '김혜성민', '윤동희찬', '나성범준', '최정훈', '박건우성', '정수빈호', '허경민재',
+    '고영표진', '소형준서', '곽빈호', '정해영석', '박영현우', '조병현민', '송성문호', '이주형진',
+    '김영웅진', '이재현석', '안현민우', '박해민수', '홍창기호', '문보경민', '신민재호', '임찬규석',
+    '전준우석', '황성빈호', '손아섭민', '박세웅진', '김원중호', '강민호준', '채은성진', '류현진석'
+];
+const PARODY_FOREIGN_NAMES = [
+    '대아즈', '켈리슨', '뷰캐난드', '페라자드', '폰세일', '와이스턴', '로하스톤', '에르난데스',
+    '카스타노스', '반즈리', '윌커슨드', '라우더슨', '오스틴리', '쿠에바스', '레예스톤', '하트먼'
+];
+
+// 각 구단 콘셉트/이미지에 어울리는 KBO 연상 패러디 네임 우선 배치 시드
+const TEAM_PARODY_SEEDS = {
+    lg: {
+        domestic: ['오지환우', '박해민수', '홍창기호', '문보경민', '신민재호', '임찬규석'],
+        foreign: ['오스틴리', '켈리슨', '에르난데스']
+    },
+    doosan: {
+        domestic: ['양의길', '정수빈호', '허경민재', '곽빈호', '박건우성'],
+        foreign: ['발라조빅', '라모스톤', '알칸타라']
+    },
+    kt: {
+        domestic: ['강백훈', '고영표진', '소형준서', '박영현우'],
+        foreign: ['로하스톤', '쿠에바스', '벤자민드']
+    },
+    kia: {
+        domestic: ['김도형', '나성범준', '박찬호진', '최형우성', '정해영석'],
+        foreign: ['소크라테스', '네일슨', '라우더슨']
+    },
+    ssg: {
+        domestic: ['최정훈', '박성한우', '한유섬진', '조병현민', '김광현석'],
+        foreign: ['에레디아', '앤더슨드', '엘리아스']
+    },
+    lotte: {
+        domestic: ['전준우석', '황성빈호', '윤동희찬', '박세웅진', '김원중호'],
+        foreign: ['레이예스', '반즈리', '윌커슨드']
+    },
+    samsung: {
+        domestic: ['구자윽', '원태일', '김영웅진', '이재현석', '강민호준'],
+        foreign: ['대아즈', '레예스톤', '코너슨']
+    },
+    nc: {
+        domestic: ['박민우호', '손아섭민', '김형준석', '신민혁진'],
+        foreign: ['데이비슨', '카스타노스', '하트먼']
+    },
+    hanwha: {
+        domestic: ['노시완', '문동주현', '채은성진', '류현진석'],
+        foreign: ['페라자드', '폰세일', '와이스턴']
+    },
+    kiwoom: {
+        domestic: ['김혜성민', '송성문호', '이주형진', '안현민우'],
+        foreign: ['도슨트', '헤이수스', '뷰캐난드']
+    }
+};
+const PARODY_ASIAN_NAMES = [
+    '다카하시타', '사토코지', '가와바타', '천웨이민', '린리웨이', '스즈키켄', '왕웨이청', '나카무라타'
+];
+const SURNAMES = ['김', '이', '박', '최', '정', '강', '조', '윤', '장', '임', '한', '오', '서', '신', '권', '황', '안', '송', '류', '전'];
+const GIVEN_NAMES = ['민준', '서준', '도윤', '예준', '시우', '하준', '주원', '지호', '지훈', '준서', '현우', '건우', '우진', '민재', '승현', '태현', '준영', '동현', '성민', '재원'];
+const AGENTS = ['다이아몬드 에이전시', '그랜드슬램 스포츠', 'K-스타 매니지먼트', '퍼시픽 에이전트', '빅리그 커넥션'];
+const usedParodyNames = new Set();
+
+function pickUniqueName(isForeign, isAsianQuota, teamId = null) {
+    if (isAsianQuota) {
+        return pickRandom(PARODY_ASIAN_NAMES);
+    }
+    if (isForeign) {
+        if (teamId && TEAM_PARODY_SEEDS[teamId] && TEAM_PARODY_SEEDS[teamId].foreign) {
+            const seededFor = TEAM_PARODY_SEEDS[teamId].foreign.filter(n => !usedParodyNames.has(n));
+            if (seededFor.length) {
+                const chosen = seededFor[0];
+                usedParodyNames.add(chosen);
+                return chosen;
+            }
+        }
+        const pool = PARODY_FOREIGN_NAMES.filter(n => !usedParodyNames.has(n));
+        const chosen = pool.length ? pickRandom(pool) : pickRandom(PARODY_FOREIGN_NAMES);
+        usedParodyNames.add(chosen);
+        return chosen;
+    }
+    if (teamId && TEAM_PARODY_SEEDS[teamId] && TEAM_PARODY_SEEDS[teamId].domestic) {
+        const seededDom = TEAM_PARODY_SEEDS[teamId].domestic.filter(n => !usedParodyNames.has(n));
+        if (seededDom.length && Math.random() < 0.85) {
+            const chosen = seededDom[0];
+            usedParodyNames.add(chosen);
+            return chosen;
+        }
+    }
+    if (Math.random() < 0.65) {
+        const pool = PARODY_DOMESTIC_NAMES.filter(n => !usedParodyNames.has(n));
+        if (pool.length) {
+            const chosen = pickRandom(pool);
+            usedParodyNames.add(chosen);
+            return chosen;
+        }
+    }
+    return pickRandom(SURNAMES) + pickRandom(GIVEN_NAMES);
+}
+
+let game = null;
+let currentTab = 'office';
+let currentStoveSubTab = 1;
+let audioCtx = null;
+let bgmInterval = null;
+let bgmMuted = false;
+
+/* ============================================================================
+   2. 유틸리티 & Web Audio BGM 신디사이저
+============================================================================ */
+function pickRandom(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+}
+function isPitcherRole(role) {
+    return role === 'SP' || role === 'RP';
+}
+function isBatterRole(role) {
+    return !isPitcherRole(role);
+}
+function getUserTeam() {
+    return game.teams.find(t => t.id === game.userTeamId);
+}
+function getMaxFirstSquadSize() {
+    return (game.phase === 'SEASON' && game.seasonMonth >= 9) || game.phase === 'POSTSEASON' ? 33 : 28;
+}
+function calcTeamCapUsed(team) {
+    const sorted = [...team.roster]
+        .filter(p => !p.isForeign && !p.isAsianQuota && p.militaryStatus !== 'SANGMU' && p.militaryStatus !== 'ACTIVE')
+        .sort((a, b) => b.salary - a.salary)
+        .slice(0, 40);
+    return +(sorted.reduce((acc, p) => acc + p.salary, 0)).toFixed(1);
+}
+function getStaffBonus(team, roleKey) {
+    const grade = (team.staff && team.staff[roleKey]) || 'C';
+    const found = STAFF_TIERS.find(s => s.grade === grade);
+    return found ? found.bonus : 1;
+}
+function getManagerProfile(team) {
+    return MANAGER_PROFILES.find(m => m.id === team.managerProfileId) || MANAGER_PROFILES[2];
+}
+
+function showToast(msg, type = 'info') {
+    const container = document.getElementById('toastContainer');
+    if (!container) return;
+    const colorMap = {
+        gold: 'bg-amber-950/95 border-amber-400 text-amber-100',
+        bad: 'bg-rose-950/95 border-rose-500 text-rose-100',
+        info: 'bg-slate-900/95 border-cyan-500 text-cyan-100'
+    };
+    const el = document.createElement('div');
+    el.className = `pointer-events-auto border rounded-xl px-3.5 py-2.5 text-xs font-bold shadow-2xl transition-all duration-300 ${colorMap[type] || colorMap.info}`;
+    el.textContent = msg;
+    container.appendChild(el);
+    setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+    }, 3600);
+}
+
+function addLog(text, type = 'info') {
+    if (!game) return;
+    const tag = game.phase === 'STOVE' ? `${game.year} 비시즌` : game.phase === 'POSTSEASON' ? `${game.year} 가을야구` : `${game.year}.${game.seasonMonth}월`;
+    game.logs.unshift({ tag, text, type });
+    if (game.logs.length > 60) game.logs.pop();
+}
+
+function publishSportsNews({ category, headline, body, isBreaking = false }) {
+    if (!game) return;
+    game.news.unshift({ year: game.year, category, headline, body, isBreaking });
+    if (game.news.length > 25) game.news.pop();
+}
+
+function ensureAudioCtx() {
+    if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+    }
+}
+
+function toggleBgmMute() {
+    ensureAudioCtx();
+    bgmMuted = !bgmMuted;
+    const btn = document.getElementById('btnBgmToggle');
+    if (btn) btn.textContent = bgmMuted ? '🔇 BGM OFF' : '🎵 BGM ON';
+    if (bgmMuted && bgmInterval) {
+        clearInterval(bgmInterval);
+        bgmInterval = null;
+    } else if (!bgmMuted) {
+        syncBgmMode();
+    }
+}
+
+function syncBgmMode() {
+    if (bgmInterval) {
+        clearInterval(bgmInterval);
+        bgmInterval = null;
+    }
+    if (bgmMuted || !audioCtx) return;
+    const notes = game && game.phase === 'POSTSEASON'
+        ? [392.0, 440.0, 523.25, 587.33, 659.25, 587.33]
+        : [261.63, 329.63, 392.0, 493.88, 392.0, 329.63];
+    let step = 0;
+    bgmInterval = setInterval(() => {
+        if (bgmMuted || !audioCtx) return;
+        try {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.value = notes[step % notes.length];
+            gain.gain.setValueAtTime(0.015, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.45);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.46);
+            step++;
+        } catch (e) {}
+    }, 650);
+}
+
+/* ============================================================================
+   3. 선수 생성 · 로스터 편성 · 전력 및 타이틀 계산 엔진
+============================================================================ */
+function emptySeasonStats() {
+    return { g: 0, ab: 0, h: 0, hr: 0, rbi: 0, ip: 0, er: 0, w: 0, l: 0, sv: 0, hld: 0 };
+}
+
+function createPlayer({ grade = 'B', role = 'SS', isForeign = false, isAsianQuota = false, age = null, isHomegrown = null, isRookie = false, teamId = null }) {
+    const gradeRanges = { S: [87, 94], A: [80, 86], B: [73, 79], C: [65, 72], D: [57, 64] };
+    const [minOvr, maxOvr] = gradeRanges[grade] || [73, 79];
+    const ovr = Math.floor(Math.random() * (maxOvr - minOvr + 1)) + minOvr;
+    const resolvedAge = isRookie ? 19 : (age || (isForeign || isAsianQuota ? Math.floor(Math.random() * 7) + 25 : Math.floor(Math.random() * 14) + 20));
+    const pot = Math.min(99, ovr + (resolvedAge <= 23 ? Math.floor(Math.random() * 11) + 4 : Math.floor(Math.random() * 4)));
+    const salaryBase = { S: 13.0, A: 6.2, B: 2.5, C: 1.0, D: 0.4 }[grade] || 1.5;
+    const salary = isRookie ? 0.3 : +(salaryBase * (0.85 + Math.random() * 0.4)).toFixed(1);
+    const homegrown = isRookie ? true : (isHomegrown !== null ? isHomegrown : (!isForeign && !isAsianQuota && resolvedAge <= 24 && Math.random() < 0.55));
+    const hasAgent = !isRookie && !isForeign && !isAsianQuota && (grade === 'S' || grade === 'A' || Math.random() < 0.32);
+
+    const resolvedName = pickUniqueName(isForeign, isAsianQuota, teamId);
+
+    const militaryStatus = (isForeign || isAsianQuota)
+        ? 'EXEMPT'
+        : isRookie
+        ? 'UNSERVED'
+        : resolvedAge >= 28 || Math.random() < 0.25
+        ? 'DONE'
+        : 'UNSERVED';
+
+    const faDays = (isForeign || isAsianQuota || isRookie) ? 0 : Math.min(8, Math.max(0, resolvedAge - 20));
+    const yearsWithTeam = isRookie ? 0 : Math.max(1, resolvedAge - 19);
+
+    return {
+        id: 'plr_' + Math.random().toString(36).slice(2, 10),
+        name: resolvedName,
+        grade,
+        role,
+        bullpenRole: role === 'RP' ? 'MIDDLE' : null,
+        age: resolvedAge,
+        ovr,
+        pot,
+        salary,
+        contractYears: (isForeign || isAsianQuota || isRookie) ? 1 : (faDays >= 5 && Math.random() < 0.35 ? 3 : 1),
+        squad: isRookie ? 2 : 2,
+        rookieLockYear: isRookie && game ? game.year : null,
+        lineupOrder: 0,
+        rotationOrder: 0,
+        fatigue: 0,
+        injuryWeeks: 0,
+        injuryName: '',
+        suspendedGames: 0,
+        loyalty: homegrown ? Math.floor(Math.random() * 20) + 75 : Math.floor(Math.random() * 35) + 40,
+        isHomegrown: homegrown,
+        isForeign,
+        isAsianQuota,
+        isTempReplacement: false,
+        replacedForeignerId: null,
+        militaryStatus,
+        militaryYearsLeft: 0,
+        faDays,
+        hasAgent,
+        agentName: hasAgent ? pickRandom(AGENTS) : '',
+        trait: isPitcherRole(role) ? pickRandom(PITCHER_TRAITS) : pickRandom(BATTER_TRAITS),
+        pitchStyle: isPitcherRole(role) ? pickRandom(PITCH_STYLES) : null,
+        psExperience: resolvedAge >= 25 && Math.random() < 0.35 ? Math.floor(Math.random() * 3) + 1 : 0,
+        champCount: 0,
+        awards: [],
+        yearsWithTeam,
+        oneClubMan: true,
+        careerWins: isPitcherRole(role) && !isRookie ? Math.floor(Math.random() * Math.max(1, (resolvedAge - 20) * 8)) : 0,
+        careerHits: isBatterRole(role) && !isRookie ? Math.floor(Math.random() * Math.max(10, (resolvedAge - 20) * 105)) : 0,
+        careerHr: isBatterRole(role) && !isRookie ? Math.floor(Math.random() * Math.max(2, (resolvedAge - 20) * 15)) : 0,
+        multiYearDone: false,
+        recentPitchSeq: [],
+        seasonStats: emptySeasonStats()
+    };
+}
+
+function generateInitialRoster(team) {
+    const roster = [];
+    const highTier = team.ownerWealth === 'high';
+    const spGrades = highTier ? ['A', 'B', 'B', 'C', 'C', 'C', 'D'] : ['B', 'B', 'C', 'C', 'C', 'D', 'D'];
+    spGrades.forEach(g => roster.push(createPlayer({ grade: g, role: 'SP', teamId: team.id })));
+
+    const rpGrades = highTier ? ['A', 'B', 'B', 'C', 'C', 'C', 'C', 'D', 'D'] : ['B', 'B', 'C', 'C', 'C', 'C', 'D', 'D', 'D'];
+    rpGrades.forEach(g => roster.push(createPlayer({ grade: g, role: 'RP', teamId: team.id })));
+
+    const batRoles = ['C', 'C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'DH', '1B', '2B', 'SS', 'LF', 'CF', 'RF', 'C', '3B'];
+    batRoles.forEach((role, idx) => {
+        let g = 'C';
+        if (idx === 0 && highTier) g = 'S';
+        else if (idx < 4) g = highTier ? 'A' : 'B';
+        else if (idx < 10) g = 'B';
+        else if (idx < 15) g = 'C';
+        else g = 'D';
+        roster.push(createPlayer({ grade: g, role, teamId: team.id }));
+    });
+
+    roster.push(createPlayer({ grade: highTier ? 'A' : 'B', role: 'SP', isForeign: true, teamId: team.id }));
+    roster.push(createPlayer({ grade: 'B', role: 'SP', isForeign: true, teamId: team.id }));
+    roster.push(createPlayer({ grade: highTier ? 'A' : 'B', role: pickRandom(['1B', '3B', 'LF', 'RF', 'DH']), isForeign: true, teamId: team.id }));
+
+    autoAssignLineupAndRotation(roster);
+    return roster;
+}
+
+function autoAssignLineupAndRotation(roster) {
+    const maxFirst = game ? getMaxFirstSquadSize() : 28;
+    const available = roster.filter(p => (p.injuryWeeks || 0) <= 0 && (p.suspendedGames || 0) <= 0 && p.militaryStatus !== 'SANGMU' && p.militaryStatus !== 'ACTIVE' && !(game && p.rookieLockYear === game.year));
+
+    let first = available.filter(p => p.squad === 1);
+    if (first.length < 26) {
+        const candSp = available.filter(p => p.squad !== 1 && p.role === 'SP').sort((a, b) => b.ovr - a.ovr).slice(0, 6);
+        const candRp = available.filter(p => p.squad !== 1 && p.role === 'RP').sort((a, b) => b.ovr - a.ovr).slice(0, 8);
+        const candBat = available.filter(p => p.squad !== 1 && isBatterRole(p.role)).sort((a, b) => b.ovr - a.ovr).slice(0, 14);
+        [...candSp, ...candRp, ...candBat].forEach(p => {
+            if (first.length < maxFirst && !first.includes(p)) {
+                p.squad = 1;
+                first.push(p);
+            }
+        });
+    }
+    if (first.length > maxFirst) {
+        first.sort((a, b) => b.ovr - a.ovr).slice(maxFirst).forEach(p => { p.squad = 2; });
+        first = available.filter(p => p.squad === 1);
+    }
+
+    roster.forEach(p => {
+        p.lineupOrder = 0;
+        p.rotationOrder = 0;
+    });
+
+    const sps = first.filter(p => p.role === 'SP').sort((a, b) => b.ovr - a.ovr);
+    sps.slice(0, 5).forEach((p, i) => { p.rotationOrder = i + 1; });
+
+    const rps = first.filter(p => p.role === 'RP').sort((a, b) => b.ovr - a.ovr);
+    const defaultBp = ['CLOSER', 'SETUP', 'SETUP', 'MIDDLE', 'MIDDLE', 'SPECIALIST', 'LONG', 'LONG'];
+    rps.forEach((p, idx) => {
+        if (!p.bullpenRole) p.bullpenRole = defaultBp[idx] || 'MIDDLE';
+    });
+
+    const batters = first.filter(p => isBatterRole(p.role)).sort((a, b) => b.ovr - a.ovr);
+    const selected9 = [];
+    const catcher = batters.find(b => b.role === 'C');
+    if (catcher) selected9.push(catcher);
+
+    const posOrder = ['SS', 'CF', '2B', '3B', '1B', 'LF', 'RF', 'DH'];
+    posOrder.forEach(pos => {
+        if (selected9.length >= 9) return;
+        const found = batters.find(b => b.role === pos && !selected9.includes(b));
+        if (found) selected9.push(found);
+    });
+    batters.forEach(b => {
+        if (selected9.length < 9 && !selected9.includes(b)) selected9.push(b);
+    });
+
+    const sortedByOvr = [...selected9].sort((a, b) => b.ovr - a.ovr);
+    const orderSlots = [3, 4, 5, 1, 2, 6, 7, 8, 9];
+    sortedByOvr.forEach((p, idx) => {
+        p.lineupOrder = orderSlots[idx] || (idx + 1);
+    });
+}
+
+function getCaptainSynergyBonus(team) {
+    let bonus = 0;
+    const cap = team.roster.find(p => p.id === team.captainId && p.squad === 1);
+    const pCap = team.roster.find(p => p.id === team.pitcherCaptainId && p.squad === 1);
+    if (cap) bonus += cap.loyalty >= 80 ? 1.1 : cap.loyalty >= 65 ? 0.6 : 0.2;
+    if (pCap) bonus += pCap.loyalty >= 80 ? 0.9 : pCap.loyalty >= 65 ? 0.5 : 0.2;
+    return +bonus.toFixed(1);
+}
+
+function evaluateTeamPower(team, isPostseason = false) {
+    const first = team.roster.filter(p => p.squad === 1 && (p.injuryWeeks || 0) <= 0 && (p.suspendedGames || 0) <= 0);
+    const starters = first.filter(p => p.role === 'SP' && p.rotationOrder >= 1 && p.rotationOrder <= 5);
+    const bullpen = first.filter(p => p.role === 'RP');
+    const lineup = first.filter(p => isBatterRole(p.role) && p.lineupOrder >= 1 && p.lineupOrder <= 9);
+
+    const avgOvr = (arr, fallback = 62) => arr.length ? arr.reduce((s, p) => s + p.ovr - ((p.fatigue || 0) * 0.06), 0) / arr.length : fallback;
+
+    const batScore = avgOvr(lineup, 60);
+    const spScore = avgOvr(starters, 58);
+    const rpScore = avgOvr(bullpen, 60);
+
+    let styleBonus = 0;
+    starters.forEach(p => {
+        if (!p.pitchStyle) return;
+        if (team.stadiumType === '작은구장') {
+            if (p.pitchStyle.type === 'GROUND') styleBonus += 0.35;
+            if (p.pitchStyle.type === 'FLY') styleBonus -= 0.25;
+        } else if (team.stadiumType === '큰구장') {
+            if (p.pitchStyle.type === 'FLY') styleBonus += 0.35;
+        }
+    });
+
+    const mgrProf = getManagerProfile(team);
+    const pitchBonus = getStaffBonus(team, 'pitchCoach') * 0.25;
+    const batBonus = getStaffBonus(team, 'batCoach') * 0.25;
+    const capBonus = getCaptainSynergyBonus(team);
+    const campBonus = (game && game.phase === 'SEASON' && game.seasonMonth === 3) ? (team.springCampBuff || 0) : 0;
+
+    const missingLineupPenalty = Math.max(0, (9 - lineup.length) * 2.2);
+    const missingSpPenalty = Math.max(0, (5 - starters.length) * 2.5);
+
+    let psBonus = 0;
+    if (isPostseason) {
+        const psExpCount = first.filter(p => (p.psExperience || 0) >= 1).length;
+        const champCount = first.filter(p => (p.champCount || 0) >= 1).length;
+        psBonus += Math.min(2.5, psExpCount * 0.18) + Math.min(2.8, champCount * 0.28);
+    }
+
+    const total = +((batScore * 0.36 + spScore * 0.38 + rpScore * 0.26) + styleBonus + mgrProf.perfBonus + pitchBonus + batBonus + capBonus + campBonus + psBonus - missingLineupPenalty - missingSpPenalty).toFixed(1);
+    return { total, batScore: +batScore.toFixed(1), spScore: +spScore.toFixed(1), rpScore: +rpScore.toFixed(1) };
+}
+
+/* ============================================================================
+   4. 게임 시작 · 세이브/로드 · 초기화
+============================================================================ */
+function startGame(teamId) {
+    ensureAudioCtx();
+    usedParodyNames.clear();
+    const teams = TEAMS_DB.map(t => {
+        const cloned = {
+            ...t,
+            wins: 0,
+            losses: 0,
+            draws: 0,
+            prevRank: 5,
+            dynastyStreak: 0,
+            publicOpinion: 62,
+            springCampBuff: 0,
+            captainId: null,
+            pitcherCaptainId: null,
+            ownerSeasonGoal: '가을야구 도전',
+            managerProfileId: t.difficulty === '보통' ? 'champ_mgr' : t.difficulty === '중상' ? 'exp_mgr' : 'rookie_mgr',
+            staff: {
+                pitchCoach: t.difficulty === '보통' ? 'B' : 'C',
+                batCoach: 'C',
+                medical: 'C',
+                domScout: t.id === 'kiwoom' || t.id === 'doosan' ? 'A' : 'C',
+                forScout: t.ownerWealth === 'high' ? 'B' : 'C'
+            },
+            roster: []
+        };
+        cloned.roster = generateInitialRoster(cloned);
+        const topBat = cloned.roster.filter(p => p.squad === 1 && isBatterRole(p.role)).sort((a, b) => b.loyalty - a.loyalty)[0];
+        const topPit = cloned.roster.filter(p => p.squad === 1 && isPitcherRole(p.role)).sort((a, b) => b.loyalty - a.loyalty)[0];
+        if (topBat) cloned.captainId = topBat.id;
+        if (topPit) cloned.pitcherCaptainId = topPit.id;
+        return cloned;
+    });
+
+    game = {
+        year: 2026,
+        phase: 'STOVE',
+        stoveStep: 1,
+        seasonMonth: 3,
+        userTeamId: teamId,
+        gmTermYear: 1,
+        gmGoalAchievedInTerm: false,
+        capExcessStreak: 0,
+        ownerFaBonusGranted: false,
+        finishingCampDone: false,
+        springCampDone: false,
+        exhibitionDone: false,
+        studyAbroadCount: 0,
+        asianQuotaUsedThisYear: false,
+        retiredNumbers: [],
+        dynastyRecords: [],
+        teams,
+        trophyCabinet: [],
+        awardsHistory: [],
+        markets: { released: [], fa: [], foreignPitchers: [], foreignBatters: [] },
+        postseason: null,
+        logs: [],
+        news: []
+    };
+
+    assignOwnerSeasonGoal(getUserTeam());
+    generateOffseasonMarkets();
+
+    document.getElementById('teamSelectScreen').classList.add('hidden');
+    document.getElementById('mainGameScreen').classList.remove('hidden');
+
+    addLog(`${getUserTeam().name} 단장으로 취임했습니다! (3년 계약 · 구단주 첫해 목표: ${getUserTeam().ownerSeasonGoal})`, 'gold');
+    publishSportsNews({
+        category: '구단 단장 취임',
+        headline: `[오피셜] ${getUserTeam().name}, 신임 단장 선임… 왕조 건설 출항`,
+        body: `구단주는 올 시즌 목표로 '${getUserTeam().ownerSeasonGoal}'을 제시하며 전폭적인 지원을 약속했습니다.`
+    });
+
+    saveToLocalStorage(true);
+    updateHeaderAndSidebar();
+    syncBgmMode();
+    switchTab('office');
+}
+
+function assignOwnerSeasonGoal(team) {
+    const pwr = evaluateTeamPower(team).total;
+    if (team.dynastyStreak >= 1 || pwr >= 80.5) {
+        team.ownerSeasonGoal = '한국시리즈 우승';
+    } else if (pwr >= 75.5 || team.difficulty !== '도전') {
+        team.ownerSeasonGoal = '가을야구 도전';
+    } else {
+        team.ownerSeasonGoal = '리빌딩';
+    }
+}
+
+function saveToLocalStorage(silent = false) {
+    if (!game) return;
+    try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify(game));
+        if (!silent) showToast('💾 브라우저에 현재 구단 데이터가 저장되었습니다.', 'info');
+    } catch (e) {
+        if (!silent) showToast('저장 공간 부족으로 브라우저 저장에 실패했습니다.', 'bad');
+    }
+}
+
+function manualSaveNow() {
+    saveToLocalStorage(false);
+}
+
+function loadFromLocalStorage() {
+    try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) {
+            showToast('저장된 데이터가 없습니다.', 'bad');
+            return;
+        }
+        game = JSON.parse(raw);
+        document.getElementById('teamSelectScreen').classList.add('hidden');
+        document.getElementById('mainGameScreen').classList.remove('hidden');
+        updateHeaderAndSidebar();
+        syncBgmMode();
+        switchTab('office');
+        showToast(`▶️ ${game.year}시즌 ${getUserTeam().name} 데이터를 불러왔습니다.`, 'gold');
+    } catch (e) {
+        showToast('세이브 데이터를 읽는 중 오류가 발생했습니다.', 'bad');
+    }
+}
+
+function exportSaveFile() {
+    if (!game) return;
+    const blob = new Blob([JSON.stringify(game, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `KBO_GM_${getUserTeam().short}_${game.year}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('📤 JSON 세이브 파일이 다운로드되었습니다.', 'info');
+}
+
+function importSaveFile(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+        try {
+            game = JSON.parse(e.target.result);
+            document.getElementById('teamSelectScreen').classList.add('hidden');
+            document.getElementById('mainGameScreen').classList.remove('hidden');
+            saveToLocalStorage(true);
+            updateHeaderAndSidebar();
+            syncBgmMode();
+            switchTab('office');
+            showToast(`📂 ${game.year}시즌 세이브 파일을 복원했습니다!`, 'gold');
+        } catch (err) {
+            showToast('올바른 세이브 JSON 파일이 아닙니다.', 'bad');
+        }
+    };
+    reader.readAsText(file);
+}
+
+function openResetConfirmModal() {
+    openUniversalModal(`
+        <div class="space-y-4">
+            <h3 class="text-lg font-black text-rose-400">🗑️ 게임 초기화 확인</h3>
+            <p class="text-xs text-slate-300">현재 진행 중인 구단 데이터와 브라우저 저장 기록을 모두 지우고 구단 선택 화면으로 돌아갑니다. 계속하시겠습니까?</p>
+            <div class="flex justify-end gap-2">
+                <button onclick="closeUniversalModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold">취소</button>
+                <button onclick="executeResetGame()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black">초기화 실행</button>
+            </div>
+        </div>
+    `);
+}
+
+function executeResetGame() {
+    localStorage.removeItem(SAVE_KEY);
+    if (bgmInterval) {
+        clearInterval(bgmInterval);
+        bgmInterval = null;
+    }
+    game = null;
+    closeUniversalModal();
+    document.getElementById('mainGameScreen').classList.add('hidden');
+    document.getElementById('teamSelectScreen').classList.remove('hidden');
+    const btnContinue = document.getElementById('btnContinueSave');
+    if (btnContinue) btnContinue.classList.add('hidden');
+    showToast('🗑️ 초기화되었습니다. 새로운 구단을 선택해주세요.', 'info');
+}
+
+/* ============================================================================
+   5. 헤더 / 사이드바 / 탭 전환 / 진행 버튼 컨트롤러
+============================================================================ */
+function updateHeaderAndSidebar() {
+    if (!game) return;
+    const team = getUserTeam();
+    const capUsed = calcTeamCapUsed(team);
+    const firstCount = team.roster.filter(p => p.squad === 1).length;
+    const maxFirst = getMaxFirstSquadSize();
+
+    const phaseText = game.phase === 'STOVE'
+        ? `스토브리그 · 준비단계`
+        : game.phase === 'SEASON'
+        ? `정규시즌 · ${game.seasonMonth}월`
+        : game.phase === 'DRAFT_EVENT'
+        ? `8월 KBO 신인 드래프트`
+        : `포스트시즌 (가을야구)`;
+
+    document.getElementById('hdrYearPhase').textContent = `${game.year}년 · ${phaseText}`;
+    const capEl = document.getElementById('hdrCapBadge');
+    capEl.textContent = `샐러리캡 ${capUsed} / ${SALARY_CAP_LIMIT}억`;
+    capEl.className = `px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${capUsed > SALARY_CAP_LIMIT ? 'bg-rose-950 text-rose-300 border-rose-500' : 'bg-slate-800 text-emerald-300 border-slate-700'}`;
+
+    document.getElementById('hdrRosterLimit').textContent = `1군 ${firstCount}/${maxFirst}명${maxFirst === 33 ? ' (9월 확대)' : ''}`;
+    document.getElementById('hdrTeamInfo').innerHTML = `
+        <b class="text-white">${team.name}</b> (${team.stadiumName || team.stadiumType} · <b>${team.stadiumType}</b>) · 영입예산 <b class="text-amber-300">${team.acqBudget.toFixed(1)}억</b> · 운영예산 <b class="text-cyan-300">${team.opsBudget.toFixed(1)}억</b> · 여론 <b class="${team.publicOpinion >= 60 ? 'text-emerald-400' : 'text-rose-400'}">${team.publicOpinion}%</b> · 왕조연패 <b class="text-amber-400">${team.dynastyStreak}/4연패</b>
+    `;
+
+    const advBtn = document.getElementById('btnAdvanceTurn');
+    if (game.phase === 'STOVE') {
+        advBtn.textContent = `⚾ ${game.year} 정규시즌 개막 (3월 진입)`;
+    } else if (game.phase === 'DRAFT_EVENT') {
+        advBtn.textContent = '📋 8월 신인 드래프트 진행';
+    } else if (game.phase === 'SEASON') {
+        advBtn.textContent = game.seasonMonth < 9 ? `⏭️ ${game.seasonMonth + 1}월 시즌 시뮬레이션` : '🔥 포스트시즌(가을야구) 돌입';
+    } else if (game.postseason && game.postseason.stage === 'DONE') {
+        advBtn.textContent = '🏆 시즌 시상식 및 단장 평가 진행';
+    } else {
+        advBtn.textContent = '🏆 포스트시즌 시리즈 진행';
+    }
+
+    const pwr = evaluateTeamPower(team);
+    document.getElementById('sidebarOwnerBox').innerHTML = `
+        <div class="flex items-center justify-between">
+            <span class="font-black text-amber-400">👑 구단주 지시 & 단장 임기</span>
+            <span class="px-2 py-0.5 rounded bg-slate-800 text-cyan-300 font-bold">임기 ${game.gmTermYear}/3년차</span>
+        </div>
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5 space-y-1">
+            <div>시즌 목표: <b class="text-amber-300">${team.ownerSeasonGoal}</b></div>
+            <div>팀 전력지수: <b class="text-emerald-300">${pwr.total}</b> (타선 ${pwr.batScore} / 선발 ${pwr.spScore} / 불펜 ${pwr.rpScore})</div>
+            <div class="text-[11px] text-slate-400">왕조 목표: 한국시리즈 4년 연속 우승 달성 시 불멸의 전설 단장 헌액</div>
+        </div>
+    `;
+
+    document.getElementById('sidebarNewsList').innerHTML = game.news.length
+        ? game.news.map(n => `
+            <div class="p-2 rounded-xl border ${n.isBreaking ? 'bg-amber-950/30 border-amber-500/40' : 'bg-slate-950/80 border-slate-800'}">
+                <div class="text-[10px] text-amber-400 font-bold">${n.year} · ${n.category}</div>
+                <div class="font-bold text-white mt-0.5">${n.headline}</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">${n.body}</div>
+            </div>
+        `).join('')
+        : '<div class="text-slate-500">아직 보도된 기사가 없습니다.</div>';
+
+    document.getElementById('sidebarLogsList').innerHTML = game.logs.map(l => {
+        const cls = l.type === 'gold' ? 'text-amber-300' : l.type === 'bad' ? 'text-rose-300' : 'text-slate-300';
+        return `<div class="border-b border-slate-800/70 pb-1 ${cls}"><span class="text-slate-500">[${l.tag}]</span> ${l.text}</div>`;
+    }).join('');
+}
+
+function switchTab(tabName) {
+    currentTab = tabName;
+    ['office', 'stove', 'roster', 'staff', 'honors'].forEach(t => {
+        const btn = document.getElementById(`tab-${t}`);
+        if (!btn) return;
+        btn.className = t === tabName
+            ? 'tab-active px-4 py-2 whitespace-nowrap transition'
+            : 'px-4 py-2 text-slate-400 hover:text-white whitespace-nowrap transition';
+    });
+
+    const container = document.getElementById('mainContentArea');
+    if (tabName === 'office') renderOfficeTab(container);
+    else if (tabName === 'stove') renderStoveTab(container);
+    else if (tabName === 'roster') renderRosterTab(container);
+    else if (tabName === 'staff') renderStaffTab(container);
+    else if (tabName === 'honors') renderHonorsTab(container);
+}
+
+function handleAdvanceTurn() {
+    ensureAudioCtx();
+    const team = getUserTeam();
+
+    if (game.phase === 'STOVE') {
+        const firstCount = team.roster.filter(p => p.squad === 1).length;
+        if (firstCount < 24) {
+            showToast('1군 엔트리가 최소 24명 이상이어야 개막할 수 있습니다. 로스터 탭에서 콜업해주세요.', 'bad');
+            switchTab('roster');
+            return;
+        }
+        if (!game.springCampDone) {
+            showToast('💡 개막 전 [스토브리그 4단계: 스프링캠프·시범경기]에서 캠프를 선택하면 첫 달 전력 버프를 받을 수 있습니다!', 'info');
+        }
+        game.phase = 'SEASON';
+        game.seasonMonth = 3;
+        game.teams.forEach(t => {
+            t.wins = 0;
+            t.losses = 0;
+            t.draws = 0;
+            t.roster.forEach(p => { p.seasonStats = emptySeasonStats(); p.recentPitchSeq = []; });
+        });
+        addLog(`⚾ ${game.year} KBO 정규시즌이 개막했습니다! (스프링캠프 전력 보정 +${team.springCampBuff || 0})`, 'gold');
+        publishSportsNews({
+            category: 'KBO 개막 특집',
+            headline: `⚾ ${game.year} 베이스볼 다이너스티 KBO 리그 개막! 10개 구단 대장정 돌입`,
+            body: `${team.name}이 '${team.ownerSeasonGoal}'을 내걸고 144경기 페넌트레이스의 막을 올렸습니다.`
+        });
+        saveToLocalStorage(true);
+        updateHeaderAndSidebar();
+        syncBgmMode();
+        switchTab('office');
+        return;
+    }
+
+    if (game.phase === 'DRAFT_EVENT') {
+        openRookieDraftModal();
+        return;
+    }
+
+    if (game.phase === 'SEASON') {
+        simulateRegularSeasonMonth();
+        saveToLocalStorage(true);
+        return;
+    }
+
+    if (game.phase === 'POSTSEASON') {
+        if (game.postseason && game.postseason.stage === 'DONE') {
+            finalizeSeasonAndEvaluateGM();
+        } else {
+            simulateNextPostseasonSeries();
+        }
+    }
+}
+
+/* ============================================================================
+   6. 탭 1: 대시보드 / 순위표 / 개인 타이틀 1~3위 / 팀 주요 기록
+============================================================================ */
+function renderOfficeTab(container) {
+    const team = getUserTeam();
+    const standings = [...game.teams].sort((a, b) => {
+        const wpA = (a.wins + a.losses) ? a.wins / (a.wins + a.losses) : 0;
+        const wpB = (b.wins + b.losses) ? b.wins / (b.wins + b.losses) : 0;
+        return wpB - wpA || b.wins - a.wins;
+    });
+    const leader = standings[0];
+
+    const allBatters = [];
+    const allPitchers = [];
+    game.teams.forEach(t => {
+        t.roster.forEach(p => {
+            const st = p.seasonStats || emptySeasonStats();
+            if (isBatterRole(p.role) && st.ab >= 10) {
+                allBatters.push({ ...p, teamShort: t.short, teamId: t.id, avg: st.ab > 0 ? (st.h / st.ab) : 0 });
+            } else if (isPitcherRole(p.role) && st.ip >= 5) {
+                allPitchers.push({ ...p, teamShort: t.short, teamId: t.id, era: st.ip > 0 ? (st.er * 9) / st.ip : 99.99 });
+            }
+        });
+    });
+
+    const topAvg = [...allBatters].sort((a, b) => b.avg - a.avg).slice(0, 3);
+    const topHr = [...allBatters].sort((a, b) => b.seasonStats.hr - a.seasonStats.hr).slice(0, 3);
+    const topRbi = [...allBatters].sort((a, b) => b.seasonStats.rbi - a.seasonStats.rbi).slice(0, 3);
+    const topWins = [...allPitchers].sort((a, b) => b.seasonStats.w - a.seasonStats.w || a.era - b.era).slice(0, 3);
+    const topEra = [...allPitchers].filter(p => p.seasonStats.ip >= Math.max(12, (game.seasonMonth - 2) * 14)).sort((a, b) => a.era - b.era).slice(0, 3);
+    const topSv = [...allPitchers].sort((a, b) => b.seasonStats.sv - a.seasonStats.sv).slice(0, 3);
+
+    const renderRaceCard = (title, list, valFn) => `
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 space-y-1.5 text-xs">
+            <div class="font-black text-amber-300">${title}</div>
+            ${list.length ? list.map((p, idx) => `
+                <div onclick="openPlayerDetailModal('${p.id}', '${p.teamId}')" class="cursor-pointer flex items-center justify-between hover:text-cyan-300 ${p.teamId === team.id ? 'text-emerald-300 font-bold' : 'text-slate-300'}">
+                    <span>${idx + 1}. ${p.name} (${p.teamShort})</span>
+                    <span class="font-mono font-bold">${valFn(p)}</span>
+                </div>
+            `).join('') : '<div class="text-slate-500">집계 데이터 대기 중</div>'}
+        </div>
+    `;
+
+    const myTopBatters = team.roster.filter(p => isBatterRole(p.role)).sort((a, b) => (b.seasonStats?.hr || 0) - (a.seasonStats?.hr || 0) || b.ovr - a.ovr).slice(0, 5);
+    const myTopPitchers = team.roster.filter(p => isPitcherRole(p.role)).sort((a, b) => (b.seasonStats?.w || 0) - (a.seasonStats?.w || 0) || (b.seasonStats?.sv || 0) - (a.seasonStats?.sv || 0) || b.ovr - a.ovr).slice(0, 5);
+
+    container.innerHTML = `
+        <div class="space-y-4">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <h3 class="text-base font-black text-white">📈 ${game.year} KBO 정규시즌 순위표 (포스트시즌 1~5위 진출)</h3>
+                    <div class="flex flex-wrap gap-1.5 text-xs">
+                        <button onclick="runFanMarketing('festival')" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-bold">🎪 팬 페스티벌 (운영 1.5억 · 여론+10%)</button>
+                        <button onclick="runFanMarketing('goods')" class="px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-bold">🧢 굿즈 발매 (운영 1.0억 · 여론+7%)</button>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-xs text-left whitespace-nowrap">
+                        <thead class="text-slate-400 bg-slate-950/60 border-b border-slate-800">
+                            <tr>
+                                <th class="py-2.5 px-2.5">순위</th>
+                                <th class="py-2.5 px-2.5">구단</th>
+                                <th class="py-2.5 px-2 text-center">경기</th>
+                                <th class="py-2.5 px-2 text-center">승</th>
+                                <th class="py-2.5 px-2 text-center">패</th>
+                                <th class="py-2.5 px-2 text-center">무</th>
+                                <th class="py-2.5 px-2.5 text-right">승률</th>
+                                <th class="py-2.5 px-2.5 text-right">게임차</th>
+                                <th class="py-2.5 px-2.5 text-right">팀 전력</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-800/60">
+                            ${standings.map((t, idx) => {
+                                const gp = t.wins + t.losses + t.draws;
+                                const wp = (t.wins + t.losses) ? (t.wins / (t.wins + t.losses)).toFixed(3) : '.000';
+                                const gb = idx === 0 ? '-' : (((leader.wins - t.wins) + (t.losses - leader.losses)) / 2).toFixed(1);
+                                const isMe = t.id === team.id;
+                                const rankBadge = idx === 0
+                                    ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-black">1위 👑</span>'
+                                    : idx < 5
+                                    ? `<span class="px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 font-bold">${idx + 1}위 PS</span>`
+                                    : `<span class="px-1.5 py-0.5 text-slate-400">${idx + 1}위</span>`;
+                                return `
+                                    <tr class="${isMe ? 'bg-amber-500/15 font-bold text-amber-100' : 'text-slate-300 hover:bg-slate-800/40'} ${idx === 4 ? 'border-b-2 border-cyan-500/50' : ''}">
+                                        <td class="py-2.5 px-2.5">${rankBadge}</td>
+                                        <td class="py-2.5 px-2.5">${t.name} ${isMe ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 text-[10px] font-black">MY</span>' : ''}</td>
+                                        <td class="py-2.5 px-2 text-center font-mono">${gp}</td>
+                                        <td class="py-2.5 px-2 text-center font-mono text-emerald-400 font-bold">${t.wins}</td>
+                                        <td class="py-2.5 px-2 text-center font-mono text-rose-400">${t.losses}</td>
+                                        <td class="py-2.5 px-2 text-center font-mono text-slate-400">${t.draws}</td>
+                                        <td class="py-2.5 px-2.5 text-right font-mono font-bold text-white">${wp}</td>
+                                        <td class="py-2.5 px-2.5 text-right font-mono text-slate-400">${gb}</td>
+                                        <td class="py-2.5 px-2.5 text-right font-mono text-cyan-300">${evaluateTeamPower(t).total}</td>
+                                    </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+                <h3 class="text-base font-black text-amber-400">🏅 KBO 전 구단 개인 타이틀 레이스 (1~3위)</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                    ${renderRaceCard('타율왕 경쟁', topAvg, p => p.avg.toFixed(3))}
+                    ${renderRaceCard('홈런왕 경쟁', topHr, p => `${p.seasonStats.hr}홈런`)}
+                    ${renderRaceCard('타점왕 경쟁', topRbi, p => `${p.seasonStats.rbi}타점`)}
+                    ${renderRaceCard('다승왕 경쟁', topWins, p => `${p.seasonStats.w}승 ${p.seasonStats.l}패`)}
+                    ${renderRaceCard('평균자책점(ERA)왕', topEra, p => p.era.toFixed(2))}
+                    ${renderRaceCard('세이브왕 경쟁', topSv, p => `${p.seasonStats.sv}세이브`)}
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2 text-xs">
+                    <h4 class="font-black text-emerald-300">🏏 ${team.name} 주요 타자 성적</h4>
+                    ${myTopBatters.map(p => {
+                        const st = p.seasonStats || emptySeasonStats();
+                        const avg = st.ab > 0 ? (st.h / st.ab).toFixed(3) : '.000';
+                        return `<div onclick="openPlayerDetailModal('${p.id}', '${team.id}')" class="cursor-pointer flex justify-between py-1 border-b border-slate-800/60 hover:text-cyan-300">
+                            <span>${p.name} (${ROLE_LABELS[p.role]})</span>
+                            <span class="font-mono">타율 ${avg} · ${st.hr}홈런 · ${st.rbi}타점</span>
+                        </div>`;
+                    }).join('')}
+                </div>
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2 text-xs">
+                    <h4 class="font-black text-cyan-300">⚾ ${team.name} 주요 투수 성적</h4>
+                    ${myTopPitchers.map(p => {
+                        const st = p.seasonStats || emptySeasonStats();
+                        const era = st.ip > 0 ? ((st.er * 9) / st.ip).toFixed(2) : '0.00';
+                        return `<div onclick="openPlayerDetailModal('${p.id}', '${team.id}')" class="cursor-pointer flex justify-between py-1 border-b border-slate-800/60 hover:text-cyan-300">
+                            <span>${p.name} (${ROLE_LABELS[p.role]})</span>
+                            <span class="font-mono">ERA ${era} · ${st.w}승 ${st.l}패 ${st.sv}세이브 (${st.ip.toFixed(1)}이닝)</span>
+                        </div>`;
+                    }).join('')}
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function runFanMarketing(type) {
+    const team = getUserTeam();
+    const cost = type === 'festival' ? 1.5 : 1.0;
+    if (team.opsBudget < cost) {
+        showToast(`구단 운영예산(${cost}억)이 부족합니다.`, 'bad');
+        return;
+    }
+    team.opsBudget = +(team.opsBudget - cost).toFixed(1);
+    const gain = type === 'festival' ? 10 : 7;
+    team.publicOpinion = Math.min(100, team.publicOpinion + gain);
+    addLog(`📣 팬 마케팅 진행(운영 ${cost}억)으로 구단 여론이 +${gain}% 상승했습니다! (현재 ${team.publicOpinion}%)`, 'gold');
+    updateHeaderAndSidebar();
+    switchTab('office');
+}
+
+/* ============================================================================
+   7. 탭 2: 스토브리그 & 시즌 중 트레이드 (현실형 S/A/B급 FA 몸값 반영)
+============================================================================ */
+function generateOffseasonMarkets() {
+    const team = getUserTeam();
+    const forScoutBonus = team ? getStaffBonus(team, 'forScout') : 1;
+    const roles = ['SP', 'RP', 'C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'DH'];
+
+    game.markets.released = Array.from({ length: 6 }, () => {
+        const p = createPlayer({ grade: pickRandom(['B', 'C', 'D']), role: pickRandom(roles), age: Math.floor(Math.random() * 8) + 23, isHomegrown: false });
+        p.oneClubMan = false;
+        p.releaseFee = +(Math.max(0.5, p.salary * 0.6)).toFixed(1);
+        return p;
+    });
+
+    // KBO FA 등급별 현실 몸값 기준:
+    // S급: 4~6년 계약, 연봉 14~22억 수준 (총액 약 60~120억 내외)
+    // A급: 3~4년 계약, 연봉 7.5~12.5억 수준 (총액 약 25~50억 내외)
+    // B급: 2~3년 계약, 연봉 3.5~6.5억 수준 (총액 약 8~19억 내외)
+    // C급: 1~2년 계약, 연봉 1.5~3.0억 수준
+    game.markets.fa = Array.from({ length: 6 }, (_, i) => {
+        const tier = i === 0 ? 'S' : i <= 2 ? 'A' : i <= 4 ? 'B' : 'C';
+        const p = createPlayer({ grade: tier, role: pickRandom(roles), age: Math.floor(Math.random() * 5) + 28, isHomegrown: false });
+        p.oneClubMan = false;
+        p.faDays = 8;
+
+        const years = tier === 'S'
+            ? (Math.random() < 0.45 ? 6 : 4)
+            : tier === 'A'
+            ? (Math.random() < 0.5 ? 4 : 3)
+            : tier === 'B'
+            ? (Math.random() < 0.5 ? 3 : 2)
+            : 2;
+
+        const targetAnnualByGrade = {
+            S: +(14.5 + Math.random() * 6.5).toFixed(1),
+            A: +(7.8 + Math.random() * 4.2).toFixed(1),
+            B: +(3.6 + Math.random() * 2.6).toFixed(1),
+            C: +(1.6 + Math.random() * 1.3).toFixed(1)
+        };
+
+        let annual = targetAnnualByGrade[tier] || 4.0;
+        if (p.role === 'SP' && (tier === 'S' || tier === 'A')) annual = +(annual * 1.12).toFixed(1);
+        if (p.hasAgent) annual = +(annual * 1.08).toFixed(1);
+        if (team && team.isLocalCity) annual = +(annual * 1.08).toFixed(1);
+        annual = +annual.toFixed(1);
+
+        const guaranteePct = team && team.isLocalCity ? 90 : 80;
+        const rivalTeamObj = pickRandom(game.teams.filter(t => t.id !== game.userTeamId));
+        const rivalOfferTotal = +(years * annual * (1.03 + Math.random() * 0.08)).toFixed(1);
+
+        p.faOffer = {
+            years,
+            annual,
+            guaranteePct,
+            optionPct: 100 - guaranteePct,
+            rivalTeam: rivalTeamObj.short,
+            rivalOfferTotal,
+            hasRivalBidding: tier === 'S' || tier === 'A' || Math.random() < 0.45
+        };
+        return p;
+    });
+
+    const makeForeignPool = (isPitcher) => Array.from({ length: 3 }, () => {
+        const gPool = forScoutBonus >= 4 ? ['S', 'A', 'A', 'B'] : ['S', 'A', 'B', 'B'];
+        const grade = pickRandom(gPool);
+        const role = isPitcher ? 'SP' : pickRandom(['1B', '3B', 'LF', 'CF', 'RF', 'DH']);
+        const p = createPlayer({ grade, role, isForeign: true });
+        p.signCost = grade === 'S' ? 15.5 : grade === 'A' ? 9.5 : 5.5;
+        p.overseasOffer = grade === 'S' ? pickRandom(['MLB 40인 로스터 오퍼', 'NPB 2년 다년 오퍼']) : (grade === 'A' && Math.random() < 0.4 ? 'NPB 퍼시픽리그 오퍼' : null);
+        p.offerYears = 1;
+        p.fullTimeGuarantee = false;
+        return p;
+    });
+
+    game.markets.foreignPitchers = makeForeignPool(true);
+    game.markets.foreignBatters = makeForeignPool(false);
+}
+
+function renderStoveTab(container) {
+    const team = getUserTeam();
+    const isOffseason = game.phase === 'STOVE';
+
+    container.innerHTML = `
+        <div class="space-y-4">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex flex-wrap gap-1.5 text-xs">
+                <button onclick="currentStoveSubTab=1; switchTab('stove')" class="px-3 py-1.5 rounded-xl font-bold ${currentStoveSubTab === 1 ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-300'}">1️⃣ 마무리캠프 · 해외연수 · 방출시장</button>
+                <button onclick="currentStoveSubTab=2; switchTab('stove')" class="px-3 py-1.5 rounded-xl font-bold ${currentStoveSubTab === 2 ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-300'}">2️⃣ 구단주 예산 · 비다년 · FA 머니싸움</button>
+                <button onclick="currentStoveSubTab=3; switchTab('stove')" class="px-3 py-1.5 rounded-xl font-bold ${currentStoveSubTab === 3 ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-300'}">3️⃣ 외국인 용병 · 아시아쿼터 영입</button>
+                <button onclick="currentStoveSubTab=4; switchTab('stove')" class="px-3 py-1.5 rounded-xl font-bold ${currentStoveSubTab === 4 ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-300'}">4️⃣ 시즌 개막 직전: 스프링캠프 · 시범경기</button>
+                <button onclick="currentStoveSubTab=5; switchTab('stove')" class="px-3 py-1.5 rounded-xl font-bold ${currentStoveSubTab === 5 ? 'bg-cyan-500 text-slate-950' : 'bg-slate-800 text-cyan-300'}">🔄 구단 간 트레이드 (비시즌~7월 마감)</button>
+            </div>
+            <div id="stoveSubContent"></div>
+        </div>
+    `;
+
+    const sub = document.getElementById('stoveSubContent');
+    if (currentStoveSubTab === 5) {
+        renderTradeSystem(sub, team);
+        return;
+    }
+    if (!isOffseason) {
+        sub.innerHTML = `<div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-400">현재 정규시즌/가을야구 진행 중입니다. 시즌 중에는 우측 상단 <b>[🔄 구단 간 트레이드]</b> 탭(7월 데드라인 전까지)을 이용하실 수 있습니다.</div>`;
+        return;
+    }
+
+    if (currentStoveSubTab === 1) renderStoveStep1_FinishingAndReleased(sub, team);
+    else if (currentStoveSubTab === 2) renderStoveStep2_FaAndMultiYear(sub, team);
+    else if (currentStoveSubTab === 3) renderStoveStep3_ForeignAndAsian(sub, team);
+    else renderStoveStep4_SpringCampAndExhibition(sub, team);
+}
+
+function renderStoveStep1_FinishingAndReleased(box, team) {
+    const prospects = team.roster.filter(p => !p.isForeign && !p.isAsianQuota && p.age <= 25).sort((a, b) => b.pot - a.pot).slice(0, 8);
+    box.innerHTML = `
+        <div class="space-y-4">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-base font-black text-cyan-300">🌏 11~12월 마무리캠프 · 호주리그(ABL) · 미국/일본 해외연수</h3>
+                        <p class="text-xs text-slate-400">비시즌 초입에 어린 유망주의 OVR을 키우며 FA 연차는 소모되지 않습니다. (해외연수 ${game.studyAbroadCount}/3회)</p>
+                    </div>
+                    <button onclick="runFinishingCamp()" ${game.finishingCampDone ? 'disabled' : ''} class="px-3.5 py-2 rounded-xl text-xs font-bold ${game.finishingCampDone ? 'bg-slate-800 text-slate-500' : 'bg-amber-600 hover:bg-amber-500 text-white'}">
+                        ${game.finishingCampDone ? '✅ 마무리캠프 완료' : '🏕️ 마무리캠프 진행 (운영 2.5억)'}
+                    </button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
+                    ${prospects.map(p => `
+                        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-2">
+                            <div>
+                                <div onclick="openPlayerDetailModal('${p.id}', '${team.id}')" class="cursor-pointer font-bold text-white hover:text-cyan-300">${p.name} (${ROLE_LABELS[p.role]}, ${p.age}세 · OVR ${p.ovr}/POT ${p.pot})</div>
+                                <div class="text-[11px] text-slate-400">FA연차 ${p.faDays}/8년 · 로열티 ${p.loyalty}%</div>
+                            </div>
+                            <div class="flex gap-1.5">
+                                <button onclick="sendStudyAbroad('${p.id}', 'ABL')" class="px-2.5 py-1.5 rounded-lg bg-cyan-700 hover:bg-cyan-600 text-white font-bold">호주(1.5억)</button>
+                                <button onclick="sendStudyAbroad('${p.id}', 'USJP')" class="px-2.5 py-1.5 rounded-lg bg-indigo-700 hover:bg-indigo-600 text-white font-bold">미일연수(3.0억)</button>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+                <h3 class="text-base font-black text-emerald-300">🏷️ KBO 방출 선수(웨이버) 영입 시장</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
+                    ${game.markets.released.length ? game.markets.released.map(p => `
+                        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-2">
+                            <div>
+                                <div onclick="openPlayerDetailModal('${p.id}')" class="cursor-pointer font-bold text-white hover:text-cyan-300"><span class="px-1.5 py-0.5 rounded text-[10px] grade-${p.grade} mr-1">${p.grade}</span>${p.name} (${ROLE_LABELS[p.role]}, ${p.age}세)</div>
+                                <div class="text-[11px] text-slate-400">OVR ${p.ovr} / POT ${p.pot} · ${p.trait.name}</div>
+                            </div>
+                            <button onclick="signReleasedPlayer('${p.id}')" class="px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-bold">영입 (${p.releaseFee}억)</button>
+                        </div>
+                    `).join('') : '<div class="text-slate-500 text-xs">시장의 모든 방출 선수가 계약되었습니다.</div>'}
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function runFinishingCamp() {
+    const team = getUserTeam();
+    if (game.finishingCampDone) return;
+    if (team.opsBudget < 2.5) { showToast('운영예산(2.5억)이 부족합니다.', 'bad'); return; }
+    team.opsBudget = +(team.opsBudget - 2.5).toFixed(1);
+    game.finishingCampDone = true;
+    const mgrProf = getManagerProfile(team);
+    const coachBonus = (getStaffBonus(team, 'pitchCoach') + getStaffBonus(team, 'batCoach')) * 0.04 * mgrProf.rebuildBonus;
+    let grew = 0;
+    team.roster.forEach(p => {
+        if (!p.isForeign && !p.isAsianQuota && p.ovr < p.pot && Math.random() < (0.42 + coachBonus)) {
+            p.ovr = Math.min(p.pot, p.ovr + 1);
+            grew++;
+        }
+        p.fatigue = 0;
+    });
+    addLog(`🏕️ 마무리캠프 완료(운영 2.5억): 유망주 ${grew}명 OVR 상승 및 전 선수 피로 회복!`, 'info');
+    updateHeaderAndSidebar();
+    switchTab('stove');
+}
+
+function sendStudyAbroad(playerId, dest) {
+    const team = getUserTeam();
+    if (game.studyAbroadCount >= 3) { showToast('해외연수는 비시즌 최대 3명까지 가능합니다.', 'bad'); return; }
+    const cost = dest === 'ABL' ? 1.5 : 3.0;
+    if (team.opsBudget < cost) { showToast(`운영예산(${cost}억)이 부족합니다.`, 'bad'); return; }
+    const p = team.roster.find(x => x.id === playerId);
+    if (!p) return;
+    team.opsBudget = +(team.opsBudget - cost).toFixed(1);
+    game.studyAbroadCount++;
+    const gain = dest === 'ABL' ? (Math.random() < 0.65 ? 2 : 1) : (Math.random() < 0.75 ? 3 : 2);
+    p.ovr = Math.min(p.pot, p.ovr + gain);
+    addLog(`🌏 ${p.name} 선수가 ${dest === 'ABL' ? '호주 ABL' : '미·일 해외연수'}를 마치고 OVR +${gain} 성장했습니다.`, 'info');
+    updateHeaderAndSidebar();
+    switchTab('stove');
+}
+
+function signReleasedPlayer(playerId) {
+    const team = getUserTeam();
+    const idx = game.markets.released.findIndex(x => x.id === playerId);
+    if (idx === -1) return;
+    const p = game.markets.released[idx];
+    if (team.acqBudget < p.releaseFee) {
+        showToast(`영입예산(${p.releaseFee}억)이 부족합니다.`, 'bad');
+        return;
+    }
+    team.acqBudget = +(team.acqBudget - p.releaseFee).toFixed(1);
+    p.salary = p.releaseFee;
+    p.squad = 2;
+    game.markets.released.splice(idx, 1);
+    team.roster.push(p);
+    addLog(`🏷️ 방출시장에서 ${p.name}(${ROLE_LABELS[p.role]}, OVR ${p.ovr}) 선수를 ${p.releaseFee}억 원에 영입했습니다.`, 'info');
+    updateHeaderAndSidebar();
+    switchTab('stove');
+}
+
+function renderStoveStep2_FaAndMultiYear(box, team) {
+    const multiCandidates = team.roster.filter(p => !p.isForeign && !p.isAsianQuota && p.faDays >= 5).sort((a, b) => b.ovr - a.ovr).slice(0, 10);
+
+    box.innerHTML = `
+        <div class="space-y-4">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h3 class="text-base font-black text-amber-400">💼 구단주 FA 특판 예산 설득</h3>
+                    <p class="text-xs text-slate-400">직전 순위(${team.prevRank}위), 팬 여론(${team.publicOpinion}%)을 어필해 추가 영입 예산을 요청합니다.</p>
+                </div>
+                <button onclick="persuadeOwnerForFaBudget()" ${game.ownerFaBonusGranted ? 'disabled' : ''} class="px-4 py-2 rounded-xl text-xs font-bold ${game.ownerFaBonusGranted ? 'bg-slate-800 text-slate-500' : 'bg-amber-500 hover:bg-amber-400 text-slate-950'}">
+                    ${game.ownerFaBonusGranted ? '구단주 면담 완료' : '🤝 구단주 추가 예산 설득'}
+                </button>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+                <h3 class="text-base font-black text-emerald-300">✍️ 비다년 연장계약 (FA 연차 5년 이상 고연차 대상)</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
+                    ${multiCandidates.length ? multiCandidates.map(p => `
+                        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-2">
+                            <div>
+                                <div onclick="openPlayerDetailModal('${p.id}', '${team.id}')" class="cursor-pointer font-bold text-white hover:text-cyan-300"><span class="px-1.5 py-0.5 rounded text-[10px] grade-${p.grade} mr-1">${p.grade}</span>${p.name} (${ROLE_LABELS[p.role]}, OVR ${p.ovr})</div>
+                                <div class="text-[11px] text-slate-400">연봉 ${p.salary}억 · FA연차 ${p.faDays}/8년 · 로열티 ${p.loyalty}%</div>
+                            </div>
+                            <button onclick="proposeMultiYearExtension('${p.id}')" ${p.multiYearDone ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg font-bold ${p.multiYearDone ? 'bg-slate-800 text-slate-500' : 'bg-amber-600 hover:bg-amber-500 text-white'}">${p.multiYearDone ? '제안완료' : '비다년(3년)'}</button>
+                        </div>
+                    `).join('') : '<div class="text-slate-500 text-xs">현재 비다년 연장 대상(FA 연차 5년 이상) 선수가 없습니다.</div>'}
+                </div>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+                <h3 class="text-base font-black text-rose-400">🔥 KBO FA 단장 협상 테이블 (보장비율·옵션·지방 프리미엄·타팀 머니싸움)</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                    ${game.markets.fa.map(p => {
+                        const o = p.faOffer;
+                        const tot = +(o.years * o.annual).toFixed(1);
+                        return `
+                            <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5 space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <div onclick="openPlayerDetailModal('${p.id}')" class="cursor-pointer font-bold text-white hover:text-cyan-300"><span class="px-1.5 py-0.5 rounded text-[10px] grade-${p.grade} mr-1">${p.grade}</span>${p.name} (${ROLE_LABELS[p.role]}, ${p.age}세 · OVR ${p.ovr})</div>
+                                    ${o.hasRivalBidding ? `<span class="text-[11px] text-rose-300 font-bold">⚔️ ${o.rivalTeam} 오퍼: ${o.rivalOfferTotal}억</span>` : '<span class="text-[11px] text-slate-400">단독 협상 중</span>'}
+                                </div>
+                                <div class="text-slate-300">제시 조건: <b class="text-amber-300">${o.years}년 총 ${tot}억 (연 ${o.annual}억)</b> · 보장 <b class="text-emerald-300">${o.guaranteePct}%</b> / 옵션 ${o.optionPct}%</div>
+                                <div class="text-[11px] text-slate-400">${p.hasAgent ? `에이전트: ${p.agentName} · ` : ''}${team.isLocalCity ? '⚠️ 지방구단 이동 조건(높은 보장비율/총액 우위 필수)' : '수도권 연고지'}</div>
+                                <div class="flex flex-wrap gap-1.5 pt-1">
+                                    <button onclick="adjustFaGuarantee('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-cyan-800 hover:bg-cyan-700 text-cyan-100 font-bold">🛡️ 보장비율↑/옵션↓</button>
+                                    <button onclick="adjustFaMoney('${p.id}', 1)" class="px-2.5 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-600 text-white font-bold">💰 총액 상향(+연0.8억)</button>
+                                    <button onclick="adjustFaMoney('${p.id}', -1)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">✂️ 감액 압박(-연0.5억)</button>
+                                    <button onclick="signFreeAgent('${p.id}')" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-black">✍️ 최종 계약 제시</button>
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function persuadeOwnerForFaBudget() {
+    const team = getUserTeam();
+    if (game.ownerFaBonusGranted) return;
+    game.ownerFaBonusGranted = true;
+    const chance = team.publicOpinion >= 65 ? 0.72 : 0.45;
+    if (Math.random() < chance) {
+        const bonus = team.ownerWealth === 'high' ? 18.0 : team.ownerWealth === 'mid' ? 11.0 : 6.0;
+        team.acqBudget = +(team.acqBudget + bonus).toFixed(1);
+        addLog(`💼 구단주가 성원과 여론을 인정해 FA 영입예산 ${bonus}억 원을 긴급 지원했습니다!`, 'gold');
+        showToast(`구단주 특판 예산 +${bonus}억 확보!`, 'gold');
+    } else {
+        addLog('💼 구단주가 샐러리캡과 긴축 기조를 이유로 추가 예산을 거절했습니다.', 'bad');
+        showToast('구단주 추가 예산 설득 실패', 'bad');
+    }
+    updateHeaderAndSidebar();
+    switchTab('stove');
+}
+
+function proposeMultiYearExtension(playerId) {
+    const team = getUserTeam();
+    const p = team.roster.find(x => x.id === playerId);
+    if (!p || p.multiYearDone) return;
+    p.multiYearDone = true;
+    const acceptChance = (p.loyalty / 100) * 0.75 + (p.grade === 'S' ? -0.2 : 0.1);
+    if (Math.random() < acceptChance) {
+        p.contractYears = 3;
+        p.salary = +(p.salary * 1.15).toFixed(1);
+        addLog(`✍️ ${p.name} 선수가 구단 로열티를 바탕으로 3년 비다년 연장계약(연 ${p.salary}억)에 합의했습니다!`, 'gold');
+        showToast(`${p.name} 비다년 연장 합의!`, 'gold');
+    } else {
+        addLog(`❌ ${p.name} 선수가 FA 시장 가치 평가를 원하며 비다년 연장 제안을 정중히 거절했습니다.`, 'bad');
+        showToast(`${p.name} 비다년 제안 거절`, 'bad');
+    }
+    updateHeaderAndSidebar();
+    switchTab('stove');
+}
+
+function adjustFaGuarantee(playerId) {
+    const p = game.markets.fa.find(x => x.id === playerId);
+    if (!p) return;
+    if (p.faOffer.guaranteePct < 100) {
+        p.faOffer.guaranteePct = Math.min(100, p.faOffer.guaranteePct + 5);
+        p.faOffer.optionPct = 100 - p.faOffer.guaranteePct;
+        showToast(`${p.name} 계약의 보장 비율을 ${p.faOffer.guaranteePct}%로 높였습니다.`, 'info');
+        switchTab('stove');
+    }
+}
+
+function adjustFaMoney(playerId, dir) {
+    const p = game.markets.fa.find(x => x.id === playerId);
+    if (!p) return;
+    if (dir > 0) {
+        p.faOffer.annual = +(p.faOffer.annual + 0.8).toFixed(1);
+    } else {
+        p.faOffer.annual = Math.max(1.5, +(p.faOffer.annual - 0.5).toFixed(1));
+    }
+    switchTab('stove');
+}
+
+function signFreeAgent(playerId) {
+    const team = getUserTeam();
+    const idx = game.markets.fa.findIndex(x => x.id === playerId);
+    if (idx === -1) return;
+    const p = game.markets.fa[idx];
+    const o = p.faOffer;
+    const total = +(o.years * o.annual).toFixed(1);
+
+    if (team.acqBudget < o.annual) {
+        showToast(`첫해 영입예산(${o.annual}억)이 부족합니다.`, 'bad');
+        return;
+    }
+
+    const minGuarantee = team.isLocalCity ? 90 : 80;
+    if (o.guaranteePct < minGuarantee) {
+        showToast(`${p.name} 측이 보장 비율 ${minGuarantee}% 이상을 요구합니다! (현재 ${o.guaranteePct}%)`, 'bad');
+        return;
+    }
+
+    if (o.hasRivalBidding && total < o.rivalOfferTotal) {
+        game.markets.fa.splice(idx, 1);
+        const msg = `💔 [FA 머니싸움 패배] ${p.name} 선수가 더 높은 금액(${o.rivalOfferTotal}억)을 제시한 ${o.rivalTeam} 구단으로 이적했습니다!`;
+        addLog(msg, 'bad');
+        showToast(msg, 'bad');
+        switchTab('stove');
+        return;
+    }
+
+    game.markets.fa.splice(idx, 1);
+    team.acqBudget = +(team.acqBudget - o.annual).toFixed(1);
+    p.salary = o.annual;
+    p.contractYears = o.years;
+    p.squad = 1;
+    team.roster.push(p);
+    autoAssignLineupAndRotation(team.roster);
+
+    const msg = `🔥 [FA 영입 성공] ${p.name}(${ROLE_LABELS[p.role]}, OVR ${p.ovr}) 선수와 ${o.years}년 총 ${total}억(보장 ${o.guaranteePct}%)에 계약했습니다!`;
+    addLog(msg, 'gold');
+    showToast(msg, 'gold');
+    publishSportsNews({ category: 'FA 대형 계약', headline: msg, body: `${team.name}이 치열한 영입전 끝에 핵심 전력을 보강했습니다.` });
+    updateHeaderAndSidebar();
+    switchTab('stove');
+}
+
+function renderStoveStep3_ForeignAndAsian(box, team) {
+    const currentForeigners = team.roster.filter(p => p.isForeign);
+    const forPitchers = currentForeigners.filter(p => isPitcherRole(p.role));
+    const forBatters = currentForeigners.filter(p => isBatterRole(p.role));
+    const currentAsian = team.roster.find(p => p.isAsianQuota);
+
+    box.innerHTML = `
+        <div class="space-y-4">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+                <h3 class="text-base font-black text-amber-300">🌍 현재 보유 외국인 선수 (${currentForeigners.length}/3명 · 투수 최대 2 / 타자 최대 1)</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
+                    ${currentForeigners.length ? currentForeigners.map(p => `
+                        <div class="bg-slate-950/80 border border-amber-500/40 rounded-xl p-3 flex items-center justify-between gap-2">
+                            <div>
+                                <div onclick="openPlayerDetailModal('${p.id}', '${team.id}')" class="cursor-pointer font-bold text-white hover:text-cyan-300"><span class="px-1.5 py-0.5 rounded text-[10px] grade-${p.grade} mr-1">${p.grade}</span>${p.name} (${ROLE_LABELS[p.role]})</div>
+                                <div class="text-slate-400">OVR ${p.ovr} · 연봉 ${p.salary}억</div>
+                            </div>
+                            <button onclick="releaseForeignPlayer('${p.id}')" class="px-2.5 py-1 rounded-lg bg-rose-900 hover:bg-rose-800 text-rose-200 font-bold">웨이버 방출</button>
+                        </div>
+                    `).join('') : '<div class="text-slate-500">보유 중인 외국인 선수가 없습니다.</div>'}
+                </div>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h3 class="text-base font-black text-purple-300">🌏 아시아쿼터 투수/야수 선택 영입 (1명 한정 · 영입 2.5억)</h3>
+                        <p class="text-xs text-slate-400">투수 또는 야수를 선택해 영입할 수 있습니다. 시즌 종료 후 재계약을 시도할 수 있으나 저연봉 한계로 타 리그로 이적할 수 있습니다.</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="rollAsianQuotaGacha('PITCHER')" ${game.asianQuotaUsedThisYear ? 'disabled' : ''} class="px-3.5 py-2 rounded-xl text-xs font-bold ${game.asianQuotaUsedThisYear ? 'bg-slate-800 text-slate-500' : 'bg-purple-600 hover:bg-purple-500 text-white'}">⚾ 아시아 투수 뽑기 (2.5억)</button>
+                        <button onclick="rollAsianQuotaGacha('BATTER')" ${game.asianQuotaUsedThisYear ? 'disabled' : ''} class="px-3.5 py-2 rounded-xl text-xs font-bold ${game.asianQuotaUsedThisYear ? 'bg-slate-800 text-slate-500' : 'bg-indigo-600 hover:bg-indigo-500 text-white'}">🏏 아시아 야수 뽑기 (2.5억)</button>
+                    </div>
+                </div>
+                ${currentAsian ? `
+                    <div class="bg-slate-950/80 border border-purple-500/40 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div>보유 아시아쿼터: <b class="text-white">${currentAsian.name}</b> (${ROLE_LABELS[currentAsian.role]}, ${currentAsian.grade}급 · OVR ${currentAsian.ovr} · 연봉 ${currentAsian.salary}억)</div>
+                        <button onclick="reSignAsianQuota('${currentAsian.id}')" class="px-3 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-bold">🤝 다음 시즌 재계약 타진 (3.0억)</button>
+                    </div>
+                ` : ''}
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-base font-black text-cyan-300">✈️ 외국인 스카우터 후보군 (S급 영입 시 2년 다년·풀타임 보장 옵션 필요)</h3>
+                    <button onclick="refreshForeignMarket()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 text-xs font-bold border border-slate-700">🔄 새 후보 3명 탐색 (운영 1.5억)</button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                    <div class="space-y-2">
+                        <div class="font-bold text-amber-300">⚾ 외국인 투수 후보 (${forPitchers.length}/2명 보유)</div>
+                        ${game.markets.foreignPitchers.map(p => renderForeignCandidateCard(p, true)).join('')}
+                    </div>
+                    <div class="space-y-2">
+                        <div class="font-bold text-rose-300">🏏 외국인 타자 후보 (${forBatters.length}/1명 보유)</div>
+                        ${game.markets.foreignBatters.map(p => renderForeignCandidateCard(p, false)).join('')}
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function renderForeignCandidateCard(p, isPitcher) {
+    return `
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between">
+                <div onclick="openPlayerDetailModal('${p.id}')" class="cursor-pointer font-bold text-white hover:text-cyan-300"><span class="px-1.5 py-0.5 rounded text-[10px] grade-${p.grade} mr-1">${p.grade}</span>${p.name} (${ROLE_LABELS[p.role]}, OVR ${p.ovr})</div>
+                ${p.overseasOffer ? `<span class="text-[11px] text-rose-300 font-bold">${p.overseasOffer}</span>` : '<span class="text-[11px] text-emerald-300">KBO 선호</span>'}
+            </div>
+            <div class="text-slate-400">${p.trait.name}${p.pitchStyle ? ` · ${p.pitchStyle.name}` : ''} · 계약조건: <b>${p.offerYears}년</b> ${p.fullTimeGuarantee ? '· <span class="text-cyan-300">풀타임 주전보장</span>' : ''}</div>
+            <div class="flex flex-wrap gap-1.5">
+                <button onclick="toggleForeignTerm('${p.id}', ${isPitcher}, 'years')" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold">${p.offerYears === 1 ? '📅 2년 다년제시' : '📅 1년 단년'}</button>
+                <button onclick="toggleForeignTerm('${p.id}', ${isPitcher}, 'fulltime')" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 font-bold">${p.fullTimeGuarantee ? '✅ 풀타임보장 ON' : '🛡️ 풀타임보장'}</button>
+                <button onclick="signForeignPlayer('${p.id}')" class="px-3 py-1 rounded bg-cyan-600 hover:bg-cyan-500 text-white font-black">영입 (${p.signCost}억)</button>
+            </div>
+        </div>
+    `;
+}
+
+function toggleForeignTerm(playerId, isPitcher, field) {
+    const list = isPitcher ? game.markets.foreignPitchers : game.markets.foreignBatters;
+    const p = list.find(x => x.id === playerId);
+    if (!p) return;
+    if (field === 'years') p.offerYears = p.offerYears === 1 ? 2 : 1;
+    if (field === 'fulltime') p.fullTimeGuarantee = !p.fullTimeGuarantee;
+    switchTab('stove');
+}
+
+function releaseForeignPlayer(playerId) {
+    const team = getUserTeam();
+    const idx = team.roster.findIndex(x => x.id === playerId);
+    if (idx === -1) return;
+    const [removed] = team.roster.splice(idx, 1);
+    autoAssignLineupAndRotation(team.roster);
+    addLog(`✈️ 외국인 선수 ${removed.name} 선수를 웨이버 방출했습니다.`, 'info');
+    updateHeaderAndSidebar();
+    switchTab('stove');
+}
+
+function refreshForeignMarket() {
+    const team = getUserTeam();
+    if (team.opsBudget < 1.5) { showToast('운영예산(1.5억)이 부족합니다.', 'bad'); return; }
+    team.opsBudget = +(team.opsBudget - 1.5).toFixed(1);
+    const forScoutBonus = getStaffBonus(team, 'forScout');
+    const makePool = (isPitcher) => Array.from({ length: 3 }, () => {
+        const gPool = forScoutBonus >= 4 ? ['S', 'A', 'A', 'B'] : ['S', 'A', 'B', 'B'];
+        const grade = pickRandom(gPool);
+        const role = isPitcher ? 'SP' : pickRandom(['1B', '3B', 'LF', 'CF', 'RF', 'DH']);
+        const p = createPlayer({ grade, role, isForeign: true });
+        p.signCost = grade === 'S' ? 15.5 : grade === 'A' ? 9.5 : 5.5;
+        p.overseasOffer = grade === 'S' ? pickRandom(['MLB 40인 로스터 오퍼', 'NPB 2년 다년 오퍼']) : (grade === 'A' && Math.random() < 0.4 ? 'NPB 퍼시픽리그 오퍼' : null);
+        p.offerYears = 1;
+        p.fullTimeGuarantee = false;
+        return p;
+    });
+    game.markets.foreignPitchers = makePool(true);
+    game.markets.foreignBatters = makePool(false);
+    addLog('🔄 스카우터가 새로운 외국인 투수·타자 후보군을 보고했습니다.', 'info');
+    updateHeaderAndSidebar();
+    switchTab('stove');
+}
+
+function rollAsianQuotaGacha(posChoice) {
+    const team = getUserTeam();
+    if (game.asianQuotaUsedThisYear) return;
+    if (team.acqBudget < 2.5) { showToast('영입예산(2.5억)이 부족합니다.', 'bad'); return; }
+    team.acqBudget = +(team.acqBudget - 2.5).toFixed(1);
+    game.asianQuotaUsedThisYear = true;
+
+    const existingIdx = team.roster.findIndex(x => x.isAsianQuota);
+    if (existingIdx !== -1) team.roster.splice(existingIdx, 1);
+
+    const r = Math.random();
+    let grade = 'B';
+    let bust = false;
+    if (r < 0.06) grade = 'S';
+    else if (r < 0.22) grade = 'A';
+    else if (r < 0.72) grade = pickRandom(['B', 'C']);
+    else { grade = 'D'; bust = true; }
+
+    const role = posChoice === 'PITCHER' ? pickRandom(['SP', 'RP']) : pickRandom(['SS', 'CF', '2B', '3B', 'DH']);
+    const p = createPlayer({ grade, role, isAsianQuota: true, age: Math.floor(Math.random() * 5) + 23, isHomegrown: false });
+    p.salary = 2.5;
+    p.squad = 1;
+    if (bust) p.ovr = Math.max(55, p.ovr - 6);
+    team.roster.push(p);
+    autoAssignLineupAndRotation(team.roster);
+
+    const msg = bust
+        ? `💥 [아시아쿼터 적응 실패] ${p.name}(${ROLE_LABELS[p.role]}, OVR ${p.ovr}) 선수가 부진합니다.`
+        : `🌏 [아시아쿼터 영입] ${p.name}(${ROLE_LABELS[p.role]}, ${p.grade}급 · OVR ${p.ovr}) 선수가 합류했습니다!`;
+    addLog(msg, bust ? 'bad' : 'gold');
+    showToast(msg, bust ? 'bad' : 'gold');
+    updateHeaderAndSidebar();
+    switchTab('stove');
+}
+
+function reSignAsianQuota(playerId) {
+    const team = getUserTeam();
+    const idx = team.roster.findIndex(x => x.id === playerId && x.isAsianQuota);
+    if (idx === -1) return;
+    const p = team.roster[idx];
+    if (team.acqBudget < 3.0) { showToast('영입예산(3.0억)이 부족합니다.', 'bad'); return; }
+    team.acqBudget = +(team.acqBudget - 3.0).toFixed(1);
+
+    const leaveChance = p.grade === 'S' ? 0.55 : p.grade === 'A' ? 0.35 : 0.12;
+    if (Math.random() < leaveChance) {
+        team.roster.splice(idx, 1);
+        autoAssignLineupAndRotation(team.roster);
+        const msg = `✈️ [아시아쿼터 타리그 이적] ${p.name}(${p.grade}급) 선수가 더 큰 규모의 NPB 구단 오퍼를 선택하며 팀을 떠났습니다.`;
+        addLog(msg, 'bad');
+        showToast(msg, 'bad');
+    } else {
+        p.salary = 3.0;
+        p.contractYears = 1;
+        addLog(`🤝 아시아쿼터 ${p.name} 선수가 연봉 3.0억에 재계약했습니다!`, 'gold');
+        showToast(`${p.name} 재계약 완료!`, 'gold');
+    }
+    updateHeaderAndSidebar();
+    switchTab('stove');
+}
+
+function signForeignPlayer(playerId) {
+    const team = getUserTeam();
+    let isPitcherMarket = false;
+    let idx = game.markets.foreignPitchers.findIndex(x => x.id === playerId);
+    let p = idx !== -1 ? game.markets.foreignPitchers[idx] : null;
+    if (p) isPitcherMarket = true;
+    else {
+        idx = game.markets.foreignBatters.findIndex(x => x.id === playerId);
+        if (idx !== -1) p = game.markets.foreignBatters[idx];
+    }
+    if (!p) return;
+
+    const currentForeigners = team.roster.filter(x => x.isForeign);
+    if (currentForeigners.length >= 3) { showToast('외국인 선수는 최대 3명까지 보유 가능합니다.', 'bad'); return; }
+    if (isPitcherMarket && currentForeigners.filter(x => isPitcherRole(x.role)).length >= 2) { showToast('외국인 투수는 최대 2명까지 보유 가능합니다.', 'bad'); return; }
+    if (!isPitcherMarket && currentForeigners.filter(x => isBatterRole(x.role)).length >= 1) { showToast('외국인 타자는 최대 1명까지 보유 가능합니다.', 'bad'); return; }
+    if (team.acqBudget < p.signCost) { showToast(`영입예산(${p.signCost}억)이 부족합니다.`, 'bad'); return; }
+
+    let signChance = p.grade === 'S' ? 0.25 : p.grade === 'A' ? 0.68 : 0.90;
+    if (p.offerYears === 2) signChance += 0.25;
+    if (p.fullTimeGuarantee) signChance += 0.20;
+    if (team.isLocalCity) signChance -= 0.06;
+
+    if (isPitcherMarket) game.markets.foreignPitchers.splice(idx, 1);
+    else game.markets.foreignBatters.splice(idx, 1);
+
+    if (Math.random() > Math.min(0.88, Math.max(0.15, signChance))) {
+        const leagueName = p.overseasOffer || 'MLB/NPB 경쟁 구단';
+        const msg = `✈️ [용병 영입 경쟁 패배] ${p.name}(${p.grade}급) 선수가 ${leagueName}과 계약하며 영입이 무산되었습니다.`;
+        addLog(msg, 'bad');
+        showToast(msg, 'bad');
+        switchTab('stove');
+        return;
+    }
+
+    team.acqBudget = +(team.acqBudget - p.signCost).toFixed(1);
+    p.salary = p.signCost;
+    p.contractYears = p.offerYears;
+    p.squad = 1;
+    team.roster.push(p);
+    autoAssignLineupAndRotation(team.roster);
+    addLog(`🌍 외국인 ${p.grade}급 ${p.name}(${ROLE_LABELS[p.role]}, OVR ${p.ovr}) 선수를 ${p.offerYears}년 조건으로 영입했습니다!`, 'gold');
+    updateHeaderAndSidebar();
+    switchTab('stove');
+}
+
+function renderStoveStep4_SpringCampAndExhibition(box, team) {
+    box.innerHTML = `
+        <div class="space-y-4">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-base font-black text-amber-400">🌴 2~3월 시즌 개막 직전: 스프링캠프지 선택 & 시범경기 진행</h3>
+                        <p class="text-xs text-slate-400">FA·외국인·아시아쿼터 전력 보강을 마친 새 로스터로 스프링캠프를 떠나고, 시범경기로 최종 옥석을 가린 뒤 개막전에 돌입합니다!</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="runExhibitionGames()" ${game.exhibitionDone ? 'disabled' : ''} class="px-3.5 py-2 rounded-xl text-xs font-black ${game.exhibitionDone ? 'bg-slate-800 text-slate-500' : 'bg-emerald-600 hover:bg-emerald-500 text-white'}">
+                            ${game.exhibitionDone ? '✅ 시범경기 완료' : '⚾ 시범경기 진행 (후보 성장/컨디션 점검)'}
+                        </button>
+                        <button onclick="handleAdvanceTurn()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 text-xs font-black shadow-lg">
+                            🚀 정규시즌 개막 돌입
+                        </button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
+                    ${SPRING_CAMPS.map(c => `
+                        <div class="bg-slate-950/80 border ${game.springCampDone && team.springCampBuff === c.buff ? 'border-amber-400' : 'border-slate-800'} rounded-xl p-3 flex flex-col justify-between gap-2">
+                            <div>
+                                <div class="font-bold text-white">${c.name}</div>
+                                <div class="text-[11px] text-slate-400 mt-1">${c.desc}</div>
+                            </div>
+                            <button onclick="selectSpringCamp('${c.id}')" ${game.springCampDone ? 'disabled' : ''} class="w-full py-1.5 rounded-lg font-bold ${game.springCampDone ? 'bg-slate-800 text-slate-500' : 'bg-amber-500 hover:bg-amber-400 text-slate-950'}">
+                                ${game.springCampDone ? '캠프 확정됨' : `캠프 출발 (운영 ${c.cost}억)`}
+                            </button>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function selectSpringCamp(campId) {
+    const team = getUserTeam();
+    if (game.springCampDone) return;
+    const camp = SPRING_CAMPS.find(c => c.id === campId);
+    if (!camp) return;
+    if (team.opsBudget < camp.cost) {
+        showToast(`구단 운영예산(${camp.cost}억)이 부족합니다.`, 'bad');
+        return;
+    }
+    team.opsBudget = +(team.opsBudget - camp.cost).toFixed(1);
+    team.springCampBuff = camp.buff;
+    game.springCampDone = true;
+    addLog(`🌴 [${camp.name}] 스프링캠프를 확정했습니다. (운영 ${camp.cost}억 · 개막 첫 달 전력 +${camp.buff})`, 'gold');
+    updateHeaderAndSidebar();
+    switchTab('stove');
+}
+
+function runExhibitionGames() {
+    const team = getUserTeam();
+    if (game.exhibitionDone) return;
+    game.exhibitionDone = true;
+    const candidates = team.roster.filter(p => !p.isForeign && !p.isAsianQuota && p.ovr < p.pot);
+    let grew = 0;
+    candidates.forEach(p => {
+        if (Math.random() < 0.28) {
+            p.ovr = Math.min(p.pot, p.ovr + 1);
+            grew++;
+        }
+    });
+    const first = team.roster.filter(p => p.squad === 1 && (p.injuryWeeks || 0) <= 0);
+    if (first.length && Math.random() < 0.22) {
+        const injP = pickRandom(first);
+        injP.injuryWeeks = 3;
+        injP.injuryName = '시범경기 오버페이스 근육통';
+        injP.squad = 3;
+        autoAssignLineupAndRotation(team.roster);
+        addLog(`⚠️ [시범경기 부상] ${injP.name} 선수가 오버페이스로 3주 진단을 받았습니다.`, 'bad');
+    }
+    addLog(`⚾ 시범경기 일정을 마쳤습니다! 후보 유망주 ${grew}명의 OVR이 상승했습니다.`, 'info');
+    updateHeaderAndSidebar();
+    switchTab('stove');
+}
+
+function renderTradeSystem(box, team) {
+    const tradeClosed = game.phase === 'POSTSEASON' || (game.phase === 'SEASON' && game.seasonMonth > 7);
+    if (tradeClosed) {
+        box.innerHTML = `<div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center text-xs text-rose-300 font-bold">🚫 KBO 트레이드 데드라인(7월 31일)이 지나 현재는 트레이드가 불가합니다.</div>`;
+        return;
+    }
+
+    const otherTeams = game.teams.filter(t => t.id !== team.id);
+    const myTradables = team.roster.filter(p => !p.isForeign && !p.isAsianQuota && p.militaryStatus !== 'SANGMU' && p.militaryStatus !== 'ACTIVE').sort((a, b) => b.ovr - a.ovr);
+
+    box.innerHTML = `
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 text-xs">
+            <div>
+                <h3 class="text-base font-black text-cyan-300">🔄 KBO 구단 간 트레이드 센터 (스토브리그 ~ 정규시즌 7월 마감)</h3>
+                <p class="text-slate-400 mt-0.5">KBO 특성상 상위권 경쟁 구단과의 트레이드는 매우 어려우며, 하위권·윈나우 구단 간 유망주/핵심 전력 1:1 및 2:1 패키지가 성사될 수 있습니다.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div>
+                    <label class="block font-bold text-slate-300 mb-1">1. 상대 구단 선택</label>
+                    <select id="tradeTargetTeam" onchange="refreshTradeTargetPlayers()" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2 text-white">
+                        ${otherTeams.map(t => `<option value="${t.id}">${t.name} (전력 ${evaluateTeamPower(t).total})</option>`).join('')}
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-300 mb-1">2. 영입 희망 상대 선수</label>
+                    <select id="tradeTargetPlayer" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2 text-white"></select>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-300 mb-1">3. 우리 팀 트레이드 카드 1</label>
+                    <select id="tradeMyPlayer1" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2 text-white">
+                        ${myTradables.map(p => `<option value="${p.id}">[${p.grade}] ${p.name} (${ROLE_LABELS[p.role]}, ${p.age}세 · OVR ${p.ovr}/POT ${p.pot})</option>`).join('')}
+                    </select>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-end">
+                <div>
+                    <label class="block font-bold text-slate-300 mb-1">4. 추가 유망주 카드 2 (선택 · 2:1 패키지)</label>
+                    <select id="tradeMyPlayer2" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2 text-white">
+                        <option value="">-- 추가 선수 없음 (1:1 트레이드) --</option>
+                        ${myTradables.map(p => `<option value="${p.id}">[${p.grade}] ${p.name} (${ROLE_LABELS[p.role]}, ${p.age}세 · OVR ${p.ovr}/POT ${p.pot})</option>`).join('')}
+                    </select>
+                </div>
+                <button onclick="executeTradeProposal()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-black shadow-lg">📨 트레이드 공식 제안하기</button>
+            </div>
+        </div>
+    `;
+    refreshTradeTargetPlayers();
+}
+
+function refreshTradeTargetPlayers() {
+    const teamSel = document.getElementById('tradeTargetTeam');
+    const plrSel = document.getElementById('tradeTargetPlayer');
+    if (!teamSel || !plrSel) return;
+    const targetTeam = game.teams.find(t => t.id === teamSel.value);
+    if (!targetTeam) return;
+    const candidates = targetTeam.roster.filter(p => !p.isForeign && !p.isAsianQuota).sort((a, b) => b.ovr - a.ovr).slice(0, 15);
+    plrSel.innerHTML = candidates.map(p => `<option value="${p.id}">[${p.grade}] ${p.name} (${ROLE_LABELS[p.role]}, ${p.age}세 · OVR ${p.ovr}/POT ${p.pot})</option>`).join('');
+}
+
+function executeTradeProposal() {
+    const team = getUserTeam();
+    const targetTeam = game.teams.find(t => t.id === document.getElementById('tradeTargetTeam').value);
+    const targetPlrId = document.getElementById('tradeTargetPlayer').value;
+    const myPlr1Id = document.getElementById('tradeMyPlayer1').value;
+    const myPlr2Id = document.getElementById('tradeMyPlayer2').value;
+
+    if (!targetTeam || !targetPlrId || !myPlr1Id || myPlr1Id === myPlr2Id) {
+        showToast('트레이드 카드를 올바르게 선택해주세요.', 'bad');
+        return;
+    }
+
+    const targetPlr = targetTeam.roster.find(p => p.id === targetPlrId);
+    const myPlr1 = team.roster.find(p => p.id === myPlr1Id);
+    const myPlr2 = myPlr2Id ? team.roster.find(p => p.id === myPlr2Id) : null;
+    if (!targetPlr || !myPlr1) return;
+
+    const calcTradeVal = p => p.ovr * 1.2 + (p.age <= 24 ? (p.pot - p.ovr) * 1.4 : 0) + (p.grade === 'S' ? 18 : p.grade === 'A' ? 8 : 0);
+    const targetVal = calcTradeVal(targetPlr);
+    const myVal = calcTradeVal(myPlr1) + (myPlr2 ? calcTradeVal(myPlr2) * 0.78 : 0);
+
+    const myPwr = evaluateTeamPower(team).total;
+    const tgtPwr = evaluateTeamPower(targetTeam).total;
+    const rivalPenalty = Math.abs(myPwr - tgtPwr) < 2.2 ? 0.22 : 0;
+    const ratio = myVal / Math.max(1, targetVal);
+    const successChance = Math.min(0.82, Math.max(0.05, (ratio - 0.88) * 1.45 - rivalPenalty));
+
+    if (Math.random() > successChance) {
+        const reason = rivalPenalty > 0 ? '순위 경쟁 구단 전력 보강 우려' : '카드 가치 불균형 및 프랜차이즈 보호';
+        showToast(`❌ ${targetTeam.name} 단장이 트레이드를 거절했습니다. (${reason})`, 'bad');
+        return;
+    }
+
+    targetTeam.roster = targetTeam.roster.filter(p => p.id !== targetPlr.id);
+    team.roster = team.roster.filter(p => p.id !== myPlr1.id && (!myPlr2 || p.id !== myPlr2.id));
+
+    targetPlr.oneClubMan = false;
+    targetPlr.squad = 1;
+    myPlr1.oneClubMan = false;
+    myPlr1.squad = 1;
+    team.roster.push(targetPlr);
+    targetTeam.roster.push(myPlr1);
+    if (myPlr2) {
+        myPlr2.oneClubMan = false;
+        myPlr2.squad = 2;
+        targetTeam.roster.push(myPlr2);
+    }
+
+    autoAssignLineupAndRotation(team.roster);
+    autoAssignLineupAndRotation(targetTeam.roster);
+
+    const giveNames = myPlr2 ? `${myPlr1.name}·${myPlr2.name}` : myPlr1.name;
+    const msg = `🔄 [트레이드 성사] ${team.name}(${targetPlr.name} 영입) ↔ ${targetTeam.name}(${giveNames} 이적) 단행!`;
+    addLog(msg, 'gold');
+    showToast(msg, 'gold');
+    publishSportsNews({ category: 'KBO 전격 트레이드', headline: msg, body: '양 구단의 이해관계가 맞아떨어지며 대형 트레이드가 성사되었습니다.' });
+    updateHeaderAndSidebar();
+    switchTab('stove');
+}
+
+/* ============================================================================
+   8. 탭 3: 가로형 1군·2군 로스터 / 타순·포지션(DH)·선발↔불펜 전환·불펜 5보직·주장
+============================================================================ */
+function renderRosterTab(container) {
+    const team = getUserTeam();
+    const first = team.roster.filter(p => p.squad === 1);
+    const lineup9 = first.filter(p => isBatterRole(p.role) && p.lineupOrder >= 1 && p.lineupOrder <= 9).sort((a, b) => a.lineupOrder - b.lineupOrder);
+    const benchBatters = first.filter(p => isBatterRole(p.role) && (!p.lineupOrder || p.lineupOrder > 9)).sort((a, b) => b.ovr - a.ovr);
+    const starters5 = first.filter(p => p.role === 'SP' && p.rotationOrder >= 1 && p.rotationOrder <= 5).sort((a, b) => a.rotationOrder - b.rotationOrder);
+    const extraSp = first.filter(p => p.role === 'SP' && (!p.rotationOrder || p.rotationOrder > 5)).sort((a, b) => b.ovr - a.ovr);
+    const bullpen = first.filter(p => p.role === 'RP').sort((a, b) => b.ovr - a.ovr);
+    const secondTeam = team.roster.filter(p => p.squad === 2 && (p.injuryWeeks || 0) <= 0 && (p.suspendedGames || 0) <= 0 && p.militaryStatus !== 'SANGMU' && p.militaryStatus !== 'ACTIVE').sort((a, b) => b.ovr - a.ovr);
+    const rehabOrSusp = team.roster.filter(p => p.squad === 3 || (p.injuryWeeks || 0) > 0 || (p.suspendedGames || 0) > 0);
+
+    const firstBatters = first.filter(p => isBatterRole(p.role));
+    const firstPitchers = first.filter(p => isPitcherRole(p.role));
+
+    const psInterventionBanner = (game.phase === 'POSTSEASON' && game.postseason && game.postseason.stage !== 'DONE')
+        ? `
+            <div class="bg-gradient-to-r from-amber-950/80 via-orange-950/70 to-slate-900 border border-amber-400/60 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="space-y-0.5">
+                    <div class="text-xs font-black text-amber-300">🔥 포스트시즌 시리즈 간 단장 로스터 개입 타임</div>
+                    <div class="text-xs text-slate-200">선발 로테이션 순서, 불펜 보직, 체력/컨디션, 1군 콜업·말소를 조정한 뒤 다음 시리즈를 진행하세요!</div>
+                </div>
+                <button onclick="handleAdvanceTurn()" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black shadow-lg">
+                    🏆 다음 포스트시즌 시리즈 진행
+                </button>
+            </div>
+        ` : '';
+
+    container.innerHTML = `
+        <div class="space-y-4">
+            ${psInterventionBanner}
+
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-base font-black text-white">📋 ${team.name} 1군 전술 로스터 (타순 · 선발/불펜 전환 · 불펜 5보직)</h3>
+                        <p class="text-xs text-slate-400">선발 9인(포수·지명타자 DH 포함), 백업 야수, 5선발 로테이션, 불펜 5보직(마무리·셋업·중간·스페셜리스트·롱릴리프)을 직접 지정할 수 있습니다.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="specialRehabCamp()" class="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold">🏥 피로 회복 케어 (운영 1.5억)</button>
+                        <button onclick="autoAssignLineupAndRotation(getUserTeam().roster); showToast('최적 라인업(포수·DH 포함) 및 5선발을 자동 편성했습니다.', 'gold'); switchTab('roster');" class="px-3.5 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold">⚡ 자동 최적 편성</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2.5 border-t border-slate-800 text-xs">
+                    <div class="bg-slate-950/90 border border-amber-500/30 rounded-xl p-3 flex flex-col gap-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="font-black text-amber-300">🎖️ 야수 주장 (팀 사기·타선 시너지)</span>
+                            <span class="text-[11px] text-emerald-300 font-bold">시너지 보너스 +${getCaptainSynergyBonus(team)}</span>
+                        </div>
+                        <select onchange="setTeamCaptain('BAT', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-semibold">
+                            ${firstBatters.map(p => `<option value="${p.id}" ${team.captainId === p.id ? 'selected' : ''}>${p.name} · ${ROLE_LABELS[p.role]} · 로열티 ${p.loyalty}% (OVR ${p.ovr})</option>`).join('')}
+                        </select>
+                    </div>
+                    <div class="bg-slate-950/90 border border-cyan-500/30 rounded-xl p-3 flex flex-col gap-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="font-black text-cyan-300">⚾ 투수 조장 (마운드 안정 시너지)</span>
+                            <span class="text-[11px] text-slate-400">로열티 80%↑ 시 최대 시너지</span>
+                        </div>
+                        <select onchange="setTeamCaptain('PIT', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-semibold">
+                            ${firstPitchers.map(p => `<option value="${p.id}" ${team.pitcherCaptainId === p.id ? 'selected' : ''}>${p.name} · ${ROLE_LABELS[p.role]} · 로열티 ${p.loyalty}% (OVR ${p.ovr})</option>`).join('')}
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+                <h4 class="text-sm font-black text-emerald-300">🏏 1군 선발 라인업 (1~9번 타순 · 지명타자 DH 포함)</h4>
+                <div class="flex gap-2.5 overflow-x-auto pb-2 text-xs">
+                    ${lineup9.map(p => `
+                        <div class="min-w-[225px] shrink-0 bg-slate-950/90 border border-emerald-500/30 rounded-xl p-3 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-black">${p.lineupOrder}번 타자</span>
+                                <span class="px-1.5 py-0.5 rounded text-[10px] grade-${p.grade}">${p.grade}</span>
+                            </div>
+                            <div onclick="openPlayerDetailModal('${p.id}', '${team.id}')" class="cursor-pointer font-bold text-white hover:text-cyan-300">${p.name} (OVR ${p.ovr})</div>
+                            <div class="grid grid-cols-2 gap-1 text-[11px]">
+                                <select onchange="changeBatterOrder('${p.id}', Number(this.value))" class="bg-slate-900 border border-slate-700 rounded px-1.5 py-1 text-amber-300 font-bold">
+                                    ${[1,2,3,4,5,6,7,8,9].map(n => `<option value="${n}" ${p.lineupOrder === n ? 'selected' : ''}>${n}번 타순</option>`).join('')}
+                                </select>
+                                <select onchange="changeBatterPos('${p.id}', this.value)" class="bg-slate-900 border border-slate-700 rounded px-1.5 py-1 text-cyan-300 font-bold">
+                                    ${['C','1B','2B','3B','SS','LF','CF','RF','DH'].map(pos => `<option value="${pos}" ${p.role === pos ? 'selected' : ''}>${ROLE_LABELS[pos]}</option>`).join('')}
+                                </select>
+                            </div>
+                            <div class="flex gap-1 pt-1 border-t border-slate-800">
+                                <button onclick="demoteToBench('${p.id}')" class="flex-1 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-bold">백업으로</button>
+                                <button onclick="toggleSquad('${p.id}')" class="flex-1 py-1 rounded bg-slate-800 hover:bg-slate-700 text-rose-300 text-[11px] font-bold">2군 말소</button>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+                <h4 class="text-sm font-black text-lime-300">🧢 1군 백업 야수진 (${benchBatters.length}명 · 대타/대수비)</h4>
+                <div class="flex gap-2.5 overflow-x-auto pb-2 text-xs">
+                    ${benchBatters.length ? benchBatters.map(p => `
+                        <div class="min-w-[210px] shrink-0 bg-slate-950/90 border border-slate-800 rounded-xl p-3 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[11px] text-lime-300 font-bold">${ROLE_LABELS[p.role]} 백업</span>
+                                <span class="px-1.5 py-0.5 rounded text-[10px] grade-${p.grade}">${p.grade}</span>
+                            </div>
+                            <div onclick="openPlayerDetailModal('${p.id}', '${team.id}')" class="cursor-pointer font-bold text-white hover:text-cyan-300">${p.name} (OVR ${p.ovr})</div>
+                            <div class="flex gap-1">
+                                <button onclick="promoteToStartingLineup('${p.id}')" class="flex-1 py-1 rounded bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-bold">선발 투입</button>
+                                <button onclick="toggleSquad('${p.id}')" class="flex-1 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-bold">2군 말소</button>
+                            </div>
+                        </div>
+                    `).join('') : '<div class="text-slate-500 text-xs">1군 백업 야수가 없습니다.</div>'}
+                </div>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+                <h4 class="text-sm font-black text-amber-300">⚾ 1군 5선발 로테이션 (등판 순번 & 선발↔불펜 전환)</h4>
+                <div class="flex gap-2.5 overflow-x-auto pb-2 text-xs">
+                    ${[...starters5, ...extraSp].map(p => `
+                        <div class="min-w-[230px] shrink-0 bg-slate-950/90 border border-amber-500/30 rounded-xl p-3 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-black">${p.rotationOrder ? `${p.rotationOrder}선발` : '대기 선발'}</span>
+                                <span class="px-1.5 py-0.5 rounded text-[10px] grade-${p.grade}">${p.grade}</span>
+                            </div>
+                            <div onclick="openPlayerDetailModal('${p.id}', '${team.id}')" class="cursor-pointer font-bold text-white hover:text-cyan-300">${p.name} (OVR ${p.ovr} · 피로 ${p.fatigue || 0}%)</div>
+                            <div class="text-[11px] text-slate-400">${p.pitchStyle ? p.pitchStyle.name : ''} · ${p.trait.name}</div>
+                            <div class="grid grid-cols-2 gap-1 text-[11px]">
+                                <select onchange="changeRotationSlot('${p.id}', Number(this.value))" class="bg-slate-900 border border-slate-700 rounded px-1.5 py-1 text-amber-300 font-bold">
+                                    ${[1,2,3,4,5,0].map(n => `<option value="${n}" ${(p.rotationOrder || 0) === n ? 'selected' : ''}>${n === 0 ? '로테 제외' : `${n}선발`}</option>`).join('')}
+                                </select>
+                                <button onclick="switchPitcherRole('${p.id}')" class="py-1 rounded bg-indigo-800 hover:bg-indigo-700 text-indigo-100 font-bold">🔄 불펜 전환</button>
+                            </div>
+                            <button onclick="toggleSquad('${p.id}')" class="w-full py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-bold">2군 말소</button>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+                <h4 class="text-sm font-black text-rose-300">🔥 1군 불펜 투수진 (마무리 · 셋업 · 중간 · 스페셜리스트 · 롱릴리프)</h4>
+                <div class="flex gap-2.5 overflow-x-auto pb-2 text-xs">
+                    ${bullpen.map(p => `
+                        <div class="min-w-[230px] shrink-0 bg-slate-950/90 border border-rose-500/30 rounded-xl p-3 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[11px] font-black text-rose-300">${(BULLPEN_ROLES.find(r => r.id === p.bullpenRole) || BULLPEN_ROLES[2]).label}</span>
+                                <span class="px-1.5 py-0.5 rounded text-[10px] grade-${p.grade}">${p.grade}</span>
+                            </div>
+                            <div onclick="openPlayerDetailModal('${p.id}', '${team.id}')" class="cursor-pointer font-bold text-white hover:text-cyan-300">${p.name} (OVR ${p.ovr} · 피로 ${p.fatigue || 0}%)</div>
+                            <div class="text-[11px] text-slate-400">${p.pitchStyle ? p.pitchStyle.name : ''} · ${p.trait.name}</div>
+                            <div class="grid grid-cols-2 gap-1 text-[11px]">
+                                <select onchange="changeBullpenRole('${p.id}', this.value)" class="bg-slate-900 border border-slate-700 rounded px-1.5 py-1 text-rose-200 font-bold">
+                                    ${BULLPEN_ROLES.map(r => `<option value="${r.id}" ${p.bullpenRole === r.id ? 'selected' : ''}>${r.label}</option>`).join('')}
+                                </select>
+                                <button onclick="switchPitcherRole('${p.id}')" class="py-1 rounded bg-amber-800 hover:bg-amber-700 text-amber-100 font-bold">🔄 선발 전환</button>
+                            </div>
+                            <button onclick="toggleSquad('${p.id}')" class="w-full py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-bold">2군 말소</button>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+                    <h4 class="text-sm font-black text-cyan-300">🌱 2군 퓨처스 엔트리 (${secondTeam.length}명)</h4>
+                    <div class="flex gap-2.5 overflow-x-auto pb-2 text-xs">
+                        ${secondTeam.map(p => {
+                            const locked = game && p.rookieLockYear === game.year;
+                            return `
+                                <div class="min-w-[205px] shrink-0 bg-slate-950/90 border border-slate-800 rounded-xl p-3 space-y-1.5">
+                                    <div onclick="openPlayerDetailModal('${p.id}', '${team.id}')" class="cursor-pointer font-bold text-white hover:text-cyan-300"><span class="px-1.5 py-0.5 rounded text-[10px] grade-${p.grade} mr-1">${p.grade}</span>${p.name}</div>
+                                    <div class="text-[11px] text-slate-400">${ROLE_LABELS[p.role]} · OVR ${p.ovr}/POT ${p.pot}</div>
+                                    <button onclick="toggleSquad('${p.id}')" ${locked ? 'disabled' : ''} class="w-full py-1 rounded-lg font-bold ${locked ? 'bg-slate-800 text-slate-500' : 'bg-emerald-700 hover:bg-emerald-600 text-white'}">${locked ? '당해 신인 2군 육성중' : '1군 콜업'}</button>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+
+                <div class="bg-slate-900 border border-rose-900/50 rounded-2xl p-4 space-y-2.5">
+                    <h4 class="text-sm font-black text-rose-400">🚑 재활군 & 징계 선수 (${rehabOrSusp.length}명)</h4>
+                    <div class="flex gap-2.5 overflow-x-auto pb-2 text-xs">
+                        ${rehabOrSusp.length ? rehabOrSusp.map(p => `
+                            <div class="min-w-[215px] shrink-0 bg-rose-950/30 border border-rose-800/60 rounded-xl p-3 space-y-1.5">
+                                <div class="font-bold text-rose-200">${p.name} (${ROLE_LABELS[p.role]})</div>
+                                <div class="text-[11px] text-rose-300">${p.injuryWeeks > 0 ? `부상: ${p.injuryName || '재활중'} (${p.injuryWeeks}주)` : `출장정지 징계 (${p.suspendedGames}경기)`}</div>
+                                ${p.injuryWeeks > 0 ? `<button onclick="accelerateRehab('${p.id}')" class="w-full py-1 rounded-lg bg-rose-700 hover:bg-rose-600 text-white font-bold">💉 집중 재활 (운영 1.0억)</button>` : ''}
+                            </div>
+                        `).join('') : '<div class="text-slate-500 text-xs">현재 재활·징계 중인 선수가 없습니다.</div>'}
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function setTeamCaptain(type, playerId) {
+    const team = getUserTeam();
+    if (type === 'BAT') team.captainId = playerId;
+    else team.pitcherCaptainId = playerId;
+    showToast(`주장단 보직이 변경되었습니다. (현재 시너지 보정 +${getCaptainSynergyBonus(team)})`, 'gold');
+    updateHeaderAndSidebar();
+}
+
+function changeBatterOrder(playerId, newOrder) {
+    const team = getUserTeam();
+    const target = team.roster.find(p => p.id === playerId);
+    if (!target) return;
+    const oldOrder = target.lineupOrder;
+    const swap = team.roster.find(p => p.squad === 1 && isBatterRole(p.role) && p.lineupOrder === newOrder && p.id !== playerId);
+    if (swap) swap.lineupOrder = oldOrder;
+    target.lineupOrder = newOrder;
+    switchTab('roster');
+}
+
+function changeBatterPos(playerId, newPos) {
+    const team = getUserTeam();
+    const p = team.roster.find(x => x.id === playerId);
+    if (!p) return;
+    p.role = newPos;
+    switchTab('roster');
+}
+
+function demoteToBench(playerId) {
+    const team = getUserTeam();
+    const p = team.roster.find(x => x.id === playerId);
+    if (!p) return;
+    p.lineupOrder = 0;
+    switchTab('roster');
+}
+
+function promoteToStartingLineup(playerId) {
+    const team = getUserTeam();
+    const p = team.roster.find(x => x.id === playerId);
+    if (!p) return;
+    const usedOrders = team.roster.filter(x => x.squad === 1 && isBatterRole(x.role) && x.lineupOrder >= 1 && x.lineupOrder <= 9).map(x => x.lineupOrder);
+    let freeOrder = [1,2,3,4,5,6,7,8,9].find(n => !usedOrders.includes(n));
+    if (!freeOrder) {
+        const cur9 = team.roster.find(x => x.squad === 1 && isBatterRole(x.role) && x.lineupOrder === 9);
+        if (cur9) cur9.lineupOrder = 0;
+        freeOrder = 9;
+    }
+    p.lineupOrder = freeOrder;
+    switchTab('roster');
+}
+
+function changeRotationSlot(playerId, slot) {
+    const team = getUserTeam();
+    const target = team.roster.find(p => p.id === playerId);
+    if (!target) return;
+    if (slot > 0) {
+        const swap = team.roster.find(p => p.squad === 1 && p.role === 'SP' && p.rotationOrder === slot && p.id !== playerId);
+        if (swap) swap.rotationOrder = target.rotationOrder || 0;
+    }
+    target.rotationOrder = slot;
+    switchTab('roster');
+}
+
+function switchPitcherRole(playerId) {
+    const team = getUserTeam();
+    const p = team.roster.find(x => x.id === playerId);
+    if (!p || !isPitcherRole(p.role)) return;
+    if (p.role === 'SP') {
+        p.role = 'RP';
+        p.rotationOrder = 0;
+        p.bullpenRole = 'MIDDLE';
+        showToast(`${p.name} 선수를 불펜 투수로 전환했습니다.`, 'info');
+    } else {
+        p.role = 'SP';
+        p.bullpenRole = null;
+        const used = team.roster.filter(x => x.squad === 1 && x.role === 'SP').map(x => x.rotationOrder);
+        p.rotationOrder = [1,2,3,4,5].find(n => !used.includes(n)) || 0;
+        showToast(`${p.name} 선수를 선발 투수로 전환했습니다.`, 'info');
+    }
+    switchTab('roster');
+}
+
+function changeBullpenRole(playerId, bpRole) {
+    const team = getUserTeam();
+    const p = team.roster.find(x => x.id === playerId);
+    if (!p) return;
+    p.bullpenRole = bpRole;
+    switchTab('roster');
+}
+
+function toggleSquad(playerId) {
+    const team = getUserTeam();
+    const p = team.roster.find(x => x.id === playerId);
+    if (!p) return;
+    if (p.squad === 1) {
+        p.squad = 2;
+        p.lineupOrder = 0;
+        p.rotationOrder = 0;
+    } else {
+        if (game && p.rookieLockYear === game.year) {
+            showToast('당해 연도 신인 드래프트 지명 선수는 2군 육성 후 내년 시즌부터 콜업 가능합니다.', 'bad');
+            return;
+        }
+        const maxFirst = getMaxFirstSquadSize();
+        const curFirst = team.roster.filter(x => x.squad === 1).length;
+        if (curFirst >= maxFirst) {
+            showToast(`1군 엔트리 정원(${maxFirst}명)이 가득 찼습니다. 먼저 1군 선수를 2군으로 말소하세요.`, 'bad');
+            return;
+        }
+        p.squad = 1;
+    }
+    updateHeaderAndSidebar();
+    switchTab('roster');
+}
+
+function specialRehabCamp() {
+    const team = getUserTeam();
+    if (team.opsBudget < 1.5) { showToast('운영예산(1.5억)이 부족합니다.', 'bad'); return; }
+    team.opsBudget = +(team.opsBudget - 1.5).toFixed(1);
+    team.roster.forEach(p => {
+        if (p.squad === 1) p.fatigue = Math.max(0, (p.fatigue || 0) - 25);
+    });
+    showToast('🏥 1군 선수단 피로도 회복 케어를 완료했습니다.', 'info');
+    updateHeaderAndSidebar();
+    switchTab('roster');
+}
+
+function accelerateRehab(playerId) {
+    const team = getUserTeam();
+    const p = team.roster.find(x => x.id === playerId);
+    if (!p || p.injuryWeeks <= 0) return;
+    if (team.opsBudget < 1.0) { showToast('운영예산(1.0억)이 부족합니다.', 'bad'); return; }
+    team.opsBudget = +(team.opsBudget - 1.0).toFixed(1);
+    p.injuryWeeks = Math.max(0, p.injuryWeeks - 2);
+    if (p.injuryWeeks === 0) {
+        p.squad = 2;
+        showToast(`✅ ${p.name} 선수가 재활을 마치고 2군으로 복귀했습니다!`, 'gold');
+    } else {
+        showToast(`💉 ${p.name} 선수의 잔여 재활 기간이 ${p.injuryWeeks}주로 단축되었습니다.`, 'info');
+    }
+    updateHeaderAndSidebar();
+    switchTab('roster');
+}
+
+/* ============================================================================
+   9. 정규시즌 월별 시뮬레이션 (5선발 로테이션 · 현실 기록 · 부상/대체용병 · 사건사고 · 국제대회)
+============================================================================ */
+function simulateRegularSeasonMonth() {
+    const gamesThisMonth = game.seasonMonth === 9 ? 16 : 22;
+
+    for (let g = 0; g < gamesThisMonth; g++) {
+        const shuffled = [...game.teams].sort(() => Math.random() - 0.5);
+        for (let i = 0; i < 10; i += 2) {
+            const tA = shuffled[i];
+            const tB = shuffled[i + 1];
+            simulateSingleMatch(tA, tB, g);
+        }
+    }
+
+    game.teams.forEach(t => {
+        const medBonus = getStaffBonus(t, 'medical');
+        const mgrProf = getManagerProfile(t);
+        const isMe = t.id === game.userTeamId;
+        let changed = false;
+
+        t.roster.forEach(p => {
+            if (p.militaryStatus === 'SANGMU' || p.militaryStatus === 'ACTIVE') return;
+
+            if ((p.suspendedGames || 0) > 0) {
+                p.suspendedGames = Math.max(0, p.suspendedGames - gamesThisMonth);
+                if (p.suspendedGames === 0 && isMe) {
+                    openDisciplineEndModal(p);
+                }
+                return;
+            }
+
+            if ((p.injuryWeeks || 0) > 0) {
+                const heal = medBonus >= 4 ? 5 : 4;
+                p.injuryWeeks = Math.max(0, p.injuryWeeks - heal);
+                if (p.injuryWeeks === 0) {
+                    p.squad = 2;
+                    p.fatigue = 0;
+                    if (isMe) {
+                        addLog(`🏥 [재활 복귀] ${p.name}(${ROLE_LABELS[p.role]}) 선수가 완치되어 복귀했습니다.`, 'info');
+                        const tempRep = t.roster.find(x => x.isTempReplacement && x.replacedForeignerId === p.id);
+                        if (p.isForeign && tempRep) {
+                            openForeignReturnChoiceModal(p, tempRep);
+                        }
+                    }
+                }
+                return;
+            }
+
+            if (p.squad === 1) {
+                const fGain = Math.max(6, Math.round((15 - medBonus * 1.8) * mgrProf.injuryMult));
+                p.fatigue = Math.min(100, (p.fatigue || 0) + fGain);
+                const injProb = Math.max(0.012, ((p.fatigue / 100) * 0.11 - medBonus * 0.012) * mgrProf.injuryMult);
+                if (Math.random() < injProb) {
+                    const isMajor = Math.random() < 0.25;
+                    p.injuryWeeks = isMajor ? Math.floor(Math.random() * 4) + 5 : Math.floor(Math.random() * 2) + 2;
+                    p.injuryName = isMajor ? pickRandom(['팔꿈치 인대 손상', '햄스트링 부분 파열', '어깨 회전근개 염증']) : '내복사근 미세 염좌';
+                    p.squad = 3;
+                    p.lineupOrder = 0;
+                    p.rotationOrder = 0;
+                    changed = true;
+
+                    if (isMe) {
+                        const msg = `🚑 [부상 발생] ${p.name}(${ROLE_LABELS[p.role]}) 선수가 ${p.injuryName}(${p.injuryWeeks}주 진단)으로 이탈했습니다!`;
+                        addLog(msg, 'bad');
+                        showToast(msg, 'bad');
+
+                        if (isMajor && p.age >= 33 && Math.random() < 0.35) {
+                            p.ovr = Math.max(55, p.ovr - 3);
+                            addLog(`😢 장기 부상을 입은 베테랑 ${p.name}(${p.age}세) 선수가 시즌 후 은퇴를 진지하게 고민하고 있습니다.`, 'bad');
+                        }
+
+                        if (p.isForeign && !p.isTempReplacement && p.injuryWeeks >= 4) {
+                            openTempForeignReplacementModal(p);
+                        }
+                    }
+                }
+            } else {
+                p.fatigue = Math.max(0, (p.fatigue || 0) - 20);
+            }
+        });
+
+        if (isMe && Math.random() < 0.032 * mgrProf.disciplineBonus) {
+            triggerRarePlayerScandal(t);
+            changed = true;
+        }
+
+        if (changed) autoAssignLineupAndRotation(t.roster);
+    });
+
+    addLog(`📅 ${game.year}시즌 ${game.seasonMonth}월 정규시즌 일정을 완료했습니다.`, 'info');
+
+    if (game.seasonMonth === 7) {
+        const stars = getUserTeam().roster.filter(p => p.squad === 1 && (p.grade === 'S' || p.grade === 'A')).slice(0, 3);
+        if (stars.length) {
+            getUserTeam().publicOpinion = Math.min(100, getUserTeam().publicOpinion + 4);
+            addLog(`⭐ [KBO 올스타전] ${stars.map(s => s.name).join(', ')} 선수가 올스타에 선정되어 팬 여론이 +4% 상승했습니다!`, 'gold');
+        }
+    }
+
+    if (game.seasonMonth === 3 && game.year % 3 === 0) runInternationalEvent('WBC');
+    else if (game.seasonMonth === 7 && game.year % 4 === 0) runInternationalEvent('OLYMPIC');
+    else if (game.seasonMonth === 9 && game.year % 4 === 2) runInternationalEvent('ASIAN_GAMES');
+
+    if (game.seasonMonth === 8) {
+        game.phase = 'DRAFT_EVENT';
+        openRookieDraftModal();
+        updateHeaderAndSidebar();
+        switchTab('office');
+        return;
+    }
+
+    if (game.seasonMonth < 9) {
+        game.seasonMonth += 1;
+        updateHeaderAndSidebar();
+        switchTab('office');
+    } else {
+        startPostseason();
+    }
+}
+
+function simulateSingleMatch(tA, tB, gameIdx) {
+    const pwrA = evaluateTeamPower(tA).total + (Math.random() * 14 - 7);
+    const pwrB = evaluateTeamPower(tB).total + (Math.random() * 14 - 7);
+
+    let runsA = Math.max(0, Math.round((pwrA - 65) * 0.35 + Math.random() * 6));
+    let runsB = Math.max(0, Math.round((pwrB - 65) * 0.35 + Math.random() * 6));
+
+    if (Math.abs(pwrA - pwrB) < 0.8 && Math.random() < 0.08) {
+        runsB = runsA;
+        tA.draws++;
+        tB.draws++;
+    } else if (pwrA >= pwrB) {
+        if (runsA <= runsB) runsA = runsB + 1;
+        tA.wins++;
+        tB.losses++;
+        recordMatchPlayerStats(tA, runsA, runsB, true, gameIdx);
+        recordMatchPlayerStats(tB, runsB, runsA, false, gameIdx);
+    } else {
+        if (runsB <= runsA) runsB = runsA + 1;
+        tB.wins++;
+        tA.losses++;
+        recordMatchPlayerStats(tB, runsB, runsA, true, gameIdx);
+        recordMatchPlayerStats(tA, runsA, runsB, false, gameIdx);
+    }
+}
+
+function recordMatchPlayerStats(team, myRuns, oppRuns, isWin, gameIdx) {
+    const first = team.roster.filter(p => p.squad === 1 && (p.injuryWeeks || 0) <= 0 && (p.suspendedGames || 0) <= 0);
+    const rotSlot = (gameIdx % 5) + 1;
+    const sp = first.find(p => p.role === 'SP' && p.rotationOrder === rotSlot) || first.find(p => p.role === 'SP');
+
+    if (sp) {
+        const st = sp.seasonStats;
+        const ipAdd = +(5 + Math.random() * 2.3).toFixed(1);
+        const spEr = Math.max(0, Math.min(oppRuns, Math.round(oppRuns * (0.55 + Math.random() * 0.35) - (sp.ovr - 75) * 0.06)));
+        st.g += 1;
+        st.ip = +(st.ip + ipAdd).toFixed(1);
+        st.er += spEr;
+        if (isWin && ipAdd >= 5.0 && Math.random() < 0.68) {
+            st.w += 1;
+            sp.careerWins += 1;
+        } else if (!isWin && spEr >= 3 && Math.random() < 0.62) {
+            st.l += 1;
+        }
+    }
+
+    const rps = first.filter(p => p.role === 'RP');
+    if (rps.length) {
+        const canPitchReliever = rp => {
+            const hist = rp.recentPitchSeq || [];
+            const last1 = hist[hist.length - 1] === gameIdx - 1;
+            const last2 = hist[hist.length - 2] === gameIdx - 2;
+            if (last1 && last2) return Math.random() < 0.04;
+            if (last1) return Math.random() < 0.32;
+            return true;
+        };
+
+        const markPitched = rp => {
+            rp.recentPitchSeq = [...(rp.recentPitchSeq || []).slice(-4), gameIdx];
+        };
+
+        const closer = rps.find(p => p.bullpenRole === 'CLOSER') || rps[0];
+        const isSaveChance = isWin && (myRuns - oppRuns) >= 1 && (myRuns - oppRuns) <= 3;
+
+        if (closer && (isSaveChance ? Math.random() < 0.65 : Math.random() < 0.25) && canPitchReliever(closer)) {
+            closer.seasonStats.g += 1;
+            closer.seasonStats.ip = +(closer.seasonStats.ip + 1.0).toFixed(1);
+            markPitched(closer);
+            if (!isWin && Math.random() < 0.14) closer.seasonStats.er += 1;
+            if (isSaveChance && Math.random() < 0.72) {
+                closer.seasonStats.sv += 1;
+            }
+        }
+
+        const availableOthers = rps.filter(p => p.id !== (closer && closer.id) && canPitchReliever(p));
+        const shuffledOthers = [...availableOthers].sort(() => Math.random() - 0.5);
+        const pitchCountOthers = Math.min(shuffledOthers.length, Math.random() < 0.55 ? 2 : 1);
+
+        shuffledOthers.slice(0, pitchCountOthers).forEach(rp => {
+            rp.seasonStats.g += 1;
+            rp.seasonStats.ip = +(rp.seasonStats.ip + (rp.bullpenRole === 'LONG' ? 1.7 : 1.0)).toFixed(1);
+            markPitched(rp);
+            if (!isWin && Math.random() < 0.24) rp.seasonStats.er += 1;
+            if (isWin && Math.abs(myRuns - oppRuns) <= 3 && Math.random() < 0.22) {
+                rp.seasonStats.hld += 1;
+            }
+        });
+    }
+
+    const lineup = first.filter(p => isBatterRole(p.role) && p.lineupOrder >= 1 && p.lineupOrder <= 9);
+    const bench = first.filter(p => isBatterRole(p.role) && !lineup.includes(p));
+
+    lineup.forEach(b => {
+        const st = b.seasonStats;
+        const ab = Math.floor(Math.random() * 2) + 3;
+        const hitChance = Math.min(0.365, Math.max(0.215, 0.235 + (b.ovr - 72) * 0.0042));
+        let hits = 0;
+        for (let k = 0; k < ab; k++) {
+            if (Math.random() < hitChance) hits++;
+        }
+        st.g += 1;
+        st.ab += ab;
+        st.h += hits;
+        b.careerHits += hits;
+
+        const hrProb = Math.max(0.015, (b.ovr - 68) * 0.0055 + (b.trait.name === '거포본능' ? 0.04 : 0));
+        if (hits > 0 && Math.random() < hrProb) {
+            st.hr += 1;
+            b.careerHr += 1;
+            st.rbi += Math.floor(Math.random() * 2) + 1;
+        } else if (hits > 0 && Math.random() < 0.35) {
+            st.rbi += 1;
+        }
+    });
+
+    bench.slice(0, 2).forEach(b => {
+        if (Math.random() < 0.55) {
+            b.seasonStats.g += 1;
+            b.seasonStats.ab += 1;
+            if (Math.random() < 0.25) {
+                b.seasonStats.h += 1;
+                b.careerHits += 1;
+            }
+        }
+    });
+}
+
+function triggerRarePlayerScandal(team) {
+    const candidates = team.roster.filter(p => !p.isForeign && p.squad === 1);
+    if (!candidates.length) return;
+    const p = pickRandom(candidates);
+    const incidents = [
+        { type: '음주운전 적발', susp: 45, opDrop: 12 },
+        { type: '불법 스포츠 도박 연루', susp: 50, opDrop: 14 },
+        { type: '금지약물 복용 적발', susp: 60, opDrop: 15 },
+        { type: 'SNS 사생활 구설수', susp: 15, opDrop: 5 }
+    ];
+    const inc = pickRandom(incidents);
+    p.suspendedGames = inc.susp;
+    p.squad = 3;
+    p.lineupOrder = 0;
+    p.rotationOrder = 0;
+    team.publicOpinion = Math.max(15, team.publicOpinion - inc.opDrop);
+    if (team.publicOpinion < 40) {
+        team.opsBudget = Math.max(3, +(team.opsBudget - 2.0).toFixed(1));
+    }
+
+    const msg = `🚨 [구단 사건·사고] ${p.name}(${ROLE_LABELS[p.role]}) 선수가 '${inc.type}'으로 출장정지 ${inc.susp}경기 징계 및 2군 강등 처분을 받았습니다! (여론 -${inc.opDrop}%)`;
+    addLog(msg, 'bad');
+    showToast(msg, 'bad');
+    publishSportsNews({ category: '사건·사고 특보', headline: msg, body: '징계 종료 후 구단이 방출 또는 트레이드 여부를 최종 결정할 예정입니다.', isBreaking: true });
+}
+
+function openDisciplineEndModal(p) {
+    openUniversalModal(`
+        <div class="space-y-4 text-xs">
+            <h3 class="text-lg font-black text-amber-400">⚖️ 징계 만료 선수 처분 결정</h3>
+            <p class="text-slate-300">출장정지 징계가 종료된 <b>${p.name}</b>(${ROLE_LABELS[p.role]}, OVR ${p.ovr}) 선수의 향후 거취를 결정해주십시오.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <button onclick="resolveDisciplinedPlayer('${p.id}', 'RELEASE')" class="py-2.5 rounded-xl bg-rose-700 hover:bg-rose-600 text-white font-black">🗑️ 즉각 방출 (여론 +4%)</button>
+                <button onclick="resolveDisciplinedPlayer('${p.id}', 'TRADE')" class="py-2.5 rounded-xl bg-cyan-700 hover:bg-cyan-600 text-white font-black">🔄 트레이드 시장 등록</button>
+                <button onclick="resolveDisciplinedPlayer('${p.id}', 'KEEP')" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold">2군 복귀 잔류 (여론 -3%)</button>
+            </div>
+        </div>
+    `);
+}
+
+function resolveDisciplinedPlayer(playerId, action) {
+    const team = getUserTeam();
+    const idx = team.roster.findIndex(x => x.id === playerId);
+    if (idx === -1) { closeUniversalModal(); return; }
+    const p = team.roster[idx];
+    if (action === 'RELEASE') {
+        team.roster.splice(idx, 1);
+        team.publicOpinion = Math.min(100, team.publicOpinion + 4);
+        addLog(`⚖️ 징계 만료된 ${p.name} 선수를 단호히 방출 조치했습니다.`, 'info');
+    } else if (action === 'TRADE') {
+        p.squad = 2;
+        closeUniversalModal();
+        currentStoveSubTab = 5;
+        switchTab('stove');
+        showToast('트레이드 탭에서 해당 선수를 카드로 활용하세요.', 'info');
+        return;
+    } else {
+        p.squad = 2;
+        team.publicOpinion = Math.max(15, team.publicOpinion - 3);
+        addLog(`⚖️ ${p.name} 선수를 2군으로 복귀시켰습니다.`, 'bad');
+    }
+    closeUniversalModal();
+    updateHeaderAndSidebar();
+}
+
+function openTempForeignReplacementModal(injuredForeigner) {
+    const team = getUserTeam();
+    const forScoutBonus = getStaffBonus(team, 'forScout');
+    const jackpot = Math.random() < (0.14 + forScoutBonus * 0.03);
+    const grade = jackpot ? 'S' : pickRandom(['B', 'C']);
+    const rep = createPlayer({ grade, role: injuredForeigner.role, isForeign: true });
+    rep.isTempReplacement = true;
+    rep.replacedForeignerId = injuredForeigner.id;
+    rep.signCost = jackpot ? 3.5 : 1.8;
+    rep.salary = rep.signCost;
+    rep.squad = 1;
+
+    window._pendingTempForeign = rep;
+
+    openUniversalModal(`
+        <div class="space-y-4 text-xs">
+            <h3 class="text-lg font-black text-cyan-300">✈️ 외국인 장기 부상 대체용병 긴급 영입</h3>
+            <p class="text-slate-300"><b>${injuredForeigner.name}</b> 선수가 <b>${injuredForeigner.injuryWeeks}주</b> 장기 부상을 당해 KBO 규정에 따라 저렴한 대체 외국인 선수를 영입할 수 있습니다.</p>
+            <div class="bg-slate-950 border ${jackpot ? 'border-amber-400' : 'border-slate-700'} rounded-xl p-4 space-y-1">
+                <div class="font-black text-sm text-white">${jackpot ? '🌟 [대박 대체용병 포착!] ' : ''}${rep.name} (${ROLE_LABELS[rep.role]} · ${rep.grade}급 · OVR ${rep.ovr})</div>
+                <div class="text-slate-400">영입 비용: <b class="text-amber-300">${rep.signCost}억</b> · 원소속 선수 완치 시 두 선수 중 택일 가능</div>
+            </div>
+            <div class="flex justify-end gap-2">
+                <button onclick="closeUniversalModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 font-bold">영입 안 함</button>
+                <button onclick="confirmTempForeignSign()" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-black">✍️ 대체용병 영입 (${rep.signCost}억)</button>
+            </div>
+        </div>
+    `);
+}
+
+function confirmTempForeignSign() {
+    const team = getUserTeam();
+    const rep = window._pendingTempForeign;
+    if (!rep) { closeUniversalModal(); return; }
+    if (team.acqBudget < rep.signCost) {
+        showToast(`영입예산(${rep.signCost}억)이 부족합니다.`, 'bad');
+        closeUniversalModal();
+        return;
+    }
+    team.acqBudget = +(team.acqBudget - rep.signCost).toFixed(1);
+    team.roster.push(rep);
+    autoAssignLineupAndRotation(team.roster);
+    addLog(`✈️ 대체 외국인 ${rep.name}(${rep.grade}급 · OVR ${rep.ovr}) 선수를 ${rep.signCost}억 원에 긴급 영입했습니다!`, 'gold');
+    closeUniversalModal();
+    updateHeaderAndSidebar();
+    switchTab('roster');
+}
+
+function openForeignReturnChoiceModal(origForeigner, tempRep) {
+    openUniversalModal(`
+        <div class="space-y-4 text-xs">
+            <h3 class="text-lg font-black text-amber-400">🔄 부상 외국인 완치 복귀 — 잔여 시즌 동행 선택</h3>
+            <p class="text-slate-300">원소속 <b>${origForeigner.name}</b> 선수가 부상에서 복귀했습니다. 잔여 시즌을 함께할 선수를 선택하세요.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="bg-slate-950 border border-slate-700 rounded-xl p-3 space-y-2">
+                    <div class="font-bold text-white">기존: ${origForeigner.name} (${origForeigner.grade}급 · OVR ${origForeigner.ovr})</div>
+                    <button onclick="chooseReturningForeigner('${origForeigner.id}', '${tempRep.id}', 'ORIG')" class="w-full py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-black">기존 선수 복귀 (대체용병 작별)</button>
+                </div>
+                <div class="bg-slate-950 border border-cyan-600/50 rounded-xl p-3 space-y-2">
+                    <div class="font-bold text-cyan-300">대체: ${tempRep.name} (${tempRep.grade}급 · OVR ${tempRep.ovr})</div>
+                    <button onclick="chooseReturningForeigner('${origForeigner.id}', '${tempRep.id}', 'TEMP')" class="w-full py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-black">대체용병 정식 전환 (기존 방출)</button>
+                </div>
+            </div>
+        </div>
+    `);
+}
+
+function chooseReturningForeigner(origId, tempId, choice) {
+    const team = getUserTeam();
+    if (choice === 'ORIG') {
+        team.roster = team.roster.filter(p => p.id !== tempId);
+        const orig = team.roster.find(p => p.id === origId);
+        if (orig) orig.squad = 1;
+        addLog(`✅ 기존 외국인 ${orig ? orig.name : ''} 선수가 1군에 복귀했습니다.`, 'info');
+    } else {
+        team.roster = team.roster.filter(p => p.id !== origId);
+        const temp = team.roster.find(p => p.id === tempId);
+        if (temp) {
+            temp.isTempReplacement = false;
+            temp.replacedForeignerId = null;
+            temp.squad = 1;
+        }
+        addLog(`🌟 대체용병 ${temp ? temp.name : ''} 선수를 정식 외국인 선수로 전환했습니다!`, 'gold');
+    }
+    autoAssignLineupAndRotation(team.roster);
+    closeUniversalModal();
+    updateHeaderAndSidebar();
+    switchTab('roster');
+}
+
+function runInternationalEvent(tourney) {
+    const team = getUserTeam();
+    const unserved = team.roster.filter(p => !p.isForeign && !p.isAsianQuota && p.militaryStatus === 'UNSERVED');
+    const served = team.roster.filter(p => !p.isForeign && !p.isAsianQuota && p.militaryStatus === 'DONE');
+
+    if (tourney === 'WBC') {
+        const star = team.roster.find(p => !p.isForeign && !p.isAsianQuota && (p.grade === 'S' || p.grade === 'A'));
+        if (star) star.faDays = Math.min(8, star.faDays + 1);
+        const pass = Math.random() < 0.16;
+        addLog(`🌐 [WBC 국가대표] ${star ? `${star.name}(FA연차+1) 차출 · ` : ''}16강 진출 ${pass ? '기적 달성!' : '아쉽게 조별탈락'}`, pass ? 'gold' : 'info');
+    } else if (tourney === 'OLYMPIC') {
+        const picks = [...unserved.slice(0, 2), ...served.slice(0, 1)];
+        picks.forEach(p => { p.faDays = Math.min(8, p.faDays + 1); });
+        const medal = Math.random() < 0.25;
+        if (medal) {
+            picks.filter(p => p.militaryStatus === 'UNSERVED').forEach(p => { p.militaryStatus = 'EXEMPT'; });
+            addLog(`🏅 [올림픽 메달 쾌거!] 차출 미필 선수(${picks.map(x => x.name).join(', ')}) 병역면제 및 FA 연차 보너스 적용!`, 'gold');
+        } else {
+            addLog(`⚾ [올림픽 국가대표] ${picks.map(x => x.name).join(', ')} 출전 (메달 획득 실패, FA 연차 +1 반영)`, 'info');
+        }
+    } else if (tourney === 'ASIAN_GAMES') {
+        const picks = [...unserved.slice(0, 2), ...served.slice(0, 1)];
+        picks.forEach(p => { p.faDays = Math.min(8, p.faDays + 1); });
+        picks.filter(p => p.militaryStatus === 'UNSERVED').forEach(p => { p.militaryStatus = 'EXEMPT'; });
+        addLog(`🥇 [아시안게임 금메달!] ${picks.map(x => x.name).join(', ')} 금메달 획득으로 미필 선수 병역면제 확정!`, 'gold');
+    }
+}
+
+/* ============================================================================
+   10. 8월 11라운드 KBO 신인 드래프트
+============================================================================ */
+function openRookieDraftModal() {
+    const team = getUserTeam();
+    const domScoutBonus = getStaffBonus(team, 'domScout');
+    const roles = ['SP', 'RP', 'C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'DH'];
+
+    const draftOrder = [...game.teams].sort((a, b) => (b.prevRank || 5) - (a.prevRank || 5));
+    const myPickOrder = draftOrder.findIndex(t => t.id === team.id) + 1;
+
+    const roundsPool = {};
+    for (let r = 1; r <= 11; r++) {
+        const count = r === 1 ? 10 : 6;
+        roundsPool[r] = Array.from({ length: count }, (_, idx) => {
+            let g = 'D';
+            if (r === 1) {
+                g = idx < 3 ? 'S' : idx < 7 ? 'A' : 'B';
+            } else if (r <= 3) {
+                const roll = Math.random();
+                g = roll < (0.07 * domScoutBonus) ? 'A' : roll < 0.48 ? 'B' : 'C';
+            } else if (r <= 6) {
+                const roll = Math.random();
+                g = roll < (0.04 * domScoutBonus) ? 'A' : roll < (0.15 * domScoutBonus) ? 'B' : roll < 0.65 ? 'C' : 'D';
+            } else {
+                const roll = Math.random();
+                g = roll < (0.09 * domScoutBonus) ? 'B' : roll < 0.48 ? 'C' : 'D';
+            }
+            return createPlayer({ grade: g, role: pickRandom(roles), isRookie: true });
+        });
+    }
+
+    window._draftState = {
+        currentRound: 1,
+        myPickOrder,
+        roundsPool,
+        pickedList: []
+    };
+
+    renderRookieDraftStep();
+}
+
+function renderRookieDraftStep() {
+    const ds = window._draftState;
+    if (!ds) return;
+    const team = getUserTeam();
+    const r = ds.currentRound;
+    const pool = ds.roundsPool[r] || [];
+    const availablePool = r === 1 ? pool.slice(Math.max(0, ds.myPickOrder - 1)) : pool;
+
+    openUniversalModal(`
+        <div class="space-y-4 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                <div>
+                    <h3 class="text-lg font-black text-amber-400">📋 ${game.year + 1} KBO 신인 드래프트 — ${r}라운드 / 11라운드</h3>
+                    <p class="text-[11px] text-slate-400 mt-0.5">우리 구단 지명순번: 전체 ${ds.myPickOrder}순위 · 국내 스카우트(${team.staff.domScout}급) 원석 발굴 적용</p>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="autoCompleteRemainingDraft()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 font-bold border border-slate-700">⚡ 잔여 라운드 스카우터 자동 지명</button>
+                </div>
+            </div>
+
+            ${ds.pickedList.length ? `
+                <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-2.5 flex flex-wrap gap-1.5">
+                    <span class="text-slate-400 font-bold mr-1">지명 완료(${ds.pickedList.length}/11):</span>
+                    ${ds.pickedList.map((p, idx) => `<span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-200">${idx + 1}R ${p.name}[${p.grade}]</span>`).join('')}
+                </div>
+            ` : ''}
+
+            <div class="space-y-2">
+                <div class="font-bold text-emerald-300">${r}라운드 지명 가능 신인 후보 (상위 순번 지명 선수 제외됨)</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-72 overflow-y-auto pr-1">
+                    ${availablePool.map(p => `
+                        <div class="bg-slate-950 border border-slate-700 hover:border-amber-400 rounded-xl p-3 flex items-center justify-between gap-2">
+                            <div>
+                                <div class="font-bold text-white"><span class="px-1.5 py-0.5 rounded text-[10px] grade-${p.grade} mr-1">${p.grade}</span>${p.name} (${ROLE_LABELS[p.role]}, 19세)</div>
+                                <div class="text-[11px] text-slate-400">OVR ${p.ovr} / POT ${p.pot} · ${p.trait.name}</div>
+                            </div>
+                            <button onclick="pickDraftRoundPlayer('${p.id}')" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-black shrink-0">${r}R 지명</button>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        </div>
+    `);
+}
+
+function pickDraftRoundPlayer(playerId) {
+    const ds = window._draftState;
+    if (!ds) return;
+    const r = ds.currentRound;
+    const pool = ds.roundsPool[r] || [];
+    const chosen = pool.find(p => p.id === playerId) || pool[0];
+    if (chosen) ds.pickedList.push(chosen);
+
+    if (ds.currentRound < 11) {
+        ds.currentRound += 1;
+        renderRookieDraftStep();
+    } else {
+        finalizeRookieDraft();
+    }
+}
+
+function autoCompleteRemainingDraft() {
+    const ds = window._draftState;
+    if (!ds) return;
+    while (ds.currentRound <= 11) {
+        const r = ds.currentRound;
+        const pool = ds.roundsPool[r] || [];
+        const available = r === 1 ? pool.slice(Math.max(0, ds.myPickOrder - 1)) : pool;
+        const best = [...available].sort((a, b) => b.pot - a.pot || b.ovr - a.ovr)[0];
+        if (best) ds.pickedList.push(best);
+        ds.currentRound += 1;
+    }
+    finalizeRookieDraft();
+}
+
+function finalizeRookieDraft() {
+    const team = getUserTeam();
+    const ds = window._draftState;
+    const roles = ['SP', 'RP', 'C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'DH'];
+    const picked = ds ? ds.pickedList : [];
+
+    picked.forEach(p => {
+        p.rookieLockYear = game.year;
+        p.squad = 2;
+        team.roster.push(p);
+    });
+
+    game.teams.filter(t => t.id !== team.id).forEach(t => {
+        for (let k = 0; k < 3; k++) {
+            const p = createPlayer({ grade: pickRandom(['B', 'C', 'C', 'D']), role: pickRandom(roles), isRookie: true });
+            p.rookieLockYear = game.year;
+            t.roster.push(p);
+        }
+    });
+
+    const gems = picked.filter(p => p.grade === 'S' || p.grade === 'A' || p.grade === 'B');
+    addLog(`📋 [신인 드래프트 1~11R 완료] 1R ${picked[0] ? `${picked[0].name}(${picked[0].grade}급)` : ''} 포함 총 11명 지명! ${gems.length ? `(주요 유망주: ${gems.map(x => `${x.name}[${x.grade}]`).join(', ')})` : ''}`, 'gold');
+    showToast(`1~11라운드 신인 드래프트 지명 완료! 2군 엔트리에 합류했습니다.`, 'gold');
+
+    window._draftState = null;
+    game.phase = 'SEASON';
+    game.seasonMonth = 9;
+    autoAssignLineupAndRotation(team.roster);
+    closeUniversalModal();
+    updateHeaderAndSidebar();
+    switchTab('office');
+}
+
+/* ============================================================================
+   11. 포스트시즌(시리즈별 단장 로스터 개입 + 문자중계) · 시상식 · 왕조 · 단장 임기 평가
+============================================================================ */
+function startPostseason() {
+    const standings = [...game.teams].sort((a, b) => (b.wins / (b.wins + b.losses)) - (a.wins / (a.wins + a.losses)));
+    game.phase = 'POSTSEASON';
+    game.postseason = {
+        regChampion: standings[0],
+        seeds: standings.slice(0, 5),
+        stage: 'WC',
+        logs: [],
+        ksWinner: null
+    };
+
+    standings.slice(0, 5).forEach(t => {
+        t.roster.filter(p => p.squad === 1).forEach(p => { p.psExperience = (p.psExperience || 0) + 1; });
+    });
+
+    publishSportsNews({
+        category: '정규시즌 우승 특보',
+        headline: `👑 ${standings[0].name}, ${game.year} KBO 정규시즌 우승 확정! 한국시리즈 직행`,
+        body: `1위 ${standings[0].name}, 2위 ${standings[1].name}, 3위 ${standings[2].name}, 4위 ${standings[3].name}, 5위 ${standings[4].name}가 가을야구 무대에 진출했습니다.`,
+        isBreaking: true
+    });
+
+    updateHeaderAndSidebar();
+    syncBgmMode();
+    openPostseasonModal();
+}
+
+function openPostseasonModal() {
+    const ps = game.postseason;
+    if (!ps) return;
+    const stageNames = {
+        WC: `와일드카드 결정전 (4위 ${ps.seeds[3].name} vs 5위 ${ps.seeds[4].name})`,
+        SEMI: `준플레이오프 (3위 ${ps.seeds[2].name} vs ${ps.wcWinner ? ps.wcWinner.name : 'WC승자'})`,
+        PO: `플레이오프 (2위 ${ps.seeds[1].name} vs ${ps.semiWinner ? ps.semiWinner.name : '준PO승자'})`,
+        KS: `🏆 한국시리즈 (정규 1위 ${ps.seeds[0].name} vs ${ps.poWinner ? ps.poWinner.name : 'PO승자'})`,
+        DONE: `🎊 ${game.year} 한국시리즈 최종 종료`
+    };
+
+    const actionButtonsHtml = ps.stage === 'DONE'
+        ? `<button onclick="closeUniversalModal(); finalizeSeasonAndEvaluateGM();" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black">🏆 시즌 시상식 및 단장 평가 진행</button>`
+        : `
+            <button onclick="openRosterForPsIntervention()" class="px-4 py-2.5 rounded-xl bg-cyan-700 hover:bg-cyan-600 text-white font-black">📋 로스터 조정 후 진행</button>
+            <button onclick="simulateNextPostseasonSeries()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-black">⚾ 바로 다음 시리즈 경기 진행</button>
+        `;
+
+    openUniversalModal(`
+        <div class="space-y-4 text-xs">
+            <div class="flex items-center justify-between gap-2">
+                <h3 class="text-lg font-black text-amber-400">🔥 ${game.year} KBO 포스트시즌 문자중계</h3>
+                <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 font-bold">${stageNames[ps.stage]}</span>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 max-h-72 overflow-y-auto space-y-2 font-mono">
+                ${ps.logs.length ? ps.logs.map(l => `<div class="border-b border-slate-800/70 pb-1 text-slate-200">${l}</div>`).join('') : '<div class="text-slate-400">가을야구 시리즈 개막! 로스터를 손보거나 다음 시리즈를 진행할 수 있습니다.</div>'}
+            </div>
+            <div class="flex flex-wrap justify-end gap-2">
+                ${actionButtonsHtml}
+            </div>
+        </div>
+    `);
+}
+
+function openRosterForPsIntervention() {
+    closeUniversalModal();
+    updateHeaderAndSidebar();
+    switchTab('roster');
+    showToast('📋 로스터 탭에서 선발·불펜·타순을 조정한 뒤 상단 [🏆 포스트시즌 시리즈 진행] 버튼을 누르세요!', 'gold');
+}
+
+function playSeriesMatchByMatch(highTeam, lowTeam, needWins, advantageHigh = 0, isKs = false) {
+    let wH = advantageHigh;
+    let wL = 0;
+    const gameLogs = [];
+    let gNum = 1;
+
+    while (wH < needWins && wL < needWins) {
+        const fatiguePenaltyLow = isKs ? 2.4 : 0.8;
+        const pH = evaluateTeamPower(highTeam, true).total + (isKs ? 2.5 : 0.6) + (Math.random() * 11 - 5.5);
+        const pL = evaluateTeamPower(lowTeam, true).total - fatiguePenaltyLow + (Math.random() * 11 - 5.5);
+
+        let rH = Math.max(0, Math.round((pH - 66) * 0.35 + Math.random() * 5));
+        let rL = Math.max(0, Math.round((pL - 66) * 0.35 + Math.random() * 5));
+        if (pH >= pL) {
+            if (rH <= rL) rH = rL + 1;
+            wH++;
+            gameLogs.push(`[${gNum}차전] ${highTeam.name} ${rH} : ${rL} ${lowTeam.name} (${highTeam.short} 승 · 시리즈 ${wH}:${wL})`);
+        } else {
+            if (rL <= rH) rL = rH + 1;
+            wL++;
+            gameLogs.push(`[${gNum}차전] ${lowTeam.name} ${rL} : ${rH} ${highTeam.name} (${lowTeam.short} 승 · 시리즈 ${wH}:${wL})`);
+        }
+        gNum++;
+    }
+    return { winner: wH >= needWins ? highTeam : lowTeam, gameLogs };
+}
+
+function simulateNextPostseasonSeries() {
+    const ps = game.postseason;
+    if (!ps) return;
+
+    if (ps.stage === 'WC') {
+        const res = playSeriesMatchByMatch(ps.seeds[3], ps.seeds[4], 2, 1, false);
+        ps.wcWinner = res.winner;
+        ps.logs.push(`<b class="text-cyan-300">▶ 와일드카드 결정전 결과: ${res.winner.name} 준PO 진출!</b>`, ...res.gameLogs);
+        ps.stage = 'SEMI';
+    } else if (ps.stage === 'SEMI') {
+        const res = playSeriesMatchByMatch(ps.seeds[2], ps.wcWinner, 3, 0, false);
+        ps.semiWinner = res.winner;
+        ps.logs.push(`<b class="text-emerald-300">▶ 준플레이오프 결과: ${res.winner.name} PO 진출!</b>`, ...res.gameLogs);
+        ps.stage = 'PO';
+    } else if (ps.stage === 'PO') {
+        const res = playSeriesMatchByMatch(ps.seeds[1], ps.semiWinner, 3, 0, false);
+        ps.poWinner = res.winner;
+        ps.logs.push(`<b class="text-amber-300">▶ 플레이오프 결과: ${res.winner.name} 한국시리즈 진출!</b>`, ...res.gameLogs);
+        ps.stage = 'KS';
+    } else if (ps.stage === 'KS') {
+        const res = playSeriesMatchByMatch(ps.seeds[0], ps.poWinner, 4, 0, true);
+        ps.ksWinner = res.winner;
+        ps.logs.push(`<b class="text-rose-400">🏆 한국시리즈 최종 우승: ${res.winner.name} V-챔피언 등극!</b>`, ...res.gameLogs);
+        ps.stage = 'DONE';
+    }
+    updateHeaderAndSidebar();
+    openPostseasonModal();
+}
+
+function awardSeasonHonors(regChampion, ksWinner) {
+    const allPlayers = game.teams.flatMap(t => t.roster.map(p => ({ p, t })));
+    const mvpCand = allPlayers.sort((a, b) => {
+        const sA = (a.p.seasonStats?.hr || 0) * 3 + (a.p.seasonStats?.rbi || 0) + (a.p.seasonStats?.w || 0) * 6 + (a.p.seasonStats?.sv || 0) * 3;
+        const sB = (b.p.seasonStats?.hr || 0) * 3 + (b.p.seasonStats?.rbi || 0) + (b.p.seasonStats?.w || 0) * 6 + (b.p.seasonStats?.sv || 0) * 3;
+        return sB - sA;
+    })[0];
+
+    const ksMvp = [...ksWinner.roster.filter(p => p.squad === 1)].sort((a, b) => b.ovr - a.ovr)[0];
+
+    if (mvpCand) mvpCand.p.awards.push(`${game.year} 정규시즌 MVP`);
+    if (ksMvp) ksMvp.awards.push(`${game.year} 한국시리즈 MVP`);
+
+    const ggPositions = ['SP', 'C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'DH'];
+    const ggWinners = [];
+    ggPositions.forEach(pos => {
+        const best = allPlayers.filter(x => x.p.role === pos).sort((a, b) => b.p.ovr - a.p.ovr)[0];
+        if (best) {
+            best.p.awards.push(`${game.year} 골든글러브(${ROLE_LABELS[pos]})`);
+            ggWinners.push(`${ROLE_LABELS[pos]} ${best.p.name}(${best.t.short})`);
+        }
+    });
+
+    game.awardsHistory.unshift({
+        year: game.year,
+        regChamp: regChampion.name,
+        ksChamp: ksWinner.name,
+        mvp: mvpCand ? `${mvpCand.p.name}(${mvpCand.t.short})` : '-',
+        ksMvp: ksMvp ? `${ksMvp.name}(${ksWinner.short})` : '-',
+        ggSummary: ggWinners.join(' · ')
+    });
+}
+
+function finalizeSeasonAndEvaluateGM() {
+    const team = getUserTeam();
+    const ps = game.postseason;
+    const regChampion = ps.regChampion;
+    const ksWinner = ps.ksWinner;
+
+    const standings = [...game.teams].sort((a, b) => (b.wins / (b.wins + b.losses)) - (a.wins / (a.wins + a.losses)));
+    const myRank = standings.findIndex(t => t.id === team.id) + 1;
+    team.prevRank = myRank;
+
+    if (myRank <= 3) team.publicOpinion = Math.min(100, team.publicOpinion + 10);
+    else if (myRank <= 5) team.publicOpinion = Math.min(100, team.publicOpinion + 3);
+    else if (myRank >= 8) team.publicOpinion = Math.max(15, team.publicOpinion - 10);
+
+    if (ksWinner.id === team.id) {
+        team.dynastyStreak += 1;
+        team.publicOpinion = Math.min(100, team.publicOpinion + 12);
+        team.roster.filter(p => p.squad === 1).forEach(p => { p.champCount += 1; });
+        game.trophyCabinet.unshift({ year: game.year, title: `한국시리즈 우승 (${team.dynastyStreak}연패)`, teamName: team.name });
+
+        if (team.dynastyStreak >= 4) {
+            game.dynastyRecords.unshift({ year: game.year, teamName: team.name, streak: team.dynastyStreak });
+            publishSportsNews({
+                category: '불멸의 왕조 건설',
+                headline: `👑 [불멸의 왕조] ${team.name}, 한국시리즈 4년 연속 우승 대업 달성!`,
+                body: `당신은 KBO 역사상 가장 전설적인 단장으로 추앙받으며 불멸의 기록을 남겼습니다!`,
+                isBreaking: true
+            });
+            showToast('👑 한국시리즈 4년 연속 우승! 전설적인 단장 왕조 건설 달성!', 'gold');
+        } else {
+            publishSportsNews({
+                category: '한국시리즈 우승 특보',
+                headline: `🏆 ${team.name}, ${game.year} 한국시리즈 제패! (${team.dynastyStreak}연패)`,
+                body: `선수단의 가을야구 DNA가 폭발하며 KBO 정상에 올랐습니다!`,
+                isBreaking: true
+            });
+        }
+    } else {
+        team.dynastyStreak = 0;
+        ksWinner.roster.filter(p => p.squad === 1).forEach(p => { p.champCount += 1; });
+    }
+
+    awardSeasonHonors(regChampion, ksWinner);
+
+    const capUsed = calcTeamCapUsed(team);
+    if (capUsed > SALARY_CAP_LIMIT) {
+        game.capExcessStreak += 1;
+        const excess = +(capUsed - SALARY_CAP_LIMIT).toFixed(1);
+        const fine = +(excess * (game.capExcessStreak === 1 ? 0.5 : 1.0)).toFixed(1);
+        team.opsBudget = Math.max(3, +(team.opsBudget - fine).toFixed(1));
+        addLog(`🚨 [샐러리캡 초과 제재] 초과분(${excess}억) 제재금 ${fine}억 원이 운영예산에서 차감되었습니다.`, 'bad');
+    } else {
+        game.capExcessStreak = 0;
+    }
+
+    const goal = team.ownerSeasonGoal;
+    let goalMet = false;
+    if (goal === '한국시리즈 우승') goalMet = (ksWinner.id === team.id);
+    else if (goal === '가을야구 도전') goalMet = (myRank <= 5);
+    else goalMet = true;
+
+    if (goalMet) game.gmGoalAchievedInTerm = true;
+
+    if (game.gmTermYear >= 2) {
+        if ((goal === '한국시리즈 우승' && myRank > 5) || myRank === 10 && goal !== '리빌딩') {
+            openGameEndingModal('FIRED', '당신은 경질당했습니다.');
+            return;
+        }
+        if (goal === '가을야구 도전' && myRank > 5) {
+            team.acqBudget = Math.max(12, +(team.acqBudget - 10).toFixed(1));
+            addLog('📉 가을야구 진출 실패로 구단주가 다음 시즌 투자 예산을 10억 원 삭감했습니다.', 'bad');
+        }
+    }
+
+    if (game.gmTermYear >= 3) {
+        if (!game.gmGoalAchievedInTerm) {
+            openGameEndingModal('NO_OFFER', '당신을 불러주는 팀이 없습니다. End');
+            return;
+        }
+        openGmContractRenewalModal(team);
+        return;
+    }
+
+    game.gmTermYear += 1;
+    proceedToNextOffseason();
+}
+
+function openGameEndingModal(type, message) {
+    openUniversalModal(`
+        <div class="text-center space-y-4 py-6">
+            <div class="text-4xl">${type === 'FIRED' ? '🚨' : '🌑'}</div>
+            <h3 class="text-2xl font-black text-rose-400">${message}</h3>
+            <p class="text-xs text-slate-400">${getUserTeam().name} 단장 커리어가 여기서 마감되었습니다.</p>
+            <button onclick="executeResetGame()" class="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black">새 구단으로 다시 도전하기</button>
+        </div>
+    `);
+}
+
+function openGmContractRenewalModal(curTeam) {
+    const otherOffers = game.teams.filter(t => t.id !== curTeam.id).sort(() => Math.random() - 0.5).slice(0, 3);
+    openUniversalModal(`
+        <div class="space-y-4 text-xs">
+            <h3 class="text-lg font-black text-amber-400">📜 단장 3년 계약 만료 — 재계약 및 타 구단 오퍼</h3>
+            <p class="text-slate-300">재임 기간 중 구단주 목표를 달성하며 지도력을 인정받았습니다! <b>${curTeam.name}</b>과 3년 재계약을 맺거나, 새로운 구단의 단장 제안을 수락할 수 있습니다.</p>
+            <div class="space-y-2">
+                <button onclick="acceptGmContract('${curTeam.id}')" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black">✅ ${curTeam.name} 잔류 및 3년 재계약 수락</button>
+                <div class="font-bold text-cyan-300 pt-2">📩 타 구단 구단주 3년 단장 영입 제안</div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    ${otherOffers.map(t => `
+                        <button onclick="acceptGmContract('${t.id}')" class="p-3 rounded-xl bg-slate-950 border border-slate-700 hover:border-amber-400 text-left space-y-1">
+                            <div class="font-black text-white">${t.name}</div>
+                            <div class="text-[11px] text-slate-400">영입예산 ${t.acqBudget}억 · 3년 계약</div>
+                        </button>
+                    `).join('')}
+                </div>
+            </div>
+        </div>
+    `);
+}
+
+function acceptGmContract(targetTeamId) {
+    game.userTeamId = targetTeamId;
+    game.gmTermYear = 1;
+    game.gmGoalAchievedInTerm = false;
+    closeUniversalModal();
+    addLog(`📜 ${getUserTeam().name} 구단과 새로운 3년 단장 계약을 체결했습니다!`, 'gold');
+    proceedToNextOffseason();
+}
+
+function proceedToNextOffseason() {
+    const team = getUserTeam();
+    const standings = [...game.teams].sort((a, b) => (b.wins / (b.wins + b.losses)) - (a.wins / (a.wins + a.losses)));
+
+    game.year += 1;
+    game.phase = 'STOVE';
+    game.ownerFaBonusGranted = false;
+    game.finishingCampDone = false;
+    game.springCampDone = false;
+    game.exhibitionDone = false;
+    game.studyAbroadCount = 0;
+    game.asianQuotaUsedThisYear = false;
+
+    game.teams.forEach(t => {
+        const rank = standings.findIndex(x => x.id === t.id) + 1;
+        const medBonus = getStaffBonus(t, 'medical');
+        t.springCampBuff = 0;
+
+        // 구단 스타일 및 구단주 여력에 맞춘 비시즌 영입/운영예산 보충
+        const styleAcqAdd = t.id === 'kiwoom' ? 12.0 : t.id === 'nc' ? 18.0 : t.ownerWealth === 'high' ? 36.0 : 25.0;
+        t.acqBudget = +(t.acqBudget + styleAcqAdd).toFixed(1);
+        t.opsBudget = +(t.opsBudget + (t.ownerWealth === 'high' ? 11.5 : 8.5)).toFixed(1);
+
+        if (rank <= 4 && t.staff) {
+            STAFF_ROLES.forEach(r => {
+                const g = t.staff[r.key];
+                if ((g === 'S' || g === 'A' || g === 'B') && Math.random() < (rank === 1 ? 0.32 : 0.18)) {
+                    t.staff[r.key] = 'D';
+                    if (t.id === game.userTeamId) {
+                        addLog(`👔 [코치진 이탈] 우승권 성적을 이끈 ${r.title}(${g}급)가 타 구단 감독/수석코치로 영입되어 D급 코치로 대체되었습니다.`, 'bad');
+                    }
+                }
+            });
+        }
+
+        const salaryMult = rank === 1 ? 1.24 : rank <= 3 ? 1.15 : rank <= 5 ? 1.06 : 0.98;
+
+        const nextRoster = [];
+        t.roster.forEach(p => {
+            p.age += 1;
+            p.yearsWithTeam += 1;
+            p.multiYearDone = false;
+            if (!p.isForeign && !p.isAsianQuota) p.faDays = Math.min(8, p.faDays + 1);
+
+            const isBatter = isBatterRole(p.role);
+            const gradeStartOffset = { S: 2, A: 1, B: 0, C: -1, D: -1 }[p.grade] ?? 0;
+            const agingStartAge = (isBatter ? 31 : 33) + gradeStartOffset;
+
+            if (!p.isForeign && !p.isAsianQuota && p.age >= agingStartAge) {
+                const yearsOver = p.age - agingStartAge + 1;
+                const gradeResilience = { S: 0.72, A: 0.84, B: 1.0, C: 1.12, D: 1.2 }[p.grade] ?? 1.0;
+                const medMitigation = Math.max(0.65, 1 - (medBonus - 1) * 0.08);
+                const agingChance = Math.min(0.85, Math.max(0.12, (0.24 + (yearsOver - 1) * 0.12) * gradeResilience * medMitigation));
+
+                if (Math.random() < agingChance) {
+                    const maxDropByGrade = { S: 2, A: 2, B: 3, C: 2, D: 2 }[p.grade] ?? 2;
+                    const rawDrop = yearsOver >= 5 ? maxDropByGrade : yearsOver >= 3 ? Math.min(maxDropByGrade, 2) : 1;
+                    const dropOvr = Math.max(1, medBonus >= 4 && rawDrop > 1 ? rawDrop - 1 : rawDrop);
+                    const prevOvr = p.ovr;
+
+                    p.ovr = Math.max(55, p.ovr - dropOvr);
+                    p.pot = Math.max(p.ovr, Math.min(p.pot, p.ovr + (p.grade === 'S' || p.grade === 'A' ? 2 : 1)));
+
+                    if (t.id === game.userTeamId && p.ovr < prevOvr) {
+                        const posTag = isBatter ? '야수' : '투수';
+                        addLog(`📉 [에이징 커브 · ${posTag} ${p.grade}급] ${p.age}세가 된 ${p.name}(${ROLE_LABELS[p.role]}) 선수의 기량이 OVR ${prevOvr} → ${p.ovr}로 천천히 하락했습니다.`, 'bad');
+                    }
+                }
+            }
+
+            if (p.isTempReplacement) {
+                p.isTempReplacement = false;
+                p.replacedForeignerId = null;
+                p.salary = p.grade === 'S' ? 14.0 : p.grade === 'A' ? 9.0 : 5.5;
+            }
+
+            if (!p.isForeign && !p.isAsianQuota) {
+                const bigSeason = (p.seasonStats?.hr || 0) >= 25 || (p.seasonStats?.w || 0) >= 12 || (p.seasonStats?.sv || 0) >= 30;
+                p.salary = Math.max(0.4, +(p.salary * (bigSeason ? salaryMult + 0.14 : salaryMult)).toFixed(1));
+            }
+
+            if (p.militaryStatus === 'SANGMU' || p.militaryStatus === 'ACTIVE') {
+                p.militaryYearsLeft = Math.max(0, (p.militaryYearsLeft || 2) - 1);
+                if (p.militaryYearsLeft === 0) {
+                    const wasSangmu = p.militaryStatus === 'SANGMU';
+                    p.militaryStatus = 'DONE';
+                    p.squad = 2;
+                    if (wasSangmu && Math.random() < 0.16) {
+                        p.pot = Math.min(99, p.pot + 6);
+                        p.ovr = Math.min(p.pot, p.ovr + 5);
+                        if (t.id === game.userTeamId) addLog(`🌟 [상무 포텐 폭발] 전역한 ${p.name} 선수가 OVR ${p.ovr}/POT ${p.pot}로 도약했습니다!`, 'gold');
+                    }
+                }
+                nextRoster.push(p);
+                return;
+            }
+
+            if (p.isForeign && p.grade === 'S' && Math.random() < 0.58) {
+                if (t.id === game.userTeamId) addLog(`✈️ [외국인 S급 해외 이적] ${p.name} 선수가 MLB/NPB 오퍼를 수락하며 팀을 떠났습니다.`, 'bad');
+                return;
+            }
+
+            nextRoster.push(p);
+        });
+        t.roster = nextRoster;
+    });
+
+    assignOwnerSeasonGoal(team);
+    generateOffseasonMarkets();
+    saveToLocalStorage(true);
+    updateHeaderAndSidebar();
+    syncBgmMode();
+    switchTab('stove');
+}
+
+/* ============================================================================
+   12. 탭 4: 코칭스태프 · 감독 등급 · 병역/상무
+============================================================================ */
+function renderStaffTab(container) {
+    const team = getUserTeam();
+    const curMgr = getManagerProfile(team);
+    const unservedPlayers = team.roster.filter(p => !p.isForeign && !p.isAsianQuota && p.militaryStatus === 'UNSERVED');
+    const servingPlayers = team.roster.filter(p => !p.isForeign && !p.isAsianQuota && (p.militaryStatus === 'SANGMU' || p.militaryStatus === 'ACTIVE'));
+
+    container.innerHTML = `
+        <div class="space-y-4">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-base font-black text-amber-400">🎖️ 1군 감독 선임 (성적 보정 · 부상 빈도 · 육성 효율 · 사건사고 억제)</h3>
+                        <p class="text-xs text-slate-400">현재 감독: <b class="text-cyan-300">${curMgr.label}</b> · 성적 +${curMgr.perfBonus} / 부상 ×${curMgr.injuryMult} / 육성 ×${curMgr.rebuildBonus}</p>
+                    </div>
+                    <span class="text-xs text-cyan-300 font-bold">🏢 운영예산: ${team.opsBudget.toFixed(1)}억</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
+                    ${MANAGER_PROFILES.map(m => {
+                        const active = team.managerProfileId === m.id;
+                        return `
+                            <div class="bg-slate-950/80 border ${active ? 'border-amber-400' : 'border-slate-800'} rounded-xl p-3 flex flex-col justify-between gap-2">
+                                <div>
+                                    <div class="font-black text-white">${m.label} <span class="text-[11px] text-amber-300">(+${m.perfBonus})</span></div>
+                                    <div class="text-[11px] text-slate-400 mt-1">${m.desc}</div>
+                                </div>
+                                <button onclick="hireManagerProfile('${m.id}')" ${active ? 'disabled' : ''} class="w-full py-1.5 rounded-lg font-bold ${active ? 'bg-emerald-900/60 text-emerald-300' : 'bg-amber-500 hover:bg-amber-400 text-slate-950'}">
+                                    ${active ? '✅ 현재 재임 중' : `감독 선임 (운영 ${m.cost}억)`}
+                                </button>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+                <h3 class="text-base font-black text-cyan-300">👔 코치진 & 국내·해외 스카우트 개편 (우승권 팀 코치 타구단 이탈 주의)</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                    ${STAFF_ROLES.map(role => {
+                        const curGrade = team.staff[role.key] || 'C';
+                        const curIdx = STAFF_TIERS.findIndex(t => t.grade === curGrade);
+                        const curTier = STAFF_TIERS[curIdx] || STAFF_TIERS[1];
+                        const nextTier = STAFF_TIERS[curIdx + 1] || null;
+                        return `
+                            <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5 space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-black text-white text-sm">${role.title}</span>
+                                    <span class="px-2 py-0.5 rounded text-[11px] grade-${curTier.grade}">${curTier.label}</span>
+                                </div>
+                                <p class="text-slate-400 text-[11px]">${role.desc}</p>
+                                <div class="pt-1 flex items-center justify-between">
+                                    <span class="text-cyan-300">보정치: +${curTier.bonus}</span>
+                                    ${nextTier
+                                        ? `<button onclick="upgradeStaff('${role.key}')" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-black">⬆️ ${nextTier.grade}급 선임 (운영 ${nextTier.cost}억)</button>`
+                                        : `<span class="text-emerald-400 font-bold">✅ 최고 등급(S급)</span>`
+                                    }
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+                <h3 class="text-base font-black text-emerald-300">🪖 병역 · 상무 야구단 지원 · 현역 입대 (상무 정원 2명 · 1·2군 성적/기량 기준 심사)</h3>
+                <p class="text-xs text-slate-400">상무 야구단은 구단당 동시 복무 정원이 제한되어 있으며, 1·2군 출장 윤곽 및 OVR 기준을 충족하지 못하면 서류 탈락하여 현역 입대(OVR -4)하게 됩니다.</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
+                    ${unservedPlayers.slice(0, 8).map(p => `
+                        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-2">
+                            <div>
+                                <div class="font-bold text-white">${p.name} (${ROLE_LABELS[p.role]}, ${p.age}세 · OVR ${p.ovr}/POT ${p.pot})</div>
+                                <div class="text-[11px] text-amber-300">미필 · 시즌출장 ${p.seasonStats?.g || 0}경기</div>
+                            </div>
+                            <div class="flex gap-1.5">
+                                <button onclick="sendMilitaryService('${p.id}', 'SANGMU')" class="px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-bold">상무 지원</button>
+                                <button onclick="sendMilitaryService('${p.id}', 'ACTIVE')" class="px-2.5 py-1.5 rounded-lg bg-rose-900 hover:bg-rose-800 text-rose-200 font-bold">현역 입대</button>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+                ${servingPlayers.length ? `
+                    <div class="pt-2 border-t border-slate-800 text-xs text-slate-300">
+                        <div class="font-bold text-cyan-300 mb-1">복무 중 선수 (${servingPlayers.length}명)</div>
+                        <div class="flex flex-wrap gap-2">
+                            ${servingPlayers.map(p => `<span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800">${p.name} (${p.militaryStatus === 'SANGMU' ? '상무' : '현역'} · 잔여 ${p.militaryYearsLeft}년)</span>`).join('')}
+                        </div>
+                    </div>
+                ` : ''}
+            </div>
+        </div>
+    `;
+}
+
+function hireManagerProfile(mgrId) {
+    const team = getUserTeam();
+    const prof = MANAGER_PROFILES.find(m => m.id === mgrId);
+    if (!prof || team.managerProfileId === mgrId) return;
+    if (team.opsBudget < prof.cost) { showToast(`운영예산(${prof.cost}억)이 부족합니다.`, 'bad'); return; }
+    team.opsBudget = +(team.opsBudget - prof.cost).toFixed(1);
+    team.managerProfileId = prof.id;
+    addLog(`🎖️ 새 1군 감독으로 [${prof.label}]을 선임했습니다. (운영 ${prof.cost}억)`, 'gold');
+    updateHeaderAndSidebar();
+    switchTab('staff');
+}
+
+function upgradeStaff(roleKey) {
+    const team = getUserTeam();
+    const curGrade = team.staff[roleKey] || 'C';
+    const curIdx = STAFF_TIERS.findIndex(t => t.grade === curGrade);
+    const nextTier = STAFF_TIERS[curIdx + 1];
+    if (!nextTier) return;
+    if (team.opsBudget < nextTier.cost) { showToast(`운영예산(${nextTier.cost}억)이 부족합니다.`, 'bad'); return; }
+    team.opsBudget = +(team.opsBudget - nextTier.cost).toFixed(1);
+    team.staff[roleKey] = nextTier.grade;
+    addLog(`👔 코칭스태프 보직 개편으로 ${nextTier.label}를 선임했습니다.`, 'info');
+    updateHeaderAndSidebar();
+    switchTab('staff');
+}
+
+function sendMilitaryService(playerId, type) {
+    const team = getUserTeam();
+    const p = team.roster.find(x => x.id === playerId);
+    if (!p || p.militaryStatus !== 'UNSERVED') return;
+
+    const currentSangmuCount = team.roster.filter(x => x.militaryStatus === 'SANGMU').length;
+    p.squad = 2;
+    p.lineupOrder = 0;
+    p.rotationOrder = 0;
+    p.militaryYearsLeft = 2;
+
+    if (type === 'SANGMU') {
+        if (currentSangmuCount >= 2) {
+            showToast('상무 야구단 구단별 동시 복무 정원(2명)이 가득 차 지원할 수 없습니다.', 'bad');
+            return;
+        }
+        const meritScore = (p.ovr - 62) * 0.04 + ((p.seasonStats?.g || 0) >= 15 ? 0.25 : 0);
+        const passChance = Math.min(0.85, Math.max(0.2, 0.35 + meritScore));
+        if (Math.random() < passChance) {
+            p.militaryStatus = 'SANGMU';
+            addLog(`🎖️ ${p.name}(${ROLE_LABELS[p.role]}) 선수가 상무 야구단 최종 합격! (기량 유지 및 잠재력 폭발 기회)`, 'gold');
+        } else {
+            p.militaryStatus = 'ACTIVE';
+            p.ovr = Math.max(55, p.ovr - 4);
+            addLog(`🪖 ${p.name} 선수가 1·2군 실적 부족으로 상무 서류 탈락 후 현역 입대(OVR -4)했습니다.`, 'bad');
+        }
+    } else {
+        p.militaryStatus = 'ACTIVE';
+        p.ovr = Math.max(55, p.ovr - 4);
+        addLog(`🪖 ${p.name} 선수가 현역 입대(OVR -4)했습니다.`, 'bad');
+    }
+    autoAssignLineupAndRotation(team.roster);
+    updateHeaderAndSidebar();
+    switchTab('staff');
+}
+
+/* ============================================================================
+   13. 탭 5: 왕조 기록 · 트로피 · 골든글러브/MVP · 원클럽맨 영구결번
+============================================================================ */
+function renderHonorsTab(container) {
+    const team = getUserTeam();
+    const retireCandidates = team.roster.filter(p =>
+        p.oneClubMan && !p.isForeign && !p.isAsianQuota &&
+        ((isPitcherRole(p.role) && p.careerWins >= 130) || (isBatterRole(p.role) && (p.careerHits >= 1800 || p.careerHr >= 280)))
+    );
+
+    container.innerHTML = `
+        <div class="space-y-4">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+                <h3 class="text-base font-black text-amber-400">👑 왕조 건설(4연패) 불멸의 기록 & 트로피 캐비닛</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                    <div class="bg-slate-950/80 border border-amber-500/40 rounded-xl p-3 space-y-1.5">
+                        <div class="font-bold text-amber-300">🌟 불멸의 왕조 헌액 (4년 연속 한국시리즈 우승)</div>
+                        ${game.dynastyRecords.length
+                            ? game.dynastyRecords.map(d => `<div class="text-white font-bold">🏆 ${d.year}년 ${d.teamName} — ${d.streak}연속 한국시리즈 우승 왕조!</div>`).join('')
+                            : `<div class="text-slate-400">현재 연속 우승 기록: <b>${team.dynastyStreak}연패</b> (4연패 달성 시 불멸의 전설 단장 등극)</div>`
+                        }
+                    </div>
+                    <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 space-y-1.5">
+                        <div class="font-bold text-cyan-300">🏆 한국시리즈 우승 트로피 (${game.trophyCabinet.length}회)</div>
+                        ${game.trophyCabinet.length
+                            ? game.trophyCabinet.map(t => `<div class="text-slate-200">· ${t.year} ${t.teamName} — ${t.title}</div>`).join('')
+                            : '<div class="text-slate-500">아직 획득한 우승 트로피가 없습니다.</div>'
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+                <h3 class="text-base font-black text-emerald-300">🏛️ 원클럽맨 영구결번 명예의 전당 (원클럽 투수 130승 / 타자 1800안타·280홈런)</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
+                    ${retireCandidates.length ? retireCandidates.map(p => `
+                        <div class="bg-slate-950/80 border border-emerald-500/40 rounded-xl p-3 flex items-center justify-between">
+                            <div>
+                                <div class="font-bold text-white">${p.name} (${ROLE_LABELS[p.role]}, ${p.age}세)</div>
+                                <div class="text-slate-400">통산 ${isPitcherRole(p.role) ? `${p.careerWins}승` : `${p.careerHits}안타 · ${p.careerHr}홈런`}</div>
+                            </div>
+                            <button onclick="retirePlayerNumber('${p.id}')" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-black">🏛️ 영구결번 은퇴식</button>
+                        </div>
+                    `).join('') : '<div class="text-slate-500 text-xs">현재 영구결번 조건을 충족한 원클럽 프랜차이즈 스타가 없습니다.</div>'}
+                </div>
+                ${game.retiredNumbers.length ? `
+                    <div class="pt-2 border-t border-slate-800 flex flex-wrap gap-2 text-xs">
+                        ${game.retiredNumbers.map(r => `<span class="px-3 py-1.5 rounded-xl bg-amber-950/50 border border-amber-500/40 text-amber-200 font-bold">No.${r.backNum} ${r.name} (${r.year} 영구결번)</span>`).join('')}
+                    </div>
+                ` : ''}
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+                <h3 class="text-base font-black text-cyan-300">🎖️ 역대 시즌 MVP · 한국시리즈 MVP · 골든글러브 시상식 기록</h3>
+                <div class="space-y-2 text-xs">
+                    ${game.awardsHistory.length ? game.awardsHistory.map(a => `
+                        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 space-y-1">
+                            <div class="font-bold text-amber-300">${a.year}시즌 · 정규1위: ${a.regChamp} / 코시우승: ${a.ksChamp}</div>
+                            <div class="text-white">정규 MVP: <b>${a.mvp}</b> · 한국시리즈 MVP: <b>${a.ksMvp}</b></div>
+                            <div class="text-[11px] text-slate-400">골든글러브: ${a.ggSummary}</div>
+                        </div>
+                    `).join('') : '<div class="text-slate-500 text-xs">시즌 종료 후 MVP 및 포지션별 골든글러브 수상 내역이 기록됩니다.</div>'}
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function retirePlayerNumber(playerId) {
+    const team = getUserTeam();
+    const idx = team.roster.findIndex(x => x.id === playerId);
+    if (idx === -1) return;
+    const [p] = team.roster.splice(idx, 1);
+    const backNum = Math.floor(Math.random() * 89) + 10;
+    game.retiredNumbers.push({ year: game.year, name: p.name, backNum, teamName: team.name });
+    team.publicOpinion = Math.min(100, team.publicOpinion + 8);
+    autoAssignLineupAndRotation(team.roster);
+    addLog(`🏛️ 원클럽 전설 ${p.name} 선수의 등번호 ${backNum}번이 ${team.name} 영구결번으로 지정되었습니다!`, 'gold');
+    updateHeaderAndSidebar();
+    switchTab('honors');
+}
+
+/* ============================================================================
+   14. 선수 상세 정보 모달 & 초기 렌더링
+============================================================================ */
+function openPlayerDetailModal(playerId, teamId = null) {
+    let targetTeam = teamId ? game.teams.find(t => t.id === teamId) : getUserTeam();
+    let p = targetTeam ? targetTeam.roster.find(x => x.id === playerId) : null;
+    if (!p) {
+        for (const t of game.teams) {
+            const f = t.roster.find(x => x.id === playerId);
+            if (f) { p = f; targetTeam = t; break; }
+        }
+    }
+    if (!p) {
+        p = [...game.markets.released, ...game.markets.fa, ...game.markets.foreignPitchers, ...game.markets.foreignBatters].find(x => x.id === playerId);
+    }
+    if (!p) return;
+
+    const st = p.seasonStats || emptySeasonStats();
+    const isPit = isPitcherRole(p.role);
+    const statLine = isPit
+        ? `${st.g}경기 · ERA <b>${st.ip > 0 ? ((st.er * 9) / st.ip).toFixed(2) : '0.00'}</b> · ${st.w}승 ${st.l}패 ${st.sv}세이브 · ${st.ip.toFixed(1)}이닝`
+        : `${st.g}경기 · 타율 <b>${st.ab > 0 ? (st.h / st.ab).toFixed(3) : '.000'}</b> · ${st.h}안타 · ${st.hr}홈런 · ${st.rbi}타점`;
+
+    openUniversalModal(`
+        <div class="space-y-4 text-xs">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <div>
+                    <span class="px-2 py-0.5 rounded text-xs grade-${p.grade} mr-1.5">${p.grade}등급</span>
+                    <span class="text-lg font-black text-white">${p.name}</span>
+                    <span class="text-slate-400 ml-1">(${ROLE_LABELS[p.role]} · ${p.age}세)</span>
+                </div>
+                <button onclick="closeUniversalModal()" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">✕ 닫기</button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800"><div class="text-slate-400">현재 OVR / POT</div><div class="text-sm font-black text-amber-300">${p.ovr} / ${p.pot}</div></div>
+                <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800"><div class="text-slate-400">연봉 / 계약</div><div class="text-sm font-black text-emerald-300">${p.salary}억 (${p.contractYears}년)</div></div>
+                <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800"><div class="text-slate-400">FA 연차 / 로열티</div><div class="text-sm font-black text-cyan-300">${p.faDays}/8년 · ${p.loyalty}%</div></div>
+                <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800"><div class="text-slate-400">병역 / 원클럽</div><div class="text-sm font-black text-white">${p.militaryStatus === 'UNSERVED' ? '미필' : p.militaryStatus === 'DONE' ? '군필' : '면제'} · ${p.oneClubMan ? '원클럽맨' : '이적경력'}</div></div>
+            </div>
+            <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-1">
+                <div class="font-bold text-amber-300">📊 ${game.year}시즌 누적 성적</div>
+                <div class="text-slate-200">${statLine}</div>
+                <div class="text-slate-400 pt-1">특성: <b>${p.trait.name}</b> (${p.trait.desc})</div>
+                ${p.pitchStyle ? `<div class="text-cyan-300">투구 성향: <b>${p.pitchStyle.name}</b> — ${p.pitchStyle.desc}</div>` : ''}
+            </div>
+            <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-1">
+                <div class="font-bold text-emerald-300">🏆 개인 수상 및 가을야구 커리어</div>
+                <div class="text-slate-300">가을야구 경험: ${p.psExperience || 0}회 · 한국시리즈 우승 반지: ${p.champCount || 0}회</div>
+                <div class="text-amber-200">${(p.awards && p.awards.length) ? p.awards.join(' / ') : '아직 주요 개인 수상 기록이 없습니다.'}</div>
+            </div>
+        </div>
+    `);
+}
+
+function openUniversalModal(html) {
+    const modal = document.getElementById('universalModal');
+    const content = document.getElementById('universalModalContent');
+    if (!modal || !content) return;
+    content.innerHTML = html;
+    modal.classList.remove('hidden');
+}
+
+function closeUniversalModal() {
+    const modal = document.getElementById('universalModal');
+    if (modal) modal.classList.add('hidden');
+}
+
+window.onload = function () {
+    const grid = document.getElementById('teamCardsGrid');
+    if (grid) {
+        grid.innerHTML = TEAMS_DB.map(t => `
+            <div class="bg-slate-900/90 border border-slate-800 hover:border-amber-400 rounded-2xl p-4 flex flex-col justify-between gap-3 shadow-lg transition">
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-base font-black text-white">${t.name}</span>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-amber-300">난이도 ${t.difficulty}</span>
+                    </div>
+                    <div class="text-[11px] text-cyan-300 font-semibold">${t.stadiumName}</div>
+                    <div class="text-[11px] text-emerald-300 font-bold">구장 성향: ${t.stadiumType} · ${t.isLocalCity ? '지방 연고' : '수도권 연고'}</div>
+                    <p class="text-xs text-slate-400 leading-relaxed">${t.philosophy}</p>
+                    <div class="pt-1 text-[11px] text-slate-300 space-y-0.5">
+                        <div>💰 영입예산: <b class="text-amber-300">${t.acqBudget.toFixed(1)}억</b></div>
+                        <div>🏢 운영예산: <b class="text-cyan-300">${t.opsBudget.toFixed(1)}억</b></div>
+                    </div>
+                </div>
+                <button onclick="startGame('${t.id}')" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 text-xs font-black shadow transition">
+                    이 구단 단장 취임
+                </button>
+            </div>
+        `).join('');
+    }
+
+    if (localStorage.getItem(SAVE_KEY)) {
+        const btn = document.getElementById('btnContinueSave');
+        if (btn) btn.classList.remove('hidden');
+    }
+};
+</script>
+</body>
+</html>
