@@ -324,7 +324,7 @@ const INTERNATIONAL_EVENTS = [
     {
         id: 'WBC',
         name: '월드베이스볼클래식 (WBC)',
-        desc: '16강 진출 시 선전 평가 · 우승 시 면제 검토(현실 고증상 16강 벽이 높음)',
+        desc: '조별리그 통과 시 8강 토너먼트 진출 · 우승 시 병역면제 검토',
         advanceProb: 0.34,
         champProb: 0.04,
         grantsExemptionOnChamp: true,
@@ -333,7 +333,7 @@ const INTERNATIONAL_EVENTS = [
     {
         id: 'PREMIER12',
         name: 'WBSC 프리미어12',
-        desc: '국제무대 경쟁력 점검 대회 (결승/준우승 경쟁 빈도 높음)',
+        desc: '국제무대 경쟁력 점검 대회 (슈퍼라운드 및 결승 진출 경쟁)',
         advanceProb: 0.52,
         champProb: 0.14,
         grantsExemptionOnChamp: false,
@@ -342,7 +342,7 @@ const INTERNATIONAL_EVENTS = [
     {
         id: 'OLYMPIC',
         name: '하계 올림픽 야구',
-        desc: '메달권 도전 무대 (최근 경쟁 심화로 메달 획득 난이도 상승)',
+        desc: '메달권 도전 무대 (소수 정예 토너먼트 경쟁)',
         advanceProb: 0.45,
         champProb: 0.09,
         grantsExemptionOnChamp: false,
@@ -483,19 +483,11 @@ function rebuildUsedPlayerNames() {
 }
 
 function getScheduledInternationalEventForYear(year) {
-    if (year === 2026 || year === 2030 || year === 2034 || year === 2038 || year === 2042) {
-        return INTERNATIONAL_EVENTS.find(e => e.id === 'ASIAN_GAMES') || INTERNATIONAL_EVENTS[3];
-    }
-    if (year === 2027 || year === 2031 || year === 2035 || year === 2039 || year === 2043) {
-        return INTERNATIONAL_EVENTS.find(e => e.id === 'PREMIER12') || INTERNATIONAL_EVENTS[1];
-    }
-    if (year === 2028 || year === 2032 || year === 2036 || year === 2040 || year === 2044) {
-        return INTERNATIONAL_EVENTS.find(e => e.id === 'OLYMPIC') || INTERNATIONAL_EVENTS[2];
-    }
-    if (year === 2029 || year === 2033 || year === 2037 || year === 2041 || year === 2045) {
-        return INTERNATIONAL_EVENTS.find(e => e.id === 'WBC') || INTERNATIONAL_EVENTS[0];
-    }
-    return null;
+    const mod = ((year - 2026) % 4 + 4) % 4;
+    if (mod === 0) return INTERNATIONAL_EVENTS.find(e => e.id === 'ASIAN_GAMES') || INTERNATIONAL_EVENTS[3];
+    if (mod === 1) return INTERNATIONAL_EVENTS.find(e => e.id === 'PREMIER12') || INTERNATIONAL_EVENTS[1];
+    if (mod === 2) return INTERNATIONAL_EVENTS.find(e => e.id === 'OLYMPIC') || INTERNATIONAL_EVENTS[2];
+    return INTERNATIONAL_EVENTS.find(e => e.id === 'WBC') || INTERNATIONAL_EVENTS[0];
 }
 
 function normalizeGameState(rawState) {
@@ -517,6 +509,7 @@ function normalizeGameState(rawState) {
     s.asianQuotaUsedThisYear = Boolean(s.asianQuotaUsedThisYear);
     s.foreignRescoutCount = Number(s.foreignRescoutCount) || 0;
     s.retiredNumbers = Array.isArray(s.retiredNumbers) ? s.retiredNumbers : [];
+    s.retiredLegends = Array.isArray(s.retiredLegends) ? s.retiredLegends : [];
     s.dynastyRecords = Array.isArray(s.dynastyRecords) ? s.dynastyRecords : [];
     s.trophyCabinet = Array.isArray(s.trophyCabinet) ? s.trophyCabinet : [];
     s.awardsHistory = Array.isArray(s.awardsHistory) ? s.awardsHistory : [];
@@ -534,12 +527,16 @@ function normalizeGameState(rawState) {
     if (!Array.isArray(s.teams) || s.teams.length === 0) {
         s.teams = TEAMS_DB.map(t => ({
             ...t,
-            wins: 0, losses: 0, draws: 0, prevRank: 5, dynastyStreak: 0,
+            wins: 0, losses: 0, draws: 0, prevRank: 5, dynastyStreak: 0, rotationIndex: 0,
             publicOpinion: 62, springCampBuff: 0, captainId: null, pitcherCaptainId: null,
             ownerSeasonGoal: '가을야구 도전', managerProfileId: 'exp_mgr',
             staff: { pitchCoach: 'C', batCoach: 'C', medical: 'C', domScout: 'C', forScout: 'C' },
             roster: []
         }));
+    } else {
+        s.teams.forEach(t => {
+            if (typeof t.rotationIndex !== 'number') t.rotationIndex = 0;
+        });
     }
     if (!s.userTeamId || !s.teams.some(t => t.id === s.userTeamId)) {
         s.userTeamId = s.teams[0].id;
@@ -553,9 +550,10 @@ function isBatterRole(role) {
     return !isPitcherRole(role);
 }
 function getUserTeam() {
-    return game.teams.find(t => t.id === game.userTeamId);
+    return game && game.teams ? game.teams.find(t => t.id === game.userTeamId) : null;
 }
 function getMaxFirstSquadSize() {
+    if (!game) return 28;
     return (game.phase === 'SEASON' && game.seasonMonth >= 9) || game.phase === 'POSTSEASON' ? 33 : 28;
 }
 function calcTeamCapUsed(team) {
@@ -685,315 +683,51 @@ function syncBgmMode() {
 }
 
 function emptySeasonStats() {
-    return { g: 0, ab: 0, h: 0, hr: 0, rbi: 0, ip: 0, er: 0, w: 0, l: 0, sv: 0, hld: 0 };
+    return { g: 0, ab: 0, h: 0, doubles: 0, triples: 0, hr: 0, rbi: 0, bb: 0, so: 0, ip: 0, er: 0, hrAllowed: 0, bbAllowed: 0, kPitch: 0, hAllowed: 0, w: 0, l: 0, sv: 0, hld: 0 };
 }
 
-function createPlayer({ grade = 'B', role = 'SS', isForeign = false, isAsianQuota = false, age = null, isHomegrown = null, isRookie = false, teamId = null }) {
-    const gradeRanges = { S: [87, 94], A: [80, 86], B: [73, 79], C: [65, 72], D: [57, 64] };
-    const [minOvr, maxOvr] = gradeRanges[grade] || [73, 79];
-    const ovr = Math.floor(Math.random() * (maxOvr - minOvr + 1)) + minOvr;
-    const resolvedAge = isRookie ? 19 : (age || (isForeign || isAsianQuota ? Math.floor(Math.random() * 7) + 25 : Math.floor(Math.random() * 14) + 20));
-    const pot = Math.min(99, ovr + (resolvedAge <= 23 ? Math.floor(Math.random() * 11) + 4 : Math.floor(Math.random() * 4)));
-    const salaryBase = { S: 13.0, A: 6.2, B: 2.5, C: 1.0, D: 0.4 }[grade] || 1.5;
-    const salary = isRookie ? 0.3 : +(salaryBase * (0.85 + Math.random() * 0.4)).toFixed(1);
-    const homegrown = isRookie ? true : (isHomegrown !== null ? isHomegrown : (!isForeign && !isAsianQuota && resolvedAge <= 24 && Math.random() < 0.55));
-    const hasAgent = !isRookie && !isForeign && !isAsianQuota && (grade === 'S' || grade === 'A' || Math.random() < 0.38);
-
-    const resolvedName = pickUniqueName(isForeign, isAsianQuota, teamId);
-
-    const militaryStatus = (isForeign || isAsianQuota)
-        ? 'EXEMPT'
-        : isRookie
-        ? 'UNSERVED'
-        : resolvedAge >= 28 || Math.random() < 0.25
-        ? 'DONE'
-        : 'UNSERVED';
-
-    const faDays = (isForeign || isAsianQuota || isRookie) ? 0 : Math.min(8, Math.max(0, resolvedAge - 20));
-    const yearsWithTeam = isRookie ? 0 : Math.max(1, resolvedAge - 19);
-
-    return {
-        id: 'plr_' + Math.random().toString(36).slice(2, 10),
-        name: resolvedName,
-        grade,
-        role,
-        bullpenRole: role === 'RP' ? 'MIDDLE' : null,
-        age: resolvedAge,
-        ovr,
-        pot,
-        salary,
-        contractYears: (isForeign || isAsianQuota || isRookie) ? 1 : (faDays >= 5 && Math.random() < 0.35 ? 3 : 1),
-        squad: 2,
-        rookieLockYear: isRookie && game ? game.year : null,
-        lineupOrder: 0,
-        rotationOrder: 0,
-        fatigue: 0,
-        consecutivePitchDays: 0,
-        injuryWeeks: 0,
-        injuryName: '',
-        ovrPenalty: 0,
-        isIllness: false,
-        suspendedGames: 0,
-        scandalHistory: [],
-        loyalty: homegrown ? Math.floor(Math.random() * 20) + 75 : Math.floor(Math.random() * 35) + 40,
-        isHomegrown: homegrown,
-        isForeign,
-        isAsianQuota,
-        isTempReplacement: false,
-        replacedForeignerId: null,
-        militaryStatus,
-        militaryYearsLeft: 0,
-        faDays,
-        hasAgent,
-        agentName: hasAgent ? pickRandom(AGENTS) : '',
-        trait: isPitcherRole(role) ? pickRandom(PITCHER_TRAITS) : pickRandom(BATTER_TRAITS),
-        pitchStyle: isPitcherRole(role) ? pickRandom(PITCH_STYLES) : null,
-        psExperience: resolvedAge >= 25 && Math.random() < 0.35 ? Math.floor(Math.random() * 3) + 1 : 0,
-        champCount: 0,
-        awards: [],
-        yearsWithTeam,
-        oneClubMan: true,
-        careerWins: isPitcherRole(role) && !isRookie ? Math.floor(Math.random() * Math.max(1, (resolvedAge - 20) * 6)) : 0,
-        careerHits: isBatterRole(role) && !isRookie ? Math.floor(Math.random() * Math.max(10, (resolvedAge - 20) * 85)) : 0,
-        careerHr: isBatterRole(role) && !isRookie ? Math.floor(Math.random() * Math.max(2, (resolvedAge - 20) * 11)) : 0,
-        multiYearDone: false,
-        recentPitchSeq: [],
-        seasonStats: emptySeasonStats()
-    };
-}
-
-function generateInitialRoster(team) {
-    const roster = [];
-    const highTier = team.ownerWealth === 'high';
-    const spGrades = highTier ? ['A', 'B', 'B', 'C', 'C', 'C', 'D'] : ['B', 'B', 'C', 'C', 'C', 'D', 'D'];
-    spGrades.forEach(g => roster.push(createPlayer({ grade: g, role: 'SP', teamId: team.id })));
-
-    const rpGrades = highTier ? ['A', 'B', 'B', 'C', 'C', 'C', 'C', 'D', 'D'] : ['B', 'B', 'C', 'C', 'C', 'C', 'D', 'D', 'D'];
-    rpGrades.forEach(g => roster.push(createPlayer({ grade: g, role: 'RP', teamId: team.id })));
-
-    const batRoles = ['C', 'C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'DH', '1B', '2B', 'SS', 'LF', 'CF', 'RF', 'C', '3B'];
-    batRoles.forEach((role, idx) => {
-        let g = 'C';
-        if (idx === 0 && highTier) g = 'S';
-        else if (idx < 4) g = highTier ? 'A' : 'B';
-        else if (idx < 10) g = 'B';
-        else if (idx < 15) g = 'C';
-        else g = 'D';
-        roster.push(createPlayer({ grade: g, role, teamId: team.id }));
-    });
-
-    roster.push(createPlayer({ grade: highTier ? 'A' : 'B', role: 'SP', isForeign: true, teamId: team.id }));
-    roster.push(createPlayer({ grade: 'B', role: 'SP', isForeign: true, teamId: team.id }));
-    roster.push(createPlayer({ grade: highTier ? 'A' : 'B', role: pickRandom(['1B', '3B', 'LF', 'RF', 'DH']), isForeign: true, teamId: team.id }));
-
-    autoAssignLineupAndRotation(roster);
-    return roster;
-}
-
-function autoAssignLineupAndRotation(roster) {
-    const maxFirst = game ? getMaxFirstSquadSize() : 28;
-    const available = roster.filter(p => (p.injuryWeeks || 0) <= 0 && (p.suspendedGames || 0) <= 0 && p.militaryStatus !== 'SANGMU' && p.militaryStatus !== 'ACTIVE' && !(game && p.rookieLockYear === game.year));
-
-    let first = available.filter(p => p.squad === 1);
-    if (first.length < 26) {
-        const candSp = available.filter(p => p.squad !== 1 && p.role === 'SP').sort((a, b) => getEffectivePlayerOvr(b) - getEffectivePlayerOvr(a)).slice(0, 6);
-        const candRp = available.filter(p => p.squad !== 1 && p.role === 'RP').sort((a, b) => getEffectivePlayerOvr(b) - getEffectivePlayerOvr(a)).slice(0, 8);
-        const candBat = available.filter(p => p.squad !== 1 && isBatterRole(p.role)).sort((a, b) => getEffectivePlayerOvr(b) - getEffectivePlayerOvr(a)).slice(0, 14);
-        [...candSp, ...candRp, ...candBat].forEach(p => {
-            if (first.length < maxFirst && !first.includes(p)) {
-                p.squad = 1;
-                first.push(p);
-            }
-        });
-    }
-    if (first.length > maxFirst) {
-        first.sort((a, b) => getEffectivePlayerOvr(b) - getEffectivePlayerOvr(a)).slice(maxFirst).forEach(p => { p.squad = 2; });
-        first = available.filter(p => p.squad === 1);
-    }
-
-    roster.forEach(p => {
-        p.lineupOrder = 0;
-        p.rotationOrder = 0;
-    });
-
-    const sps = first.filter(p => p.role === 'SP').sort((a, b) => getEffectivePlayerOvr(b) - getEffectivePlayerOvr(a));
-    sps.slice(0, 5).forEach((p, i) => { p.rotationOrder = i + 1; });
-
-    const rps = first.filter(p => p.role === 'RP').sort((a, b) => getEffectivePlayerOvr(b) - getEffectivePlayerOvr(a));
-    const defaultBp = ['CLOSER', 'SETUP', 'SETUP', 'MIDDLE', 'MIDDLE', 'SPECIALIST', 'LONG', 'LONG'];
-    rps.forEach((p, idx) => {
-        if (!p.bullpenRole) p.bullpenRole = defaultBp[idx] || 'MIDDLE';
-    });
-
-    const batters = first.filter(p => isBatterRole(p.role)).sort((a, b) => getEffectivePlayerOvr(b) - getEffectivePlayerOvr(a));
-    const selected9 = [];
-    const requiredPositions = ['C', 'SS', 'CF', '2B', '3B', '1B', 'LF', 'RF', 'DH'];
-
-    requiredPositions.forEach(pos => {
-        if (selected9.length >= 9) return;
-        const candidate = batters.find(b => b.role === pos && !selected9.includes(b));
-        if (candidate) {
-            selected9.push(candidate);
-        }
-    });
-
-    batters.forEach(b => {
-        if (selected9.length < 9 && !selected9.includes(b)) {
-            selected9.push(b);
-        }
-    });
-
-    const sortedByOvr = [...selected9].sort((a, b) => getEffectivePlayerOvr(b) - getEffectivePlayerOvr(a));
-    const orderSlots = [3, 4, 5, 1, 2, 6, 7, 8, 9];
-    sortedByOvr.forEach((p, idx) => {
-        p.lineupOrder = orderSlots[idx] || (idx + 1);
-    });
-}
-
-function getCaptainSynergyBonus(team) {
-    let bonus = 0;
-    const cap = team.roster.find(p => p.id === team.captainId && p.squad === 1);
-    const pCap = team.roster.find(p => p.id === team.pitcherCaptainId && p.squad === 1);
-    if (cap) bonus += cap.loyalty >= 80 ? 1.1 : cap.loyalty >= 65 ? 0.6 : 0.2;
-    if (pCap) bonus += pCap.loyalty >= 80 ? 0.9 : pCap.loyalty >= 65 ? 0.5 : 0.2;
-    return +bonus.toFixed(1);
-}
-
-function evaluateTeamPower(team, isPostseason = false) {
-    const first = team.roster.filter(p => p.squad === 1 && (p.injuryWeeks || 0) <= 0 && (p.suspendedGames || 0) <= 0);
-    const starters = first.filter(p => p.role === 'SP' && p.rotationOrder >= 1 && p.rotationOrder <= 5);
-    const bullpen = first.filter(p => p.role === 'RP');
-    const lineup = first.filter(p => isBatterRole(p.role) && p.lineupOrder >= 1 && p.lineupOrder <= 9);
-
-    const avgOvr = (arr, fallback = 62) => arr.length ? arr.reduce((s, p) => s + getEffectivePlayerOvr(p), 0) / arr.length : fallback;
-
-    const batScore = avgOvr(lineup, 60);
-    const spScore = avgOvr(starters, 58);
-    const rpScore = avgOvr(bullpen, 60);
-
-    let styleBonus = 0;
-    starters.forEach(p => {
-        if (!p.pitchStyle) return;
-        if (team.stadiumType === '작은구장') {
-            if (p.pitchStyle.type === 'GROUND') styleBonus += 0.35;
-            if (p.pitchStyle.type === 'FLY') styleBonus -= 0.25;
-        } else if (team.stadiumType === '큰구장') {
-            if (p.pitchStyle.type === 'FLY') styleBonus += 0.35;
-        }
-    });
-
-    const mgrProf = getManagerProfile(team);
-    const pitchBonus = getStaffBonus(team, 'pitchCoach') * 0.25;
-    const batBonus = getStaffBonus(team, 'batCoach') * 0.25;
-    const capBonus = getCaptainSynergyBonus(team);
-    const campBonus = (game && game.phase === 'SEASON' && game.seasonMonth === 3) ? (team.springCampBuff || 0) : 0;
-    const moodBonus = (((team.publicOpinion || 60) - 60) * 0.03);
-
-    const missingLineupPenalty = Math.max(0, (9 - lineup.length) * 2.4);
-    const missingSpPenalty = Math.max(0, (5 - starters.length) * 2.6);
-
-    let psBonus = 0;
-    if (isPostseason) {
-        const psExpCount = first.filter(p => (p.psExperience || 0) >= 1).length;
-        const champCount = first.filter(p => (p.champCount || 0) >= 1).length;
-        psBonus += Math.min(2.5, psExpCount * 0.18) + Math.min(2.8, champCount * 0.28);
-    }
-
-    const total = +((batScore * 0.36 + spScore * 0.38 + rpScore * 0.26) + styleBonus + mgrProf.perfBonus + pitchBonus + batBonus + capBonus + campBonus + moodBonus + psBonus - missingLineupPenalty - missingSpPenalty).toFixed(1);
-    return { total, batScore: +batScore.toFixed(1), spScore: +spScore.toFixed(1), rpScore: +rpScore.toFixed(1) };
-}
-
-function startGame(teamId) {
-    ensureAudioCtx();
-    usedPlayerNames.clear();
-    const teams = TEAMS_DB.map(t => {
-        const cloned = {
-            ...t,
-            wins: 0,
-            losses: 0,
-            draws: 0,
-            prevRank: 5,
-            dynastyStreak: 0,
-            publicOpinion: 62,
-            springCampBuff: 0,
-            captainId: null,
-            pitcherCaptainId: null,
-            ownerSeasonGoal: '가을야구 도전',
-            managerProfileId: t.difficulty === '쉬움' ? 'champ_mgr' : t.difficulty === '보통' ? 'exp_mgr' : 'rookie_mgr',
-            staff: {
-                pitchCoach: t.difficulty === '쉬움' ? 'B' : 'C',
-                batCoach: 'C',
-                medical: 'C',
-                domScout: t.id === 'kiwoom' || t.id === 'doosan' ? 'A' : 'C',
-                forScout: t.ownerWealth === 'high' ? 'B' : 'C'
-            },
-            roster: []
+function calcSabermetrics(p) {
+    const st = p.seasonStats || emptySeasonStats();
+    if (isBatterRole(p.role)) {
+        const ab = st.ab || 0;
+        const h = st.h || 0;
+        const bb = st.bb || Math.round(ab * 0.09);
+        const hr = st.hr || 0;
+        const doubles = st.doubles || Math.round((h - hr) * 0.22);
+        const triples = st.triples || Math.round((h - hr) * 0.03);
+        const singles = Math.max(0, h - doubles - triples - hr);
+        const pa = ab + bb;
+        const obp = pa > 0 ? (h + bb) / pa : 0;
+        const slg = ab > 0 ? (singles + doubles * 2 + triples * 3 + hr * 4) / ab : 0;
+        const ops = obp + slg;
+        const woba = pa > 0 ? (0.69 * bb + 0.89 * singles + 1.27 * doubles + 1.62 * triples + 2.10 * hr) / pa : 0;
+        const wrcPlus = pa >= 15 ? Math.max(20, Math.round(((woba - 0.315) / 1.20 + 0.115) / 0.115 * 100)) : 100;
+        const batWar = +(((woba - 0.315) / 1.20) * (pa / 10.5) + (pa / 600) * 1.6).toFixed(1);
+        return {
+            avg: ab > 0 ? (h / ab) : 0,
+            obp,
+            slg,
+            ops,
+            wrcPlus,
+            war: batWar
         };
-        cloned.roster = generateInitialRoster(cloned);
-        const topBat = cloned.roster.filter(p => p.squad === 1 && isBatterRole(p.role)).sort((a, b) => b.loyalty - a.loyalty)[0];
-        const topPit = cloned.roster.filter(p => p.squad === 1 && isPitcherRole(p.role)).sort((a, b) => b.loyalty - a.loyalty)[0];
-        if (topBat) cloned.captainId = topBat.id;
-        if (topPit) cloned.pitcherCaptainId = topPit.id;
-        return cloned;
-    });
-
-    game = {
-        year: 2026,
-        phase: 'STOVE',
-        stoveStep: 1,
-        seasonMonth: 3,
-        userTeamId: teamId,
-        gmTermYear: 1,
-        gmGoalAchievedInTerm: false,
-        capExcessStreak: 0,
-        ownerFaBonusGranted: false,
-        secondDraftDone: false,
-        finishingCampDone: false,
-        springCampDone: false,
-        exhibitionDone: false,
-        intlEventDoneThisYear: false,
-        lastIntlResult: null,
-        studyAbroadCount: 0,
-        asianQuotaUsedThisYear: false,
-        foreignRescoutCount: 0,
-        retiredNumbers: [],
-        dynastyRecords: [],
-        teams,
-        trophyCabinet: [],
-        awardsHistory: [],
-        markets: { released: [], fa: [], foreignPitchers: [], foreignBatters: [] },
-        postseason: null,
-        logs: [],
-        news: []
-    };
-
-    assignOwnerSeasonGoal(getUserTeam());
-    generateOffseasonMarkets();
-
-    document.getElementById('teamSelectScreen').classList.add('hidden');
-    document.getElementById('mainGameScreen').classList.remove('hidden');
-
-    addLog(`${getUserTeam().name} 단장으로 취임했습니다! (3년 계약 · 구단주 첫해 목표: ${getUserTeam().ownerSeasonGoal})`, 'gold');
-    publishSportsNews({
-        category: '구단 단장 취임',
-        headline: `[오피셜] ${getUserTeam().name}, 신임 단장 선임… 왕조 건설 출항`,
-        body: `구단주는 올 시즌 목표로 '${getUserTeam().ownerSeasonGoal}'을 제시하며 전폭적인 지원을 약속했습니다.`
-    });
-
-    saveToLocalStorage(true);
-    updateHeaderAndSidebar();
-    syncBgmMode();
-    switchTab('office');
-}
-
-function assignOwnerSeasonGoal(team) {
-    const pwr = evaluateTeamPower(team).total;
-    if (team.dynastyStreak >= 1 || pwr >= 80.5) {
-        team.ownerSeasonGoal = '한국시리즈 우승';
-    } else if (pwr >= 75.5 || team.difficulty !== '어려움') {
-        team.ownerSeasonGoal = '가을야구 도전';
     } else {
-        team.ownerSeasonGoal = '리빌딩';
+        const ip = st.ip || 0;
+        const er = st.er || 0;
+        const hrA = st.hrAllowed || Math.round(ip * 0.09);
+        const bbA = st.bbAllowed || Math.round(ip * 0.32);
+        const kP = st.kPitch || Math.round(ip * 0.82);
+        const hA = st.hAllowed || Math.round(ip * 0.88);
+        const era = ip > 0 ? (er * 9) / ip : 0;
+        const whip = ip > 0 ? (bbA + hA) / ip : 0;
+        const fip = ip > 0 ? Math.max(1.20, ((13 * hrA + 3 * bbA - 2 * kP) / ip) + 3.15) : 0;
+        const pitWar = +(ip > 0 ? ((4.35 - fip) / 9) * (ip / 2.2) + ((st.sv || 0) * 0.04) + ((st.hld || 0) * 0.025) : 0).toFixed(1);
+        return {
+            era,
+            whip,
+            fip,
+            war: pitWar
+        };
     }
 }
 
@@ -1257,30 +991,39 @@ function renderOfficeTab(container) {
     game.teams.forEach(t => {
         t.roster.forEach(p => {
             const st = p.seasonStats || emptySeasonStats();
+            const saber = calcSabermetrics(p);
             if (isBatterRole(p.role) && st.ab >= minAbForTitle) {
-                allBatters.push({ ...p, teamShort: t.short, teamId: t.id, avg: st.ab > 0 ? (st.h / st.ab) : 0 });
-            } else if (isPitcherRole(p.role) && st.ip >= minIpForTitle) {
-                allPitchers.push({ ...p, teamShort: t.short, teamId: t.id, era: st.ip > 0 ? (st.er * 9) / st.ip : 99.99 });
+                allBatters.push({ ...p, teamShort: t.short, teamId: t.id, avg: saber.avg, ops: saber.ops, wrcPlus: saber.wrcPlus, war: saber.war });
+            } else if (isPitcherRole(p.role)) {
+                if (st.ip >= minIpForTitle) {
+                    allPitchers.push({ ...p, teamShort: t.short, teamId: t.id, era: saber.era, whip: saber.whip, fip: saber.fip, war: saber.war, qualified: true });
+                } else if (st.sv >= 1 || st.ip >= 5) {
+                    allPitchers.push({ ...p, teamShort: t.short, teamId: t.id, era: saber.era, whip: saber.whip, fip: saber.fip, war: saber.war, qualified: false });
+                }
             }
         });
     });
 
+    const qualPitchers = allPitchers.filter(p => p.qualified);
     const topAvg = [...allBatters].sort((a, b) => b.avg - a.avg).slice(0, 3);
     const topHr = [...allBatters].sort((a, b) => b.seasonStats.hr - a.seasonStats.hr).slice(0, 3);
     const topRbi = [...allBatters].sort((a, b) => b.seasonStats.rbi - a.seasonStats.rbi).slice(0, 3);
-    const topWins = [...allPitchers].sort((a, b) => b.seasonStats.w - a.seasonStats.w || a.era - b.era).slice(0, 3);
-    const topEra = [...allPitchers].sort((a, b) => a.era - b.era).slice(0, 3);
-    const topSv = [...allPitchers].sort((a, b) => b.seasonStats.sv - a.seasonStats.sv).slice(0, 3);
+    const topOps = [...allBatters].sort((a, b) => b.ops - a.ops).slice(0, 3);
+    const topWins = [...qualPitchers].sort((a, b) => b.seasonStats.w - a.seasonStats.w || a.era - b.era).slice(0, 3);
+    const topEra = [...qualPitchers].sort((a, b) => a.era - b.era).slice(0, 3);
+    const topSv = [...allPitchers].filter(p => (p.seasonStats?.sv || 0) > 0).sort((a, b) => b.seasonStats.sv - a.seasonStats.sv || a.era - b.era).slice(0, 3);
+    const topHld = [...allPitchers].filter(p => (p.seasonStats?.hld || 0) > 0).sort((a, b) => b.seasonStats.hld - a.seasonStats.hld || a.era - b.era).slice(0, 3);
+    const topWar = [...allBatters, ...allPitchers].sort((a, b) => b.war - a.war).slice(0, 3);
 
     const renderRaceCard = (title, list, valFn) => `
-        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 space-y-1.5 text-xs">
-            <div class="font-black text-amber-300">${title}</div>
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5 space-y-1.5 text-xs">
+            <div class="font-black text-amber-300 text-[11px]">${title}</div>
             ${list.length ? list.map((p, idx) => `
-                <div onclick="openPlayerDetailModal('${p.id}', '${p.teamId}')" class="cursor-pointer flex items-center justify-between hover:text-cyan-300 ${p.teamId === team.id ? 'text-emerald-300 font-bold' : 'text-slate-300'}">
-                    <span>${idx + 1}. ${p.name} (${p.teamShort})</span>
-                    <span class="font-mono font-bold">${valFn(p)}</span>
+                <div onclick="openPlayerDetailModal('${p.id}', '${p.teamId}')" class="cursor-pointer flex items-center justify-between gap-1 hover:text-cyan-300 ${p.teamId === team.id ? 'text-amber-200 font-bold' : 'text-slate-300'}">
+                    <span class="truncate">${idx + 1}. ${p.name} (${p.teamShort})</span>
+                    <span class="font-mono text-[11px] shrink-0">${valFn(p)}</span>
                 </div>
-            `).join('') : '<div class="text-slate-500">규정 이닝/타석 집계 중</div>'}
+            `).join('') : '<div class="text-slate-500 text-[11px]">규정 이닝/타석 집계 중</div>'}
         </div>
     `;
 
@@ -1360,38 +1103,41 @@ function renderOfficeTab(container) {
             <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
                 <div class="flex items-center justify-between">
                     <h3 class="text-base font-black text-amber-400">🏅 KBO 전 구단 개인 타이틀 레이스 (1~3위)</h3>
-                    <span class="text-[11px] text-slate-400">규정타석 ${minAbForTitle}AB / 규정이닝 ${minIpForTitle.toFixed(0)}IP 이상</span>
+                    <span class="text-[11px] text-slate-400">스탯티즈 세이버 · 클래식 통합 집계</span>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                     ${renderRaceCard('타율왕 경쟁', topAvg, p => p.avg.toFixed(3))}
                     ${renderRaceCard('홈런왕 경쟁', topHr, p => `${p.seasonStats.hr}홈런`)}
                     ${renderRaceCard('타점왕 경쟁', topRbi, p => `${p.seasonStats.rbi}타점`)}
+                    ${renderRaceCard('OPS · wRC+ 리더', topOps, p => `${p.ops.toFixed(3)} (${p.wrcPlus})`)}
                     ${renderRaceCard('다승왕 경쟁', topWins, p => `${p.seasonStats.w}승 ${p.seasonStats.l}패`)}
                     ${renderRaceCard('평균자책점(ERA)왕', topEra, p => p.era.toFixed(2))}
                     ${renderRaceCard('세이브왕 경쟁', topSv, p => `${p.seasonStats.sv}세이브`)}
+                    ${renderRaceCard('홀드왕 경쟁', topHld, p => `${p.seasonStats.hld}홀드`)}
+                    ${renderRaceCard('통합 WAR 리더 (스탯티즈)', topWar, p => `WAR ${p.war.toFixed(1)}`)}
                 </div>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2 text-xs">
-                    <h4 class="font-black text-emerald-300">🏏 ${team.name} 주요 타자 성적</h4>
+                    <h4 class="font-black text-emerald-300">🏏 ${team.name} 주요 타자 성적 (클래식 + 세이버)</h4>
                     ${myTopBatters.map(p => {
                         const st = p.seasonStats || emptySeasonStats();
-                        const avg = st.ab > 0 ? (st.h / st.ab).toFixed(3) : '.000';
+                        const sb = calcSabermetrics(p);
                         return `<div onclick="openPlayerDetailModal('${p.id}', '${team.id}')" class="cursor-pointer flex justify-between py-1 border-b border-slate-800/60 hover:text-cyan-300">
                             <span>${p.name} (${ROLE_LABELS[p.role]})</span>
-                            <span class="font-mono">타율 ${avg} · ${st.hr}홈런 · ${st.rbi}타점</span>
+                            <span class="font-mono">${sb.avg.toFixed(3)} · ${st.hr}HR · OPS ${sb.ops.toFixed(3)} · wRC+ ${sb.wrcPlus} · WAR ${sb.war.toFixed(1)}</span>
                         </div>`;
                     }).join('')}
                 </div>
                 <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2 text-xs">
-                    <h4 class="font-black text-cyan-300">⚾ ${team.name} 주요 투수 성적</h4>
+                    <h4 class="font-black text-cyan-300">⚾ ${team.name} 주요 투수 성적 (클래식 + 세이버)</h4>
                     ${myTopPitchers.map(p => {
                         const st = p.seasonStats || emptySeasonStats();
-                        const era = st.ip > 0 ? ((st.er * 9) / st.ip).toFixed(2) : '0.00';
+                        const sb = calcSabermetrics(p);
                         return `<div onclick="openPlayerDetailModal('${p.id}', '${team.id}')" class="cursor-pointer flex justify-between py-1 border-b border-slate-800/60 hover:text-cyan-300">
                             <span>${p.name} (${ROLE_LABELS[p.role]})</span>
-                            <span class="font-mono">ERA ${era} · ${st.w}승 ${st.l}패 ${st.sv}세이브 (${st.ip.toFixed(1)}이닝)</span>
+                            <span class="font-mono">ERA ${sb.era.toFixed(2)} · ${st.w}승 ${st.sv}세 ${st.hld || 0}홀 · WHIP ${sb.whip.toFixed(2)} · WAR ${sb.war.toFixed(1)}</span>
                         </div>`;
                     }).join('')}
                 </div>
@@ -1420,37 +1166,9 @@ function generateOffseasonMarkets() {
     const forScoutBonus = team ? getStaffBonus(team, 'forScout') : 1;
     const roles = ['SP', 'RP', 'C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'DH'];
 
-    if (team) {
-        team.roster.filter(p => p.isForeign && !p.isTempReplacement).forEach(p => {
-            const overseasChance = p.grade === 'S' ? 0.64 : p.grade === 'A' ? 0.42 : 0.18;
-            p.renewalOverseasOffer = Math.random() < overseasChance
-                ? (p.grade === 'S'
-                    ? pickRandom(['MLB 40인 로스터 스플릿 오퍼', 'NPB 2년 대형 다년 계약 오퍼'])
-                    : pickRandom(['NPB 1+1년 경쟁 오퍼', 'MLB 트리플A 고액 스플릿 계약']))
-                : null;
-            p.homeVisitPersuaded = false;
-            p.renewalYears = 1;
-            p.renewalFullGuarantee = false;
-            p.renewalExtraBonus = 0;
-            p.agentCounterNote = p.renewalOverseasOffer
-                ? `${p.agentName || '에이전트'} 측이 '${p.renewalOverseasOffer}'를 카드로 내밀며 조건 상향을 압박 중입니다.`
-                : `${p.agentName || '에이전트'} 측이 안정적인 재계약 조건을 조율하고 있습니다.`;
-        });
-    }
-
-    game.markets.released = Array.from({ length: 6 }, () => {
-        const p = createPlayer({ grade: pickRandom(['B', 'C', 'D']), role: pickRandom(roles), age: Math.floor(Math.random() * 8) + 23, isHomegrown: false });
-        p.oneClubMan = false;
-        p.releaseFee = +(Math.max(0.5, p.salary * 0.6)).toFixed(1);
-        return p;
-    });
-
-    game.markets.fa = Array.from({ length: 6 }, (_, i) => {
-        const tier = i === 0 ? 'S' : i <= 2 ? 'A' : i <= 4 ? 'B' : 'C';
-        const p = createPlayer({ grade: tier, role: pickRandom(roles), age: Math.floor(Math.random() * 5) + 28, isHomegrown: false });
-        p.oneClubMan = false;
+    const attachFaOfferFields = (p) => {
+        const tier = p.grade || 'B';
         p.faDays = 8;
-
         const years = tier === 'S'
             ? (Math.random() < 0.45 ? 6 : 4)
             : tier === 'A'
@@ -1463,7 +1181,8 @@ function generateOffseasonMarkets() {
             S: +(14.5 + Math.random() * 6.5).toFixed(1),
             A: +(7.8 + Math.random() * 4.2).toFixed(1),
             B: +(3.6 + Math.random() * 2.6).toFixed(1),
-            C: +(1.6 + Math.random() * 1.3).toFixed(1)
+            C: +(1.6 + Math.random() * 1.3).toFixed(1),
+            D: 1.2
         };
 
         let targetAnnual = targetAnnualByGrade[tier] || 4.0;
@@ -1472,7 +1191,6 @@ function generateOffseasonMarkets() {
         if (team && team.isLocalCity) targetAnnual = +(targetAnnual * 1.08).toFixed(1);
         targetAnnual = +targetAnnual.toFixed(1);
 
-        // 초기 제안 연봉은 목표치보다 낮게 시작하고, 초기 옵션 비율(20~35%)을 설정해 옵션 삭제/보장 증액 협상 재미를 살림
         const initialAnnual = +(targetAnnual * 0.84).toFixed(1);
         const initialOptionPct = tier === 'S' ? 30 : tier === 'A' ? 25 : 20;
         const initialGuaranteePct = 100 - initialOptionPct;
@@ -1498,39 +1216,67 @@ function generateOffseasonMarkets() {
                 : '선수 측이 계약 조건을 검토 중입니다.'
         };
         return p;
+    };
+
+    // 실제 리그에서 FA 8년차를 채워 시장에 나온 선수들 수집 (최대 4명까지 시장 합류)
+    const realLeagueFaList = [];
+    game.teams.forEach(t => {
+        for (let i = t.roster.length - 1; i >= 0; i--) {
+            const p = t.roster[i];
+            if (!p.isForeign && !p.isAsianQuota && (p.faDays || 0) >= 8 && (p.contractYears || 1) <= 1 && p.age <= 36) {
+                const stayProb = t.id === game.userTeamId ? 0.55 : 0.65;
+                if (Math.random() > stayProb && realLeagueFaList.length < 4) {
+                    t.roster.splice(i, 1);
+                    p.squad = 2;
+                    p.lineupOrder = 0;
+                    p.rotationOrder = 0;
+                    p.oneClubMan = false;
+                    realLeagueFaList.push(attachFaOfferFields(p));
+                    if (t.id === game.userTeamId) {
+                        addLog(`📢 [FA 권리 행사] 우리 구단 ${p.name}(${p.grade}급 · OVR ${p.ovr}) 선수가 FA 자격을 선언하고 시장에 나갔습니다!`, 'bad');
+                    }
+                } else {
+                    p.faDays = 0;
+                    p.contractYears = 3;
+                    p.salary = +(Math.max(p.salary, p.grade === 'S' ? 12.0 : p.grade === 'A' ? 7.0 : 3.2)).toFixed(1);
+                }
+            }
+        }
     });
 
-    const makeForeignPool = (isPitcher, isSecondBatch = false) => Array.from({ length: 3 }, () => {
-        const gPool = isSecondBatch
-            ? ['B', 'B', 'C', 'C']
-            : (forScoutBonus >= 4 ? ['S', 'A', 'A', 'B'] : ['S', 'A', 'B', 'B']);
-        const grade = pickRandom(gPool);
-        const role = isPitcher ? 'SP' : pickRandom(['1B', '3B', 'LF', 'CF', 'RF', 'DH']);
-        const p = createPlayer({ grade, role, isForeign: true });
-        if (isSecondBatch) {
-            p.ovr = Math.min(p.ovr, 76);
-            p.pot = Math.min(p.pot, 82);
-        }
-        p.signCost = grade === 'S' ? 15.5 : grade === 'A' ? 9.5 : grade === 'B' ? 5.5 : 3.2;
-        const overseasProb = isSecondBatch ? 0.18 : (grade === 'S' ? 0.72 : grade === 'A' ? 0.45 : 0.16);
-        p.overseasOffer = Math.random() < overseasProb
-            ? (grade === 'S'
-                ? pickRandom(['MLB 40인 로스터 스플릿 오퍼', 'NPB 2년 다년 오퍼'])
-                : pickRandom(['NPB 퍼시픽리그 오퍼', 'MLB 마이너 스플릿 계약 오퍼']))
-            : null;
-        p.rivalKboOffer = !p.overseasOffer && Math.random() < 0.45
-            ? pickRandom(game.teams.filter(t => t.id !== (team ? team.id : ''))).short + ' 경쟁 오퍼'
-            : null;
-        p.negotiationBoost = 0;
-        p.noOptionGuarantee = false;
-        p.agentPitch = p.overseasOffer
-            ? `${p.agentName || '에이전트'}가 '${p.overseasOffer}'와 맞붙을 치열한 현금·보장 조건을 요구합니다.`
-            : `${p.agentName || '에이전트'}가 계약 세부 조건을 조율 중입니다.`;
+    if (team) {
+        team.roster.filter(p => p.isForeign && !p.isTempReplacement).forEach(p => {
+            const overseasChance = p.grade === 'S' ? 0.64 : p.grade === 'A' ? 0.42 : 0.18;
+            p.renewalOverseasOffer = Math.random() < overseasChance
+                ? (p.grade === 'S'
+                    ? pickRandom(['MLB 40인 로스터 스플릿 오퍼', 'NPB 2년 대형 다년 계약 오퍼'])
+                    : pickRandom(['NPB 1+1년 경쟁 오퍼', 'MLB 트리플A 고액 스플릿 계약']))
+                : null;
+            p.homeVisitPersuaded = false;
+            p.renewalYears = 1;
+            p.renewalFullGuarantee = false;
+            p.renewalExtraBonus = 0;
+            p.agentCounterNote = p.renewalOverseasOffer
+                ? `${p.agentName || '에이전트'} 측이 '${p.renewalOverseasOffer}'를 카드로 내밀며 조건 상향을 압박 중입니다.`
+                : `${p.agentName || '에이전트'} 측이 안정적인 재계약 조건을 조율하고 있습니다.`;
+        });
+    }
+
+    game.markets.released = Array.from({ length: 6 }, () => {
+        const p = createPlayer({ grade: pickRandom(['B', 'C', 'D']), role: pickRandom(roles), age: Math.floor(Math.random() * 8) + 23, isHomegrown: false });
+        p.oneClubMan = false;
+        p.releaseFee = +(Math.max(0.5, p.salary * 0.6)).toFixed(1);
         return p;
     });
 
-    game.markets.foreignPitchers = makeForeignPool(true, false);
-    game.markets.foreignBatters = makeForeignPool(false, false);
+    const extraNeeded = Math.max(2, 6 - realLeagueFaList.length);
+    const generatedFa = Array.from({ length: extraNeeded }, (_, i) => {
+        const tier = i === 0 ? 'S' : i <= 2 ? 'A' : i <= 4 ? 'B' : 'C';
+        const p = createPlayer({ grade: tier, role: pickRandom(roles), age: Math.floor(Math.random() * 5) + 28, isHomegrown: false });
+        p.oneClubMan = false;
+        return attachFaOfferFields(p);
+    });
+    game.markets.fa = [...realLeagueFaList, ...generatedFa].slice(0, 7);
 }
 
 function renderStoveTab(container) {
@@ -1568,13 +1314,31 @@ function renderStoveTab(container) {
 
 function renderStoveStep1_FinishingAndReleased(box, team) {
     const prospects = team.roster.filter(p => !p.isForeign && !p.isAsianQuota && p.age <= 25).sort((a, b) => b.pot - a.pot).slice(0, 8);
-    const secondDraftTargets = game.teams
+    let secondDraftTargets = game.teams
         .filter(t => t.id !== team.id)
-        .flatMap(t => t.roster
-            .filter(p => !p.isForeign && !p.isAsianQuota && p.squad !== 1 && p.ovr >= 66 && p.ovr <= 82 && p.militaryStatus === 'DONE')
-            .slice(0, 1)
-            .map(p => ({ player: p, fromTeam: t, fee: p.grade === 'A' ? 3.5 : p.grade === 'B' ? 2.2 : 1.2 }))
-        ).slice(0, 5);
+        .flatMap(t => {
+            const cands = t.roster
+                .filter(p => !p.isForeign && !p.isAsianQuota && p.squad !== 1 && p.militaryStatus !== 'SANGMU' && p.militaryStatus !== 'ACTIVE')
+                .sort((a, b) => b.ovr - a.ovr);
+            return cands.slice(0, 1).map(p => ({
+                player: p,
+                fromTeam: t,
+                fee: p.grade === 'A' ? 3.5 : p.grade === 'B' ? 2.2 : 1.2
+            }));
+        })
+        .slice(0, 6);
+
+    if (secondDraftTargets.length < 4) {
+        const roles = ['SP', 'RP', 'C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF'];
+        const otherTeams = game.teams.filter(t => t.id !== team.id);
+        while (secondDraftTargets.length < 4 && otherTeams.length > 0) {
+            const ft = pickRandom(otherTeams);
+            const fallbackP = createPlayer({ grade: pickRandom(['B', 'C']), role: pickRandom(roles), age: Math.floor(Math.random() * 6) + 23, isHomegrown: false, teamId: ft.id });
+            fallbackP.squad = 2;
+            ft.roster.push(fallbackP);
+            secondDraftTargets.push({ player: fallbackP, fromTeam: ft, fee: fallbackP.grade === 'B' ? 2.2 : 1.2 });
+        }
+    }
 
     box.innerHTML = `
         <div class="space-y-4">
@@ -1589,18 +1353,18 @@ function renderStoveStep1_FinishingAndReleased(box, team) {
                     </button>
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
-                    ${prospects.map(p => `
+                    ${prospects.length ? prospects.map(p => `
                         <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-2">
                             <div>
-                                <div onclick="openPlayerDetailModal('${p.id}', '${team.id}')" class="cursor-pointer font-bold text-white hover:text-cyan-300">${p.name} (${ROLE_LABELS[p.role]}, ${p.age}세 · OVR ${p.ovr}/POT ${p.pot})</div>
-                                <div class="text-[11px] text-slate-400">FA연차 ${p.faDays}/8년 · 로열티 ${p.loyalty}%</div>
+                                <div onclick="openPlayerDetailModal('${p.id}', '${team.id}')" class="cursor-pointer font-bold text-white hover:text-cyan-300"><span class="px-1.5 py-0.5 rounded text-[10px] grade-${p.grade} mr-1">${p.grade}</span>${p.name} (${ROLE_LABELS[p.role]}, ${p.age}세)</div>
+                                <div class="text-[11px] text-slate-400">OVR ${p.ovr} / POT ${p.pot} · FA ${p.faDays}년차</div>
                             </div>
                             <div class="flex gap-1.5">
                                 <button onclick="sendStudyAbroad('${p.id}', 'ABL')" class="px-2.5 py-1.5 rounded-lg bg-cyan-700 hover:bg-cyan-600 text-white font-bold">호주(1.5억)</button>
                                 <button onclick="sendStudyAbroad('${p.id}', 'USJP')" class="px-2.5 py-1.5 rounded-lg bg-indigo-700 hover:bg-indigo-600 text-white font-bold">미일연수(3.0억)</button>
                             </div>
                         </div>
-                    `).join('')}
+                    `).join('') : '<div class="text-slate-500">파견 가능한 25세 이하 유망주가 없습니다.</div>'}
                 </div>
             </div>
 
@@ -1616,7 +1380,7 @@ function renderStoveStep1_FinishingAndReleased(box, team) {
                     ${secondDraftTargets.map(item => `
                         <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-2">
                             <div>
-                                <div class="font-bold text-white"><span class="px-1.5 py-0.5 rounded text-[10px] grade-${item.player.grade} mr-1">${item.player.grade}</span>${item.player.name} (${ROLE_LABELS[item.player.role]} · OVR ${item.player.ovr})</div>
+                                <div onclick="openPlayerDetailModal('${item.player.id}', '${item.fromTeam.id}')" class="cursor-pointer font-bold text-white hover:text-cyan-300"><span class="px-1.5 py-0.5 rounded text-[10px] grade-${item.player.grade} mr-1">${item.player.grade}</span>${item.player.name} (${ROLE_LABELS[item.player.role]}, ${item.player.age}세 · OVR ${item.player.ovr})</div>
                                 <div class="text-[11px] text-slate-400">원 소속: ${item.fromTeam.name} · 양도금 ${item.fee}억</div>
                             </div>
                             <button onclick="claimSecondDraftPlayer('${item.fromTeam.id}', '${item.player.id}', ${item.fee})" ${game.secondDraftDone ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg font-bold ${game.secondDraftDone ? 'bg-slate-800 text-slate-500' : 'bg-amber-600 hover:bg-amber-500 text-white'}">2차 지명</button>
@@ -2486,20 +2250,6 @@ function runExhibitionGames() {
     const msg = `⚾ 시범경기 종료 (${w}승 ${l}패)${breakoutText}${injNote}`;
     addLog(msg, injNote ? 'bad' : 'gold');
     showToast(msg, injNote ? 'bad' : 'gold');
-    updateHeaderAndSidebar();
-    switchTab('stove');
-}
-
-function runExhibitionGames() {
-    const team = getUserTeam();
-    if (game.exhibitionDone) return;
-    game.exhibitionDone = true;
-    autoAssignLineupAndRotation(team.roster);
-    const w = Math.floor(Math.random() * 5) + 4;
-    const l = 10 - w;
-    const msg = `⚾ 시범경기 종료 (${w}승 ${l}패)! 1군 선발·라인업 컨디션 점검이 끝났습니다.`;
-    addLog(msg, 'info');
-    showToast(msg, 'info');
     updateHeaderAndSidebar();
     switchTab('stove');
 }
@@ -3461,13 +3211,30 @@ function simulateRegularSeasonMonth() {
 }
 
 function simulateSingleMatch(teamA, teamB) {
-    const pwrA = evaluateTeamPower(teamA, false).total;
-    const pwrB = evaluateTeamPower(teamB, false).total;
+    // 홈구장(teamA) 구장 팩터 및 땅볼형/뜬볼형 투수 상성 반영
+    const homeStadium = teamA.stadiumType || '중립구장';
+    const stadiumFactor = homeStadium === '작은구장' ? 1.16 : homeStadium === '큰구장' ? 0.86 : 1.0;
+
+    const getPitchStyleAdj = (team) => {
+        const sps = team.roster.filter(p => p.squad === 1 && p.role === 'SP');
+        const sp = sps[0];
+        if (!sp || !sp.pitchStyle) return 0;
+        if (homeStadium === '작은구장') {
+            return sp.pitchStyle.type === 'GROUND' ? 1.1 : sp.pitchStyle.type === 'FLY' ? -0.8 : 0.3;
+        }
+        if (homeStadium === '큰구장') {
+            return sp.pitchStyle.type === 'FLY' ? 1.1 : sp.pitchStyle.type === 'GROUND' ? 0.2 : 0.3;
+        }
+        return 0.4;
+    };
+
+    const pwrA = evaluateTeamPower(teamA, false).total + getPitchStyleAdj(teamA) + 0.5; // 홈 어드밴티지 +0.5
+    const pwrB = evaluateTeamPower(teamB, false).total + getPitchStyleAdj(teamB);
     const diff = pwrA - pwrB;
     const probA = 1 / (1 + Math.exp(-diff * 0.14));
 
-    const runsA = Math.max(1, Math.round(4.4 + (pwrA - 74) * 0.14 + (Math.random() - 0.5) * 4.5));
-    const runsB = Math.max(0, Math.round(4.4 + (pwrB - 74) * 0.14 + (Math.random() - 0.5) * 4.5));
+    const runsA = Math.max(1, Math.round((4.3 + (pwrA - 74) * 0.14 + (Math.random() - 0.5) * 4.4) * stadiumFactor));
+    const runsB = Math.max(0, Math.round((4.3 + (pwrB - 74) * 0.14 + (Math.random() - 0.5) * 4.4) * stadiumFactor));
 
     let finalA = runsA;
     let finalB = runsB;
@@ -3488,11 +3255,11 @@ function simulateSingleMatch(teamA, teamB) {
         teamA.losses++;
     }
 
-    recordMatchPlayerStats(teamA, finalA > finalB, finalA >= finalB, isSaveSituation && finalA > finalB);
-    recordMatchPlayerStats(teamB, finalB > finalA, finalB >= finalA, isSaveSituation && finalB > finalA);
+    recordMatchPlayerStats(teamA, finalA > finalB, finalA >= finalB, isSaveSituation && finalA > finalB, stadiumFactor);
+    recordMatchPlayerStats(teamB, finalB > finalA, finalB >= finalA, isSaveSituation && finalB > finalA, stadiumFactor);
 }
 
-function recordMatchPlayerStats(team, won, notLost, saveChance) {
+function recordMatchPlayerStats(team, won, notLost, saveChance, stadiumFactor = 1.0) {
     const first = team.roster.filter(p => p.squad === 1);
     const lineup = first.filter(p => isBatterRole(p.role)).slice(0, 9);
     lineup.forEach(p => {
@@ -3507,37 +3274,52 @@ function recordMatchPlayerStats(team, won, notLost, saveChance) {
         }
         p.seasonStats.h += hits;
         p.careerHits = (p.careerHits || 0) + hits;
-        const hrProb = (p.ovr >= 82 ? 0.10 : p.ovr >= 75 ? 0.055 : 0.022) + (p.trait?.name === '거포본능' ? 0.035 : 0);
+        const bbProb = Math.min(0.22, 0.08 + (p.trait?.name === '선구안장인' ? 0.06 : 0) + (getEffectivePlayerOvr(p) - 70) * 0.002);
+        if (Math.random() < bbProb) p.seasonStats.bb = (p.seasonStats.bb || 0) + 1;
+        p.seasonStats.so = (p.seasonStats.so || 0) + Math.max(0, ab - hits - (Math.random() < 0.65 ? 1 : 0));
+
+        const baseHrProb = (p.ovr >= 82 ? 0.095 : p.ovr >= 75 ? 0.052 : 0.020) + (p.trait?.name === '거포본능' ? 0.032 : 0);
+        const hrProb = baseHrProb * stadiumFactor;
         if (hits > 0 && Math.random() < hrProb) {
             p.seasonStats.hr++;
             p.careerHr = (p.careerHr || 0) + 1;
             p.seasonStats.rbi += Math.min(4, Math.floor(Math.random() * 2) + 1);
-        } else if (hits > 0 && Math.random() < 0.40) {
-            p.seasonStats.rbi += 1;
+        } else if (hits > 0) {
+            if (Math.random() < 0.24) p.seasonStats.doubles = (p.seasonStats.doubles || 0) + 1;
+            else if (Math.random() < 0.03) p.seasonStats.triples = (p.seasonStats.triples || 0) + 1;
+            if (Math.random() < 0.40) p.seasonStats.rbi += 1;
         }
         p.fatigue = Math.min(100, (p.fatigue || 0) + 2);
     });
 
-    // 선발투수: 5~6.5이닝 소화, 약 5일 간격 로테이션
+    // 선발투수: 1~5선발 로테이션 순번에 맞춰 정확한 5일 간격 순환 등판
     const starters = first.filter(p => p.role === 'SP').sort((a, b) => (a.rotationOrder || 99) - (b.rotationOrder || 99));
-    const sp = starters[Math.floor(Math.random() * Math.min(5, Math.max(1, starters.length)))];
+    const rotCount = Math.min(5, Math.max(1, starters.length));
+    const curRotIdx = (team.rotationIndex || 0) % rotCount;
+    const sp = starters[curRotIdx];
+    team.rotationIndex = (curRotIdx + 1) % rotCount;
+
     if (sp) {
         if (!sp.seasonStats) sp.seasonStats = emptySeasonStats();
         sp.seasonStats.g++;
-        const ip = +(5.0 + Math.random() * 1.6).toFixed(1);
+        const ip = +(5.2 + Math.random() * 1.4).toFixed(1);
         sp.seasonStats.ip = +(sp.seasonStats.ip + ip).toFixed(1);
-        const er = Math.max(0, Math.round((78 - getEffectivePlayerOvr(sp)) * 0.13 + Math.random() * 2.8));
+        const er = Math.max(0, Math.round(((78 - getEffectivePlayerOvr(sp)) * 0.13 + Math.random() * 2.7) * Math.sqrt(stadiumFactor)));
         sp.seasonStats.er += er;
+        sp.seasonStats.kPitch = (sp.seasonStats.kPitch || 0) + Math.max(1, Math.round(ip * (0.75 + (getEffectivePlayerOvr(sp) - 70) * 0.02 + (sp.trait?.name === '닥터K' ? 0.25 : 0))));
+        sp.seasonStats.bbAllowed = (sp.seasonStats.bbAllowed || 0) + Math.max(0, Math.round(ip * 0.30 + (Math.random() - 0.4)));
+        sp.seasonStats.hAllowed = (sp.seasonStats.hAllowed || 0) + Math.max(1, Math.round(ip * 0.85 + er * 0.6));
+        if (er >= 2 && Math.random() < 0.45 * stadiumFactor) sp.seasonStats.hrAllowed = (sp.seasonStats.hrAllowed || 0) + 1;
         if (won && er <= 4) {
             sp.seasonStats.w++;
             sp.careerWins = (sp.careerWins || 0) + 1;
         } else if (!notLost && er >= 3) {
             sp.seasonStats.l++;
         }
-        sp.fatigue = Math.min(100, (sp.fatigue || 0) + 11);
+        sp.fatigue = Math.min(100, (sp.fatigue || 0) + 10);
     }
 
-    // 불펜투수: 3연투 방지(연투 2일 연속 시 휴식) + 현실적인 시즌 55~75이닝 분담
+    // 불펜투수: 3연투 방지 + 마무리(SV) + 셋업맨/필승조(HLD) 기록
     const availableRelievers = first.filter(p => p.role === 'RP' && (p.consecutivePitchDays || 0) < 2 && (p.fatigue || 0) < 88);
     first.filter(p => p.role === 'RP').forEach(rp => {
         if (!availableRelievers.includes(rp)) {
@@ -3553,25 +3335,38 @@ function recordMatchPlayerStats(team, won, notLost, saveChance) {
         if (!closer.seasonStats) closer.seasonStats = emptySeasonStats();
         closer.seasonStats.g++;
         closer.seasonStats.ip = +(closer.seasonStats.ip + 1.0).toFixed(1);
+        closer.seasonStats.kPitch = (closer.seasonStats.kPitch || 0) + (Math.random() < 0.65 ? 1 : 2);
+        closer.seasonStats.bbAllowed = (closer.seasonStats.bbAllowed || 0) + (Math.random() < 0.25 ? 1 : 0);
+        closer.seasonStats.hAllowed = (closer.seasonStats.hAllowed || 0) + (Math.random() < 0.45 ? 1 : 0);
         closer.consecutivePitchDays = (closer.consecutivePitchDays || 0) + 1;
         closer.fatigue = Math.min(100, (closer.fatigue || 0) + 8);
-        if (won && Math.random() < 0.78) closer.seasonStats.sv++;
-        else if (!notLost && Math.random() < 0.25) closer.seasonStats.l++;
+        if (won && Math.random() < 0.78) {
+            closer.seasonStats.sv++;
+            closer.careerSaves = (closer.careerSaves || 0) + 1;
+        } else if (!notLost && Math.random() < 0.25) {
+            closer.seasonStats.l++;
+        }
     } else if (closer) {
         closer.consecutivePitchDays = 0;
     }
 
     const relieverPicked = setupOrMiddle.length ? pickRandom(setupOrMiddle) : null;
-    if (relieverPicked && Math.random() < 0.65) {
+    if (relieverPicked && Math.random() < 0.68) {
         if (!relieverPicked.seasonStats) relieverPicked.seasonStats = emptySeasonStats();
         relieverPicked.seasonStats.g++;
-        const rIp = relieverPicked.bullpenRole === 'LONG' ? 1.5 : 0.8;
+        const rIp = relieverPicked.bullpenRole === 'LONG' ? 1.5 : 0.9;
         relieverPicked.seasonStats.ip = +(relieverPicked.seasonStats.ip + rIp).toFixed(1);
+        relieverPicked.seasonStats.kPitch = (relieverPicked.seasonStats.kPitch || 0) + Math.round(rIp * 0.9);
+        relieverPicked.seasonStats.bbAllowed = (relieverPicked.seasonStats.bbAllowed || 0) + (Math.random() < 0.30 ? 1 : 0);
+        relieverPicked.seasonStats.hAllowed = (relieverPicked.seasonStats.hAllowed || 0) + Math.round(rIp * 0.85);
         relieverPicked.consecutivePitchDays = (relieverPicked.consecutivePitchDays || 0) + 1;
         relieverPicked.fatigue = Math.min(100, (relieverPicked.fatigue || 0) + 7);
-        const rEr = Math.random() < 0.28 ? 1 : 0;
+        const rEr = Math.random() < 0.26 ? 1 : 0;
         relieverPicked.seasonStats.er += rEr;
-        if (won && rEr === 0 && Math.random() < 0.25) {
+        if (won && saveChance && rEr === 0 && (relieverPicked.bullpenRole === 'SETUP' || relieverPicked.bullpenRole === 'SPECIALIST' || Math.random() < 0.45)) {
+            relieverPicked.seasonStats.hld = (relieverPicked.seasonStats.hld || 0) + 1;
+            relieverPicked.careerHolds = (relieverPicked.careerHolds || 0) + 1;
+        } else if (won && rEr === 0 && Math.random() < 0.22) {
             relieverPicked.seasonStats.w++;
             relieverPicked.careerWins = (relieverPicked.careerWins || 0) + 1;
         }
@@ -3660,12 +3455,27 @@ function autoFinishRemainingDraft() {
 }
 
 function finishDraftPhase() {
+    // AI 9개 구단도 100시즌 장기 플레이 시 로스터가 마르지 않도록 신인 충원 및 세대교체 실행
+    const roles = ['SP', 'RP', 'C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF'];
+    game.teams.forEach(t => {
+        if (t.id === game.userTeamId) return;
+        const needed = Math.max(4, 40 - t.roster.length);
+        for (let i = 0; i < needed; i++) {
+            const grade = i === 0 ? pickRandom(['A', 'B']) : pickRandom(['B', 'C', 'C', 'D']);
+            const rookie = createPlayer({ grade, role: pickRandom(roles), isRookie: true, teamId: t.id });
+            rookie.squad = 2;
+            rookie.rookieLockYear = game.year;
+            t.roster.push(rookie);
+        }
+        autoAssignLineupAndRotation(t.roster);
+    });
+
     game._draftPool = null;
     game._draftRound = null;
     game.phase = 'SEASON';
     game.seasonMonth = 9;
     closeUniversalModal();
-    showToast('📋 11라운드 신인 드래프트 완료! 이제 9월 최종 페넌트레이스로 향합니다.', 'gold');
+    showToast('📋 10개 구단 신인 드래프트 완료! 이제 9월 최종 페넌트레이스로 향합니다.', 'gold');
     updateHeaderAndSidebar();
     switchTab('office');
 }
@@ -3676,20 +3486,28 @@ function simulateNextPostseasonSeries() {
     const [t1, t2, t3, t4, t5] = ps.standingsIds.map(id => game.teams.find(t => t.id === id));
 
     if (ps.stage === 'WC') {
-        const pwr4 = evaluateTeamPower(t4, true).total;
+        // KBO 실제 와일드카드 결정전 규정: 4위 팀 1승 어드밴티지 부여 (최대 2차전, 4위는 1승 또는 1무만 해도 진출)
+        const pwr4 = evaluateTeamPower(t4, true).total + 0.6;
         const pwr5 = evaluateTeamPower(t5, true).total;
         const prob5 = 1 / (1 + Math.exp(-(pwr5 - pwr4) * 0.15));
+        ps.wcWins4th = 1; // 4위 1승 어드밴티지
+        ps.wcWins5th = 0;
         let adv4 = t4;
         for (let i = 0; i < 2; i++) {
-            if (Math.random() < prob5) ps.wcWins5th++;
-            else { ps.wcWins4th++; break; }
-            if (ps.wcWins5th >= 2) { adv4 = t5; break; }
+            if (Math.random() < prob5) {
+                ps.wcWins5th++;
+            } else {
+                ps.wcWins4th++;
+                break;
+            }
+            if (ps.wcWins5th >= 2) {
+                adv4 = t5;
+                break;
+            }
         }
         ps.wcWinnerId = adv4.id;
         ps.stage = 'SD';
-        ps.seriesWinsA = 0;
-        ps.seriesWinsB = 0;
-        const line = `[WC 문자중계] 4위 ${t4.name} vs 5위 ${t5.name} (${ps.wcWins4th}승 ${ps.wcWins5th}패) → ${adv4.name} 준플레이오프 진출!`;
+        const line = `[WC 문자중계] 4위 ${t4.name}(1승 어드밴티지) vs 5위 ${t5.name} (${ps.wcWins4th}승 ${ps.wcWins5th}패) → ${adv4.name} 준플레이오프 진출!`;
         ps.summary.unshift(line);
         addLog(`⚾ ${line}`, 'gold');
     } else if (ps.stage === 'SD') {
@@ -3714,9 +3532,14 @@ function simulateNextPostseasonSeries() {
         const poWinner = game.teams.find(t => t.id === ps.poWinnerId) || t2;
         const res = runBestOfSeries(t1, poWinner, 7);
         const champ = res.winA ? t1 : poWinner;
+        const isUnifiedChampion = champ.id === t1.id;
+        const champTitleLabel = isUnifiedChampion
+            ? '통합 우승 (정규 1위 + KS 제패)'
+            : `한국시리즈 우승 (정규 ${champ.prevRank || '?'}위 업셋)`;
         ps.championId = champ.id;
+        ps.isUnifiedChampion = isUnifiedChampion;
         ps.stage = 'DONE';
-        const line = `[한국시리즈 문자중계] ${t1.name} vs ${poWinner.name} (${res.winsA}승 ${res.winsB}패) → 🏆 ${champ.name} 통합 우승 확정!`;
+        const line = `[한국시리즈 문자중계] 정규 1위 ${t1.name} vs ${poWinner.name} (${res.winsA}승 ${res.winsB}패) → 🏆 ${champ.name} ${champTitleLabel} 확정!`;
         ps.summary.unshift(line);
         addLog(`⚾ ${line}`, 'gold');
 
@@ -3742,13 +3565,14 @@ function simulateNextPostseasonSeries() {
                 t.dynastyStreak = 0;
             }
         });
-
-        game.trophyCabinet.unshift({ year: game.year, teamName: champ.name, teamId: champ.id });
-        addLog(`🏆 ${game.year} 한국시리즈 챔피언은 ${champ.name}! (연속 우승 ${champ.dynastyStreak}회)`, 'gold');
+        game.trophyCabinet.unshift({ year: game.year, teamName: champ.name, teamId: champ.id, titleType: champTitleLabel });
+        addLog(`🏆 ${game.year} 챔피언은 ${champ.name} (${champTitleLabel} · 연속 우승 ${champ.dynastyStreak}회)!`, 'gold');
         publishSportsNews({
-            category: '한국시리즈 우승',
-            headline: `🏆 ${game.year} KBO 통합 챔피언 등극! ${champ.name} 왕좌 차지`,
-            body: `치열한 가을야구 끝에 ${champ.name}이 우승 트로피를 들어 올렸습니다.`,
+            category: isUnifiedChampion ? 'KBO 통합 우승' : '한국시리즈 업셋 우승',
+            headline: `🏆 ${game.year} ${champ.name}, ${champTitleLabel} 등극!`,
+            body: isUnifiedChampion
+                ? `정규시즌 1위에 이어 한국시리즈까지 제패하며 완벽한 통합 우승을 달성했습니다.`
+                : `정규시즌 1위 ${t1.name}을 꺾고 극적인 한국시리즈 우승 트로피를 들어 올렸습니다.`,
             isBreaking: true
         });
     }
@@ -3782,7 +3606,11 @@ function checkRetiredNumberEligibility(team, player) {
 function finalizeSeasonAndEvaluateGM() {
     const team = getUserTeam();
     const champId = game.postseason && game.postseason.championId;
+    const isUnifiedChampion = Boolean(game.postseason && game.postseason.isUnifiedChampion);
     const champTeam = game.teams.find(t => t.id === champId);
+    const champTitleLabel = champTeam
+        ? (isUnifiedChampion ? '통합 우승' : `한국시리즈 우승(정규 ${champTeam.prevRank || '?'}위)`)
+        : '우승';
     const myRank = (game.postseason && game.postseason.standingsIds) ? (game.postseason.standingsIds.indexOf(team.id) + 1) : 5;
 
     let mvpName = '주력 선수';
@@ -3792,65 +3620,126 @@ function finalizeSeasonAndEvaluateGM() {
     let bestBatSc = -1;
     let bestPitSc = -1;
 
+    const qualifiedBatters = [];
+    const qualifiedPitchers = [];
+    const allRelievers = [];
+
     game.teams.forEach(t => {
         t.roster.forEach(p => {
             const st = p.seasonStats || emptySeasonStats();
-            const sc = (st.hr * 4) + (st.rbi * 1.2) + (st.w * 8) + (st.sv * 5) + (st.h * 0.4);
+            const sb = calcSabermetrics(p);
+            const sc = (sb.war * 14) + (st.hr * 2.5) + (st.rbi * 0.9) + (st.w * 6) + (st.sv * 4.5) + ((st.hld || 0) * 2.5);
             if (sc > bestScore) {
                 bestScore = sc;
-                mvpName = `${p.name} (${t.short})`;
+                mvpName = `${p.name} (${t.short} · WAR ${sb.war.toFixed(1)})`;
             }
             if (isBatterRole(p.role)) {
-                const bSc = (st.hr * 4) + (st.rbi * 1.3) + (st.h * 0.45);
+                if (st.ab >= 220) qualifiedBatters.push({ p, t, st, sb });
+                const bSc = (sb.war * 12) + (st.hr * 2.5) + (st.rbi * 0.8);
                 if (bSc > bestBatSc) { bestBatSc = bSc; ggBatter = `${p.name} (${t.short} · ${ROLE_LABELS[p.role]})`; }
             } else {
-                const pSc = (st.w * 8) + (st.sv * 5) + (st.ip * 0.6) - (st.er * 1.5);
+                if (st.ip >= 100) qualifiedPitchers.push({ p, t, st, sb });
+                if ((st.sv || 0) > 0 || (st.hld || 0) > 0) allRelievers.push({ p, t, st, sb });
+                const pSc = (sb.war * 12) + (st.w * 5) + (st.sv * 4.5) + ((st.hld || 0) * 2.8) - (sb.era * 2.0);
                 if (pSc > bestPitSc) { bestPitSc = pSc; ggPitcher = `${p.name} (${t.short} · ${ROLE_LABELS[p.role]})`; }
             }
         });
     });
 
+    // 한국시리즈 MVP 별도 선정 (우승팀 1군 주축 중 선발)
+    let ksMvpName = '우승 주역';
+    if (champTeam) {
+        const champFirst = champTeam.roster.filter(p => p.squad === 1);
+        const ksStar = [...champFirst].sort((a, b) => (calcSabermetrics(b).war + b.ovr * 0.1) - (calcSabermetrics(a).war + a.ovr * 0.1))[0];
+        if (ksStar) ksMvpName = `${ksStar.name} (${champTeam.short} · ${ROLE_LABELS[ksStar.role]})`;
+    }
+
+    const avgChamp = [...qualifiedBatters].sort((a, b) => b.sb.avg - a.sb.avg)[0];
+    const hrChamp = [...qualifiedBatters].sort((a, b) => b.st.hr - a.st.hr)[0];
+    const rbiChamp = [...qualifiedBatters].sort((a, b) => b.st.rbi - a.st.rbi)[0];
+    const winChamp = [...qualifiedPitchers].sort((a, b) => b.st.w - a.st.w || a.sb.era - b.sb.era)[0];
+    const eraChamp = [...qualifiedPitchers].sort((a, b) => a.sb.era - b.sb.era)[0];
+    const svChamp = [...allRelievers].filter(x => (x.st.sv || 0) > 0).sort((a, b) => b.st.sv - a.st.sv || a.sb.era - b.sb.era)[0];
+    const hldChamp = [...allRelievers].filter(x => (x.st.hld || 0) > 0).sort((a, b) => (b.st.hld || 0) - (a.st.hld || 0) || a.sb.era - b.sb.era)[0];
+
+    const titleWinners = {
+        avg: avgChamp ? `${avgChamp.p.name}(${avgChamp.t.short} ${avgChamp.sb.avg.toFixed(3)})` : '-',
+        hr: hrChamp ? `${hrChamp.p.name}(${hrChamp.t.short} ${hrChamp.st.hr}HR)` : '-',
+        rbi: rbiChamp ? `${rbiChamp.p.name}(${rbiChamp.t.short} ${rbiChamp.st.rbi}타점)` : '-',
+        wins: winChamp ? `${winChamp.p.name}(${winChamp.t.short} ${winChamp.st.w}승)` : '-',
+        era: eraChamp ? `${eraChamp.p.name}(${eraChamp.t.short} ${eraChamp.sb.era.toFixed(2)})` : '-',
+        sv: svChamp ? `${svChamp.p.name}(${svChamp.t.short} ${svChamp.st.sv}세이브)` : '-',
+        hld: hldChamp ? `${hldChamp.p.name}(${hldChamp.t.short} ${hldChamp.st.hld}홀드)` : '-'
+    };
+
     game.awardsHistory.unshift({
         year: game.year,
-        championName: champTeam ? champTeam.name : team.name,
+        championName: champTeam ? `${champTeam.name} (${champTitleLabel})` : team.name,
         mvp: mvpName,
+        ksMvp: ksMvpName,
         ggBatter: ggBatter || '대표 야수',
-        ggPitcher: ggPitcher || '대표 투수'
+        ggPitcher: ggPitcher || '대표 투수',
+        titles: titleWinners
     });
+    if (game.awardsHistory.length > 350) game.awardsHistory.length = 350;
+    if (game.trophyCabinet.length > 350) game.trophyCabinet.length = 350;
+
+    addLog(`🏅 [${game.year} 시상식] 정규 MVP ${mvpName} · KS MVP ${ksMvpName} · 세이브 ${titleWinners.sv} · 홀드 ${titleWinners.hld}`, 'gold');
 
     game.teams.forEach(t => {
         const medBonus = getStaffBonus(t, 'medical');
         const retiredInTeam = [];
-        t.roster = t.roster.filter(p => {
-            p.age++;
+        for (let i = t.roster.length - 1; i >= 0; i--) {
+            const p = t.roster[i];
+            p.age = (p.age || 24) + 1;
             p.yearsWithTeam = (p.yearsWithTeam || 1) + 1;
-            p.injuryWeeks = 0;
-            p.injuryName = '';
-            p.ovrPenalty = 0;
-            p.isIllness = false;
-            if (!p.isForeign && !p.isAsianQuota && p.militaryStatus !== 'SANGMU' && p.militaryStatus !== 'ACTIVE') {
+            if (!p.isForeign && !p.isAsianQuota) {
                 p.faDays = Math.min(8, (p.faDays || 0) + 1);
+            }
+            if ((p.contractYears || 1) > 1) {
+                p.contractYears--;
             }
             if (p.militaryStatus === 'SANGMU' || p.militaryStatus === 'ACTIVE') {
                 p.militaryYearsLeft = (p.militaryYearsLeft || 1) - 1;
-                if (p.ovr < p.pot) p.ovr = Math.min(p.pot, p.ovr + (p.militaryStatus === 'SANGMU' ? 2 : 1));
+                if (p.militaryStatus === 'SANGMU' && p.ovr < p.pot) {
+                    p.ovr = Math.min(p.pot, p.ovr + (Math.random() < 0.7 ? 2 : 1));
+                }
                 if (p.militaryYearsLeft <= 0) {
                     p.militaryStatus = 'DONE';
                     p.militaryYearsLeft = 0;
+                    if (t.id === team.id) {
+                        addLog(`🎖️ [병역 전역] ${p.name}(OVR ${p.ovr}) 선수가 전역해 구단에 복귀했습니다!`, 'gold');
+                    }
                 }
-            } else if (p.age >= 33 && Math.random() < Math.max(0.15, 0.55 - medBonus * 0.06)) {
-                p.ovr = Math.max(55, p.ovr - 1);
             }
-            if (p.contractYears > 1) p.contractYears--;
-
-            // 고령 선수 자연 은퇴 및 세대교체
-            const retireProb = p.age >= 41 ? 0.85 : p.age >= 39 ? 0.55 : p.age >= 37 ? 0.25 : 0;
-            if (!p.isForeign && !p.isAsianQuota && p.militaryStatus !== 'SANGMU' && p.militaryStatus !== 'ACTIVE' && retireProb > 0 && Math.random() < retireProb) {
+            if (p.age >= 33) {
+                const declineProb = Math.max(0.25, 0.65 - medBonus * 0.06);
+                if (Math.random() < declineProb) {
+                    p.ovr = Math.max(52, p.ovr - (p.age >= 36 ? 2 : 1));
+                }
+            }
+            if (!p.isForeign && !p.isAsianQuota && p.age >= 37 && (p.ovr <= 66 || p.age >= 40)) {
+                // 은퇴 레전드 통산 기록 보존 (100시즌 역사 기록실)
+                if ((p.careerWins || 0) >= 80 || (p.careerHr || 0) >= 180 || (p.careerHits || 0) >= 1300 || (p.careerSaves || 0) >= 120) {
+                    game.retiredLegends.unshift({
+                        name: p.name,
+                        teamName: t.name,
+                        roleLabel: ROLE_LABELS[p.role],
+                        retireYear: game.year,
+                        age: p.age,
+                        careerWins: p.careerWins || 0,
+                        careerSaves: p.careerSaves || 0,
+                        careerHolds: p.careerHolds || 0,
+                        careerHr: p.careerHr || 0,
+                        careerHits: p.careerHits || 0,
+                        champCount: p.champCount || 0
+                    });
+                    if (game.retiredLegends.length > 200) game.retiredLegends.length = 200;
+                }
                 retiredInTeam.push(p);
-                return false;
+                t.roster.splice(i, 1);
             }
-            return true;
-        });
+        }
 
         if (retiredInTeam.length > 0 && t.id === team.id) {
             const namesText = retiredInTeam.map(x => `${x.name}(${x.age}세)`).join(', ');
@@ -3972,8 +3861,11 @@ function proceedToNextOffseason() {
     game.teams.forEach(t => {
         const baseAcq = TEAMS_DB.find(x => x.id === t.id)?.acqBudget || 45.0;
         const baseOps = TEAMS_DB.find(x => x.id === t.id)?.opsBudget || 16.0;
-        t.acqBudget = +Math.max(baseAcq * 0.75, t.acqBudget + baseAcq * 0.45).toFixed(1);
-        t.opsBudget = +Math.max(baseOps * 0.85, baseOps * 0.65 + 5.0).toFixed(1);
+        // 100시즌 장기 플레이 시 예산이 무한 폭주하지 않도록 연간 연봉 지출 반영 및 현실적 상한 보정
+        const payrollDrag = calcTeamCapUsed(t) * 0.14;
+        const nextAcq = Math.min(baseAcq * 1.9, Math.max(baseAcq * 0.72, t.acqBudget + baseAcq * 0.42 - payrollDrag));
+        t.acqBudget = +nextAcq.toFixed(1);
+        t.opsBudget = +Math.min(baseOps * 1.6, Math.max(baseOps * 0.85, baseOps * 0.65 + 5.0)).toFixed(1);
         t.springCampBuff = 0;
         assignOwnerSeasonGoal(t);
     });
@@ -4023,6 +3915,25 @@ function renderHonorsTab(container) {
             </div>
 
             <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+                <h3 class="text-base font-black text-violet-300">📜 KBO 은퇴 레전드 통산 기록실 (100시즌 아카이브)</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-2 max-h-64 overflow-y-auto">
+                    ${game.retiredLegends && game.retiredLegends.length ? game.retiredLegends.map(lg => `
+                        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5 flex items-center justify-between">
+                            <div>
+                                <div class="font-bold text-white">${lg.name} <span class="text-slate-400">(${lg.teamName} · ${lg.roleLabel})</span></div>
+                                <div class="text-[11px] text-slate-400">${lg.retireYear}년 은퇴 (${lg.age}세) · 우승 ${lg.champCount}회</div>
+                            </div>
+                            <div class="font-mono text-[11px] text-amber-300 text-right">
+                                ${lg.careerWins > 0 || lg.careerSaves > 0
+                                    ? `통산 ${lg.careerWins}승 ${lg.careerSaves}세 ${lg.careerHolds || 0}홀`
+                                    : `통산 ${lg.careerHr}HR · ${lg.careerHits}안타`}
+                            </div>
+                        </div>
+                    `).join('') : '<div class="text-slate-500">은퇴한 전설들의 통산 기록이 이곳에 영구 보존됩니다.</div>'}
+                </div>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
                 <h3 class="text-base font-black text-cyan-300">👑 왕조 기록실 (한국시리즈 4연패 달성 단장)</h3>
                 ${game.dynastyRecords && game.dynastyRecords.length ? game.dynastyRecords.map(d => `
                     <div class="bg-slate-950/80 border border-cyan-500/30 rounded-xl p-3 flex justify-between items-center">
@@ -4036,16 +3947,20 @@ function renderHonorsTab(container) {
             </div>
 
             <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
-                <h3 class="text-base font-black text-emerald-300">🏆 연도별 한국시리즈 우승 & 골든글러브/MVP 트로피룸</h3>
-                <div class="space-y-2">
+                <h3 class="text-base font-black text-emerald-300">🏆 연도별 우승 & 개인 타이틀(세이브·홀드왕)·골든글러브 트로피룸</h3>
+                <div class="space-y-2 max-h-[34rem] overflow-y-auto">
                     ${game.awardsHistory && game.awardsHistory.length ? game.awardsHistory.map(a => `
-                        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
-                            <div>
-                                <span class="font-black text-amber-400 mr-2">${a.year}시즌</span>
-                                <b class="text-white">🏆 우승: ${a.championName}</b>
-                                <span class="ml-3 text-cyan-300">MVP: ${a.mvp}</span>
+                        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 space-y-1">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <span class="font-black text-amber-400 mr-2">${a.year}시즌</span>
+                                    <b class="text-white">🏆 ${a.championName}</b>
+                                    <span class="ml-2 text-cyan-300">정규 MVP: ${a.mvp}</span>
+                                    ${a.ksMvp ? `<span class="ml-2 text-amber-300">KS MVP: ${a.ksMvp}</span>` : ''}
+                                </div>
+                                <div class="text-[11px] text-slate-300">🧤 GG 투수: <b>${a.ggPitcher}</b> · 🧤 GG 야수: <b>${a.ggBatter}</b></div>
                             </div>
-                            <div class="text-[11px] text-slate-300">🧤 GG 투수: <b>${a.ggPitcher}</b> · 🧤 GG 야수: <b>${a.ggBatter}</b></div>
+                            ${a.titles ? `<div class="text-[11px] text-slate-400 pt-1 border-t border-slate-800/70">👑 타이틀: 타율 <b>${a.titles.avg}</b> · 홈런 <b>${a.titles.hr}</b> · 타점 <b>${a.titles.rbi}</b> · 다승 <b>${a.titles.wins}</b> · ERA <b>${a.titles.era}</b> · 세이브 <b class="text-amber-300">${a.titles.sv}</b> · 홀드 <b class="text-cyan-300">${a.titles.hld || '-'}</b></div>` : ''}
                         </div>
                     `).join('') : '<div class="text-slate-500">첫 시즌을 마치면 역대 트로피와 시상 기록이 이곳에 쌓입니다.</div>'}
                 </div>
@@ -4074,8 +3989,7 @@ function openPlayerDetailModal(playerId, teamId = null) {
     if (!player) return;
 
     const st = player.seasonStats || emptySeasonStats();
-    const avg = st.ab > 0 ? (st.h / st.ab).toFixed(3) : '.000';
-    const era = st.ip > 0 ? ((st.er * 9) / st.ip).toFixed(2) : '0.00';
+    const sb = calcSabermetrics(player);
 
     openUniversalModal(`
         <div class="space-y-4 text-xs">
@@ -4094,16 +4008,18 @@ function openPlayerDetailModal(playerId, teamId = null) {
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 <div class="bg-slate-950 border border-slate-800 rounded-xl p-3"><div class="text-slate-400">현재 OVR</div><div class="text-lg font-black text-amber-400">${player.ovr}</div></div>
                 <div class="bg-slate-950 border border-slate-800 rounded-xl p-3"><div class="text-slate-400">잠재력 POT</div><div class="text-lg font-black text-emerald-400">${player.pot}</div></div>
-                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3"><div class="text-slate-400">특성</div><div class="text-sm font-black text-cyan-300">${player.trait ? player.trait.name : '-'}</div></div>
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3"><div class="text-slate-400">시즌 WAR (스탯티즈)</div><div class="text-lg font-black text-cyan-300">${sb.war.toFixed(1)}</div></div>
                 <div class="bg-slate-950 border border-slate-800 rounded-xl p-3"><div class="text-slate-400">병역/FA</div><div class="text-sm font-black text-violet-300">${player.militaryStatus} · FA ${player.faDays || 0}년</div></div>
             </div>
 
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-1">
-                <div class="font-bold text-amber-300">📈 올 시즌 기록 & 통산 누적</div>
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-1.5">
+                <div class="font-bold text-amber-300">📈 클래식 & 스탯티즈 세이버메트릭스</div>
                 ${isPitcherRole(player.role)
-                    ? `<div>시즌: <b>${st.w}승 ${st.l}패 ${st.sv}세이브 · ERA ${era} · ${st.ip.toFixed(1)}이닝</b> · 통산 승수: <b class="text-cyan-300">${player.careerWins || 0}승</b></div>`
-                    : `<div>시즌: <b>타율 ${avg} · ${st.hr}홈런 · ${st.rbi}타점 (${st.h}안타)</b> · 통산: <b class="text-cyan-300">${player.careerHr || 0}홈런 / ${player.careerHits || 0}안타</b></div>`}
-                <div class="text-slate-400">특성 설명: ${player.trait ? player.trait.desc : ''}${player.pitchStyle ? ` · 투구유형: ${player.pitchStyle.name} (${player.pitchStyle.desc})` : ''}</div>
+                    ? `<div>클래식: <b>${st.w}승 ${st.l}패 ${st.sv}세이브 ${st.hld || 0}홀드 · ERA ${sb.era.toFixed(2)} · ${st.ip.toFixed(1)}이닝</b> · 통산: <b class="text-cyan-300">${player.careerWins || 0}승 ${player.careerSaves || 0}세 ${player.careerHolds || 0}홀</b></div>
+                       <div class="text-emerald-300">세이버: <b>WHIP ${sb.whip.toFixed(2)} · FIP ${sb.fip.toFixed(2)} · WAR ${sb.war.toFixed(1)}</b></div>`
+                    : `<div>클래식: <b>타율 ${sb.avg.toFixed(3)} · ${st.hr}홈런 · ${st.rbi}타점 (${st.h}안타)</b> · 통산: <b class="text-cyan-300">${player.careerHr || 0}홈런 / ${player.careerHits || 0}안타</b></div>
+                       <div class="text-emerald-300">세이버: <b>출루율 ${sb.obp.toFixed(3)} · 장타율 ${sb.slg.toFixed(3)} · OPS ${sb.ops.toFixed(3)} · wRC+ ${sb.wrcPlus} · WAR ${sb.war.toFixed(1)}</b></div>`}
+                <div class="text-slate-400">특성: ${player.trait ? `${player.trait.name} (${player.trait.desc})` : '-'}${player.pitchStyle ? ` · 투구유형: ${player.pitchStyle.name} (${player.pitchStyle.desc})` : ''}</div>
                 ${player.injuryWeeks > 0 ? `<div class="text-rose-300 font-bold">상태: ${player.injuryName} (${player.injuryWeeks}주 · 실전 -${player.ovrPenalty || 4})</div>` : ''}
                 ${player.suspendedGames > 0 ? `<div class="text-rose-400 font-bold">징계: 잔여 ${player.suspendedGames}경기 출장정지</div>` : ''}
             </div>
@@ -4120,6 +4036,257 @@ function openUniversalModal(htmlContent) {
 
 function closeUniversalModal() {
     document.getElementById('universalModal').classList.add('hidden');
+}
+
+function createPlayer({ grade = 'B', role = 'SP', age = null, isForeign = false, isAsianQuota = false, isRookie = false, isHomegrown = true, teamId = null }) {
+    const ovrRanges = {
+        S: [84, 91],
+        A: [77, 83],
+        B: [71, 76],
+        C: [65, 70],
+        D: [58, 64]
+    };
+    const [minOvr, maxOvr] = ovrRanges[grade] || [68, 74];
+    const baseOvr = Math.floor(Math.random() * (maxOvr - minOvr + 1)) + minOvr;
+    const finalOvr = isRookie ? Math.max(56, baseOvr - 6) : baseOvr;
+    const pot = Math.min(98, finalOvr + (isRookie ? Math.floor(Math.random() * 12) + 8 : Math.floor(Math.random() * 7) + 2));
+    const playerAge = age || (isRookie ? 19 : isForeign ? Math.floor(Math.random() * 5) + 27 : Math.floor(Math.random() * 11) + 21);
+
+    const salaryByGrade = { S: 12.0, A: 6.5, B: 2.8, C: 1.2, D: 0.5 };
+    const baseSalary = isRookie ? 0.3 : isForeign ? (grade === 'S' ? 14.0 : grade === 'A' ? 9.0 : 5.0) : (salaryByGrade[grade] || 1.5);
+    const trait = isPitcherRole(role) ? pickRandom(PITCHER_TRAITS) : pickRandom(BATTER_TRAITS);
+    const pitchStyle = isPitcherRole(role) ? pickRandom(PITCH_STYLES) : null;
+    const hasAgent = !isRookie && (grade === 'S' || grade === 'A' || isForeign || Math.random() < 0.45);
+    const milStatus = (isForeign || isAsianQuota) ? 'EXEMPT' : (playerAge >= 25 && Math.random() < 0.65) ? 'DONE' : 'UNSERVED';
+
+    return {
+        id: 'p_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-3),
+        name: pickUniqueName(isForeign, isAsianQuota, teamId),
+        grade,
+        role,
+        age: playerAge,
+        ovr: finalOvr,
+        pot,
+        salary: +baseSalary.toFixed(1),
+        contractYears: 1,
+        squad: 2,
+        lineupOrder: 0,
+        rotationOrder: 0,
+        bullpenRole: role === 'RP' ? pickRandom(['SETUP', 'MIDDLE', 'SPECIALIST', 'LONG']) : null,
+        loyalty: Math.floor(Math.random() * 36) + 55,
+        faDays: isRookie || isForeign || isAsianQuota ? 0 : Math.min(7, Math.max(0, playerAge - 21)),
+        yearsWithTeam: 1,
+        oneClubMan: isHomegrown && !isForeign && !isAsianQuota,
+        isForeign,
+        isAsianQuota,
+        militaryStatus: milStatus,
+        militaryYearsLeft: 0,
+        trait,
+        pitchStyle,
+        hasAgent,
+        agentName: hasAgent ? pickRandom(AGENTS) : null,
+        fatigue: 0,
+        consecutivePitchDays: 0,
+        injuryWeeks: 0,
+        injuryName: '',
+        ovrPenalty: 0,
+        isIllness: false,
+        suspendedGames: 0,
+        careerWins: 0,
+        careerSaves: 0,
+        careerHolds: 0,
+        careerHr: 0,
+        careerHits: 0,
+        champCount: 0,
+        psExperience: 0,
+        seasonStats: emptySeasonStats()
+    };
+}
+
+function autoAssignLineupAndRotation(roster) {
+    if (!Array.isArray(roster)) return;
+    const maxFirst = getMaxFirstSquadSize();
+    const eligible = roster.filter(p => (p.injuryWeeks || 0) <= 0 && (p.suspendedGames || 0) <= 0 && p.militaryStatus !== 'SANGMU' && p.militaryStatus !== 'ACTIVE');
+
+    let first = eligible.filter(p => p.squad === 1);
+    if (first.length < 26) {
+        const callups = eligible.filter(p => p.squad !== 1).sort((a, b) => b.ovr - a.ovr);
+        for (const c of callups) {
+            if (first.length >= 28) break;
+            c.squad = 1;
+            first.push(c);
+        }
+    }
+    if (first.length > maxFirst) {
+        first.sort((a, b) => b.ovr - a.ovr);
+        const demoteList = first.slice(maxFirst);
+        demoteList.forEach(p => {
+            p.squad = 2;
+            p.lineupOrder = 0;
+            p.rotationOrder = 0;
+        });
+        first = first.slice(0, maxFirst);
+    }
+
+    const sps = first.filter(p => p.role === 'SP').sort((a, b) => b.ovr - a.ovr);
+    sps.forEach((p, idx) => { p.rotationOrder = idx < 5 ? idx + 1 : 0; });
+
+    const rps = first.filter(p => p.role === 'RP').sort((a, b) => b.ovr - a.ovr);
+    if (rps.length > 0 && !rps.some(p => p.bullpenRole === 'CLOSER')) {
+        rps[0].bullpenRole = 'CLOSER';
+    }
+    if (rps.length > 1 && !rps.some(p => p.bullpenRole === 'SETUP')) {
+        rps[1].bullpenRole = 'SETUP';
+    }
+
+    const batters = first.filter(p => isBatterRole(p.role)).sort((a, b) => b.ovr - a.ovr);
+    batters.forEach((p, idx) => { p.lineupOrder = idx < 9 ? idx + 1 : 0; });
+}
+
+function evaluateTeamPower(team, isPostseason = false) {
+    if (!team || !Array.isArray(team.roster)) return { total: 72.0, batScore: 72.0, spScore: 72.0, rpScore: 72.0 };
+    const first = team.roster.filter(p => p.squad === 1 && (p.injuryWeeks || 0) <= 0 && (p.suspendedGames || 0) <= 0);
+    const batters = first.filter(p => isBatterRole(p.role)).sort((a, b) => getEffectivePlayerOvr(b) - getEffectivePlayerOvr(a)).slice(0, 9);
+    const sps = first.filter(p => p.role === 'SP').sort((a, b) => getEffectivePlayerOvr(b) - getEffectivePlayerOvr(a)).slice(0, 5);
+    const rps = first.filter(p => p.role === 'RP').sort((a, b) => getEffectivePlayerOvr(b) - getEffectivePlayerOvr(a)).slice(0, 6);
+
+    const avgOvr = (arr, fallback = 68) => arr.length ? arr.reduce((s, p) => s + getEffectivePlayerOvr(p), 0) / arr.length : fallback;
+    const batScore = +avgOvr(batters, 69).toFixed(1);
+    const spScore = +avgOvr(sps, 68).toFixed(1);
+    const rpScore = +avgOvr(rps, 67).toFixed(1);
+
+    const mgrProf = getManagerProfile(team);
+    const campBuff = (game && game.phase === 'SEASON' && game.seasonMonth <= 4) ? (team.springCampBuff || 0) : 0;
+    const psBonus = isPostseason ? Math.min(2.5, (team.dynastyStreak || 0) * 0.6) : 0;
+    const total = +(batScore * 0.44 + spScore * 0.34 + rpScore * 0.22 + mgrProf.perfBonus * 0.45 + campBuff * 0.4 + psBonus).toFixed(1);
+    return { total, batScore, spScore, rpScore };
+}
+
+function assignOwnerSeasonGoal(team) {
+    const pwr = evaluateTeamPower(team).total;
+    if (pwr >= 78.5) team.ownerSeasonGoal = '한국시리즈 우승';
+    else if (pwr >= 73.5) team.ownerSeasonGoal = '가을야구 도전';
+    else team.ownerSeasonGoal = '리빌딩';
+}
+
+function buildInitialRoster(teamData) {
+    const roster = [];
+    const spGrades = teamData.difficulty === '쉬움' ? ['A', 'A', 'B', 'B', 'C'] : teamData.difficulty === '보통' ? ['A', 'B', 'B', 'C', 'C'] : ['B', 'B', 'C', 'C', 'D'];
+    spGrades.forEach((g, idx) => {
+        const p = createPlayer({ grade: g, role: 'SP', teamId: teamData.id });
+        p.squad = 1;
+        p.rotationOrder = idx + 1;
+        roster.push(p);
+    });
+
+    const rpGrades = ['A', 'B', 'B', 'B', 'C', 'C', 'C'];
+    rpGrades.forEach((g, idx) => {
+        const p = createPlayer({ grade: g, role: 'RP', teamId: teamData.id });
+        p.squad = 1;
+        p.bullpenRole = idx === 0 ? 'CLOSER' : idx <= 2 ? 'SETUP' : idx === 6 ? 'LONG' : 'MIDDLE';
+        roster.push(p);
+    });
+
+    const batPositions = ['C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'DH', 'C', '2B', 'LF', 'RF'];
+    batPositions.forEach((pos, idx) => {
+        const g = idx === 0 || idx === 3 || idx === 7
+            ? (teamData.difficulty === '쉬움' ? 'S' : 'A')
+            : idx < 9 ? (teamData.difficulty === '어려움' ? 'B' : 'A') : 'C';
+        const p = createPlayer({ grade: g, role: pos, teamId: teamData.id });
+        p.squad = 1;
+        if (idx < 9) p.lineupOrder = idx + 1;
+        roster.push(p);
+    });
+
+    const forSp1 = createPlayer({ grade: 'A', role: 'SP', isForeign: true, teamId: teamData.id });
+    forSp1.squad = 1;
+    const forSp2 = createPlayer({ grade: 'B', role: 'SP', isForeign: true, teamId: teamData.id });
+    forSp2.squad = 1;
+    const forBat = createPlayer({ grade: 'A', role: '1B', isForeign: true, teamId: teamData.id });
+    forBat.squad = 1;
+    roster.push(forSp1, forSp2, forBat);
+
+    const farmRoles = ['SP', 'SP', 'RP', 'RP', 'C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF'];
+    farmRoles.forEach(r => {
+        const p = createPlayer({ grade: pickRandom(['B', 'C', 'C', 'D']), role: r, age: Math.floor(Math.random() * 5) + 20, teamId: teamData.id });
+        p.squad = 2;
+        roster.push(p);
+    });
+
+    autoAssignLineupAndRotation(roster);
+    return roster;
+}
+
+function startGame(teamId) {
+    try {
+        ensureAudioCtx();
+        usedPlayerNames.clear();
+
+        const teams = TEAMS_DB.map(t => {
+            const roster = buildInitialRoster(t);
+            const batCap = roster.find(p => isBatterRole(p.role) && !p.isForeign);
+            const pitCap = roster.find(p => isPitcherRole(p.role) && !p.isForeign);
+            const teamObj = {
+                ...t,
+                wins: 0,
+                losses: 0,
+                draws: 0,
+                prevRank: 5,
+                dynastyStreak: 0,
+                publicOpinion: 65,
+                springCampBuff: 0,
+                captainId: batCap ? batCap.id : null,
+                pitcherCaptainId: pitCap ? pitCap.id : null,
+                ownerSeasonGoal: '가을야구 도전',
+                managerProfileId: t.difficulty === '쉬움' ? 'champ_mgr' : t.difficulty === '보통' ? 'exp_mgr' : 'rookie_mgr',
+                staff: {
+                    pitchCoach: t.difficulty === '쉬움' ? 'B' : 'C',
+                    batCoach: t.difficulty === '쉬움' ? 'B' : 'C',
+                    medical: 'C',
+                    domScout: 'C',
+                    forScout: 'C'
+                },
+                roster
+            };
+            assignOwnerSeasonGoal(teamObj);
+            return teamObj;
+        });
+
+        game = normalizeGameState({
+            year: 2026,
+            phase: 'STOVE',
+            stoveStep: 1,
+            seasonMonth: 3,
+            userTeamId: teamId,
+            teams,
+            gmTermYear: 1,
+            gmGoalAchievedInTerm: false
+        });
+
+        generateOffseasonMarkets();
+        const myTeam = getUserTeam();
+        addLog(`🏢 ${myTeam.name} 신임 단장으로 취임했습니다! (목표: ${myTeam.ownerSeasonGoal})`, 'gold');
+        publishSportsNews({
+            category: '프런트 취임 속보',
+            headline: `🏢 ${myTeam.name}, 신임 단장 선임과 함께 2026 왕조 프로젝트 시동`,
+            body: `구단주는 새 시즌 목표를 '${myTeam.ownerSeasonGoal}'으로 제시하며 적극적인 스토브리그 행보를 주문했습니다.`
+        });
+
+        dismissOpeningIntro(false);
+        const selectEl = document.getElementById('teamSelectScreen');
+        const mainEl = document.getElementById('mainGameScreen');
+        if (selectEl) selectEl.classList.add('hidden');
+        if (mainEl) mainEl.classList.remove('hidden');
+
+        saveToLocalStorage(true);
+        updateHeaderAndSidebar();
+        syncBgmMode();
+        switchTab('office');
+        showToast(`🏢 ${myTeam.name} 구단사무실에 입장했습니다!`, 'gold');
+    } catch (err) {
+        console.error('startGame error:', err);
+        showToast(`구단 입장 오류: ${err.message}`, 'bad');
+    }
 }
 
 function renderTeamSelectionCards() {
