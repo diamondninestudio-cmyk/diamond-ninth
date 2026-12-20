@@ -2779,6 +2779,316 @@ option {
 .sim-prog-fill { height: 100%; background: linear-gradient(90deg, #f59e0b, #fde68a); transition: width 120ms linear; }
 .sim-prog-cancel { font-size: 10px; font-weight: 800; color: #fecaca; background: #7f1d1d; border: 1px solid #b91c1c; border-radius: 8px; padding: 4px 8px; cursor: pointer; white-space: nowrap; }
 
+/* =====================================================================
+   🎙️ 단장 FM 기자회견 / 인터뷰 모달 (45_clubnews.js · openGmInterviewModal)
+   ===================================================================== */
+.gm-iv { display: flex; flex-direction: column; gap: 10px; }
+.gm-iv-hero {
+    border-radius: 14px;
+    border: 1px solid rgba(245, 185, 66, 0.38);
+    background: linear-gradient(160deg, rgba(69, 42, 7, 0.42), rgba(11, 18, 32, 0.86));
+    padding: 12px 13px;
+}
+.gm-iv-kicker {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-size: 10px; font-weight: 900; letter-spacing: 0.04em; color: #fcd34d;
+}
+.gm-iv-reporter { margin-top: 8px; font-size: 11px; font-weight: 800; color: #fda4af; }
+.gm-iv-reporter span { color: #94a3b8; font-weight: 600; }
+.gm-iv-q {
+    margin-top: 4px; font-size: 12.5px; font-weight: 800; line-height: 1.55; color: #f8fafc;
+    word-break: keep-all; overflow-wrap: anywhere;
+}
+.gm-iv-ctx { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; }
+.gm-iv-hint { font-size: 10.5px; font-weight: 700; color: #94a3b8; line-height: 1.45; }
+.gm-iv-opts { display: flex; flex-direction: column; gap: 7px; }
+.gm-iv-opt {
+    display: flex; flex-direction: column; gap: 4px;
+    width: 100%; text-align: left; padding: 10px 12px;
+    border-radius: 12px; border: 1px solid #1e293b;
+    background: #0b1220; color: #e2e8f0; cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+}
+.gm-iv-opt:hover { border-color: rgba(245, 185, 66, 0.65); background: #131c2e; }
+.gm-iv-opt:active { transform: scale(0.99); }
+.gm-iv-opt-tag { font-size: 10px; font-weight: 900; color: #fcd34d; letter-spacing: 0.02em; }
+.gm-iv-opt-bold .gm-iv-opt-tag { color: #fca5a5; }
+.gm-iv-opt-prudent .gm-iv-opt-tag { color: #7dd3fc; }
+.gm-iv-opt-fans .gm-iv-opt-tag { color: #6ee7b7; }
+.gm-iv-opt-text { font-size: 11.5px; font-weight: 700; line-height: 1.55; color: #f1f5f9; word-break: keep-all; overflow-wrap: anywhere; }
+.gm-iv-opt-fx { font-size: 10px; font-weight: 700; color: #94a3b8; }
+.gm-iv-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.gm-iv-foot-note { font-size: 10px; color: #64748b; }
+.gm-iv-skip {
+    padding: 6px 10px; border-radius: 9px;
+    background: #1e293b; border: 1px solid rgba(148, 163, 184, 0.22);
+    color: #cbd5e1; font-size: 10.5px; font-weight: 800; cursor: pointer;
+}
+.gm-iv-skip:hover { background: #273449; border-color: rgba(245, 185, 66, 0.4); color: #fcd34d; }
+
+/* =====================================================================
+   ☀️ 라이트 모드 — html.theme-light (localStorage 'bd27_theme' = 'light')
+   · 어두운 배경 → 밝은 배경(#f4f6fa / #ffffff / #eef2f7), 진한 본문(#1e293b ...)
+   · 밝은 글자(amber / emerald / sky / rose / white) → 흰 배경에서 읽히는 진한 색
+   · 🏟️ 2D 라이브 야구장(.live-broadcast · .lb-* · #liveFieldSvg)은 손대지 않는다
+   ===================================================================== */
+html.theme-light {
+    --bd-bg: #f4f6fa;
+    --bd-panel: #ffffff;
+    --bd-panel2: #eef2f7;
+    --bd-line: rgba(15, 23, 42, 0.12);
+    --bd-line-strong: rgba(15, 23, 42, 0.22);
+    --bd-gold: #b45309;
+    --bd-gold-soft: rgba(180, 83, 9, 0.10);
+    color-scheme: light;
+    background: #f4f6fa;
+}
+html.theme-light body {
+    background-color: #f4f6fa !important;
+    color: #1e293b !important;
+    background-image:
+        radial-gradient(ellipse 120% 60% at 50% -10%, rgba(56, 189, 248, 0.10), transparent 60%),
+        radial-gradient(ellipse 90% 50% at 50% 108%, rgba(16, 185, 129, 0.08), transparent 65%) !important;
+}
+
+/* --- 다크 네이비/슬레이트 배경 → 밝은 배경 --- */
+html.theme-light .bg-\[\#070b14\],
+html.theme-light .bg-\[\#070b14\]\/70 { background-color: #eef2f7 !important; }
+html.theme-light .bg-\[\#0a1020\],
+html.theme-light .bg-\[\#0b1220\],
+html.theme-light .bg-\[\#0b1220\]\/80,
+html.theme-light .bg-\[\#0b1220\]\/90,
+html.theme-light .bg-\[\#0b1220\]\/95,
+html.theme-light .bg-\[\#0e1524\] { background-color: #ffffff !important; }
+html.theme-light .bg-slate-900,
+html.theme-light .bg-slate-900\/80,
+html.theme-light .bg-slate-800,
+html.theme-light .bg-slate-700 { background-color: #eef2f7 !important; }
+html.theme-light .bg-slate-600\/40 { background-color: rgba(148, 163, 184, 0.18) !important; }
+html.theme-light .hover\:bg-slate-700:hover,
+html.theme-light .hover\:bg-slate-800:hover { background-color: #e2e8f0 !important; }
+/* 상태 박스(어두운 950 톤) → 부드러운 파스텔 */
+html.theme-light .bg-amber-950,
+html.theme-light .bg-amber-950\/40,
+html.theme-light .bg-amber-950\/50 { background-color: #fef3c7 !important; }
+html.theme-light .bg-emerald-950,
+html.theme-light .bg-emerald-950\/30,
+html.theme-light .bg-emerald-950\/40,
+html.theme-light .bg-emerald-950\/60,
+html.theme-light .bg-emerald-950\/80,
+html.theme-light .bg-emerald-900\/70,
+html.theme-light .hover\:bg-emerald-900:hover { background-color: #e3f7ee !important; }
+html.theme-light .bg-rose-950,
+html.theme-light .bg-rose-950\/30,
+html.theme-light .bg-rose-950\/40,
+html.theme-light .bg-rose-950\/50,
+html.theme-light .bg-rose-950\/70,
+html.theme-light .bg-rose-900\/80 { background-color: #fee2e2 !important; }
+html.theme-light .bg-sky-950\/30,
+html.theme-light .bg-sky-950\/40 { background-color: #e0f2fe !important; }
+html.theme-light .bg-rose-500\/5 { background-color: rgba(244, 63, 94, 0.06) !important; }
+html.theme-light .bg-rose-500\/15 { background-color: rgba(244, 63, 94, 0.12) !important; }
+html.theme-light .bg-rose-500\/20 { background-color: rgba(244, 63, 94, 0.16) !important; }
+
+/* --- 흰 배경에서 읽히는 본문/보조 텍스트 --- */
+html.theme-light .text-slate-100 { color: #0f172a !important; }
+html.theme-light .text-slate-200 { color: #1e293b !important; }
+html.theme-light .text-slate-300 { color: #334155 !important; }
+html.theme-light .text-slate-400 { color: #475569 !important; }
+html.theme-light .text-slate-500 { color: #64748b !important; }
+html.theme-light .hover\:text-slate-300:hover { color: #0f172a !important; }
+html.theme-light .text-white { color: #0f172a !important; }
+/* 색 바탕 버튼 위의 흰 글자는 그대로 유지 */
+html.theme-light .bg-amber-400.text-white,
+html.theme-light .bg-amber-500.text-white,
+html.theme-light .bg-cyan-600.text-white,
+html.theme-light .bg-cyan-700.text-white,
+html.theme-light .bg-emerald-600.text-white,
+html.theme-light .bg-emerald-700.text-white,
+html.theme-light .bg-indigo-600.text-white,
+html.theme-light .bg-indigo-700.text-white,
+html.theme-light .bg-pink-600.text-white,
+html.theme-light .bg-rose-600.text-white,
+html.theme-light .bg-rose-700.text-white,
+html.theme-light .bg-rose-800.text-white,
+html.theme-light .bg-sky-600.text-white,
+html.theme-light .bg-sky-700.text-white,
+html.theme-light .bg-sky-800.text-white { color: #ffffff !important; }
+
+/* --- 밝은 색 계열 글자 → 진한 같은 계열 색 --- */
+html.theme-light .text-amber-100,
+html.theme-light .text-amber-200,
+html.theme-light .text-amber-200\/80,
+html.theme-light .text-amber-200\/85,
+html.theme-light .text-amber-200\/90,
+html.theme-light .text-amber-200\/95,
+html.theme-light .text-amber-300,
+html.theme-light .text-amber-300\/90,
+html.theme-light .text-amber-400,
+html.theme-light .text-amber-400\/80 { color: #b45309 !important; }
+html.theme-light .text-emerald-100,
+html.theme-light .text-emerald-100\/85,
+html.theme-light .text-emerald-200,
+html.theme-light .text-emerald-300,
+html.theme-light .text-emerald-300\/90,
+html.theme-light .text-emerald-400 { color: #047857 !important; }
+html.theme-light .text-sky-100,
+html.theme-light .text-sky-100\/80,
+html.theme-light .text-sky-200,
+html.theme-light .text-sky-200\/70,
+html.theme-light .text-sky-300,
+html.theme-light .text-sky-300\/80 { color: #0369a1 !important; }
+html.theme-light .text-rose-100,
+html.theme-light .text-rose-100\/90,
+html.theme-light .text-rose-200,
+html.theme-light .text-rose-200\/80,
+html.theme-light .text-rose-300,
+html.theme-light .text-rose-300\/80,
+html.theme-light .text-rose-300\/90 { color: #be123c !important; }
+html.theme-light .text-pink-300 { color: #be185d !important; }
+html.theme-light .text-violet-300 { color: #6d28d9 !important; }
+html.theme-light .text-indigo-300 { color: #4338ca !important; }
+html.theme-light .text-purple-300 { color: #7e22ce !important; }
+html.theme-light .text-yellow-300 { color: #a16207 !important; }
+html.theme-light .hover\:text-amber-300:hover { color: #92400e !important; }
+
+/* --- 어두운 테두리 → 밝은 회색 테두리 --- */
+html.theme-light .border-slate-800,
+html.theme-light .border-slate-800\/80,
+html.theme-light .border-slate-700,
+html.theme-light .border-slate-700\/60,
+html.theme-light .border-slate-700\/70,
+html.theme-light .border-slate-600,
+html.theme-light .border-slate-600\/45,
+html.theme-light .border-slate-500\/60,
+html.theme-light .divide-slate-800 > :not([hidden]) ~ :not([hidden]),
+html.theme-light .divide-slate-800\/70 > :not([hidden]) ~ :not([hidden]) { border-color: #dbe2ea !important; }
+
+/* --- 공통 컴포넌트(패널 · 칩 · 미니 버튼 · 폼) --- */
+html.theme-light .panel,
+html.theme-light .panel-soft {
+    background: linear-gradient(180deg, #ffffff, #f8fafc) !important;
+    border-color: rgba(15, 23, 42, 0.10) !important;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 8px 20px -16px rgba(15, 23, 42, 0.30) !important;
+}
+html.theme-light .panel.border-slate-800 { border-color: rgba(15, 23, 42, 0.10) !important; }
+html.theme-light .btn-mini { background: #eef2f7; border-color: #cbd5e1; color: #92400e; }
+html.theme-light .btn-mini:hover { background: #e2e8f0; }
+html.theme-light .btn-mini-green { color: #047857; }
+html.theme-light .chip { background: rgba(15, 23, 42, 0.06); border-color: rgba(15, 23, 42, 0.14); color: #334155; }
+html.theme-light .chip-rose { background: rgba(244, 63, 94, 0.10); border-color: rgba(190, 18, 60, 0.35); color: #be123c; }
+html.theme-light .chip-sky { background: rgba(56, 189, 248, 0.12); border-color: rgba(3, 105, 161, 0.35); color: #0369a1; }
+html.theme-light .chip-green { background: rgba(16, 185, 129, 0.12); border-color: rgba(4, 120, 87, 0.35); color: #047857; }
+html.theme-light .chip-gold { background: rgba(245, 185, 66, 0.18); border-color: rgba(180, 83, 9, 0.40); color: #92400e; }
+html.theme-light .chip-leaf { background: rgba(251, 146, 60, 0.14); border-color: rgba(194, 65, 12, 0.40); color: #c2410c; }
+html.theme-light .chip-royal { background: rgba(168, 85, 247, 0.12); border-color: rgba(109, 40, 217, 0.35); color: #6d28d9; }
+html.theme-light select,
+html.theme-light input,
+html.theme-light textarea { background-color: #ffffff; color: #1e293b; border-color: #cbd5e1; }
+html.theme-light option { background: #ffffff; color: #1e293b; }
+html.theme-light .score-table tbody tr:nth-child(even) { background: rgba(15, 23, 42, 0.03); }
+
+/* --- 헤더 · 지표 칩 · 네비 · 뉴스 티커 · 모바일 상황실 서랍 --- */
+html.theme-light .hdr-name { color: #0f172a; }
+html.theme-light .hdr-phase { color: #92400e; background: #fef3c7; border-color: #f0d48a; }
+html.theme-light .hdr-icon { background: #eef2f7; color: #1e293b; border-color: #cbd5e1; }
+html.theme-light .hdr-brief { background: #fef3c7; border-color: rgba(180, 83, 9, 0.40); color: #92400e; }
+html.theme-light .hchip { background: #eef2f7; border-color: #d7dee8; }
+html.theme-light .hchip-k { color: #475569; }
+html.theme-light .hchip-v { color: #0f172a; }
+html.theme-light .hchip-emerald, html.theme-light .hchip-green { color: #047857; }
+html.theme-light .hchip-sky { color: #0369a1; }
+html.theme-light .hchip-pink { color: #be185d; }
+html.theme-light .hchip-amber { color: #b45309; }
+html.theme-light .hchip-red { color: #be123c; }
+html.theme-light .nav-icon { background: #eef2f7; color: #1e293b; border-color: #cbd5e1; }
+html.theme-light .news-ticker { background: #ffffff; border-bottom-color: #e2e8f0; }
+html.theme-light .ticker-text { color: #334155; }
+html.theme-light .ticker-open { background: #fef3c7; border-color: rgba(180, 83, 9, 0.35); color: #92400e; }
+html.theme-light .ticker-tag { color: #be123c; background: rgba(244, 63, 94, 0.10); border-color: rgba(190, 18, 60, 0.30); }
+@media (max-width: 1023px) {
+    html.theme-light .front-aside { background: #f4f6fa; border-top-color: #dbe2ea; box-shadow: 0 -16px 40px -20px rgba(15, 23, 42, 0.35); }
+    html.theme-light .front-aside .panel { background: linear-gradient(180deg, #ffffff, #f8fafc) !important; }
+}
+
+/* --- 샐러리캡 · 외국인 한도 · 등번호 · 구단 뉴스 카드 --- */
+html.theme-light .cap-title { color: #b45309; }
+html.theme-light .cap-sub,
+html.theme-light .cap-label,
+html.theme-light .cap-meter-foot,
+html.theme-light .cap-note,
+html.theme-light .cap-actions-k,
+html.theme-light .cap-cash-line,
+html.theme-light .cap-cash-item span,
+html.theme-light .fr-meta,
+html.theme-light .fr-rule-line { color: #475569; }
+html.theme-light .cap-help { background: #eef2f7; border-color: #cbd5e1; color: #334155; }
+html.theme-light .cap-tag.is-green { color: #047857; background: rgba(16, 185, 129, 0.12); border-color: rgba(4, 120, 87, 0.35); }
+html.theme-light .cap-tag.is-amber { color: #b45309; background: rgba(245, 158, 11, 0.14); border-color: rgba(180, 83, 9, 0.35); }
+html.theme-light .cap-tag.is-red { color: #be123c; background: rgba(244, 63, 94, 0.12); border-color: rgba(190, 18, 60, 0.35); }
+html.theme-light .cap-cash-item,
+html.theme-light .fr-meter,
+html.theme-light .fr-card,
+html.theme-light .fr-market-row { background: #f4f6fa; border-color: #dbe2ea; }
+html.theme-light .cap-cash-ops,
+html.theme-light .fr-card-asian { background: #fef3c7; border-color: rgba(180, 83, 9, 0.35); }
+html.theme-light .cap-more { color: #b45309; }
+html.theme-light .cap-act-gold { background: #fef3c7; border-color: rgba(180, 83, 9, 0.40); color: #92400e; }
+html.theme-light .cap-act-pink { background: rgba(244, 114, 182, 0.12); border-color: rgba(190, 24, 93, 0.35); color: #be185d; }
+html.theme-light .fr-name { color: #0f172a; }
+html.theme-light .fr-ovr { color: #b45309; }
+html.theme-light .fr-pos { color: #0369a1; }
+html.theme-light .fr-rule b { color: #1e293b; }
+html.theme-light .fr-block { color: #be123c; }
+html.theme-light .fr-btn-danger { background: #fee2e2; color: #be123c; border-color: rgba(190, 18, 60, 0.35); }
+html.theme-light .fr-btn-off,
+html.theme-light .fr-renew-locked { background: #eef2f7; color: #64748b; border-color: #dbe2ea; }
+html.theme-light .jersey-cell { background: #ffffff; border-color: #dbe2ea; color: #334155; }
+html.theme-light .jersey-cell i { color: #64748b; }
+html.theme-light .jersey-cell.jersey-retired { background: #eef2f7; color: #94a3b8; border-color: #dbe2ea; }
+html.theme-light .jersey-cell.jersey-taken { color: #92400e; }
+html.theme-light .jersey-cell.jersey-mine { color: #047857; }
+html.theme-light .club-news-row { background: #ffffff; border-color: #e2e8f0; }
+html.theme-light .bp-help { background: #eef2f7; border-color: #dbe2ea; }
+html.theme-light .bp-help > summary { color: #0369a1; }
+html.theme-light .bp-help-hint { color: #64748b; }
+html.theme-light .sim-prog-box { background: rgba(255, 255, 255, 0.96); border-color: rgba(180, 83, 9, 0.45); box-shadow: 0 18px 40px -18px rgba(15, 23, 42, 0.35); }
+html.theme-light .sim-prog-label { color: #92400e; }
+html.theme-light .sim-prog-bar { background: #e2e8f0; }
+
+/* --- 🎙️ 단장 기자회견 모달 --- */
+html.theme-light .gm-iv-hero { background: linear-gradient(160deg, #fff8e6, #ffffff); border-color: rgba(180, 83, 9, 0.35); }
+html.theme-light .gm-iv-kicker { color: #92400e; }
+html.theme-light .gm-iv-reporter { color: #be123c; }
+html.theme-light .gm-iv-reporter span { color: #475569; }
+html.theme-light .gm-iv-q { color: #0f172a; }
+html.theme-light .gm-iv-hint { color: #475569; }
+html.theme-light .gm-iv-opt { background: #ffffff; border-color: #dbe2ea; color: #1e293b; }
+html.theme-light .gm-iv-opt:hover { background: #f4f6fa; border-color: rgba(180, 83, 9, 0.55); }
+html.theme-light .gm-iv-opt-tag { color: #92400e; }
+html.theme-light .gm-iv-opt-bold .gm-iv-opt-tag { color: #be123c; }
+html.theme-light .gm-iv-opt-prudent .gm-iv-opt-tag { color: #0369a1; }
+html.theme-light .gm-iv-opt-fans .gm-iv-opt-tag { color: #047857; }
+html.theme-light .gm-iv-opt-text { color: #1e293b; }
+html.theme-light .gm-iv-opt-fx { color: #475569; }
+html.theme-light .gm-iv-skip { background: #eef2f7; border-color: #cbd5e1; color: #334155; }
+html.theme-light .gm-iv-skip:hover { background: #e2e8f0; color: #92400e; }
+html.theme-light .gm-iv-foot-note { color: #64748b; }
+
+/* 🎬 오프닝 시네마틱 · 제니 브리핑 일러스트 카드는 라이트 모드에서도 원래의 밤 경기장 다크 연출을 유지 */
+html.theme-light #cinematicOpeningScreen .text-amber-300 { color: #fcd34d !important; }
+html.theme-light #cinematicOpeningScreen .text-amber-200\/95 { color: rgb(253 230 138 / 0.95) !important; }
+html.theme-light #cinematicOpeningScreen .text-amber-400\/80 { color: rgb(251 191 36 / 0.8) !important; }
+html.theme-light #cinematicOpeningScreen .text-slate-200 { color: #e2e8f0 !important; }
+html.theme-light #cinematicOpeningScreen .text-slate-300 { color: #cbd5e1 !important; }
+html.theme-light #cinematicOpeningScreen .text-emerald-300 { color: #6ee7b7 !important; }
+html.theme-light #cinematicOpeningScreen .text-orange-500 { color: #f97316 !important; }
+html.theme-light #cinematicOpeningScreen .bg-\[\#0b1220\]\/80 { background-color: rgb(11 18 32 / 0.8) !important; }
+html.theme-light #cinematicOpeningScreen .bg-emerald-950\/80 { background-color: rgb(2 44 34 / 0.8) !important; }
+html.theme-light #cinematicOpeningScreen .border-slate-600\/45 { border-color: rgb(71 85 105 / 0.45) !important; }
+html.theme-light #cinematicOpeningScreen .border-slate-700\/70 { border-color: rgb(51 65 85 / 0.7) !important; }
+html.theme-light .sec-card .text-amber-200 { color: #fde68a !important; }
+
     </style>
 </head>
 <body class="bg-[#070b14] text-slate-100 min-h-screen flex flex-col overflow-x-hidden select-none">
@@ -2878,6 +3188,7 @@ option {
                     <span class="hdr-brief-ico">💼</span><span class="hdr-brief-txt">비서 제니</span>
                 </button>
                 <button id="btnSfx" onclick="toggleSfx()" class="hdr-icon" title="효과음 켜기/끄기" aria-label="효과음">🔊</button>
+                <button id="btnThemeToggle" onclick="toggleTheme()" class="hdr-icon" title="라이트 모드로 전환" aria-label="라이트/다크 모드 전환">☀️</button>
                 <button onclick="saveGameManual()" class="hdr-icon" title="수동 저장" aria-label="저장">💾</button>
                 <button id="btnAdvanceAction" onclick="handlePrimaryAdvance()" class="hdr-cta">다음 단계 ➔</button>
             </div>
@@ -3060,6 +3371,73 @@ option {
 const SAVE_KEY = 'bd27_dynasty_gm_v4';
 const SFX_KEY = 'bd27_sfx_muted';
 
+/* =====================================================================
+   ☀️ 라이트 / 🌙 다크 모드 — localStorage 'bd27_theme' ('dark' 기본 · 'light' 저장)
+   · html.theme-light + body.theme-light 클래스로 게임이 켜지고,
+     스타일 오버라이드는 custom.css 하단 라이트 테마 블록에 있다.
+   · 페이지 로드 시 즉시 복원한다 (스크립트 실행 즉시 applyStoredTheme).
+   ===================================================================== */
+const THEME_KEY = 'bd27_theme';
+function gmStoredTheme() {
+    try {
+        if (typeof localStorage !== 'undefined' && localStorage && typeof localStorage.getItem === 'function') {
+            return localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark';
+        }
+    } catch (e) {}
+    return 'dark';
+}
+function gmApplyTheme(theme, persist) {
+    const t = (theme === 'light') ? 'light' : 'dark';
+    const on = t === 'light';
+    if (typeof document !== 'undefined' && document) {
+        const root = document.documentElement;
+        if (root && root.classList) {
+            if (on) root.classList.add('theme-light'); else root.classList.remove('theme-light');
+        }
+        if (document.body && document.body.classList) {
+            if (on) document.body.classList.add('theme-light'); else document.body.classList.remove('theme-light');
+        }
+        if (typeof document.getElementById === 'function') {
+            const btn = document.getElementById('btnThemeToggle');
+            if (btn) {
+                btn.textContent = on ? '🌙' : '☀️';
+                btn.title = on ? '다크 모드로 전환' : '라이트 모드로 전환';
+            }
+        }
+        if (typeof document.querySelector === 'function') {
+            try {
+                const meta = document.querySelector('meta[name="theme-color"]');
+                if (meta && meta.setAttribute) meta.setAttribute("content", on ? '#f4f6fa' : '#070b14');
+            } catch (e) {}
+        }
+    }
+    if (persist !== false) {
+        try {
+            if (typeof localStorage !== 'undefined' && localStorage && typeof localStorage.setItem === 'function') {
+                localStorage.setItem(THEME_KEY, t);
+            }
+        } catch (e) {}
+    }
+    return t;
+}
+function gmCurrentTheme() {
+    if (typeof document !== 'undefined' && document && document.documentElement && document.documentElement.classList
+        && document.documentElement.classList.contains('theme-light')) return 'light';
+    return 'dark';
+}
+function toggleTheme() {
+    const next = gmCurrentTheme() === 'light' ? 'dark' : 'light';
+    const applied = gmApplyTheme(next, true);
+    try { if (typeof sfx === 'function') sfx('click'); } catch (e) {}
+    return applied;
+}
+function applyStoredTheme() {
+    const t = gmStoredTheme();
+    gmApplyTheme(t, false);
+    return t;
+}
+applyStoredTheme();
+
 window.onerror = function(msg) {
     try { console.warn('[BD27 Guard]', msg); } catch (e) {}
     return true;
@@ -3150,7 +3528,7 @@ const INITIAL_FOREIGN_SIGNINGS = {
    · ⚾ 2026-12-20 전수 고증 점검 — 2027 KBO 10개 구단 아시아쿼터는 전원 '투수'(일본 6 · 호주 좌완 3 · 대만 1)
      · 12/8 KIA 시라카와 재계약으로 10구단 계약 완료 · age 는 2026-12-20 기준 만 나이(2027 시즌 개막까지 1살 증가)
      · hand(좌투좌타·우투우타) · armSlot(OVER/SIDE) · groundBallType · pitchStyle 은 구단 발표 · KBO 공식 구종분석
-       (야구나라 · 봄데연구소) · 현지 매체 스카우팅을 근거로 적었다(타구 성향은 GB% 55↑ 땅볼형 · 42↓ 뜬볼형 · 그 사이 중립형)
+       (베이스볼타임즈 · 마운드위클리) · 현지 매체 스카우팅을 근거로 적었다(타구 성향은 GB% 55↑ 땅볼형 · 42↓ 뜬볼형 · 그 사이 중립형)
      · 2026-12-20 이전 데이터의 WIZ LF(26세) · GIANTS CF(25세) · DINOS RF(27세) 타자 3명은 오류
      · 함께 바로잡은 오류 — TIGERS(28세 RP→25세 SP) · LIONS(RP→SP) · EAGLES(28세 RP→25세 SP) · TWINS(29→32세) ·
        LANDERS(27→30세) · BEARS(30→24세)
@@ -3162,7 +3540,7 @@ const INITIAL_FOREIGN_SIGNINGS = {
    TIGERS  시라카와 게이 = KIA 시라카와 케이쇼(白川恵翔 · 일본 · 2001.6.4 · 180cm/88kg · 우투우타)
            · 2026 KIA 18경기(17선발) 83.1이닝 4승 5패 ERA 4.75 · 69K/45BB · 2027 재계약 20만$ · 선발진 한 축
            · 오버핸드(팔 각도 약 80°) · 직구 평균 144~146km 최고 154km · 포크(헛스윙 29%) · 슬라이더(28%) · 커브 · 체인지업
-           · 봄데연구소 "강속구 투수" · 타구 성향 땅볼 49%/뜬공 48%(중립형) · 볼넷률 12.4%로 리그 하위(제구형 아님)
+           · 마운드위클리 "강속구 투수" · 타구 성향 땅볼 49%/뜬공 48%(중립형) · 볼넷률 12.4%로 리그 하위(제구형 아님)
    LANDERS 이와시타 다익 = SSG 이와시타 다이키(岩下大輝 · 일본 · 1996.10.2 · 182cm/90kg · 우투우타)
            · 2026 일본 독립리그 이시카와 19경기 93.1이닝 8승 2패 110K ERA 3.18 · 투수 2관왕·MVP · 2027 SSG 불펜 필승조
            · NPB 치바 롯데 141경기 400.2이닝 25승 21패 17홀드 ERA 3.84 · 최고 153km 라이징 패스트볼 + 고속 포크볼·슬라이더
@@ -3175,7 +3553,7 @@ const INITIAL_FOREIGN_SIGNINGS = {
            · KT "좌완 불펜 기근 해소" — 2027 좌완 불펜 활용 예정(이강철 감독이 캠프에서 최종 결정 · 선발 경험도 풍부)
            · MLB 미네소타 2019~2021 24경기(7선발) 59.1이닝 3승 5패 ERA 5.76 · 마이너 100경기(89선발) ERA 3.69 · K/9 10.7
            · 2025 울산-KBO 폴리그 멜버른 3경기 14이닝 15K ERA 1.29 · 2027 계약 20만$(총액)
-           · 직구 최고 140km 후반대(평균 143~147km) + 슬라이더 31% · 체인지업 · 커브 · "팔 각도가 낮은 편"(뉴스핌)
+           · 직구 최고 140km 후반대(평균 143~147km) + 슬라이더 31% · 체인지업 · 커브 · "팔 각도가 낮은 편"(야구일보)
            · "우선순위가 커맨드" · 마이너 시절 BB% 9%대 · MLB 슬라이더 땅볼 48% · 커리어 GB% 40~51%(중립형) · 제구형
    BEARS   타카다 타쿠 = 두산 타카다 타쿠토(髙田琢登 · 일본 · 2002.9.18 · 179cm/84kg · 좌투좌타)
            · 2026 두산 39경기(선발 3) 53.1이닝 3승 1패 8홀드 ERA 3.21 · 2027 재계약 22만$ · 두산 불펜 필승조
@@ -5080,6 +5458,8 @@ function closeUniversalModal() {
     const m = document.getElementById('universalModal');
     if (m) m.classList.add('hidden');
     tradeModalOpen = false;
+    /* 🎙️ 대기 중인 단장 기자회견이 있으면 다른 모달이 닫힌 뒤 띄운다 */
+    if (typeof gmInterviewScheduleFlush === 'function') gmInterviewScheduleFlush();
 }
 
 function modalOpen() {
@@ -5349,6 +5729,8 @@ function secretaryBriefingGo(step) {
 function closeSecretaryBriefing() {
     const m = document.getElementById('secretaryBriefingModal');
     if (m) m.classList.add('hidden');
+    /* 🎙️ 취임 브리핑 확인 후 대기 중인 취임 기자회견을 이어서 연다 */
+    if (typeof gmInterviewScheduleFlush === 'function') gmInterviewScheduleFlush();
     return true;
 }
 
@@ -5592,6 +5974,8 @@ function closeSecretaryEvent() {
         const m = document.getElementById('secretaryEventModal');
         if (m && m.classList) m.classList.add('hidden');
     }
+    /* 🎙️ 제니 이벤트 브리핑이 닫히면 대기 중인 단장 기자회견을 이어서 연다 */
+    if (typeof gmInterviewScheduleFlush === 'function') gmInterviewScheduleFlush();
     return true;
 }
 
@@ -7965,6 +8349,8 @@ function startNewGame(teamId) {
         allStarHistory: [],
         /* 💼 제니 시즌 이벤트 브리핑 6종 — 시즌당 1회 · 끄기 설정은 그 시즌에만 적용 */
         jennyEventsSeenThisYear: {},
+        /* 🎙️ 단장 FM 기자회견 5종 — 열람 이력(중복 방지) */
+        interviewSeen: {},
         muteJennyEventsThisSeason: false,
         jennyEventLast: null,
         salaryCap: SALARY_CAP,
@@ -8064,6 +8450,8 @@ function startNewGame(teamId) {
     enterGameScreen();
     /* 새 게임에서만 — 취임 직후 구단 비서의 3단계 브리핑을 연다 (저장 게임 이어하기에선 열지 않는다) */
     openSecretaryBriefing(1);
+    /* 🎙️ 취임 기자회견 — 브리핑 모달이 닫히면 이어서 뜬다 (다른 초기 모달과 겹치지 않게 대기열 경유) */
+    if (typeof requestGmInterview === 'function') requestGmInterview('INAUGURATION', {});
 }
 
 function ensureCaptains() {
@@ -8686,6 +9074,7 @@ function normalizeGame(g) {
     if (typeof g.lastIntlResult === 'undefined') g.lastIntlResult = null;
     if (typeof g.intlDoneThisYear !== 'boolean') g.intlDoneThisYear = false;
     if (!g.jennyEventsSeenThisYear || typeof g.jennyEventsSeenThisYear !== 'object') g.jennyEventsSeenThisYear = {};
+    if (!g.interviewSeen || typeof g.interviewSeen !== 'object') g.interviewSeen = {};
     if (typeof g.muteJennyEventsThisSeason !== 'boolean') g.muteJennyEventsThisSeason = false;
     if (typeof g.jennyEventLast === 'undefined') g.jennyEventLast = null;
     if (typeof g.springCampPicked !== 'boolean') g.springCampPicked = !!g.springCampId;
@@ -9420,7 +9809,7 @@ function generateOffseasonMarkets(pendingFa) {
         const firstYearForeignLock = isFirstYearPreOpening();
         team.roster.filter(p => p.isForeign && !p.asianQuota).forEach((fp, idx) => {
             if ((fp.contractYears || 0) <= 0) fp.contractYears = 1;
-            const agents = ['보라스 코퍼레이션', 'CAA 베이스볼', '옥타곤 스포츠'];
+            const agents = ['퍼시픽 나인 스포츠', '스타라인 매니지먼트', '로열 베이스볼 그룹'];
             const raise = (fp.ovr >= 85 ? 1.1 : 0.7) + Math.random() * 0.3;
             const askSalary = r1(fp.salary + raise);
             const overseas = fp.ovr >= 85 ? 'MLB 40인 로스터 스플릿 오퍼' : (fp.ovr >= 81 ? 'NPB 명문 구단 1군 오퍼' : '타 구단 하이재킹 오퍼');
@@ -9588,6 +9977,7 @@ function aiSecondDraftTurn(aiTeam) {
     aiTeam.secondDraftSpendThisYear = r1((Number(aiTeam.secondDraftSpendThisYear) || 0) + fee);
     pick.squad = 2;
     pick.fromTeam = '';
+    pick.faAutoProtectYear = game.year;
     aiTeam.roster.push(pick);
     assignUniqueJerseyNumber(aiTeam, pick);
     st.picksUsed = (st.picksUsed || 0) + 1;
@@ -10596,6 +10986,7 @@ function pickSecondDraft(id) {
     team.secondDraftSpendThisYear = r1((Number(team.secondDraftSpendThisYear) || 0) + fee);
     p.squad = 2;
     p.fromTeam = '';
+    p.faAutoProtectYear = game.year;
     team.roster.push(p);
     assignUniqueJerseyNumber(team, p);
     if (team.roster.length > ROSTER_HARD_CAP) enforceRosterCap(team);
@@ -10640,6 +11031,7 @@ function signReleasedPlayer(id) {
     const p = game.markets.released.splice(idx, 1)[0];
     team.acqBudget = r1(team.acqBudget - 1.2);
     p.squad = 2;
+    p.faAutoProtectYear = game.year;
     team.roster.push(p);
     assignUniqueJerseyNumber(team, p);
     if (team.roster.length > ROSTER_HARD_CAP) enforceRosterCap(team);
@@ -10973,6 +11365,8 @@ function loseFaToRival(p, d, reason) {
         p.squad = 1;
         p.squadLock = null;
         rivalTeam.roster.push(p);
+        /* 🛡️ 우리 구단 FA가 타 구단으로 이적한 경우(내부 FA 거절·방출 후 이적) — 타 구단의 당해 외부 FA 영입으로 자동 보호 태깅 */
+        if (d.isInternalRejected || d.isReleased) p.faAutoProtectYear = game.year;
         assignUniqueJerseyNumber(rivalTeam, p);
         autoAssignLineupAndRotation(rivalTeam.roster);
         if (rivalTeam.roster.length > ROSTER_HARD_CAP) enforceRosterCap(rivalTeam);
@@ -11033,6 +11427,8 @@ function closeFaDeal(p, d, note) {
         addLog(`♻️ [내부 FA 재계약] 우리 구단 소속이었던 FA이므로 보상 절차가 발생하지 않습니다.`, 'INFO');
         return;
     }
+    /* 🛡️ FA 보상 자동 보호 — 당해 연도 외부 FA 영입 선수는 보호선수 명단과 무관하게 보상선수 지명 대상에서 자동 제외 */
+    p.faAutoProtectYear = game.year;
     game.compPending = {
         pid: p.id,
         name: p.name,
@@ -11088,6 +11484,17 @@ function aiFaCompensationDecision(origin, best, g, compMoney) {
     };
 }
 
+/* 🛡️ FA 보상 자동 보호(KBO 고증) — 다음 선수는 보호선수 명단(20인/25인) 제출과 별개로 FA 보상선수 지명 대상에서 자동 제외된다.
+   ① 외국인 선수 ② 군 복무 중 선수(militaryMonths > 0) ③ 당해 연도 영입 선수(faAutoProtectYear === year)
+      — 신인 드래프트 지명 · 방출선수 영입 · 2차 드래프트 지명 · 외부 FA 영입(유저·AI 모두)
+   ※ 트레이드로 옮겨온 선수는 실제 KBO 규정과 같이 자동 보호 대상이 아니다(faAutoProtectYear 를 태깅하지 않는다). */
+function isFaCompAutoProtected(p, year) {
+    if (!p) return false;
+    if (p.isForeign) return true;
+    if ((Number(p.militaryMonths) || 0) > 0) return true;
+    return Number(p.faAutoProtectYear) === Number(year);
+}
+
 function openCompensationChoice(p, d) {
     const team = getUserTeam();
     const g = FA_GRADES[d.grade];
@@ -11105,7 +11512,8 @@ function openCompensationChoice(p, d) {
     }
 
     const protectedCount = g.protect;
-    const pool = team.roster.filter(x => !x.isForeign && x.id !== p.id);
+    /* 🛡️ 자동 보호(외국인·군 복무·당해 영입) 선수는 보호선수 명단 풀에서 제외 — 보호 슬롯을 낭비하지 않는다 */
+    const pool = team.roster.filter(x => !isFaCompAutoProtected(x, game.year) && x.id !== p.id);
     const canProtect = g.player && pool.length > protectedCount + 1;
 
     if (canProtect) {
@@ -11163,7 +11571,7 @@ function openProtectionList(pid) {
     const src = d || pending;
     if (!src) return;
     const g = FA_GRADES[src.grade];
-    const pool = team.roster.filter(x => !x.isForeign && (!leaving || x.id !== leaving.id));
+    const pool = team.roster.filter(x => !isFaCompAutoProtected(x, game.year) && (!leaving || x.id !== leaving.id));
 
     if (!protectionDraft || protectionDraft.pid !== pid) {
         const autoSet = pool.slice().sort((a, b) => b.ovr - a.ovr).slice(0, g.protect).map(x => x.id);
@@ -11188,7 +11596,7 @@ function protectionAuto() {
     if (!protectionDraft) return;
     const team = getUserTeam();
     const g = FA_GRADES[protectionDraft.grade];
-    const pool = team.roster.filter(x => !x.isForeign && x.id !== protectionDraft.pid);
+    const pool = team.roster.filter(x => !isFaCompAutoProtected(x, game.year) && x.id !== protectionDraft.pid);
     protectionDraft.selected = pool.slice().sort((a, b) => b.ovr - a.ovr).slice(0, g.protect).map(x => x.id);
     renderProtectionList();
 }
@@ -11203,7 +11611,8 @@ function renderProtectionList() {
     const team = getUserTeam();
     if (!protectionDraft) return;
     const g = FA_GRADES[protectionDraft.grade];
-    const pool = team.roster.filter(x => !x.isForeign && x.id !== protectionDraft.pid).sort((a, b) => b.ovr - a.ovr);
+    const pool = team.roster.filter(x => !isFaCompAutoProtected(x, game.year) && x.id !== protectionDraft.pid).sort((a, b) => b.ovr - a.ovr);
+    const autoProtected = team.roster.filter(x => x.id !== protectionDraft.pid && isFaCompAutoProtected(x, game.year)).sort((a, b) => b.ovr - a.ovr);
     const sel = protectionDraft.selected;
     const full = sel.length === g.protect;
     const pending = game.compPending || {};
@@ -11217,6 +11626,15 @@ function renderProtectionList() {
                 <b>보호선수 명단을 제출하면 원소속 구단(AI)이 보상선수 지명 또는 보상금 수령을 결정합니다.</b>
                 <span class="block mt-1 text-[10px] text-slate-400">${rivalName}은(는) 명단 밖 최고 가치 선수(OVR ${AI_FA_COMP_OVR_MIN}+ 또는 POT ${AI_FA_COMP_POT_MIN}+)와 보상금 ${compMoney}억을 견줘 스스로 결정합니다 — 지명할 가치가 있으면 보상선수 1명, 아니면 보상금 수령.</span>
             </p>
+            ${autoProtected.length ? `
+                <div class="rounded-xl bg-[#070b14] border border-emerald-500/30 p-2.5 text-[10px] text-emerald-200 leading-relaxed">
+                    🛡️ 자동 보호: ${autoProtected.map(x => {
+                        const why = x.isForeign ? '외국인' : ((Number(x.militaryMonths) || 0) > 0 ? '군 복무' : '올해 영입');
+                        return `${x.name}<span class="text-slate-400">(${why})</span>`;
+                    }).join(' · ')}
+                    <span class="block mt-1 text-slate-400">외국인 · 군 복무 중 · 당해 연도 지명/영입 선수는 보호선수 명단과 별개로 FA 보상선수 지명에서 자동 제외됩니다 (보호 슬롯 미사용).</span>
+                </div>
+            ` : ''}
             <div class="flex gap-1.5">
                 <button onclick="protectionAuto()" class="flex-1 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-[10px] cursor-pointer">OVR순 자동선택</button>
                 <button onclick="protectionClear()" class="flex-1 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-[10px] cursor-pointer">초기화</button>
@@ -11253,7 +11671,7 @@ function submitProtectionListAndAiDecide() {
     const rivalName = pending.rival || '원소속 구단';
     const compMoney = r1((pending.prevSalary || 0) * g.pct / 100);
     const origin = faCompensationOriginTeam(pending);
-    const pool = team.roster.filter(x => !x.isForeign && x.id !== protectionDraft.pid && x.militaryMonths <= 0 && !(protectionDraft.selected || []).includes(x.id));
+    const pool = team.roster.filter(x => !isFaCompAutoProtected(x, game.year) && x.id !== protectionDraft.pid && !(protectionDraft.selected || []).includes(x.id));
     const best = pool.slice().sort((a, b) => (b.ovr - a.ovr) || ((b.pot || 0) - (a.pot || 0)))[0];
     const decision = aiFaCompensationDecision(origin, best, g, compMoney);
 
@@ -11285,6 +11703,8 @@ function settleAiFaCompensationMoney(pending, compMoney) {
     protectionDraft = null;
     closeUniversalModal();
     renderCurrentTab();
+    /* 🎙️ FA 영입 발표 기자회견 — 보상 절차 완료 후 */
+    if (typeof requestGmInterview === 'function') requestGmInterview('SIGNING', gmInterviewFaCtxFromPending(pending));
 }
 
 /* 보호 명단 제출 전 미리보기 — 최종 결정은 명단 제출 후 원소속 구단(AI)이 내린다 */
@@ -11292,7 +11712,7 @@ function openCompensationPlayerPick() {
     if (!protectionDraft) return;
     const team = getUserTeam();
     const g = FA_GRADES[protectionDraft.grade];
-    const pool = team.roster.filter(x => !x.isForeign && x.id !== protectionDraft.pid && x.militaryMonths <= 0);
+    const pool = team.roster.filter(x => !isFaCompAutoProtected(x, game.year) && x.id !== protectionDraft.pid);
     const unprotected = pool.filter(x => !(protectionDraft.selected || []).includes(x.id)).sort((a, b) => (b.ovr - a.ovr) || ((b.pot || 0) - (a.pot || 0)));
     const pick = unprotected[0];
     const pending = game.compPending || {};
@@ -11314,7 +11734,7 @@ function openCompensationPlayerPick() {
                     <div class="text-[10px] text-slate-400">${POS_LABEL[pick.pos]} · ${pick.age}세 · 잠재 ${pick.pot} · 연봉 ${money(pick.salary)} · ${pick.squad === 2 ? '2군(캡 50%)' : '1군'}</div>
                     <div class="text-[10px] text-slate-500">보호선수 명단 밖 최고 가치 선수 — ${decision.kind === 'PLAYER' ? '지명 기준 충족' : '지명 기준 미달'}</div>
                 </div>
-                <div class="text-[10px] text-slate-500">외국인 선수·복무 중 선수는 보상선수 대상이 아닙니다.</div>
+                <div class="text-[10px] text-slate-500">외국인 · 군 복무 중 · 올해 지명/영입 선수는 자동 보호되어 보상선수 대상에서 제외됩니다.</div>
             ` : '<p class="text-xs text-slate-500">명단 밖에 지명 가능한 선수가 없습니다 — AI가 보상금을 수령합니다.</p>'}
             <button onclick="submitProtectionListAndAiDecide()" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs cursor-pointer">🛡 보호선수 명단 제출 → 원소속 구단(AI) 결정</button>
         </div>
@@ -11333,6 +11753,8 @@ function deferFaCompensation() {
     closeUniversalModal();
     showToast(`보상금 ${compMoney}억을 다음 시즌 영입예산에서 차감합니다.`, 'warn');
     renderCurrentTab();
+    /* 🎙️ FA 영입 발표 기자회견 — 보상 절차(유예) 완료 후 */
+    if (typeof requestGmInterview === 'function') requestGmInterview('SIGNING', gmInterviewFaCtxFromPending(pending));
 }
 
 function payFaCompensation(pid) {
@@ -11349,6 +11771,8 @@ function payFaCompensation(pid) {
     showToast(`보상금 ${compMoney}억 지급 완료`, 'success');
     sfx('coin');
     renderCurrentTab();
+    /* 🎙️ FA 영입 발표 기자회견 — 보상금 지급 완료 후 */
+    if (typeof requestGmInterview === 'function') requestGmInterview('SIGNING', gmInterviewFaCtxFromPending(pending));
 }
 
 function executeCompensationPlayer(id) {
@@ -11356,12 +11780,16 @@ function executeCompensationPlayer(id) {
     const pending = game.compPending || {};
     /* 공정성: 보호선수 명단이 있으면 AI 원소속 구단은 명단 밖 '최고 가치' 선수를 지명한다 */
     if (protectionDraft) {
-        const pool = team.roster.filter(x => !x.isForeign && x.id !== protectionDraft.pid && !(protectionDraft.selected || []).includes(x.id) && x.militaryMonths <= 0);
+        const pool = team.roster.filter(x => !isFaCompAutoProtected(x, game.year) && x.id !== protectionDraft.pid && !(protectionDraft.selected || []).includes(x.id));
         const best = pool.slice().sort((a, b) => (b.ovr - a.ovr) || ((b.pot || 0) - (a.pot || 0)))[0];
         if (best) id = best.id;
     }
     const idx = team.roster.findIndex(x => x.id === id);
     if (idx === -1) return;
+    /* 🛡️ 자동 보호 선수는 직접 호출되더라도 FA 보상선수로 넘길 수 없다 */
+    if (isFaCompAutoProtected(team.roster[idx], game.year)) {
+        return showToast('자동 보호 선수는 FA 보상선수로 지명할 수 없습니다.', 'warn');
+    }
     const out = team.roster.splice(idx, 1)[0];
     const rivalName = pending.rival || '원소속 구단';
     const origin = faCompensationOriginTeam(pending);
@@ -11381,6 +11809,8 @@ function executeCompensationPlayer(id) {
     showToast(`${out.name} 보상선수 이관 완료`, 'info');
     sfx('ok');
     renderCurrentTab();
+    /* 🎙️ FA 영입 발표 기자회견 — 보상선수 이관 완료 후 */
+    if (typeof requestGmInterview === 'function') requestGmInterview('SIGNING', gmInterviewFaCtxFromPending(pending));
 }
 
 /* ---------------------------- FA 보상 수령 (원소속 구단) ---------------------------- */
@@ -11389,7 +11819,7 @@ function openReceiveCompensation(p, d) {
     const g = FA_GRADES[d.grade];
     const compMoney = r1((d.prevSalary || p.salary || 6) * g.pct / 100);
     const rivalTeam = game.teams.find(t => t.id === (d.destId || d.originId)) || game.teams.find(t => t.id !== game.userTeamId);
-    const rivalPool = (rivalTeam ? rivalTeam.roster.filter(x => !x.isForeign) : []).sort((a, b) => b.ovr - a.ovr);
+    const rivalPool = (rivalTeam ? rivalTeam.roster.filter(x => !isFaCompAutoProtected(x, game.year)) : []).sort((a, b) => b.ovr - a.ovr);
     const protectedIds = rivalPool.slice(0, g.protect).map(x => x.id);
     const available = rivalPool.filter(x => !protectedIds.includes(x.id)).sort((a, b) => b.ovr - a.ovr);
 
@@ -11400,6 +11830,7 @@ function openReceiveCompensation(p, d) {
                 <span class="text-[11px] text-slate-400">→ ${d.rival}</span></div>
                 <div class="text-[11px] text-slate-300">${g.rule}</div>
                 <div class="text-[10px] text-slate-400">전년도 연봉 ${money(d.prevSalary || p.salary)} · 상대 보호선수 ${g.protect}인</div>
+                <div class="text-[10px] text-slate-500">상대 구단의 외국인 · 군 복무 중 · 당해 영입 선수는 자동 보호되어 지명 목록에서 제외됩니다.</div>
             </div>
             <button onclick="receiveCompensationMoney(${compMoney})" class="w-full p-3 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-[11px] text-left cursor-pointer">
                 💸 보상금 ${compMoney}억 수령 (연봉 ${g.pct}%)
@@ -11438,7 +11869,12 @@ function receiveCompensationPlayer(id) {
     const from = found.team;
     const idx = from.roster.findIndex(x => x.id === id);
     if (idx === -1) return;
-    const p = from.roster.splice(idx, 1)[0];
+    const p = from.roster[idx];
+    /* 🛡️ 자동 보호 선수는 직접 호출되더라도 데려올 수 없다 */
+    if (!p || isFaCompAutoProtected(p, game.year)) {
+        return showToast('자동 보호 선수는 FA 보상선수로 지명할 수 없습니다.', 'warn');
+    }
+    from.roster.splice(idx, 1);
     p.squad = 1;
     p.squadLock = null;
     team.roster.push(p);
@@ -12051,6 +12487,13 @@ function scoutAsianQuota(targetType) {
     showToast(`${gradeTxt} ${p.name} (OVR ${p.ovr})${p.postseasonIneligible ? ' · 🚫 가을야구 불가' : ''}`, ovr >= 85 ? 'success' : 'info');
     clubNewsSigning('FOREIGN', p, { asian: true });
     renderCurrentTab();
+    /* 🎙️ 신규 외국인(아시아쿼터) 영입 기자회견 */
+    if (typeof requestGmInterview === 'function') {
+        requestGmInterview('SIGNING', {
+            kind: 'FOREIGN', asian: true, pid: p.id, name: p.name,
+            posLabel: POS_LABEL[p.pos] || p.pos, ovr: p.ovr
+        });
+    }
 }
 
 /* ============================ ✈️🀄 AI 구단의 시즌 중 외국인·아시아쿼터 교체 ============================
@@ -12278,6 +12721,13 @@ function foreignNegResolve(p, neg, team, out) {
         showToast(`${p.name} 영입 완료!`, 'success');
         sfx('sign');
         clubNewsSigning('FOREIGN', p, { salary: p.salary });
+        /* 🎙️ 신규 외국인 영입 기자회견 — 협상 결과 모달을 닫으면 이어서 뜬다 */
+        if (typeof requestGmInterview === 'function') {
+            requestGmInterview('SIGNING', {
+                kind: 'FOREIGN', asian: false, pid: p.id, name: p.name,
+                posLabel: POS_LABEL[p.pos] || p.pos, ovr: p.ovr
+            });
+        }
         out.message = `🎉 ${p.name} 영입 성공! ${rivalName}·${overseasName}를 제쳤습니다.`;
     } else {
         game.markets.foreign.splice(idx, 1);
@@ -12765,6 +13215,14 @@ function executeTradeWithAi(myId, targetId, otherId) {
         showToast('트레이드 성사!', 'success');
         sfx('sign');
         clubNewsSigning('TRADE', tgP, { outName: myP.name, fromTeam: otherTeam.name });
+        /* 🎙️ 트레이드 성사 기자회견 */
+        if (typeof requestGmInterview === 'function') {
+            requestGmInterview('TRADE', {
+                pid: tgP.id, inName: tgP.name, outName: myP.name,
+                fromTeam: otherTeam.name, posLabel: POS_LABEL[tgP.pos] || tgP.pos,
+                ovr: tgP.ovr, outOvr: myP.ovr
+            });
+        }
     } else {
         showToast(`${otherTeam.name} 프런트가 가치 차이를 이유로 거절했습니다.`, 'warn');
         addLog(`❌ [트레이드 결렬] ${otherTeam.name}가 ${myP.name} ↔ ${tgP.name} 카드를 거절했습니다.`, 'WARN');
@@ -12797,6 +13255,7 @@ const CLUB_NEWS_TAGS = {
     SLUMP:   { icon: '📈', label: '부진 탈출',    chip: 'chip-green' },
     BENCH:   { icon: '🚨', label: '벤치클리어링', chip: 'chip-rose' },
     FRONT:   { icon: '🎙️', label: '프런트',      chip: 'chip-gold' },
+    INTERVIEW: { icon: '🎙️', label: '단장 인터뷰', chip: 'chip-gold' },
     MANAGER: { icon: '👔', label: '감독',         chip: 'chip-sky' },
     SPLUS:   { icon: '👑', label: '세대교체 S+',  chip: 'chip-gold' },
     ALLSTAR: { icon: '🌟', label: '올스타',       chip: 'chip-gold' },
@@ -12828,6 +13287,10 @@ function pushClubNews(entry) {
         role: String((entry && entry.role) || ''),
         tone: (entry && entry.tone) || 'info'
     };
+    /* 🎙️ 단장 기자회견 기사 — 질문·답변 맥락을 함께 보관한다 */
+    if (entry && entry.question) e.question = String(entry.question);
+    if (entry && entry.answer) e.answer = String(entry.answer);
+    if (entry && entry.interview) e.interview = String(entry.interview);
     game.clubNews.unshift(e);
     if (game.clubNews.length > CLUB_NEWS_MAX) game.clubNews.length = CLUB_NEWS_MAX;
     return e;
@@ -13224,7 +13687,7 @@ function pushGmInaugurationNews(team, goal) {
         .replace(/\{team\}/g, t.name).replace(/\{goal\}/g, goalShort);
     return pushClubNews({
         tag: 'FRONT',
-        headline: `🎙️ ${t.name}, 새 단장 취임 — "${goalShort}" 선언` + (g && g.grace ? ' · 첫해 적응기 유예' : ''),
+        headline: `🎙️ ${t.name}, 새 단장 취임 — "${goalShort}" 선언`,
         quote: quote,
         speaker: '신임 단장',
         role: `${t.name} 단장 · ${goalLabel}`,
@@ -13404,6 +13867,549 @@ function openClubNewsModal() {
         </div>
     `);
     return true;
+}
+
+/* =====================================================================
+   🎙️ 단장 FM 기자회견 / 인터뷰 5종 — openGmInterviewModal(type, ctx)
+   ① INAUGURATION  취임 기자회견        ② SIGNING    FA·외국인 영입 기자회견
+   ③ DRAFT         신인 드래프트 소감    ④ TRADE      트레이드 기자회견
+   ⑤ POSTSEASON    가을야구 출사표
+   · 실제 스포츠 기자 질문 1개 + 단장 답변 3가지(① 패기·목표 ② 내실·신중/육성 ③ 팬·선수단 신뢰)
+   · 답변 선택 시 실제 지표(game.publicOpinion · game.gmTrust · 선수 loyalty)를 ±1~3 조정(0~100 clamp)
+   · 고른 멘트와 질문 맥락이 📰 구단 뉴스 & 인터뷰에 INTERVIEW 기사로 발행
+   · 닫기(×)만 하면 기존 기본 기사가 그대로 남는다 · 건너뛰기 버튼은 기본 기사를 발행
+   · Math.random 을 쓰지 않는다 — 문구 선택은 clubNewsStablePick(고정 해시)로만 고른다
+   · typeof document === 'undefined' 이거나 DOM 이 없으면 안전하게 스킵한다 (헤드리스 무중단)
+   ===================================================================== */
+/* 🏷️ reporters 의 매체명은 전부 가상 야구 매체 8종(베이스볼타임즈 · 야구일보 · 스포츠나인 · 스윙포스트 ·
+   다이너스티뉴스 · 마운드위클리 · 더그아웃저널 · 홈플레이트저널)만 쓴다 — 실제 한국 스포츠 언론사·매체
+   상표명을 쓰지 않는다(라이선스 회피). 유형별로 6종씩 조합한다. */
+const GM_INTERVIEW_TYPES = {
+    INAUGURATION: {
+        label: '취임 기자회견', title: '취임 기자회견', icon: '🎙️',
+        reporters: ['베이스볼타임즈', '야구일보', '스포츠나인', '스윙포스트', '다이너스티뉴스', '마운드위클리']
+    },
+    SIGNING: {
+        label: '영입 발표 기자회견', title: '영입 발표 기자회견', icon: '📝',
+        reporters: ['야구일보', '스포츠나인', '스윙포스트', '다이너스티뉴스', '마운드위클리', '더그아웃저널']
+    },
+    DRAFT: {
+        label: '신인 드래프트 소감', title: '신인 드래프트 소감', icon: '🎓',
+        reporters: ['베이스볼타임즈', '스포츠나인', '다이너스티뉴스', '더그아웃저널', '홈플레이트저널', '야구일보']
+    },
+    TRADE: {
+        label: '트레이드 기자회견', title: '트레이드 기자회견', icon: '🔄',
+        reporters: ['스윙포스트', '다이너스티뉴스', '마운드위클리', '더그아웃저널', '홈플레이트저널', '스포츠나인']
+    },
+    POSTSEASON: {
+        label: '가을야구 출사표', title: '가을야구 출사표', icon: '🍂',
+        reporters: ['베이스볼타임즈', '야구일보', '스윙포스트', '마운드위클리', '더그아웃저널', '홈플레이트저널']
+    }
+};
+const GM_INTERVIEW_REPORTERS = ['김도현', '박서연', '이준혁', '최유진', '정민수', '한지우', '오세훈', '윤가은'];
+
+/* 이 모듈에서 열린 기자회견의 진행 상태(현재 모달)와 대기열 — DOM/메모리 전용 */
+let __gmInterviewActive = null;
+let __gmInterviewQueue = [];
+let __gmInterviewFlushTimer = null;
+
+function gmInterviewRouteLabel(rank) {
+    const r = Number(rank) || 0;
+    if (r === 1) return '한국시리즈 직행';
+    if (r === 2) return '플레이오프 직행';
+    if (r === 3) return '준플레이오프 진출';
+    if (r === 4 || r === 5) return '와일드카드전 출전';
+    return '가을야구 진출';
+}
+
+/* 중복 방지 키 — 취임은 게임당 1회, 드래프트·가을야구는 연도별 1회, 영입·트레이드는 선수별 1회 */
+function gmInterviewKey(type, ctx) {
+    const t = String(type || '').toUpperCase();
+    const y = (game && game.year) || 0;
+    const c = ctx || {};
+    if (t === 'INAUGURATION') return 'INAUGURATION';
+    if (t === 'DRAFT' || t === 'POSTSEASON') return t + '_' + y;
+    if (t === 'SIGNING') return 'SIGNING_' + (c.pid || c.name || 'X') + '_' + y;
+    if (t === 'TRADE') return 'TRADE_' + (c.pid || c.inName || 'X') + '_' + y;
+    return t + '_' + y;
+}
+
+function gmInterviewCtxFill(type, ctx) {
+    const t = String(type || '').toUpperCase();
+    const c = Object.assign({}, ctx || {});
+    const team = getUserTeam();
+    c.teamName = c.teamName || (team && team.name) || '우리 구단';
+    c.teamAlias = c.teamAlias || (team && team.alias) || c.teamName;
+    c.goal = c.goal || ((game && game.seasonGoal && (game.seasonGoal.short || game.seasonGoal.label)) || '구단 목표');
+    c.year = c.year || (game && game.year) || 2027;
+    if (t === 'DRAFT') {
+        if (!Array.isArray(c.names)) {
+            const names = [];
+            try {
+                const ids = (game && game.draft && Array.isArray(game.draft.userPicks)) ? game.draft.userPicks : [];
+                ids.forEach(id => {
+                    const loc = findPlayerAnywhere(id);
+                    if (loc && loc.p && loc.p.name) names.push(loc.p.name);
+                });
+            } catch (e) {}
+            c.names = names;
+        }
+        if (typeof c.count !== 'number') c.count = c.names.length;
+        if (!c.pid && game && game.draft && Array.isArray(game.draft.userPicks) && game.draft.userPicks.length) c.pid = game.draft.userPicks[0];
+        c.sel = c.names.slice(0, 2).join(',');
+    } else if (t === 'POSTSEASON') {
+        c.route = c.route || gmInterviewRouteLabel(c.rank);
+        c.sel = String(c.rank || '');
+    } else if (t === 'TRADE') {
+        c.sel = c.inName || c.name || c.pid || '';
+    } else {
+        c.sel = c.name || c.pid || '';
+    }
+    return c;
+}
+
+/* FA 보상 절차 완료 후 영입 기자회견용 컨텍스트 — compPending + 선수 조회 */
+function gmInterviewFaCtxFromPending(pending) {
+    const pd = pending || {};
+    let p = null;
+    try {
+        if (typeof findPlayerAnywhere === 'function' && pd.pid) {
+            const loc = findPlayerAnywhere(pd.pid);
+            p = (loc && loc.p) || null;
+        }
+    } catch (e) {}
+    return {
+        kind: 'FA',
+        pid: pd.pid || (p && p.id) || '',
+        name: (p && p.name) || pd.name || 'FA 선수',
+        posLabel: p ? (POS_LABEL[p.pos] || p.pos) : '선수',
+        ovr: p ? p.ovr : '',
+        grade: pd.grade || '',
+        rival: pd.rival || ''
+    };
+}
+
+function gmInterviewFxText(effects) {
+    const e = effects || {};
+    const parts = [];
+    if (e.publicOpinion) parts.push(`팬 여론 ${e.publicOpinion > 0 ? '+' : ''}${e.publicOpinion}`);
+    if (e.gmTrust) parts.push(`구단주 신뢰 ${e.gmTrust > 0 ? '+' : ''}${e.gmTrust}`);
+    if (e.loyalty) parts.push(`선수단 로열티 ${e.loyalty > 0 ? '+' : ''}${e.loyalty}`);
+    return parts.join(' · ');
+}
+
+/* 인터뷰 모델 생성 — 질문 1개 · 답변 3개 · 기본 기사. 난수 없이 고정 해시로만 문구를 고른다. */
+function buildGmInterviewModel(type, rawCtx) {
+    const t = String(type || '').toUpperCase();
+    const meta = GM_INTERVIEW_TYPES[t];
+    if (!meta || !game) return null;
+    const team = getUserTeam();
+    if (!team) return null;
+    const c = gmInterviewCtxFill(t, rawCtx);
+    const seed = [t, c.year, team.id, c.sel || ''].join('|');
+    const reporter = clubNewsStablePick(GM_INTERVIEW_REPORTERS, 'rep|' + seed);
+    const outlet = clubNewsStablePick(meta.reporters, 'out|' + seed);
+    const model = {
+        type: t, meta: meta, ctx: c, reporter: reporter, outlet: outlet,
+        question: '', contextHtml: '', options: [], defaultOption: null
+    };
+
+    if (t === 'INAUGURATION') {
+        const qs = [
+            `"${c.teamName} 단장으로 부임하셨습니다. 취임 소감과 올 시즌 목표를 한마디 부탁드립니다."`,
+            `"새 단장 체제가 출범했습니다. 팬들에게 어떤 약속을 하시겠습니까?"`,
+            `"취임 첫 시즌입니다. ${c.teamName}을(를) 어떻게 바꿔 놓을 계획입니까?"`
+        ];
+        model.question = clubNewsStablePick(qs, 'q|' + seed);
+        model.contextHtml = `<span class="chip chip-gold">🎯 ${c.year} 시즌 목표 · ${encodeText(c.goal)}</span>`
+            + `<span class="chip chip-sky">🏟️ ${encodeText(c.teamName)} 신임 단장</span>`;
+        model.options = [
+            {
+                stance: 'BOLD', tag: '① 패기·목표 선언형', tone: 'success',
+                answer: `${c.goal}이(가) 목표입니다. 첫 시즌부터 우승 경쟁에 뛰어들겠습니다. 팬 여러분, 기대하셔도 좋습니다!`,
+                headline: `🎙️ [취임 기자회견] ${c.teamName} 새 단장 "우승 경쟁부터" — 패기 넘치는 출발선`,
+                effects: { publicOpinion: 3, gmTrust: -1 }
+            },
+            {
+                stance: 'PRUDENT', tag: '② 내실·신중·육성형', tone: 'info',
+                answer: `단장 첫해는 기반을 다지는 해로 삼겠습니다. 육성과 내실 있는 운영으로 ${c.goal}을(를) 안정적으로 이뤄내겠습니다.`,
+                headline: `🎙️ [취임 기자회견] ${c.teamName} 새 단장 "기반부터 다지겠다" — 육성·내실 강조`,
+                effects: { gmTrust: 2, publicOpinion: -1 }
+            },
+            {
+                stance: 'FANS', tag: '③ 팬·선수단 신뢰형', tone: 'success',
+                answer: `선수단과 팬 여러분을 믿겠습니다. 함께 뛰고 함께 응원하는 ${c.teamName}, 그 신뢰 위에 ${c.goal}을(를) 세우겠습니다.`,
+                headline: `🎙️ [취임 기자회견] ${c.teamName} 새 단장 "선수단·팬과 함께" — 신뢰의 리더십`,
+                effects: { publicOpinion: 1, gmTrust: 1, loyalty: 1 }
+            }
+        ];
+        model.defaultOption = {
+            stance: 'DEFAULT', tone: 'info',
+            answer: `${c.teamName} 단장으로서 구단 발전을 위해 최선을 다하겠습니다. 팬 여러분의 기대에 보답하겠습니다.`,
+            headline: `🎙️ [취임 기자회견] ${c.teamName} 새 단장 취임 — "책임감 갖고 구단 발전 이끌겠다"`
+        };
+    }
+
+    if (t === 'SIGNING') {
+        const isForeign = c.kind === 'FOREIGN';
+        const who = c.name || '새 선수';
+        const kindTxt = isForeign ? (c.asian ? '아시아쿼터' : '외국인 선수') : 'FA';
+        const qs = isForeign ? [
+            `"새 ${c.asian ? '아시아쿼터' : '외국인 선수'} ${who} 영입을 확정했습니다. 기대치를 말씀해 주십시오."`,
+            `"${who}은(는) 어떤 강점으로 ${c.teamName}에 힘을 보탤까요?"`
+        ] : [
+            `"${who} 영입을 발표하셨습니다. 어떤 기대를 갖고 계십니까?"`,
+            `"${who}을(를) 영입한 배경과 활용 계획을 말씀해 주십시오."`
+        ];
+        model.question = clubNewsStablePick(qs, 'q|' + seed);
+        const posTxt = c.posLabel ? ` · ${c.posLabel}` : '';
+        const ovrTxt = (c.ovr != null && c.ovr !== '') ? ` · OVR ${c.ovr}` : '';
+        model.contextHtml = `<span class="chip chip-gold">${isForeign ? (c.asian ? '🀄' : '🌎') : '✍️'} ${encodeText(kindTxt)} 영입${(!isForeign && c.grade) ? ' · ' + encodeText(c.grade) + '급' : ''}</span>`
+            + `<span class="chip">${encodeText(who)}${encodeText(posTxt)}${encodeText(ovrTxt)}</span>`
+            + ((!isForeign && c.rival) ? `<span class="chip chip-sky">전 소속 ${encodeText(c.rival)}</span>` : '');
+        model.options = [
+            {
+                stance: 'BOLD', tag: '① 패기·목표 선언형', tone: 'success',
+                answer: `${who}은(는) 우리 구단의 마지막 퍼즐입니다. 이 영입으로 ${c.goal}에 도전하겠습니다!`,
+                headline: `🎙️ [영입 기자회견] ${c.teamName}, ${who} 영입 — "마지막 퍼즐, 곧바로 우승 도전"`,
+                effects: { publicOpinion: 3, gmTrust: -1, loyalty: 2 }
+            },
+            {
+                stance: 'PRUDENT', tag: '② 내실·신중·육성형', tone: 'info',
+                answer: `${who}이(가) 팀에 자연스럽게 녹아들 수 있도록 서두르지 않고 내실 있게 활용하겠습니다.`,
+                headline: `🎙️ [영입 기자회견] ${c.teamName}, ${who} 영입 — "천천히 팀에 녹이겠다"`,
+                effects: { gmTrust: 2, publicOpinion: -1, loyalty: 1 }
+            },
+            {
+                stance: 'FANS', tag: '③ 팬·선수단 신뢰형', tone: 'success',
+                answer: `${who}이(가) 하루빨리 팬들 앞에 서길 바랍니다. 선수단과 팬이 함께 ${who}을(를) 응원해 주십시오.`,
+                headline: `🎙️ [영입 기자회견] ${c.teamName}, ${who} 영입 — "팬과 선수단의 응원 속에"`,
+                effects: { publicOpinion: 1, gmTrust: 1, loyalty: 2 }
+            }
+        ];
+        model.defaultOption = {
+            stance: 'DEFAULT', tone: 'info',
+            answer: `${who}이(가) ${c.teamName}에 잘 적응할 수 있도록 구단이 함께 돕겠습니다.`,
+            headline: `🎙️ [영입 기자회견] ${c.teamName}, ${kindTxt} ${who} 영입 — "팀에 보탬이 되겠다"`
+        };
+    }
+
+    if (t === 'DRAFT') {
+        const names = Array.isArray(c.names) ? c.names : [];
+        const n = Number(c.count) || names.length || 0;
+        const nameTxt = names.length ? (names.slice(0, 3).join(', ') + (names.length > 3 ? ' 외' : '')) : '지명 선수';
+        const qs = [
+            n > 0 ? `"이번 신인 드래프트에서 ${c.teamName}은(는) ${n}명을 지명했습니다. 어떤 유망주를 키워낼 계획입니까?"`
+                : `"이번 신인 드래프트를 마치셨습니다. 어떤 유망주를 키워낼 계획입니까?"`,
+            `"신인 드래프트를 마치셨습니다. 이번 지명 결과에 만족하십니까?"`
+        ];
+        model.question = clubNewsStablePick(qs, 'q|' + seed);
+        model.contextHtml = `<span class="chip chip-sky">🎓 ${c.year} 신인 드래프트 · ${n}명 지명</span>`
+            + (names.length ? `<span class="chip">${encodeText(nameTxt)}</span>` : '');
+        model.options = [
+            {
+                stance: 'BOLD', tag: '① 패기·목표 선언형', tone: 'success',
+                answer: (n > 0 ? `${nameTxt}… 이번 드래프트 최고의 수확을 했다고 자부합니다. 이 신인들이 곧 ${c.goal}을(를) 이끌 것입니다!`
+                    : `이번 드래프트에서도 알짜배기 유망주를 확보했습니다. 이 선수들이 곧 ${c.goal}을(를) 이끌 것입니다!`),
+                headline: `🎙️ [드래프트 소감] ${c.teamName}, 신인 ${n}명 지명 — "최고의 수확, 미래를 이끈다"`,
+                effects: { publicOpinion: 3, gmTrust: -1, loyalty: 1 }
+            },
+            {
+                stance: 'PRUDENT', tag: '② 내실·신중·육성형', tone: 'info',
+                answer: `신인들은 당장보다 2~3년 뒤를 봐야 합니다. 체계적인 육성 시스템으로 한 명 한 명 성장시키겠습니다.`,
+                headline: `🎙️ [드래프트 소감] ${c.teamName}, 신인 ${n}명 지명 — "2~3년 뒤를 보고 육성하겠다"`,
+                effects: { gmTrust: 2, publicOpinion: -1 }
+            },
+            {
+                stance: 'FANS', tag: '③ 팬·선수단 신뢰형', tone: 'success',
+                answer: `팬 여러분께서 이 아이들의 성장을 지켜봐 주십시오. 선배 선수단이 이끌어 주겠습니다.`,
+                headline: `🎙️ [드래프트 소감] ${c.teamName}, 신인 ${n}명 지명 — "선배들이 이끌고 팬들이 지켜본다"`,
+                effects: { publicOpinion: 1, gmTrust: 1, loyalty: 2 }
+            }
+        ];
+        model.defaultOption = {
+            stance: 'DEFAULT', tone: 'info',
+            answer: `지명해 주신 만큼 구단이 체계적으로 육성하겠습니다. 성장하는 모습을 지켜봐 주십시오.`,
+            headline: `🎙️ [드래프트 소감] ${c.teamName}, 신인 ${n}명 지명 완료 — "차근차근 키우겠다"`
+        };
+    }
+
+    if (t === 'TRADE') {
+        const inName = c.inName || c.name || '영입 선수';
+        const outName = c.outName || '이적 선수';
+        const qs = [
+            `"${outName}을(를) 내주고 ${inName}을(를) 데려오는 트레이드를 단행했습니다. 배경을 설명해 주십시오."`,
+            `"${inName}과(와) ${outName}의 맞트레이드가 성사됐습니다. 어떤 계산이었습니까?"`
+        ];
+        model.question = clubNewsStablePick(qs, 'q|' + seed);
+        const posTxt = c.posLabel ? ` · ${c.posLabel}` : '';
+        const ovrTxt = (c.ovr != null && c.ovr !== '') ? ` · OVR ${c.ovr}` : '';
+        model.contextHtml = `<span class="chip chip-royal">🔄 ${encodeText(outName)} ↔ ${encodeText(inName)}</span>`
+            + `<span class="chip">${encodeText(inName + posTxt + ovrTxt)}</span>`
+            + (c.fromTeam ? `<span class="chip chip-sky">${encodeText(c.fromTeam)}</span>` : '');
+        model.options = [
+            {
+                stance: 'BOLD', tag: '① 패기·목표 선언형', tone: 'success',
+                answer: `${inName}은(는) 즉시 전력감입니다. 이 트레이드로 ${c.goal} 경쟁에서 한 발 앞서가겠습니다!`,
+                headline: `🎙️ [트레이드 기자회견] ${c.teamName}, ${inName} 전격 영입 — "즉시 전력, 더 높이 간다"`,
+                effects: { publicOpinion: 3, gmTrust: -1, loyalty: 2 }
+            },
+            {
+                stance: 'PRUDENT', tag: '② 내실·신중·육성형', tone: 'info',
+                answer: `전력의 균형을 맞추기 위한 계산된 선택입니다. ${outName}과(와) ${inName} 모두에게 좋은 기회가 될 것입니다.`,
+                headline: `🎙️ [트레이드 기자회견] ${c.teamName}, ${inName} 영입 — "전력 균형 위한 계산된 선택"`,
+                effects: { gmTrust: 2, publicOpinion: -1, loyalty: 1 }
+            },
+            {
+                stance: 'FANS', tag: '③ 팬·선수단 신뢰형', tone: 'success',
+                answer: `${outName}의 노고에 감사드립니다. 팬 여러분께서 새 유니폼을 입은 ${inName}을(를) 따뜻하게 맞아주십시오.`,
+                headline: `🎙️ [트레이드 기자회견] ${c.teamName}, ${outName} 보내고 ${inName} 영입 — "팬들께 부탁드립니다"`,
+                effects: { publicOpinion: 1, gmTrust: 1, loyalty: 2 }
+            }
+        ];
+        model.defaultOption = {
+            stance: 'DEFAULT', tone: 'info',
+            answer: `${inName}이(가) 팀에 녹아들 수 있도록 돕겠습니다. 양 팀 모두에게 좋은 거래가 되길 바랍니다.`,
+            headline: `🎙️ [트레이드 기자회견] ${c.teamName}, ${inName} 영입 — "팀 전력 보강"`
+        };
+    }
+
+    if (t === 'POSTSEASON') {
+        const route = c.route || gmInterviewRouteLabel(c.rank);
+        const qs = [
+            `"${c.teamName}이(가) ${c.year} 가을야구 진출을 확정했습니다(${route}). 출사표 한마디 부탁드립니다."`,
+            `"가을야구 무대가 눈앞입니다. 팬들에게 각오를 들려주십시오."`
+        ];
+        model.question = clubNewsStablePick(qs, 'q|' + seed);
+        model.contextHtml = `<span class="chip chip-leaf">🍂 ${c.year} 가을야구 진출 · ${encodeText(route)}</span>`
+            + (c.rank ? `<span class="chip chip-gold">정규시즌 ${c.rank}위</span>` : '');
+        model.options = [
+            {
+                stance: 'BOLD', tag: '① 패기·목표 선언형', tone: 'success',
+                answer: `가을야구에 나가는 것만으로는 부족합니다. ${c.teamName}은(는) 한국시리즈 우승을 목표로 달리겠습니다!`,
+                headline: `🎙️ [가을야구 출사표] ${c.teamName}, ${route} — "한국시리즈 우승까지 간다"`,
+                effects: { publicOpinion: 3, gmTrust: -1 }
+            },
+            {
+                stance: 'PRUDENT', tag: '② 내실·신중·육성형', tone: 'info',
+                answer: `한 경기 한 경기 집중하겠습니다. 준비한 야구를 차분히 펼쳐 좋은 결과를 만들겠습니다.`,
+                headline: `🎙️ [가을야구 출사표] ${c.teamName}, ${route} — "한 경기 한 경기 차분하게"`,
+                effects: { gmTrust: 2, publicOpinion: -1 }
+            },
+            {
+                stance: 'FANS', tag: '③ 팬·선수단 신뢰형', tone: 'success',
+                answer: `가을야구는 팬들과 함께 만드는 무대입니다. 선수단은 끝까지 최선을 다할 테니 함께 응원해 주십시오.`,
+                headline: `🎙️ [가을야구 출사표] ${c.teamName}, ${route} — "팬들과 함께 만드는 무대"`,
+                effects: { publicOpinion: 1, gmTrust: 1, loyalty: 1 }
+            }
+        ];
+        model.defaultOption = {
+            stance: 'DEFAULT', tone: 'info',
+            answer: `가을야구를 준비해 온 만큼 좋은 모습을 보여드리겠습니다. 팬 여러분의 응원 부탁드립니다.`,
+            headline: `🎙️ [가을야구 출사표] ${c.teamName}, ${route} — "준비한 야구 보여드리겠다"`
+        };
+    }
+
+    return model;
+}
+
+/* 🎙️ 단장 기자회견 모달 HTML */
+function gmInterviewModalHtml(model) {
+    const optsHtml = model.options.map((o, i) => `
+        <button onclick="sfx('click'); gmInterviewChoose(${i})" class="gm-iv-opt gm-iv-opt-${String(o.stance || 'bold').toLowerCase()}">
+            <span class="gm-iv-opt-tag">${o.tag}</span>
+            <span class="gm-iv-opt-text">“${encodeText(o.answer)}”</span>
+            <span class="gm-iv-opt-fx">📊 ${encodeText(gmInterviewFxText(o.effects))}</span>
+        </button>`).join('');
+    return `
+        <div class="gm-iv">
+            <div class="gm-iv-hero">
+                <div class="gm-iv-kicker"><span>${model.meta.icon} ${encodeText(model.meta.label)} · ${model.ctx.year}시즌</span><span>${encodeText(model.outlet)}</span></div>
+                <div class="gm-iv-reporter">🎤 <b>${encodeText(model.reporter)} 기자</b> <span>· ${encodeText(model.outlet)}</span></div>
+                <div class="gm-iv-q">${encodeText(model.question)}</div>
+                <div class="gm-iv-ctx">${model.contextHtml}</div>
+            </div>
+            <div class="gm-iv-hint">단장님의 답변을 선택하세요 — 고른 멘트는 <b>📰 구단 뉴스 &amp; 인터뷰</b>에 기사로 발행되고 구단 지표에 소폭 반영됩니다.</div>
+            <div class="gm-iv-opts">${optsHtml}</div>
+            <div class="gm-iv-foot">
+                <span class="gm-iv-foot-note">✕ 로 닫으면 기존 기본 기사가 그대로 유지됩니다.</span>
+                <button onclick="sfx('click'); gmInterviewSkip()" class="gm-iv-skip">건너뛰기 · 기본 기사로</button>
+            </div>
+        </div>`;
+}
+
+/* 실제 지표 반영 — publicOpinion · gmTrust · 선수 loyalty, 0~100 clamp, ±1~3 */
+function applyGmInterviewEffects(effects, ctx) {
+    const applied = {};
+    if (!game || !effects) return applied;
+    if (typeof effects.publicOpinion === 'number' && effects.publicOpinion !== 0) {
+        const before = Number(game.publicOpinion) || 0;
+        game.publicOpinion = clamp(before + effects.publicOpinion, 0, 100);
+        applied.publicOpinion = game.publicOpinion - before;
+    }
+    if (typeof effects.gmTrust === 'number' && effects.gmTrust !== 0) {
+        const before = Number(game.gmTrust) || 0;
+        game.gmTrust = clamp(before + effects.gmTrust, 0, 100);
+        applied.gmTrust = game.gmTrust - before;
+    }
+    if (typeof effects.loyalty === 'number' && effects.loyalty !== 0) {
+        const team = getUserTeam();
+        const targets = [];
+        const pid = ctx && (ctx.pid || ctx.playerId);
+        if (team && pid && Array.isArray(team.roster)) {
+            const p = team.roster.find(x => x.id === pid);
+            if (p) targets.push(p);
+        }
+        if (team && !targets.length && Array.isArray(team.roster)) {
+            [team.batterCaptainId, team.pitcherCaptainId].forEach(id => {
+                const p = team.roster.find(x => x.id === id);
+                if (p && targets.indexOf(p) < 0) targets.push(p);
+            });
+        }
+        targets.forEach(p => {
+            const before = Number(p.loyalty) || 55;
+            p.loyalty = clamp(before + effects.loyalty, 0, 100);
+        });
+        if (targets.length) applied.loyalty = effects.loyalty;
+    }
+    return applied;
+}
+
+function pushGmInterviewArticle(model, opt, applied) {
+    const team = getUserTeam();
+    const teamName = (team && team.name) || (model.ctx && model.ctx.teamName) || '구단';
+    return pushClubNews({
+        tag: 'INTERVIEW',
+        headline: opt.headline,
+        quote: `기자: ${model.question} → 단장: "${opt.answer}"`,
+        speaker: teamName + ' 단장',
+        role: `${model.meta.label} · ${model.outlet} ${model.reporter} 기자`,
+        tone: opt.tone || 'info',
+        question: model.question,
+        answer: opt.answer,
+        interview: model.type
+    });
+}
+
+/* 🎙️ 기자회견 모달 열기 — 문서/DOM 이 없으면 안전하게 null 반환 */
+function openGmInterviewModal(type, ctx, opts) {
+    if (typeof document === 'undefined' || !document || typeof document.getElementById !== 'function') return null;
+    if (!game || typeof getUserTeam !== 'function' || !getUserTeam()) return null;
+    const t = String(type || '').toUpperCase();
+    if (!GM_INTERVIEW_TYPES[t]) return null;
+    const o = opts || {};
+    if (!game.interviewSeen || typeof game.interviewSeen !== 'object') game.interviewSeen = {};
+    const key = gmInterviewKey(t, ctx);
+    if (game.interviewSeen[key] && !o.force) return null;
+    if (typeof openUniversalModal !== 'function' || !document.getElementById('universalModal')) return null;
+    if (!document.getElementById('modalBody') || !document.getElementById('modalTitle')) return null;
+    const model = buildGmInterviewModel(t, ctx);
+    if (!model) return null;
+    model.key = key;
+    game.interviewSeen[key] = true;
+    __gmInterviewActive = { type: t, key: key, model: model, year: game.year };
+    openUniversalModal(`${model.meta.icon} 단장 FM 기자회견 · ${model.meta.title}`, gmInterviewModalHtml(model));
+    if (typeof sfx === 'function') sfx('click');
+    return model;
+}
+
+/* 답변 선택 — 지표 반영 + INTERVIEW 기사 발행 + 모달 닫기 */
+function gmInterviewChoose(idx) {
+    const active = __gmInterviewActive;
+    if (!active || !active.model) return null;
+    const opt = active.model.options[idx];
+    if (!opt) return null;
+    const model = active.model;
+    const applied = applyGmInterviewEffects(opt.effects, model.ctx);
+    const item = pushGmInterviewArticle(model, opt, applied);
+    __gmInterviewActive = null;
+    if (typeof closeUniversalModal === 'function') closeUniversalModal();
+    if (typeof showToast === 'function') showToast(`🎙️ ${model.meta.label} — ${opt.tag.replace(/^[①-⑨]\s*/, '')} 답변 등록`, 'success');
+    if (typeof renderCurrentTab === 'function') renderCurrentTab();
+    return item;
+}
+
+/* 건너뛰기 — 지표 변화 없이 기본 기사만 발행 */
+function gmInterviewSkip() {
+    const active = __gmInterviewActive;
+    if (!active || !active.model) return null;
+    const model = active.model;
+    const opt = model.defaultOption || {
+        stance: 'DEFAULT', tone: 'info',
+        answer: '구단 발전을 위해 최선을 다하겠습니다.',
+        headline: `🎙️ [${model.meta.label}] ${model.ctx.teamName}`
+    };
+    const item = pushGmInterviewArticle(model, opt, {});
+    __gmInterviewActive = null;
+    if (typeof closeUniversalModal === 'function') closeUniversalModal();
+    if (typeof renderCurrentTab === 'function') renderCurrentTab();
+    return item;
+}
+
+function closeGmInterviewModal() {
+    __gmInterviewActive = null;
+    if (typeof closeUniversalModal === 'function') closeUniversalModal();
+    return true;
+}
+
+/* 열려 있는 다른 모달(범용 · 제니 브리핑 · 제니 이벤트 · 라이브 중계) 확인 — 헤드리스 세이프 */
+function gmAnyOverlayModalOpen() {
+    if (typeof document === 'undefined' || !document || typeof document.getElementById !== 'function') return false;
+    const ids = ['universalModal', 'secretaryBriefingModal', 'secretaryEventModal', 'liveBroadcast'];
+    for (let i = 0; i < ids.length; i++) {
+        const el = document.getElementById(ids[i]);
+        if (el && el.classList && !el.classList.contains('hidden')) return true;
+    }
+    return false;
+}
+
+/* 기자회견 자동 요청 — 다른 모달이 열려 있으면 대기열에 넣고, 닫힐 때 flush 한다 */
+function requestGmInterview(type, ctx, opts) {
+    if (typeof document === 'undefined' || !document || typeof document.getElementById !== 'function') return null;
+    if (!game || typeof getUserTeam !== 'function' || !getUserTeam()) return null;
+    const t = String(type || '').toUpperCase();
+    if (!GM_INTERVIEW_TYPES[t]) return null;
+    if (!game.interviewSeen || typeof game.interviewSeen !== 'object') game.interviewSeen = {};
+    const key = gmInterviewKey(t, ctx);
+    const o = opts || {};
+    if (!o.force) {
+        if (game.interviewSeen[key]) return null;
+        for (let i = 0; i < __gmInterviewQueue.length; i++) {
+            if (__gmInterviewQueue[i].key === key) return null;
+        }
+    }
+    if (!gmAnyOverlayModalOpen()) {
+        return openGmInterviewModal(t, ctx, o);
+    }
+    __gmInterviewQueue.push({ type: t, key: key, ctx: ctx || {}, opts: o });
+    if (__gmInterviewQueue.length > 20) __gmInterviewQueue.shift();
+    gmInterviewScheduleFlush();
+    return null;
+}
+
+function gmInterviewScheduleFlush(delay) {
+    if (typeof document === 'undefined' || !document || typeof document.getElementById !== 'function') return;
+    if (typeof setTimeout !== 'function') return;
+    if (!__gmInterviewQueue.length) return;
+    if (__gmInterviewFlushTimer) return;
+    __gmInterviewFlushTimer = setTimeout(function () {
+        __gmInterviewFlushTimer = null;
+        flushGmInterviewQueue();
+    }, typeof delay === 'number' ? delay : 120);
+}
+
+function flushGmInterviewQueue() {
+    if (typeof document === 'undefined' || !document || typeof document.getElementById !== 'function') return null;
+    if (!__gmInterviewQueue.length) return null;
+    if (gmAnyOverlayModalOpen()) return null;
+    let next = null;
+    let guard = 0;
+    while (__gmInterviewQueue.length && guard++ < 20) {
+        const item = __gmInterviewQueue.shift();
+        if (!game || !game.interviewSeen || !game.interviewSeen[item.key]) { next = item; break; }
+    }
+    if (!next) return null;
+    return openGmInterviewModal(next.type, next.ctx, next.opts);
 }
 
 /* =====================================================================
@@ -15886,6 +16892,8 @@ function openRegularSeasonOpening() {
             buyer.acqBudget = r1(Math.max(0, (buyer.acqBudget || 0) - annual));
             p.salary = annual;
             p.contractYears = p.faData ? p.faData.years : 1;
+            /* 🛡️ AI 구단의 당해 외부 FA 영입 — 원소속 구단과 다른 구단이 데려간 경우 자동 보호 태깅 */
+            if (!p.faData || p.faData.originId !== buyer.id) p.faAutoProtectYear = game.year;
             p.faData = null;
             p.squad = 1;
             p.squadLock = null;
@@ -16082,6 +17090,13 @@ function enterPostseason() {
     const myPsRank = standings.findIndex(t => t.id === game.userTeamId) + 1;
     if (myPsRank >= 1 && myPsRank <= 5 && typeof openSecretaryEvent === 'function') {
         openSecretaryEvent('POSTSEASON', { rank: myPsRank });
+    }
+    /* 🎙️ 가을야구 출사표 기자회견 — 유저 구단이 포스트시즌(와일드카드/준PO/PO/KS)에 진출했을 때 (연도별 1회) */
+    if (myPsRank >= 1 && myPsRank <= 5 && typeof requestGmInterview === 'function') {
+        requestGmInterview('POSTSEASON', {
+            year: game.year, rank: myPsRank,
+            route: (typeof gmInterviewRouteLabel === 'function' ? gmInterviewRouteLabel(myPsRank) : '')
+        });
     }
     sfx('fanfare');
     renderCurrentTab();
@@ -23068,6 +24083,8 @@ function draftAssign(p, team) {
     p.isAmateur = false;
     p.age = 19;
     p.draftedYear = game.year;
+    /* 🛡️ 신인 드래프트 지명(유저·AI 모두) — 당해 연도 FA 보상 자동 보호 태깅 */
+    p.faAutoProtectYear = game.year;
     team.roster.push(p);
     assignUniqueJerseyNumber(team, p);
     autoAssignLineupAndRotation(team.roster);
@@ -23262,6 +24279,15 @@ function finishDraftAndResumeSeason() {
     sfx('fanfare');
     closeUniversalModal();
     renderCurrentTab();
+    /* 🎙️ 신인 드래프트 소감 기자회견 — 지명이 끝난 직후 (연도별 1회) */
+    if (typeof requestGmInterview === 'function') {
+        requestGmInterview('DRAFT', {
+            year: game.year,
+            count: picks.length,
+            names: picks.map(p => p.name),
+            pid: picks.length ? picks[0].id : ''
+        });
+    }
 }
 
 /* =====================================================================
