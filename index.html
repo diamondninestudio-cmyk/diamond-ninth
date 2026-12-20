@@ -2780,7 +2780,7 @@ option {
 .sim-prog-cancel { font-size: 10px; font-weight: 800; color: #fecaca; background: #7f1d1d; border: 1px solid #b91c1c; border-radius: 8px; padding: 4px 8px; cursor: pointer; white-space: nowrap; }
 
 /* =====================================================================
-   🎙️ 단장 FM 기자회견 / 인터뷰 모달 (45_clubnews.js · openGmInterviewModal)
+   🎙️ 단장 기자회견 / 인터뷰 모달 (45_clubnews.js · openGmInterviewModal)
    ===================================================================== */
 .gm-iv { display: flex; flex-direction: column; gap: 10px; }
 .gm-iv-hero {
@@ -8349,7 +8349,7 @@ function startNewGame(teamId) {
         allStarHistory: [],
         /* 💼 제니 시즌 이벤트 브리핑 6종 — 시즌당 1회 · 끄기 설정은 그 시즌에만 적용 */
         jennyEventsSeenThisYear: {},
-        /* 🎙️ 단장 FM 기자회견 5종 — 열람 이력(중복 방지) */
+        /* 🎙️ 단장 기자회견 5종 — 열람 이력(중복 방지) */
         interviewSeen: {},
         muteJennyEventsThisSeason: false,
         jennyEventLast: null,
@@ -13614,7 +13614,7 @@ function clubNewsGenerational(p, team) {
         ? `👑 ${team.name}, 세대교체 S+ 특급 ${p.name} 전격 지명! — "MLB도 노릴 재능"`
         : `👑 ${team.name}, 세대교체 S+ 특급 ${p.name} 지명 — 리그를 흔들 차세대 괴물`;
     const quote = isUser
-        ? `"${p.name}은(는) 5~6년에 한 번 나올까 말까 한 MLB급 재능입니다. 이 선수와 함께 팀의 다음 10년을 열겠습니다."`
+        ? `"${koJosa(p.name, '은(는)')} 5~6년에 한 번 나올까 말까 한 MLB급 재능입니다. 이 선수와 함께 팀의 다음 10년을 열겠습니다."`
         : `"${team.alias}가 이번 드래프트 최대어를 품었습니다. S+ 세대교체 특급 원석 — 리그 판도를 바꿀 재능입니다."`;
     const e = pushClubNews({
         tag: 'SPLUS',
@@ -13870,7 +13870,7 @@ function openClubNewsModal() {
 }
 
 /* =====================================================================
-   🎙️ 단장 FM 기자회견 / 인터뷰 5종 — openGmInterviewModal(type, ctx)
+   🎙️ 단장 기자회견 / 인터뷰 5종 — openGmInterviewModal(type, ctx)
    ① INAUGURATION  취임 기자회견        ② SIGNING    FA·외국인 영입 기자회견
    ③ DRAFT         신인 드래프트 소감    ④ TRADE      트레이드 기자회견
    ⑤ POSTSEASON    가을야구 출사표
@@ -13886,11 +13886,11 @@ function openClubNewsModal() {
    상표명을 쓰지 않는다(라이선스 회피). 유형별로 6종씩 조합한다. */
 const GM_INTERVIEW_TYPES = {
     INAUGURATION: {
-        label: '취임 기자회견', title: '취임 기자회견', icon: '🎙️',
+        label: '취임 기자회견', title: '취임', icon: '🎙️',
         reporters: ['베이스볼타임즈', '야구일보', '스포츠나인', '스윙포스트', '다이너스티뉴스', '마운드위클리']
     },
     SIGNING: {
-        label: '영입 발표 기자회견', title: '영입 발표 기자회견', icon: '📝',
+        label: '영입 발표 기자회견', title: '영입 발표', icon: '📝',
         reporters: ['야구일보', '스포츠나인', '스윙포스트', '다이너스티뉴스', '마운드위클리', '더그아웃저널']
     },
     DRAFT: {
@@ -13898,7 +13898,7 @@ const GM_INTERVIEW_TYPES = {
         reporters: ['베이스볼타임즈', '스포츠나인', '다이너스티뉴스', '더그아웃저널', '홈플레이트저널', '야구일보']
     },
     TRADE: {
-        label: '트레이드 기자회견', title: '트레이드 기자회견', icon: '🔄',
+        label: '트레이드 기자회견', title: '트레이드', icon: '🔄',
         reporters: ['스윙포스트', '다이너스티뉴스', '마운드위클리', '더그아웃저널', '홈플레이트저널', '스포츠나인']
     },
     POSTSEASON: {
@@ -13998,6 +13998,39 @@ function gmInterviewFxText(effects) {
     return parts.join(' · ');
 }
 
+/* 한국어 조사 자동 선택 — 앞말 마지막 글자의 받침 유무로 '이/가' · '을/를' · '은/는' · '과/와' 등을 붙인다.
+   koJosa('우승', '이(가)') → '우승이' · koJosa('트윈스', '이(가)') → '트윈스가' · koJosa('김재홴', '은(는)') → '김재홴은'
+   josaPair 는 '이(가)' 같은 문자열 또는 ['이','가'] 배열. 끝이 닫는 괄호·따옴표면 안쪽 글자를 기준으로 본다. */
+function koJosa(word, josaPair) {
+    const w = String(word == null ? '' : word);
+    let pair = josaPair;
+    if (typeof pair === 'string') {
+        const m = pair.match(/^([^\s(]+)\(([^)]+)\)$/);
+        pair = m ? [m[1], m[2]] : [pair, pair];
+    }
+    if (Object.prototype.toString.call(pair) !== '[object Array]' || !pair.length) pair = [String(pair == null ? '' : pair)];
+    const withBatchim = String(pair[0] || '');
+    const withoutBatchim = pair.length > 1 ? String(pair[1] || '') : withBatchim;
+    let core = w.replace(/\s+$/, '');
+    while (core.length && /[\)\]\}"'”’」』】]/.test(core.charAt(core.length - 1))) core = core.slice(0, -1);
+    if (!core.length) return w + withBatchim;
+    const ch = core.charAt(core.length - 1);
+    const code = ch.charCodeAt(0);
+    let hasBatchim;
+    if (code >= 0xAC00 && code <= 0xD7A3) {
+        hasBatchim = ((code - 0xAC00) % 28) !== 0;
+    } else if (ch >= '0' && ch <= '9') {
+        /* 숫자 읽기 기준 — 0(영)·1(일)·3(삼)·6(육)·7(칠)·8(팔)은 받침 있음, 2(이)·4(사)·5(오)·9(구)는 없음 */
+        hasBatchim = '013678'.indexOf(ch) >= 0;
+    } else if (/[A-Za-z]/.test(ch)) {
+        /* 영문 약어는 한글 읽기 기준 — L(엘)·M(엠)·N(엔)·R(아르)만 받침 있음 (FA=에프에이 → 없음) */
+        hasBatchim = 'LMNR'.indexOf(ch.toUpperCase()) >= 0;
+    } else {
+        hasBatchim = true;
+    }
+    return w + (hasBatchim ? withBatchim : withoutBatchim);
+}
+
 /* 인터뷰 모델 생성 — 질문 1개 · 답변 3개 · 기본 기사. 난수 없이 고정 해시로만 문구를 고른다. */
 function buildGmInterviewModel(type, rawCtx) {
     const t = String(type || '').toUpperCase();
@@ -14018,7 +14051,7 @@ function buildGmInterviewModel(type, rawCtx) {
         const qs = [
             `"${c.teamName} 단장으로 부임하셨습니다. 취임 소감과 올 시즌 목표를 한마디 부탁드립니다."`,
             `"새 단장 체제가 출범했습니다. 팬들에게 어떤 약속을 하시겠습니까?"`,
-            `"취임 첫 시즌입니다. ${c.teamName}을(를) 어떻게 바꿔 놓을 계획입니까?"`
+            `"취임 첫 시즌입니다. ${koJosa(c.teamName, '을(를)')} 어떻게 바꿔 놓을 계획입니까?"`
         ];
         model.question = clubNewsStablePick(qs, 'q|' + seed);
         model.contextHtml = `<span class="chip chip-gold">🎯 ${c.year} 시즌 목표 · ${encodeText(c.goal)}</span>`
@@ -14026,19 +14059,19 @@ function buildGmInterviewModel(type, rawCtx) {
         model.options = [
             {
                 stance: 'BOLD', tag: '① 패기·목표 선언형', tone: 'success',
-                answer: `${c.goal}이(가) 목표입니다. 첫 시즌부터 우승 경쟁에 뛰어들겠습니다. 팬 여러분, 기대하셔도 좋습니다!`,
+                answer: `${koJosa(c.goal, '이(가)')} 목표입니다. 첫 시즌부터 우승 경쟁에 뛰어들겠습니다. 팬 여러분, 기대하셔도 좋습니다!`,
                 headline: `🎙️ [취임 기자회견] ${c.teamName} 새 단장 "우승 경쟁부터" — 패기 넘치는 출발선`,
                 effects: { publicOpinion: 3, gmTrust: -1 }
             },
             {
                 stance: 'PRUDENT', tag: '② 내실·신중·육성형', tone: 'info',
-                answer: `단장 첫해는 기반을 다지는 해로 삼겠습니다. 육성과 내실 있는 운영으로 ${c.goal}을(를) 안정적으로 이뤄내겠습니다.`,
+                answer: `단장 첫해는 기반을 다지는 해로 삼겠습니다. 육성과 내실 있는 운영으로 ${koJosa(c.goal, '을(를)')} 안정적으로 이뤄내겠습니다.`,
                 headline: `🎙️ [취임 기자회견] ${c.teamName} 새 단장 "기반부터 다지겠다" — 육성·내실 강조`,
                 effects: { gmTrust: 2, publicOpinion: -1 }
             },
             {
                 stance: 'FANS', tag: '③ 팬·선수단 신뢰형', tone: 'success',
-                answer: `선수단과 팬 여러분을 믿겠습니다. 함께 뛰고 함께 응원하는 ${c.teamName}, 그 신뢰 위에 ${c.goal}을(를) 세우겠습니다.`,
+                answer: `선수단과 팬 여러분을 믿겠습니다. 함께 뛰고 함께 응원하는 ${c.teamName}, 그 신뢰 위에 ${koJosa(c.goal, '을(를)')} 세우겠습니다.`,
                 headline: `🎙️ [취임 기자회견] ${c.teamName} 새 단장 "선수단·팬과 함께" — 신뢰의 리더십`,
                 effects: { publicOpinion: 1, gmTrust: 1, loyalty: 1 }
             }
@@ -14056,10 +14089,10 @@ function buildGmInterviewModel(type, rawCtx) {
         const kindTxt = isForeign ? (c.asian ? '아시아쿼터' : '외국인 선수') : 'FA';
         const qs = isForeign ? [
             `"새 ${c.asian ? '아시아쿼터' : '외국인 선수'} ${who} 영입을 확정했습니다. 기대치를 말씀해 주십시오."`,
-            `"${who}은(는) 어떤 강점으로 ${c.teamName}에 힘을 보탤까요?"`
+            `"${koJosa(who, '은(는)')} 어떤 강점으로 ${c.teamName}에 힘을 보탤까요?"`
         ] : [
             `"${who} 영입을 발표하셨습니다. 어떤 기대를 갖고 계십니까?"`,
-            `"${who}을(를) 영입한 배경과 활용 계획을 말씀해 주십시오."`
+            `"${koJosa(who, '을(를)')} 영입한 배경과 활용 계획을 말씀해 주십시오."`
         ];
         model.question = clubNewsStablePick(qs, 'q|' + seed);
         const posTxt = c.posLabel ? ` · ${c.posLabel}` : '';
@@ -14070,26 +14103,26 @@ function buildGmInterviewModel(type, rawCtx) {
         model.options = [
             {
                 stance: 'BOLD', tag: '① 패기·목표 선언형', tone: 'success',
-                answer: `${who}은(는) 우리 구단의 마지막 퍼즐입니다. 이 영입으로 ${c.goal}에 도전하겠습니다!`,
+                answer: `${koJosa(who, '은(는)')} 우리 구단의 마지막 퍼즐입니다. 이 영입으로 ${c.goal}에 도전하겠습니다!`,
                 headline: `🎙️ [영입 기자회견] ${c.teamName}, ${who} 영입 — "마지막 퍼즐, 곧바로 우승 도전"`,
                 effects: { publicOpinion: 3, gmTrust: -1, loyalty: 2 }
             },
             {
                 stance: 'PRUDENT', tag: '② 내실·신중·육성형', tone: 'info',
-                answer: `${who}이(가) 팀에 자연스럽게 녹아들 수 있도록 서두르지 않고 내실 있게 활용하겠습니다.`,
+                answer: `${koJosa(who, '이(가)')} 팀에 자연스럽게 녹아들 수 있도록 서두르지 않고 내실 있게 활용하겠습니다.`,
                 headline: `🎙️ [영입 기자회견] ${c.teamName}, ${who} 영입 — "천천히 팀에 녹이겠다"`,
                 effects: { gmTrust: 2, publicOpinion: -1, loyalty: 1 }
             },
             {
                 stance: 'FANS', tag: '③ 팬·선수단 신뢰형', tone: 'success',
-                answer: `${who}이(가) 하루빨리 팬들 앞에 서길 바랍니다. 선수단과 팬이 함께 ${who}을(를) 응원해 주십시오.`,
+                answer: `${koJosa(who, '이(가)')} 하루빨리 팬들 앞에 서길 바랍니다. 선수단과 팬이 함께 ${koJosa(who, '을(를)')} 응원해 주십시오.`,
                 headline: `🎙️ [영입 기자회견] ${c.teamName}, ${who} 영입 — "팬과 선수단의 응원 속에"`,
                 effects: { publicOpinion: 1, gmTrust: 1, loyalty: 2 }
             }
         ];
         model.defaultOption = {
             stance: 'DEFAULT', tone: 'info',
-            answer: `${who}이(가) ${c.teamName}에 잘 적응할 수 있도록 구단이 함께 돕겠습니다.`,
+            answer: `${koJosa(who, '이(가)')} ${c.teamName}에 잘 적응할 수 있도록 구단이 함께 돕겠습니다.`,
             headline: `🎙️ [영입 기자회견] ${c.teamName}, ${kindTxt} ${who} 영입 — "팀에 보탬이 되겠다"`
         };
     }
@@ -14099,7 +14132,7 @@ function buildGmInterviewModel(type, rawCtx) {
         const n = Number(c.count) || names.length || 0;
         const nameTxt = names.length ? (names.slice(0, 3).join(', ') + (names.length > 3 ? ' 외' : '')) : '지명 선수';
         const qs = [
-            n > 0 ? `"이번 신인 드래프트에서 ${c.teamName}은(는) ${n}명을 지명했습니다. 어떤 유망주를 키워낼 계획입니까?"`
+            n > 0 ? `"이번 신인 드래프트에서 ${koJosa(c.teamName, '은(는)')} ${n}명을 지명했습니다. 어떤 유망주를 키워낼 계획입니까?"`
                 : `"이번 신인 드래프트를 마치셨습니다. 어떤 유망주를 키워낼 계획입니까?"`,
             `"신인 드래프트를 마치셨습니다. 이번 지명 결과에 만족하십니까?"`
         ];
@@ -14109,8 +14142,8 @@ function buildGmInterviewModel(type, rawCtx) {
         model.options = [
             {
                 stance: 'BOLD', tag: '① 패기·목표 선언형', tone: 'success',
-                answer: (n > 0 ? `${nameTxt}… 이번 드래프트 최고의 수확을 했다고 자부합니다. 이 신인들이 곧 ${c.goal}을(를) 이끌 것입니다!`
-                    : `이번 드래프트에서도 알짜배기 유망주를 확보했습니다. 이 선수들이 곧 ${c.goal}을(를) 이끌 것입니다!`),
+                answer: (n > 0 ? `${nameTxt}… 이번 드래프트 최고의 수확을 했다고 자부합니다. 이 신인들이 곧 ${koJosa(c.goal, '을(를)')} 이끌 것입니다!`
+                    : `이번 드래프트에서도 알짜배기 유망주를 확보했습니다. 이 선수들이 곧 ${koJosa(c.goal, '을(를)')} 이끌 것입니다!`),
                 headline: `🎙️ [드래프트 소감] ${c.teamName}, 신인 ${n}명 지명 — "최고의 수확, 미래를 이끈다"`,
                 effects: { publicOpinion: 3, gmTrust: -1, loyalty: 1 }
             },
@@ -14138,8 +14171,8 @@ function buildGmInterviewModel(type, rawCtx) {
         const inName = c.inName || c.name || '영입 선수';
         const outName = c.outName || '이적 선수';
         const qs = [
-            `"${outName}을(를) 내주고 ${inName}을(를) 데려오는 트레이드를 단행했습니다. 배경을 설명해 주십시오."`,
-            `"${inName}과(와) ${outName}의 맞트레이드가 성사됐습니다. 어떤 계산이었습니까?"`
+            `"${koJosa(outName, '을(를)')} 내주고 ${koJosa(inName, '을(를)')} 데려오는 트레이드를 단행했습니다. 배경을 설명해 주십시오."`,
+            `"${koJosa(inName, '과(와)')} ${outName}의 맞트레이드가 성사됐습니다. 어떤 계산이었습니까?"`
         ];
         model.question = clubNewsStablePick(qs, 'q|' + seed);
         const posTxt = c.posLabel ? ` · ${c.posLabel}` : '';
@@ -14150,26 +14183,26 @@ function buildGmInterviewModel(type, rawCtx) {
         model.options = [
             {
                 stance: 'BOLD', tag: '① 패기·목표 선언형', tone: 'success',
-                answer: `${inName}은(는) 즉시 전력감입니다. 이 트레이드로 ${c.goal} 경쟁에서 한 발 앞서가겠습니다!`,
+                answer: `${koJosa(inName, '은(는)')} 즉시 전력감입니다. 이 트레이드로 ${c.goal} 경쟁에서 한 발 앞서가겠습니다!`,
                 headline: `🎙️ [트레이드 기자회견] ${c.teamName}, ${inName} 전격 영입 — "즉시 전력, 더 높이 간다"`,
                 effects: { publicOpinion: 3, gmTrust: -1, loyalty: 2 }
             },
             {
                 stance: 'PRUDENT', tag: '② 내실·신중·육성형', tone: 'info',
-                answer: `전력의 균형을 맞추기 위한 계산된 선택입니다. ${outName}과(와) ${inName} 모두에게 좋은 기회가 될 것입니다.`,
+                answer: `전력의 균형을 맞추기 위한 계산된 선택입니다. ${koJosa(outName, '과(와)')} ${inName} 모두에게 좋은 기회가 될 것입니다.`,
                 headline: `🎙️ [트레이드 기자회견] ${c.teamName}, ${inName} 영입 — "전력 균형 위한 계산된 선택"`,
                 effects: { gmTrust: 2, publicOpinion: -1, loyalty: 1 }
             },
             {
                 stance: 'FANS', tag: '③ 팬·선수단 신뢰형', tone: 'success',
-                answer: `${outName}의 노고에 감사드립니다. 팬 여러분께서 새 유니폼을 입은 ${inName}을(를) 따뜻하게 맞아주십시오.`,
+                answer: `${outName}의 노고에 감사드립니다. 팬 여러분께서 새 유니폼을 입은 ${koJosa(inName, '을(를)')} 따뜻하게 맞아주십시오.`,
                 headline: `🎙️ [트레이드 기자회견] ${c.teamName}, ${outName} 보내고 ${inName} 영입 — "팬들께 부탁드립니다"`,
                 effects: { publicOpinion: 1, gmTrust: 1, loyalty: 2 }
             }
         ];
         model.defaultOption = {
             stance: 'DEFAULT', tone: 'info',
-            answer: `${inName}이(가) 팀에 녹아들 수 있도록 돕겠습니다. 양 팀 모두에게 좋은 거래가 되길 바랍니다.`,
+            answer: `${koJosa(inName, '이(가)')} 팀에 녹아들 수 있도록 돕겠습니다. 양 팀 모두에게 좋은 거래가 되길 바랍니다.`,
             headline: `🎙️ [트레이드 기자회견] ${c.teamName}, ${inName} 영입 — "팀 전력 보강"`
         };
     }
@@ -14177,7 +14210,7 @@ function buildGmInterviewModel(type, rawCtx) {
     if (t === 'POSTSEASON') {
         const route = c.route || gmInterviewRouteLabel(c.rank);
         const qs = [
-            `"${c.teamName}이(가) ${c.year} 가을야구 진출을 확정했습니다(${route}). 출사표 한마디 부탁드립니다."`,
+            `"${koJosa(c.teamName, '이(가)')} ${c.year} 가을야구 진출을 확정했습니다(${route}). 출사표 한마디 부탁드립니다."`,
             `"가을야구 무대가 눈앞입니다. 팬들에게 각오를 들려주십시오."`
         ];
         model.question = clubNewsStablePick(qs, 'q|' + seed);
@@ -14186,7 +14219,7 @@ function buildGmInterviewModel(type, rawCtx) {
         model.options = [
             {
                 stance: 'BOLD', tag: '① 패기·목표 선언형', tone: 'success',
-                answer: `가을야구에 나가는 것만으로는 부족합니다. ${c.teamName}은(는) 한국시리즈 우승을 목표로 달리겠습니다!`,
+                answer: `가을야구에 나가는 것만으로는 부족합니다. ${koJosa(c.teamName, '은(는)')} 한국시리즈 우승을 목표로 달리겠습니다!`,
                 headline: `🎙️ [가을야구 출사표] ${c.teamName}, ${route} — "한국시리즈 우승까지 간다"`,
                 effects: { publicOpinion: 3, gmTrust: -1 }
             },
@@ -14308,7 +14341,7 @@ function openGmInterviewModal(type, ctx, opts) {
     model.key = key;
     game.interviewSeen[key] = true;
     __gmInterviewActive = { type: t, key: key, model: model, year: game.year };
-    openUniversalModal(`${model.meta.icon} 단장 FM 기자회견 · ${model.meta.title}`, gmInterviewModalHtml(model));
+    openUniversalModal(`${model.meta.icon} 단장 기자회견 · ${model.meta.title}`, gmInterviewModalHtml(model));
     if (typeof sfx === 'function') sfx('click');
     return model;
 }
