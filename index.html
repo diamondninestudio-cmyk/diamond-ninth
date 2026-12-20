@@ -9398,8 +9398,9 @@ function generateOffseasonMarkets(pendingFa) {
             fa.push(fp);
         });
     } else {
-        /* 시즌 만료 FA가 없는 경우(새 게임 시작 등) — 다양한 프로필의 초기 FA 시장 */
-        const samplePositions = ['2B', 'DH', 'SS', 'SP', 'CF', '3B', 'RF', '1B', 'C', 'RP'];
+        /* 시즌 만료 FA가 없는 경우(새 게임 시작 등) — 다양한 프로필의 초기 FA 시장
+           첫해 8명 = 선발 1 + 불펜 2 + 포수 1 + 내야 2 + 외야 2 (기존에는 index 8·9 가 뽑히지 않아 C·RP 가 빠졌다) */
+        const samplePositions = ['SP', 'RP', 'C', '2B', 'SS', 'CF', 'RF', 'RP'];
         for (let i = 0; i < 8; i++) {
             const pos = samplePositions[i % samplePositions.length];
             const ovr = clamp(77 + Math.floor(Math.random() * 10) + (i === 0 ? 1 : 0), 76, 88);
@@ -20060,8 +20061,8 @@ const LIVE_POS_XY = {
 };
 
 /* 투구 · 베이스 · 송구 지점 (viewBox 0 0 340 306) */
-const LIVE_MOUND_XY = [186, 198];
-const LIVE_PLATE_XY = [186, 248];
+const LIVE_MOUND_XY = [170, 168];
+const LIVE_PLATE_XY = [170, 250];
 const LIVE_BASE_XY = { H: [170, 250], '1': [232, 196], '2': [170, 134], '3': [108, 196] };
 const LIVE_BASE_SEQ = ['H', '1', '2', '3', 'H'];
 /* 타자석 토큰 자리 — 타자가 베이스로 달리기 시작할 때는 이 자리에서 출발해야
@@ -20569,6 +20570,10 @@ function liveActionModel(st) {
     /* ---- 투구만 있는 타석 (삼진·볼넷·몸에 맞는 공) ---- */
     if (kind === 'K' || kind === 'BB' || kind === 'HBP') {
         const parts = [{ t: LIVE_PITCH_T + 0.10, seg: pitchSeg, sp: '0.32 0 0.86 0.46' }];
+        if (kind === 'K' || kind === 'BB') {
+            /* 삼진 · 볼넷 — 타격 없이 홈플레이트 [170,250] 를 지나 포수 글러브 앞 [170,264] 에서 멈춘다 */
+            parts.push({ t: 0.08, seg: 'L170 264', sp: '0.2 0 0.8 1' });
+        }
         if (kind === 'HBP') {
             /* 몸에 맞은 공 — 타자의 실제 타석 쪽으로 튄다 (우타 [148,246] → 왼쪽 [140,236] · 좌타 [192,246] → 오른쪽 [200,236]) */
             const hbpBox = liveBatterBoxXY(st);
