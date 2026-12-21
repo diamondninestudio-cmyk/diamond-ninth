@@ -2569,6 +2569,144 @@ option {
 .lb-final-line { font-size: 10px; color: #fcd34d; margin-top: 3px; }
 .lb-final-sub { font-size: 9px; color: #94a3b8; margin-top: 3px; }
 
+/* ---- 🏆 한국시리즈 우승콜 — 전광판 배너 (구단 컬러·유니폼을 CSS 변수로 받는다) ----
+   라이브 야구장은 라이트/다크 모드 공통의 다크 연출이므로 배경·글자색을 직접 지정한다.
+   (html.theme-light 전역 규칙은 lb-kscall-* 를 건드리지 않는다) */
+.lb-kscall {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: 10px 12px 12px;
+    border-radius: 15px;
+    text-align: center;
+    background: linear-gradient(135deg, #0a1424 0%, #060c17 48%, #0b1526 100%);
+    border: 1.5px solid var(--ksc-p, #f59e0b);
+    box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.35), 0 14px 34px -16px var(--ksc-p, #f59e0b), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    animation: lbKsIn 0.55s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+.lb-kscall::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+        radial-gradient(95% 130% at 0% 0%, var(--ksc-p, #f59e0b) 0%, transparent 58%),
+        radial-gradient(95% 130% at 100% 100%, var(--ksc-a, #f8fafc) 0%, transparent 52%);
+    opacity: 0.32;
+}
+.lb-kscall::after {
+    content: '';
+    position: absolute;
+    left: 0; right: 0; top: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--ksc-p, #f59e0b), var(--ksc-a, #f8fafc), var(--ksc-u, #f59e0b), var(--ksc-p, #f59e0b));
+}
+.lb-kscall-ribbon {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: rgba(2, 6, 23, 0.78);
+    border: 1px solid var(--ksc-p, #f59e0b);
+    color: #fde68a;
+    font-size: 8px;
+    font-weight: 900;
+    letter-spacing: 0.14em;
+}
+.lb-kscall-team {
+    margin-top: 5px;
+    font-size: 17px;
+    line-height: 1.15;
+    font-weight: 900;
+    color: #ffffff;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75), 0 0 16px var(--ksc-p, #f59e0b);
+    letter-spacing: 0.01em;
+}
+.lb-kscall-title {
+    margin-top: 3px;
+    font-size: 10.5px;
+    font-weight: 900;
+    color: #fde68a;
+    line-height: 1.35;
+    word-break: keep-all;
+}
+.lb-kscall-call {
+    margin-top: 6px;
+    font-size: 12px;
+    line-height: 1.5;
+    font-weight: 900;
+    color: #fff7ed;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+    word-break: keep-all;
+}
+.lb-kscall-call2 {
+    margin-top: 3px;
+    font-size: 10.5px;
+    font-weight: 800;
+    color: #e0f2fe;
+    opacity: 0.96;
+}
+@keyframes lbKsIn {
+    from { opacity: 0; transform: translateY(-8px) scale(0.97); }
+    to { opacity: 1; transform: none; }
+}
+/* 우승콜 중계 로그 행 · 종료 카드 우승콜 */
+.lb-feed-row.champ {
+    background: linear-gradient(90deg, rgba(120, 53, 15, 0.72), rgba(69, 26, 3, 0.6));
+    border: 1px solid rgba(251, 191, 36, 0.55);
+    color: #fef3c7;
+    font-weight: 900;
+    font-size: 10.5px;
+    line-height: 1.5;
+    padding: 5px 6px;
+}
+.lb-final-call {
+    margin: 6px auto 2px;
+    padding: 7px 9px;
+    border-radius: 10px;
+    background: rgba(2, 6, 23, 0.55);
+    border: 1px solid rgba(251, 191, 36, 0.4);
+}
+.lb-final-call-title { font-size: 10px; font-weight: 900; color: #fde68a; }
+.lb-final-call-line { margin-top: 2px; font-size: 10px; font-weight: 800; color: #fff7ed; line-height: 1.45; word-break: keep-all; }
+.lb-final-call-line2 { font-size: 9px; font-weight: 700; color: #e0f2fe; }
+
+/* ---- 🏆 제니 우승 브리핑 — 구단 우승콜 카드 (.sec-card 는 라이트 모드에서도 다크 유지) ---- */
+.sec-kscall {
+    position: relative;
+    isolation: isolate;
+    margin-top: 7px;
+    padding: 10px 11px 10px;
+    border-radius: 13px;
+    text-align: center;
+    background: linear-gradient(135deg, #0e1a34 0%, #070d1a 55%, #0d1729 100%);
+    border: 1.5px solid var(--ksc-p, #f59e0b);
+    box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.22), 0 10px 22px -14px var(--ksc-p, #f59e0b);
+    overflow: hidden;
+}
+.sec-kscall::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+        radial-gradient(95% 130% at 0% 0%, var(--ksc-p, #f59e0b) 0%, transparent 55%),
+        radial-gradient(95% 130% at 100% 100%, var(--ksc-a, #f8fafc) 0%, transparent 50%);
+    opacity: 0.28;
+}
+.sec-kscall::after {
+    content: '';
+    position: absolute;
+    left: 0; right: 0; top: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--ksc-p, #f59e0b), var(--ksc-a, #f8fafc), var(--ksc-p, #f59e0b));
+}
+.sec-kscall-kicker { font-size: 9.5px; font-weight: 900; color: #fde68a; letter-spacing: 0.01em; }
+.sec-kscall-quote { margin-top: 4px; font-size: 12px; font-weight: 900; line-height: 1.42; color: #fff7ed; word-break: keep-all; }
+.sec-kscall-quote2 { margin-top: 2px; font-size: 10px; font-weight: 700; color: #e0f2fe; }
+.sec-kscall-motto { margin-top: 5px; font-size: 9px; font-weight: 800; color: #fcd34d; letter-spacing: 0.02em; }
+
 /* ---- 🩹 퓨처스 실전감각 배지 (라이브 카드) ---- */
 .lb-rust {
     display: inline-block;
@@ -3903,6 +4041,105 @@ const GOAL_TIER_LABEL = {
     CHAMPION: '우승 · 한국시리즈 진출'
 };
 
+/* =====================================================================
+   🏆 10구단 한국시리즈 우승콜 (KS_CHAMPION_CALLS)
+   — 구단 상징 · 홈구장 · 색깔 · 스토리를 살린 웅장한 아나운서 우승콜.
+     · call    : 라이브 우승 확정 순간 중계 로그·전광판 배너에 울려 퍼지는 아나운서 우승콜 (첫째 줄)
+     · call2   : 이어지는 둘째 줄
+     · title   : 전광판 배너의 서브 타이틀
+     · motto   : 우승 브리핑의 상징 한 줄
+     · headline: 구단 뉴스 우승 호외 헤드라인
+   ※ 가상 구단·가상 구장 명칭만 사용 — 실존 언론사·구단·구장·상표명은 쓰지 않는다.
+   ===================================================================== */
+const KS_CHAMPION_CALLS = {
+    TWINS: {
+        title: '잠실을 붉게 물든 무적의 함성',
+        call: '잠실이 붉게 물듭니다! 서울 쌍둥이, 무적의 함성으로 한국시리즈 정상에 섭니다!',
+        call2: '빅마켓의 자존심을 걸고, 쌍둥이 왕조의 새로운 왕좌가 열립니다!',
+        motto: '무적의 함성, 잠실을 붉게 물들이다',
+        headline: '서울 쌍둥이, 한국시리즈 제패 — 잠실이 붉게 타오르다'
+    },
+    TIGERS: {
+        title: '무등산이 포효하는 전통 명가의 귀환',
+        call: '무등산이 포효합니다! 전통의 명가 광주 호랭이, 불꽃 같은 화력으로 한국시리즈를 호령합니다!',
+        call2: '호랑이의 날카로운 발톱이 가을의 왕좌를 움켜쥐었습니다!',
+        motto: '무등산을 울린 호랑이의 포효',
+        headline: '광주 호랭이, 한국시리즈 제패 — 화력의 전통 명가가 돌아왔다'
+    },
+    LANDERS: {
+        title: '인천 상륙 완료 — 홈런 군단의 정상 함성',
+        call: '인천 앞바다가 들썩입니다! 홈런 군단의 대포가 밤하늘을 가르며, 인천 랜딩스가 한국시리즈 정상에 상륙합니다!',
+        call2: '타자 친화 구장을 뒤흔든 홈런 세례, 이제 전국이 인천의 함성을 듣습니다!',
+        motto: '대포가 밤하늘을 가른 인천 상륙',
+        headline: '인천 랜딩스, 한국시리즈 제패 — 대포 세례로 정상에 상륙하다'
+    },
+    LIONS: {
+        title: '대구 사자스, 장타의 파크에서 초원의 왕좌로',
+        call: '대구의 밤이 노랗게 물듭니다! 장타의 파크를 뒤흔든 사자들의 갈기, 마침내 한국시리즈 왕좌를 물었습니다!',
+        call2: '합리적 육성과 폭발하는 화력, 사자스의 초원에는 이제 왕만이 남았습니다!',
+        motto: '장타의 파크, 초원의 왕좌',
+        headline: '대구 사자스, 한국시리즈 제패 — 장타의 파크가 열광했다'
+    },
+    WIZ: {
+        title: '수원 마법사, 마법 같은 정상 등극',
+        call: '수원의 밤하늘이 보랏빛으로 물듭니다! 탄탄한 마운드와 마법 같은 투구, 수원 마법사가 한국시리즈의 왕관을 손에 넣습니다!',
+        call2: '모두가 믿었던 투수 육성의 힘, 이제 마법은 현실이 됩니다!',
+        motto: '마법 같은 투구, 현실이 된 왕관',
+        headline: '수원 마법사, 한국시리즈 제패 — 마운드가 마법을 부렸다'
+    },
+    BEARS: {
+        title: '허슬과 뚝심의 기적 — 잠실의 주인',
+        call: '허슬과 뚝심의 미라클! 서울 곰돌이, 잠실의 주인으로 한국시리즈를 제패합니다!',
+        call2: '화수분 야구의 저력이 가을 무대에서 가장 뜨겁게 폭발했습니다!',
+        motto: '허슬과 뚝심의 미라클',
+        headline: '서울 곰돌이, 뚝심의 미라클로 한국시리즈 제패!'
+    },
+    EAGLES: {
+        title: '오랜 기다림을 넘어 하늘을 제패한 독수리',
+        call: '오랜 기다림을 넘어 비상합니다! 대전의 불꽃 독수리, 드디어 하늘을 제패합니다!',
+        call2: '거대한 몬스터월마저 넘어선 힘찬 날갯짓, 대전의 하늘이 불꽃으로 타오릅니다!',
+        motto: '기다림을 넘어 하늘을 제패하다',
+        headline: '대전 독수리, 오랜 기다림 끝에 한국시리즈 제패!'
+    },
+    GIANTS: {
+        title: '부산 갈매기, 바다를 건너 정상으로',
+        call: '부산 바다가 들썩이고 부산구장이 포효합니다! 갈매기의 거센 날갯짓, 마침내 한국시리즈 정상에 닿습니다!',
+        call2: '뜨거운 열기와 응원을 가슴에 안고, 구도 부산의 함성이 밤하늘을 가릅니다!',
+        motto: '바다를 건너 정상에 오른 갈매기',
+        headline: '부산 갈매기, 한국시리즈 제패 — 부산 바다가 열광했다'
+    },
+    DINOS: {
+        title: '창원 티라노, 데이터 야구로 정상 정복',
+        call: '창원의 대지가 울립니다! 데이터로 빚은 강력한 공룡 티라노, 거대한 발걸음으로 한국시리즈 정상을 밟습니다!',
+        call2: '효율과 분석의 승리! 알찬 전력의 반란이 마침내 전설이 됩니다!',
+        motto: '데이터로 빚은 거대한 발걸음',
+        headline: '창원 티라노, 데이터 야구로 한국시리즈 제패!'
+    },
+    HEROES: {
+        title: '고척 돔을 채운 유망주 사관학교의 기적',
+        call: '고척 돔이 보랏빛 열기로 가득 찹니다! 유망주 사관학교의 힘찬 반란, 고척 뽀빠이가 한국시리즈의 주인공이 됩니다!',
+        call2: '아무도 주목하지 않던 유망주들이 뭉쳐, 가을의 밤을 단숨에 뒤집었습니다!',
+        motto: '유망주 사관학교의 보랏빛 반란',
+        headline: '고척 뽀빠이, 유망주 사관학교의 반란으로 한국시리즈 제패!'
+    }
+};
+
+/* 구단 객체 또는 구단 id 로 우승콜 조회 — 미정의 구단은 일반 문구로 안전 폴백 */
+function ksChampionCallOf(teamOrId) {
+    const id = (typeof teamOrId === 'string') ? teamOrId : ((teamOrId && teamOrId.id) || '');
+    const call = (typeof KS_CHAMPION_CALLS !== 'undefined' && KS_CHAMPION_CALLS[id]) || null;
+    if (call) return call;
+    const t = (teamOrId && typeof teamOrId === 'object') ? teamOrId : null;
+    const nm = (t && (t.name || t.alias)) || '한국시리즈 챔피언';
+    return {
+        title: `${nm}의 영광`,
+        call: `${nm}, 한국시리즈 정상에 서다!`,
+        call2: '',
+        motto: '한국시리즈 제패',
+        headline: `${nm}, 한국시리즈 제패!`
+    };
+}
+
 /* 단장 임기 · 경질 · 왕조 상수 */
 const GM_TERM_YEARS = 3;
 const GM_TRUST_FIRE_THRESHOLD = 25;      /* 임기 2년차 이상에서 이 신뢰도 아래로 떨어지면 경질 */
@@ -3939,6 +4176,13 @@ const TRADE_DEADLINE_MONTH = 8;          /* 7월 31일 마감 → 8월부터 트
        → TWINS 백업 포수 '박동헌'을 36세·80/81·거포형으로 바로잡아 BEARS 로 이동(4년 최대 50억: 계약금 26억·연봉 총액 12억·인센티브 12억·보장 38억 · FA B등급 · 외부 FA 당해 자동 보호) · LG 빈자리는 실제 LG 포수 이주헌(2003.3.4 · 23세 · 우투우타 · 2026 76G .212 4홈런 19타점) 패러디 '이주현'(C·23세·70/79·수비의달인)으로 보강 (TWINS 28명 유지)
      · 2026-12-21 승진님 요청 — 두산 우완 투수 최민석(2006.7.2 · 만 20세 · 우투우타 · 188cm/84kg · 서울고 · 2025 두산 2R 입단 · 2026 27G 146⅓이닝 14승 5패 ERA 3.20 다승/ERA 3위 · 2026 아시안게임 금메달 병역특례) 패러디 '최민셕' 추가
        → BEARS SP '최민셕'(SP·20세·82/93·우투우타·병역특례·중립형·강속구) 추가 · 5 SP/28명 밸런스 유지 위해 기존 가상 뎁스 SP '김동쥬' 정리 · BEARS 1~4선발(곽빙 + 외인 2 + 최민셕 82)이 80+ 라 무작위 생성 SP 는 2군 뎁스 밴드로 (구세이브는 가상 선수 '탁현석'을 최민셕으로 교체)
+     · 2026-12-21 승진님 요청 — LIONS 불펜 이승밍(삼성 좌완 이승민 패러디) A급 상향: 77/82 → 81/85 · 좌투좌타 추가
+       (2026 실제 74G 68IP 6-2 2SV 23홀드 리그 2위 ERA 2.65 · PO 5G ERA 1.69 · KS 3G 1홀드 ERA 0.00 · 2026 삼성 우승 주역)
+       · 구세이브는 이승밍이 81 미만이면 OVR 81·POT 85·좌투좌타로 1회 보정 (leeSeungminOvr81Applied)
+     · 2026-12-21 승진님 요청 — BEARS 이영한(두산 이영하 패러디) 마무리 보직 전환: SP 26세 79/79 → RP 29세 82/83 · 우투우타
+       (2026 실제 61G 68IP 6-5 26SV 리그 4위 ERA 3.18 · 90K · WHIP 1.28 · 김택연 부상 공백을 메운 두산 마무리 · 2026-01 FA 4년 총액 52억 잔류)
+       → BEARS 투수 5 SP / 8 RP 정원 유지: 가상 RP '윤태승'(33세 72/74)을 실제 두산 우완 박신지(1999.7.16 · 27세 · 우투우타 · 상무 군필 · 2026 21G 35⅓IP 0-2 ERA 6.37 · 9월 대체선발 2경기) 패러디 '박신쥐'(SP 27세 68/75)로 교체
+       · 구세이브는 이영한 RP 전환 + 윤태승→박신쥐 교체를 1회 반영 (leeYoungHanRpApplied)
    ===================================================================== */
 const STAR_PARODY_PLAYERS = [
     /* 잠실 제미니즈 — 빅마켓 왕조형 */
@@ -4068,7 +4312,8 @@ const STAR_PARODY_PLAYERS = [
     { teamId: 'LIONS',   name: '김셩윤', pos: 'RF', age: 27, ovr: 82, pot: 85, militaryDone: true, depth: true, style: '호타준족' },
     /* 뎁스 — 선발 2~5선발 · 불펜 5명 · 포수/내외야 주전 5명 */
     { teamId: 'LIONS',   name: '이승헌', pos: 'SP', age: 25, ovr: 76, pot: 82, depth: true, groundBallType: '땅볼형', pitchStyle: '제구형' },
-    { teamId: 'LIONS',   name: '이승밍', pos: 'RP', age: 26, ovr: 77, pot: 82, militaryDone: true, depth: true, groundBallType: '중립형', pitchStyle: '제구형' },
+    /* 2026-12-21 승진님 요청 — 삼성 좌완 불펜 이승민(26세 · 좌투좌타 · 2026 74G 68IP 6-2 2SV 23홀드(2위) ERA 2.65 · PO 5G ERA 1.69 · KS 3G 1홀드 ERA 0.00 · 삼성 우승 주역) 패러디 이승밍 — B급 77/82 → A급 81/85 상향 */
+    { teamId: 'LIONS',   name: '이승밍', pos: 'RP', age: 26, ovr: 81, pot: 85, militaryDone: true, depth: true, hand: '좌투좌타', groundBallType: '중립형', pitchStyle: '제구형' },
     { teamId: 'LIONS',   name: '임기용', pos: 'RP', age: 34, ovr: 76, pot: 77, depth: true, groundBallType: '중립형', pitchStyle: '제구형' },
     { teamId: 'LIONS',   name: '최원택', pos: 'SP', age: 29, ovr: 78, pot: 82, militaryExempt: true, depth: true, groundBallType: '중립형', pitchStyle: '강속구' },
     { teamId: 'LIONS',   name: '양창셥', pos: 'SP', age: 27, ovr: 75, pot: 80, militaryDone: true, depth: true, groundBallType: '땅볼형', pitchStyle: '제구형' },
@@ -4136,15 +4381,17 @@ const STAR_PARODY_PLAYERS = [
     { teamId: 'WIZ',     name: '안치옝', pos: 'LF', age: 28, ovr: 70, pot: 73, depth: true, style: '수비의달인' },
     /* 2026-12-21 두산→KT 트레이드 — 실제 두산 외야수 천현재(1999.7.5 · 27세 · 우투좌타 · 성균관대 출신 · 2026 퓨처스 67G 타율 .372 17타점 20득점 11도루) 패러디 천현제 (기존 가상 뎁스 DH 최태진 자리) */
     { teamId: 'WIZ',     name: '천현제', pos: 'CF', age: 27, ovr: 70, pot: 76, depth: true, hand: '우투좌타', style: '호타준족' },
-    /* 잠실 곰돌이 — 짠물 가성비형 (김재홴 랜딩스 이적 → 류승믠 보충 · 허경밍 마법사 이적 → 보상선수 김영횬 · 안죄석·박쥰순 코어 내야 · 2026-12-21 박동원 FA 영입 → 박동헌 · 배정대 사트 영입 → 배정도 · 김기연·천현재 KT 이적 · 최민석 패러디 최민셕 합류 → 김동쥬 정리) */
+    /* 잠실 곰돌이 — 짠물 가성비형 (김재홴 랜딩스 이적 → 류승믠 보충 · 허경밍 마법사 이적 → 보상선수 김영횬 · 안죄석·박쥰순 코어 내야 · 2026-12-21 박동원 FA 영입 → 박동헌 · 배정대 사트 영입 → 배정도 · 김기연·천현재 KT 이적 · 최민석 패러디 최민셕 합류 → 김동쥬 정리 · 이영한 마무리 RP 전환 → 윤태승 자리 박신쥐 SP 보강) */
     { teamId: 'BEARS',   name: '곽빙',   pos: 'SP', age: 28, ovr: 88, pot: 98, militaryExempt: true, isGenerational: true, groundBallType: '뜬볼형', pitchStyle: '강속구' },
     { teamId: 'BEARS',   name: '안의지', pos: 'C',  age: 33, ovr: 83, pot: 84, style: '거포형' },
     { teamId: 'BEARS',   name: '김택윤', pos: 'RP', age: 22, ovr: 86, pot: 92, closer: true, groundBallType: '중립형', pitchStyle: '강속구' },
     /* 코어 내야 — 두산 안재석(3B · 2026 주전) · 박준순(2B · 2025 1R 신인 · 2026 AG 금메달 병역특례) 패러디 */
     { teamId: 'BEARS',   name: '안죄석', pos: '3B', age: 24, ovr: 77, pot: 88, militaryDone: true, style: '교타자' },
     { teamId: 'BEARS',   name: '박쥰순', pos: '2B', age: 20, ovr: 73, pot: 89, militaryExempt: true, style: '거포형' },
-    /* 뎁스 — 5선발 · 내야 백업 · 안방 백업 */
-    { teamId: 'BEARS',   name: '이영한', pos: 'SP', age: 26, ovr: 79, pot: 79, militaryExempt: true, depth: true, groundBallType: '중립형', pitchStyle: '강속구' },
+    /* 뎁스 — 내야 백업 · 안방 백업 */
+    /* 2026-12-21 승진님 요청 — 두산 우완 이영하(1997.11.1 · 29세 · 우투우타 · 2026 61G 68IP 6-5 26SV(리그 4위) ERA 3.18 90K · WHIP 1.28 · 김택연 부상 공백을 메운 마무리 · 2026-01 두산 FA 4년 총액 52억 잔류) 패러디 이영한
+       기존 SP 26세 79/79 → RP 29세 82/83 · 우투우타 로 보직·등급 정정 (실제 2026 마무리지만 게임 내 마무리 플래그는 코어 김택윤 유지 · depth 유지) */
+    { teamId: 'BEARS',   name: '이영한', pos: 'RP', age: 29, ovr: 82, pot: 83, militaryExempt: true, depth: true, hand: '우투우타', groundBallType: '중립형', pitchStyle: '강속구' },
     { teamId: 'BEARS',   name: '박찬휘', pos: 'SS', age: 31, ovr: 82, pot: 84, militaryDone: true, depth: true, style: '리드오프형' },
     /* 2026-12-21 김기연(→WIZ) 이탈 · 박동원 LG→두산 FA 영입 — LG 포수 박동원(1990.4.7 · 36세 · 우투우타 · 거포형 · 1군 15시즌 1553G 통산 .254 190홈런 751타점 · 2026 LG 128G .225 14홈런 56타점) 패러디 박동헌
        2026-27 FA 4년 최대 50억(계약금 26억 · 연봉 총액 12억 → 연 3.0억 · 인센티브 12억 · 보장 38억) · FA B등급(두산은 전년도 연봉 5억의 100% + 보호선수 25인 외 1명 또는 연봉 200% 보상)
@@ -4171,12 +4418,13 @@ const STAR_PARODY_PLAYERS = [
        트레이드로 옮겨온 선수라 FA 보상 자동 보호 없음(faAutoProtect 미표기) · 이적생(원소속 WIZ) */
     { teamId: 'BEARS',   name: '배정도', pos: 'RF', playPos: 'RF', age: 31, ovr: 81, pot: 82, militaryDone: true, depth: true, hand: '우투우타', style: '호타준족', contractYears: 3, salary: 2.0,
       faNote: '2026-27 FA · 3년 최대 14억(계약금 3억 · 연봉 6억 · 인센티브 5억 · 보장 9억) · 사인 앤드 트레이드 승계' },
-    /* 2군·백업 뎁스 (2026-12-18 확장 · 2026-12-20 정리) — RP 3명 · 약점 포지션(2B·DH) 주전/백업 · 백업·2군 야수 3명 */
+    /* 2군·백업 뎁스 (2026-12-18 확장 · 2026-12-20 정리 · 2026-12-21 이영한 RP 전환으로 RP 1명 → 대체선발 SP 1명) — RP 2명 + 대체선발 SP 1명 · 약점 포지션(2B·DH) 주전/백업 · 백업·2군 야수 3명 */
     /* 2026-12-21 두산 우완 김정우(27세 · 우투우타 · 61G 59⅓IP 2-3 2SV 10홀드 ERA 2.28 · fWAR 2.3) 패러디 김정웅 — 기존 가상 RP 김도욱 자리 */
     { teamId: 'BEARS',   name: '김정웅', pos: 'RP', age: 27, ovr: 78, pot: 80, depth: true, hand: '우투우타', groundBallType: '중립형', pitchStyle: '강속구' },
     /* 허경민 보상선수 김영현(우완 강속구·상무 전역 2026) 패러디 — 기존 가상 이름 이승렬 자리를 대체 */
     { teamId: 'BEARS',   name: '김영횬', pos: 'RP', age: 24, ovr: 71, pot: 80, militaryDone: true, depth: true, groundBallType: '중립형', pitchStyle: '강속구' },
-    { teamId: 'BEARS',   name: '윤태승', pos: 'RP', age: 33, ovr: 72, pot: 74, depth: true, groundBallType: '땅볼형', pitchStyle: '제구형' },
+    /* 2026-12-21 이영한 마무리 RP 전환으로 5 SP / 8 RP 정원을 맞추기 위해 가상 RP 윤태승(33세 72/74) 자리를 교체 — 실제 두산 우완 박신지(1999.7.16 · 27세 · 우투우타 · 185cm/75kg · 경기고 · 2018 2차 1R · 상무 군필 · 2026 21G 35⅓IP 0-2 ERA 6.37 · 9월 곽빈·최민석 AG 차출 공백 대체선발 2경기 · 통산 146G 215⅔IP 4-15 5홀드 ERA 5.13) 패러디 박신쥐 (2군 대체선발 자원) */
+    { teamId: 'BEARS',   name: '박신쥐', pos: 'SP', age: 27, ovr: 68, pot: 75, militaryDone: true, depth: true, hand: '우투우타', groundBallType: '땅볼형', pitchStyle: '제구형' },
     { teamId: 'BEARS',   name: '류승믠', pos: 'LF', age: 22, ovr: 68, pot: 80, militaryDone: true, depth: true, style: '호타준족' },
     { teamId: 'BEARS',   name: '조승연', pos: '2B', age: 31, ovr: 64, pot: 70, depth: true, style: '수비의달인' },
     { teamId: 'BEARS',   name: '한도엽', pos: 'DH', age: 33, ovr: 65, pot: 72, depth: true, style: '거포형' },
@@ -6023,10 +6271,19 @@ function secretaryEventBodyHtml(key, ctx, team) {
         const ksMvp = c.ksMvp || ((game.lastAwards && (!game.lastAwards.year || game.lastAwards.year === game.year)) ? game.lastAwards.ksMvp : '') || '-';
         const history = Array.isArray(game.dynastyHistory) ? game.dynastyHistory : [];
         const champs = history.filter(x => x && x.isChamp).length + (history.some(x => x && x.year === game.year) ? 0 : 1);
+        const kcc = (typeof ksChampionCallOf === 'function') ? ksChampionCallOf(team) : null;
+        const teamColor = (team && team.color) || '#f59e0b';
+        const teamAccent = (team && team.uniform && team.uniform.a) || '#f8fafc';
         return `
             <div class="sec-kicker">EVENT 06 / 06 · 한국시리즈 우승</div>
             <div class="sec-quote">"단장님, 우승입니다!! 🏆🎉"</div>
             <p class="sec-say">한국시리즈 제패! 단장님의 리더십 아래 ${encodeText(team.name)}이(가) 왕조의 첫 별을 달았습니다. 선수단과 프런트 모두가 이 순간을 기다렸습니다!</p>
+            ${kcc ? `<div class="sec-kscall" style="--ksc-p:${teamColor};--ksc-a:${teamAccent}">
+                <div class="sec-kscall-kicker">📣 ${encodeText(kcc.title)}</div>
+                <div class="sec-kscall-quote">"${encodeText(kcc.call)}"</div>
+                ${kcc.call2 ? `<div class="sec-kscall-quote sec-kscall-quote2">${encodeText(kcc.call2)}</div>` : ''}
+                ${kcc.motto ? `<div class="sec-kscall-motto">🏆 ${encodeText(kcc.motto)}</div>` : ''}
+            </div>` : ''}
             ${secretaryEventStatsHtml([
                 { k: '🏆 최종 성적', v: `${secretaryEventRecordText(team)} · ${myRank}위`, sub: `${game.year}시즌`, tone: 'gold' },
                 { k: '⚾ 한국시리즈', v: ksLine, sub: oppLine, tone: 'gold' },
@@ -9759,6 +10016,127 @@ function applyRosterAudit20261221Migration(g) {
     return changed;
 }
 
+/* ============================ ⚾ 2026-12-21 LIONS 불펜 이승밍 A급 상향 (구세이브 호환) ============================
+   실제 이승민은 2026시즌 74G 68IP 6-2 2SV 23홀드(리그 2위) ERA 2.65 · PO 5G ERA 1.69 · KS 3G 1홀드 ERA 0.00 · 삼성 우승 주역으로,
+   20_data.js 스펙을 B급 77/82 → A급 81/85 · 좌투좌타로 올렸다.
+   구세이브(2028 시즌 미만)의 이승밍에게 ovr = Math.max(ovr, 81) · pot = Math.max(pot, 85) · hand = '좌투좌타' 하한을
+   적용한다 (예전 77/82 세이브 → 81/85 · 좌투좌타). Math.max 하한 + 세이브당 1회(leeSeungminOvr81Applied)라
+   여러 번 로드해도 같은 결과(멱등)이고, 이미 81 이상으로 육성된 이승밍의 OVR 은 낮추지 않는다. 2028 시즌 이후 세이브는 손대지 않는다. */
+function applyLeeSeungminOvr81Migration(g) {
+    if (!g) return 0;
+    const freshEra = (Number(g.year) || 2027) < 2028;
+    if (!freshEra) { g.leeSeungminOvr81Applied = '2026-12-21'; return 0; }
+    let changed = 0;
+    const fix = p => {
+        if (!p || p.name !== '이승밍') return;
+        const ovr = Number(p.ovr) || 0;
+        const pot = Number(p.pot) || 0;
+        if (ovr < 81) { p.ovr = Math.max(ovr, 81); changed += 1; }
+        if (pot < 85) { p.pot = Math.max(pot, 85); changed += 1; }
+        if (p.hand !== '좌투좌타') { p.hand = '좌투좌타'; changed += 1; }
+    };
+    (g.teams || []).forEach(t => (t && Array.isArray(t.roster) ? t.roster : []).forEach(fix));
+    const mk = g.markets || {};
+    ['fa', 'secondDraft', 'released'].forEach(k => { if (Array.isArray(mk[k])) mk[k].forEach(fix); });
+    g.leeSeungminOvr81Applied = '2026-12-21';
+    return changed;
+}
+
+/* ============================ ⚾ 2026-12-21 BEARS 이영한(이영하) 마무리 보직 전환 · 박신지 패러디 박신쥐 보강 (구세이브 호환) ============================
+   실제 이영하(1997.11.1 · 29세 · 우투우타)는 2026 시즌 두산 마무리로 61G 68IP 6-5 26SV(리그 4위) ERA 3.18 · 90K · WHIP 1.28 —
+   김택연의 부상 공백을 메워 두산의 포스트시즌 진출을 이끌었다 (2026-01 두산 FA 4년 총액 52억 잔류).
+   → 20_data.js '이영한' 스펙을 SP 26세 79/79 → RP 29세 82/83 · 우투우타로 정정했고,
+     BEARS 투수 5 SP / 8 RP 정원(패러디 28명)을 맞추려고 가상 RP '윤태승'(33세 72/74) 자리를
+     실제 두산 우완 박신지(1999.7.16 · 27세 · 우투우타 · 상무 군필 · 2026 21G 35⅓IP 0-2 ERA 6.37 · 9월 대체선발 2경기) 패러디 '박신쥐'(SP 27세 68/75)로 교체했다.
+   구세이브(2028 시즌 미만)에는 세이브당 1회(leeYoungHanRpApplied) 반영한다.
+     · 이영한: pos·role = RP · lineupPos·playPos = RP · rotationSlot 0 · age = Math.max(age, 29) · ovr = Math.max(ovr, 82) · pot = Math.max(pot, 83) · hand = '우투우타'
+     · BEARS 에 박신쥐가 없으면 윤태승을 박신쥐로 교체(없으면 BEARS 의 비패러디 가상 RP 중 최저 OVR) — 선수 자리를 그대로 바꿔 정원 40명 유지
+     · 이후 이영한 소속 구단과 BEARS 의 autoAssignLineupAndRotation 재실행 · 2028 시즌 이후 세이브는 손대지 않는다 */
+function applyLeeYoungHanRpMigration(g) {
+    if (!g || typeof STAR_PARODY_PLAYERS === 'undefined') return 0;
+    if (!g.usedNames) g.usedNames = {};
+    const freshEra = (Number(g.year) || 2027) < 2028;
+    if (!freshEra) { g.leeYoungHanRpApplied = '2026-12-21'; return 0; }
+    const teams = g.teams || [];
+    const bears = teams.find(t => t && t.id === 'BEARS') || null;
+    const spec = STAR_PARODY_PLAYERS.find(s => s && s.name === '박신쥐') || null;
+    let changed = 0;
+    const touched = [];
+    const nameInUse = nm => {
+        if (!nm) return false;
+        for (const t of teams) if ((t.roster || []).some(x => x && x.name === nm)) return true;
+        const m = g.markets || {};
+        for (const k of ['fa', 'secondDraft', 'released', 'foreign']) if ((m[k] || []).some(x => x && x.name === nm)) return true;
+        if (Array.isArray(g.draftPool) && g.draftPool.some(x => x && x.name === nm)) return true;
+        if (g.draft && Array.isArray(g.draft.pool) && g.draft.pool.some(x => x && x.name === nm)) return true;
+        return false;
+    };
+    /* 1) 이영한 — SP 26세 79/79 → RP 29세 82/83 · 우투우타 */
+    teams.forEach(t => {
+        (t.roster || []).forEach(p => {
+            if (!p || p.name !== '이영한') return;
+            let hit = false;
+            if (p.pos !== 'RP') { p.pos = 'RP'; hit = true; }
+            if (p.role !== 'RP') { p.role = 'RP'; hit = true; }
+            if (p.lineupPos !== 'RP') { p.lineupPos = 'RP'; hit = true; }
+            if (p.playPos !== 'RP') { p.playPos = 'RP'; p.playPosManual = false; hit = true; }
+            if (Number(p.rotationSlot) !== 0) { p.rotationSlot = 0; hit = true; }
+            if ((Number(p.age) || 0) < 29) { p.age = Math.max(Number(p.age) || 29, 29); hit = true; }
+            if ((Number(p.ovr) || 0) < 82) { p.ovr = Math.max(Number(p.ovr) || 0, 82); hit = true; }
+            if ((Number(p.pot) || 0) < 83) { p.pot = Math.max(Number(p.pot) || 0, 83); hit = true; }
+            if (p.hand !== '우투우타') { p.hand = '우투우타'; hit = true; }
+            if (hit) { changed += 1; if (touched.indexOf(t) < 0) touched.push(t); }
+        });
+    });
+    /* 2) BEARS 박신쥐(SP 27세 68/75 · 우투우타 · 군필) — 이미 있으면 건드리지 않는다 */
+    if (spec && bears && Array.isArray(bears.roster) && !teams.some(t => (t.roster || []).some(x => x && x.name === spec.name))) {
+        let victim = bears.roster.find(x => x && x.name === '윤태승') || null;
+        if (!victim) {
+            const parodySet = (typeof STAR_PARODY_NAMES !== 'undefined') ? STAR_PARODY_NAMES : [];
+            const pool = bears.roster.filter(x => x && !x.isForeign && !x.asianQuota && !x.isAmateur
+                && x.pos === 'RP' && parodySet.indexOf(x.name) < 0);
+            if (pool.length) {
+                pool.sort((a, b) => (Number(a.ovr) || 0) - (Number(b.ovr) || 0) || (Number(b.age) || 0) - (Number(a.age) || 0));
+                victim = pool[0];
+            }
+        }
+        if (victim) {
+            const oldName = victim.name;
+            victim.name = spec.name;
+            victim.pos = spec.pos; victim.role = spec.pos;
+            victim.lineupPos = spec.pos; victim.playPos = spec.pos; victim.playPosManual = false;
+            victim.subPositions = []; victim.posExp = {};
+            victim.rotationSlot = 0; victim.bullpenRole = ''; victim.isCloser = false;
+            victim.age = spec.age; victim.ovr = spec.ovr; victim.pot = spec.pot || (spec.ovr + 4);
+            victim.hand = spec.hand || '우투우타';
+            victim.armSlot = ''; victim.groundBallType = ''; victim.pitchStyle = '';
+            applyParodyPitcherProfile(victim, spec);
+            victim.militaryMonths = 0; victim.militaryType = ''; victim.militaryExempt = false;
+            delete victim.militaryAgeRuleSkip;
+            victim.militaryDone = !!spec.militaryDone;
+            applyParodyMilitaryFlags(victim, spec, true);
+            victim.originTeamId = 'BEARS'; victim.hasTransferred = false; victim.oneClubMan = true;
+            victim.isGenerational = false;
+            delete victim.faAutoProtectYear; delete victim.faNote;
+            victim.contractYears = parodyContractYears(spec);
+            victim.faYears = clamp(Number(spec.age) - 20, 0, 8);
+            if (typeof marketSalary === 'function') victim.salary = r1(clamp(marketSalary(victim.ovr, victim.faYears), 0.3, 30));
+            victim.squad = 2; victim.squadLock = null; victim.lineupOrder = 0; victim.rejectedMultiYear = false;
+            victim.fatigue = 0; victim.injuryWeeks = 0; victim.suspendWeeks = 0; victim.retirementPending = false; victim.rookieAwarded = false;
+            victim.manualCallup = false;
+            g.usedNames[spec.name] = true;
+            if (oldName && oldName !== spec.name && !nameInUse(oldName)) delete g.usedNames[oldName];
+            assignUniqueJerseyNumber(bears, victim);
+            changed += 1;
+            if (touched.indexOf(bears) < 0) touched.push(bears);
+        }
+    }
+    /* 3) 라인업·로테이션·불펜 보직 재실행 — 이영한이 RP 로 옮겨간 구단과 BEARS */
+    touched.forEach(t => { if (t && Array.isArray(t.roster) && t.roster.length) autoAssignLineupAndRotation(t.roster); });
+    g.leeYoungHanRpApplied = '2026-12-21';
+    return changed;
+}
+
 function normalizeGame(g) {
     if (!g) return null;
     if (!g.coaches) g.coaches = { pitch: 'B', bat: 'B', med: 'C', krScout: 'C', forScout: 'C' };
@@ -10075,6 +10453,14 @@ function normalizeGame(g) {
     /* ⚾ 2026-12-21 10구단 핵심 선수 누락(P0+P1)·오배치 일괄 반영 — 구세이브도 같은 슬롯을 대체해 정원 40명 유지 · 세이브당 1회 */
     if (g.rosterAudit2026Applied !== '2026-12-21') {
         g.rosterAudit2026Count = applyRosterAudit20261221Migration(g);
+    }
+    /* ⚾ 2026-12-21 LIONS 불펜 이승밍 A급 상향 (구세이브 77/82 → 81/85 · 좌투좌타) — 세이브당 1회 */
+    if (g.leeSeungminOvr81Applied !== '2026-12-21') {
+        g.leeSeungminOvr81Count = applyLeeSeungminOvr81Migration(g);
+    }
+    /* ⚾ 2026-12-21 BEARS 이영한(이영하) 마무리 RP 전환 (29세 · 82/83 · 우투우타) + 윤태승 → 박신쥐(SP 68/75) 교체 — 세이브당 1회 */
+    if (g.leeYoungHanRpApplied !== '2026-12-21') {
+        g.leeYoungHanRpCount = applyLeeYoungHanRpMigration(g);
     }
     /* 이름 풀 회수 — 예전 세이브에 쌓인 유령 이름을 한 번 정리한다 */
     if (!g.nameReserve) g.nameReserve = {};
@@ -14026,6 +14412,7 @@ function executeTradeWithAi(myId, targetId, otherId) {
    · 영입 직후 입단 인터뷰 (FA · 외국인 · 재계약 · 2차 드래프트 · 트레이드)
    · 경기 후 수훈 선수·감독 한마디 (접전승·영봉승·대승·가을야구)
    · 중요 경기 프리뷰 (가을야구 개막 · 한국시리즈 · 선두권 맞대결)
+   · 한국시리즈 우승 호외 (구단 우승콜 KS_CHAMPION_CALLS 연동)
    · 부상 속보 + 감독 코멘트 · 슬럼프 극복 · 시상식/왕조
    배열은 최신순(unshift) · 최대 CLUB_NEWS_MAX(40)건만 남긴다.
    ===================================================================== */
@@ -14041,6 +14428,7 @@ const CLUB_NEWS_TAGS = {
     INJURY:  { icon: '🏥', label: '부상 속보',    chip: 'chip-rose' },
     PREVIEW: { icon: '🔊', label: '프리뷰',       chip: 'chip-leaf' },
     AWARD:   { icon: '🏆', label: '시상',         chip: 'chip-gold' },
+    CHAMP:   { icon: '🏆', label: '우승 호외',    chip: 'chip-gold' },
     SLUMP:   { icon: '📈', label: '부진 탈출',    chip: 'chip-green' },
     BENCH:   { icon: '🚨', label: '벤치클리어링', chip: 'chip-rose' },
     FRONT:   { icon: '🎙️', label: '프런트',      chip: 'chip-gold' },
@@ -14065,7 +14453,8 @@ function pushClubNews(entry) {
     if (!game) return null;
     if (!Array.isArray(game.clubNews)) game.clubNews = [];
     const e = {
-        id: 'N_' + Math.random().toString(36).slice(2, 9) + String(game.clubNews.length),
+        /* entry.id 가 있으면 그대로 쓴다 — 우승 호외처럼 시드 난수 흐름을 흔들면 안 되는 뉴스용 */
+        id: (entry && entry.id) ? String(entry.id) : ('N_' + Math.random().toString(36).slice(2, 9) + String(game.clubNews.length)),
         year: Number(game.year) || 2027,
         month: Number(game.seasonMonth) || 3,
         week: Number(game.seasonWeek) || 1,
@@ -14443,6 +14832,30 @@ function clubNewsDynasty(teamName, streak, record) {
         quote: '"선수단과 팬, 프런트가 함께 만든 결과입니다. 이 왕조는 계속됩니다."',
         speaker: managerInfo().name || '감독',
         role: `감독 · ${record || ''}`.trim(),
+        tone: 'success'
+    });
+}
+
+/* 🏆 한국시리즈 우승 호외 — 구단 우승콜(KS_CHAMPION_CALLS)을 헤드라인·인용문으로 그대로 싣는다.
+   라이브 중계 우승과 빠른 시뮬레이션 우승 모두 finalizePostseasonSeries 에서 이 함수를 거친다.
+   opts: { series: '4승 1패', oppName: '서울 쌍둥이', ksMvp: '오지한 (쌍둥이)' } */
+function clubNewsChampion(team, opts) {
+    if (!game || !team) return null;
+    const cc = (typeof ksChampionCallOf === 'function') ? ksChampionCallOf(team) : null;
+    if (!cc) return null;
+    const o = opts || {};
+    const seriesTxt = o.series ? ` (${o.series}${o.oppName ? ' vs ' + o.oppName : ''})` : '';
+    const head = `🏆 [호외] ${cc.headline}${seriesTxt}`;
+    const quote = `"${cc.call}${cc.call2 ? ' ' + cc.call2 : ''}"`;
+    const roleBits = [`${team.name} 한국시리즈 우승 호외`];
+    if (o.ksMvp) roleBits.push(`KS MVP ${o.ksMvp}`);
+    return pushClubNews({
+        id: `CHAMP_${Number(game.year) || 0}_${team.id || String(team.name || '').slice(0, 8)}`,
+        tag: 'CHAMP',
+        headline: head,
+        quote: quote,
+        speaker: '전광판 아나운서',
+        role: roleBits.join(' · '),
         tone: 'success'
     });
 }
@@ -18146,6 +18559,14 @@ function finalizePostseasonSeries(ps, st, teamA, teamB) {
         const ksAce = winner.roster.slice().sort((a, b) => b.ovr - a.ovr)[0];
         if (ksAce) ksAce.awards.push(`${game.year} KS MVP`);
         addLog(`👑 [${game.year} 한국시리즈 우승] ${winner.name} 제패! (${wA}승 ${wB}패 · ${scores.join(', ')})`, 'CHAMP');
+        /* 📰 한국시리즈 우승 호외 — 구단 우승콜(KS_CHAMPION_CALLS)을 헤드라인·인용문으로 연동 (라이브·빠른 시뮬 공통) */
+        if (typeof clubNewsChampion === 'function') {
+            clubNewsChampion(winner, {
+                series: `${wA}승 ${wB}패`,
+                oppName: winner.id === teamA.id ? teamB.name : teamA.name,
+                ksMvp: ksAce ? `${ksAce.name} (${winner.alias})` : ''
+            });
+        }
         /* 💼 제니 시즌 이벤트 06 — 우리 구단이 한국시리즈 우승을 차지했을 때 */
         if (winner.id === myTeamId && typeof openSecretaryEvent === 'function') {
             openSecretaryEvent('CHAMPION', {
@@ -19449,6 +19870,64 @@ function liveSideTeamName(st, side) {
 }
 function liveSideAlias(st, side) {
     return side === 'a' ? st.aAlias : st.bAlias;
+}
+
+/* 🏆 한국시리즈 우승 확정 팀의 전광판 배너 정보 — 구단 컬러 · 유니폼 · 우승콜(KS_CHAMPION_CALLS) */
+function liveKsChampionInfoOf(st) {
+    if (!st || (st.ksClinchSide !== 'a' && st.ksClinchSide !== 'b')) return null;
+    const side = st.ksClinchSide;
+    const teamId = side === 'a' ? st.aId : st.bId;
+    const team = (game && Array.isArray(game.teams) ? game.teams.find(t => t.id === teamId) : null) || null;
+    const uni = (st.uni && st.uni[side]) || {};
+    const um = (team && team.uniform) || {};
+    const alias = (team && team.alias) || liveSideAlias(st, side);
+    const name = (team && team.name) || liveSideTeamName(st, side);
+    const color = (team && team.color) || uni.p || '#f59e0b';
+    return {
+        side: side, teamId: teamId, team: team,
+        alias: alias, name: name,
+        color: color,
+        uniP: um.p || uni.p || color,
+        uniA: um.a || uni.a || '#f8fafc',
+        call: (typeof ksChampionCallOf === 'function') ? ksChampionCallOf(team || teamId) : null
+    };
+}
+
+/* 🏆 전광판 우승콜 배너 HTML — 구단 컬러(--ksc-p) · 유니폼(--ksc-u/--ksc-a) 을 CSS 변수로 넘긴다.
+   라이브 야구장(.live-broadcast)은 라이트/다크 모드 공통의 다크 연출이라 밝은 글자·어두운 바탕을 직접 지정한다
+   (테마 전역 규칙의 text-white / text-slate- 덮어쓰기를 피하려고 전용 lb-kscall-* 클래스만 쓴다). */
+function liveKsChampionBannerHtml(st) {
+    if (!st || st.status !== 'FINAL') return '';
+    const info = liveKsChampionInfoOf(st);
+    if (!info || !info.call) return '';
+    const cc = info.call;
+    const call2 = String(cc.call2 || '').trim();
+    return `
+        <div class="lb-kscall" data-team="${encodeText(info.teamId)}" style="--ksc-p:${info.color};--ksc-a:${info.uniA};--ksc-u:${info.uniP}">
+            <div class="lb-kscall-ribbon"><span>🏆</span> KOREAN SERIES CHAMPION <span>🏆</span></div>
+            <div class="lb-kscall-team">${encodeText(info.name)}</div>
+            <div class="lb-kscall-title">${encodeText(cc.title)}</div>
+            <div class="lb-kscall-call">${encodeText(cc.call)}</div>
+            ${call2 ? `<div class="lb-kscall-call lb-kscall-call2">${encodeText(call2)}</div>` : ''}
+        </div>`;
+}
+
+/* 🎙️ 우승콜 중계 로그 한 줄 — 아나운서 우승콜 첫 줄 + 둘째 줄 */
+function liveKsChampionCallText(info) {
+    const cc = info && info.call;
+    if (!cc || !cc.call) return '';
+    const c2 = String(cc.call2 || '').trim();
+    return `🎙️ [한국시리즈 우승콜] ${cc.call}${c2 ? '<br>' + c2 : ''}`;
+}
+
+function livePushKsChampionCall(st) {
+    if (!st || (st.ksClinchSide !== 'a' && st.ksClinchSide !== 'b')) return false;
+    const info = liveKsChampionInfoOf(st);
+    const text = liveKsChampionCallText(info);
+    if (!text) return false;
+    if ((st.events || []).some(e => e && e.kind === 'champ')) return false;
+    livePushEvent(st, { inn: st.inning, half: st.half, kind: 'champ', side: st.ksClinchSide, text: text });
+    return true;
 }
 function liveBattingSide(st) { return st.half === 'TOP' ? 'a' : 'b'; }
 function liveFieldingSide(st) { return st.half === 'TOP' ? 'b' : 'a'; }
@@ -21032,6 +21511,8 @@ function liveFinalize(st) {
             ? `경기 종료 — ${a}:${b} 무승부`
             : `경기 종료 — ${a}:${b} ${liveSideTeamName(st, winner)} 승리!${st.rainCalled ? ` (${st.rainInning}회 강우콜드)` : (st.walkOff ? ' (끝내기)' : '')}`
     });
+    /* 🏆 한국시리즈 우승 확정(정규 이닝 마지막 아웃 · 끝내기 모두) — 아나운서 우승콜을 중계 로그에 욱장하게 */
+    if (st.ksClinchSide) livePushKsChampionCall(st);
     /* 🔁 경기 종료 — 결승타 확정 (livePlayOne 이 마지막 타석을 기록한 뒤 한 번 더 불러도 안전) */
     if (typeof liveFinalizeHighlights === 'function') liveFinalizeHighlights(st);
 }
@@ -24772,8 +25253,8 @@ function liveFeedHtml(st) {
     const rows = (st.events || []).slice(0, 7).map(e => {
         const cls = e.kind === 'mgr' ? 'mgr' : (e.kind === 'sign' ? 'sign' : (e.kind === 'cs' ? 'cs' : (e.kind === 'vr' ? 'vr'
             : (e.kind === 'milestone' ? 'milestone' : (e.kind === 'injury' ? 'injury' : (e.kind === 'eject' || e.kind === 'argue' || e.kind === 'drama' ? 'drama'
-            : (e.kind === 'HR' ? 'hr' : (e.kind === 'end' ? 'end' : ''))))))));
-        const tag = (e.kind === 'mgr' || e.kind === 'drama' || e.kind === 'vr' || e.kind === 'cs') ? '' : `<span class="lb-feed-inn">${e.inn}회${e.half === 'TOP' ? '초' : '말'}</span>`;
+            : (e.kind === 'HR' ? 'hr' : (e.kind === 'end' ? 'end' : (e.kind === 'champ' ? 'champ' : '')))))))));
+        const tag = (e.kind === 'mgr' || e.kind === 'drama' || e.kind === 'vr' || e.kind === 'cs' || e.kind === 'champ') ? '' : `<span class="lb-feed-inn">${e.inn}회${e.half === 'TOP' ? '초' : '말'}</span>`;
         return `<div class="lb-feed-row ${cls}">${tag}<span class="lb-feed-txt">${e.text}</span></div>`;
     }).join('');
     return `<div class="lb-feed">${rows}</div>`;
@@ -24816,11 +25297,19 @@ function liveFinalHtml(st) {
             lines.push(`${p.name} ${tags}`);
         });
     });
+    const ksinfo = st.ksClinchSide ? liveKsChampionInfoOf(st) : null;
+    const kscall = (ksinfo && ksinfo.call) ? `
+            <div class="lb-final-call">
+                <div class="lb-final-call-title">🎙️ ${encodeText(ksinfo.call.title)}</div>
+                <div class="lb-final-call-line">${encodeText(ksinfo.call.call)}</div>
+                ${ksinfo.call.call2 ? `<div class="lb-final-call-line lb-final-call-line2">${encodeText(ksinfo.call.call2)}</div>` : ''}
+            </div>` : '';
     return `
         <div class="lb-final">
             <div class="lb-final-k">경기 종료</div>
             <div class="lb-final-score">${head}</div>
             ${st.ksClinchSide ? `<div class="lb-final-line">🏆 ${liveSideTeamName(st, st.ksClinchSide)} 한국시리즈 우승!!</div>` : ''}
+            ${kscall}
             ${lines.length ? `<div class="lb-final-line">${lines.slice(0, 4).join(' · ')}</div>` : ''}
             ${liveHighlightsHtml(st, { final: true })}
             <div class="lb-final-sub">결과는 정규시즌 순위 · 선수 기록 · 피로에 그대로 반영되었습니다.</div>
@@ -24865,6 +25354,7 @@ function liveBroadcastSlots(st) {
             <button onclick="liveToggleSound()" class="lb-snd ${sndOn ? 'on' : 'off'}" aria-label="중계 소리" title="${sndOn ? '중계 소리 끄기' : '중계 소리 켜기'}">${sndOn ? '🔊' : '🔇'}</button>
             <button onclick="sfx('click'); closeLiveBroadcast()" class="lb-x" aria-label="닫기">✕</button>`,
         score: liveScoreboardHtml(st),
+        kcall: liveKsChampionBannerHtml(st),
         meta: `${liveAdvBarHtml(st)}${liveParkBarHtml(st)}${liveAbsHtml(st)}${liveMgrBarHtml(st)}${liveShiftBadgeHtml(fieldSt)}`,
         field: liveFieldSvg(fieldSt),
         replay: liveReplayBarHtml(st),
@@ -24883,6 +25373,7 @@ function liveBroadcastHtml(st) {
     <div class="lb-shell">
         <div id="lbSlotBar" class="lb-bar">${sl.bar}</div>
         <div id="lbSlotScore" class="lb-slot">${sl.score}</div>
+        <div id="lbSlotKSCall" class="lb-slot">${sl.kcall}</div>
         <div id="lbSlotMeta" class="lb-slot">${sl.meta}</div>
         <div id="lbSlotField" class="lb-slot">${sl.field}</div>
         <div id="lbSlotReplay" class="lb-slot">${sl.replay}</div>
@@ -24958,6 +25449,7 @@ function renderLiveBroadcast() {
             };
             put('lbSlotBar', slots.bar);
             put('lbSlotScore', slots.score);
+            put('lbSlotKSCall', slots.kcall);
             put('lbSlotMeta', slots.meta);
             const fsig = liveFieldSigOf(st);
             if (fsig !== __liveRefFieldSig) {
