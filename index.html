@@ -12,7 +12,7 @@ body{margin:0;line-height:inherit}
 h1,h2,h3,h4,h5,h6,p,figure,blockquote,dl,dd{margin:0}
 ol,ul,menu{list-style:none;margin:0;padding:0}
 button,input,select,textarea{font-family:inherit;font-size:100%;font-weight:inherit;line-height:inherit;color:inherit;margin:0;padding:0}
-button{background-color:transparent;background-image:none;cursor:pointer;text-align:inherit}
+button{background-color:transparent;background-image:none;cursor:pointer;text-align:center}
 table{text-indent:0;border-color:inherit;border-collapse:collapse}
 img,svg,video{display:block;vertical-align:middle}
 svg{max-width:100%}
@@ -200,6 +200,7 @@ textarea{resize:vertical}
 .grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}
 .grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}
 .grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}
+.grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}
 .h-1\.5{height:0.375rem}
 .h-4{height:1rem}
 .h-6{height:1.5rem}
@@ -470,7 +471,7 @@ textarea{resize:vertical}
 .z-30{z-index:30}
 .z-40{z-index:40}
 .z-50{z-index:50}
-@media (min-width:640px){.sm\:col-span-2{grid-column:span 2 / span 2}.sm\:flex-row{flex-direction:row}.sm\:gap-1\.5{gap:0.375rem}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.sm\:items-center{align-items:center}.sm\:justify-between{justify-content:space-between}.sm\:justify-end{justify-content:flex-end}.sm\:left-auto{left:auto}.sm\:p-5{padding:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:pr-\[6vw\]{padding-right:6vw}.sm\:px-3{padding-left:0.75rem;padding-right:0.75rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-\[11px\]{font-size:11px}.sm\:text-\[34px\]{font-size:34px}.sm\:text-left{text-align:left}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}}
+@media (min-width:640px){.sm\:col-span-2{grid-column:span 2 / span 2}.sm\:flex-row{flex-direction:row}.sm\:gap-1\.5{gap:0.375rem}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.sm\:items-center{align-items:center}.sm\:justify-between{justify-content:space-between}.sm\:justify-end{justify-content:flex-end}.sm\:left-auto{left:auto}.sm\:p-5{padding:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:pr-\[6vw\]{padding-right:6vw}.sm\:px-3{padding-left:0.75rem;padding-right:0.75rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-\[11px\]{font-size:11px}.sm\:text-\[34px\]{font-size:34px}.sm\:text-left{text-align:left}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:w-auto{width:auto}}
 @media (min-width:768px){.md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.md\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}}
 @media (min-width:1024px){.lg\:col-span-4{grid-column:span 4 / span 4}.lg\:col-span-8{grid-column:span 8 / span 8}.lg\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.lg\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.lg\:hidden{display:none}.lg\:pr-\[9vw\]{padding-right:9vw}}
 
@@ -3342,6 +3343,18 @@ html.theme-light #cinematicOpeningScreen .border-slate-600\/45 { border-color: r
 html.theme-light #cinematicOpeningScreen .border-slate-700\/70 { border-color: rgb(51 65 85 / 0.7) !important; }
 html.theme-light .sec-card .text-amber-200 { color: #fde68a !important; }
 
+/* =====================================================================
+   📱 모바일 작은 글씨 가독성 (≤640px) — 아주 작은 글자 유틸리티(8~11px)만 한 단계씩 올린다.
+   · 설정 토글 없음 · 12px 이상 · 제목 · 스코어보드 숫자 · SVG 라벨 · 데스크톱은 그대로
+   · 생성 유틸리티 클래스 뒤(custom.css 끝)에 두어 같은 특이도에서 캐스케이드로 이긴다
+   ===================================================================== */
+@media (max-width: 640px) {
+    .text-\[8px\] { font-size: 10px !important; }
+    .text-\[9px\] { font-size: 10.5px !important; }
+    .text-\[10px\] { font-size: 11.5px !important; }
+    .text-\[11px\] { font-size: 12.5px !important; }
+}
+
     </style>
 </head>
 <body class="bg-[#070b14] text-slate-100 min-h-screen flex flex-col overflow-x-hidden select-none">
@@ -4052,8 +4065,9 @@ const CAP_RULES = {
     pickDropStreak: 2
 };
 
-/* 2군 선수 연봉의 샐러리캡 산입 비율 — 2군으로 내리면 캡 부담이 절반 */
-const SQUAD2_CAP_WEIGHT = 0.5;
+/* ⚖️ KBO 경쟁균형세 샐러리캡 — 연봉 상위 40명 100% 합계 기준 · 2군 이동 시 샐러리캡 감액 없음 */
+const SQUAD2_CAP_WEIGHT = 1;      /* (구) 2군 산입 가중치 — KBO 규정상 감액 없음(100% 합계) */
+const CAP_TOP_N = 40;             /* 샐러리캡 산입 대상 — 연봉 상위 40명 */
 /* 스프링캠프 전력 버프가 유지되는 경기 수 (개막 후 한 달 = 4주 × 6경기) */
 const SPRING_BUFF_GAMES = 24;
 /* 피로로 인한 OVR 페널티 상한 (무한 누적 방지) */
@@ -5142,15 +5156,15 @@ const AI_MIL_EARLY = {
     depthMin: 2          /* 같은 포지션 가용 선수(복무 중 제외)가 이 이하로 떨어지면 제외 */
 };
 
-/* 📋 로스터 상한 — 1군 28 + 2군 최대 38 = 66명
+/* 📋 로스터 상한 — 1군 28 + 2군 최대 37 = 65명 (KBO 등록선수 65명 고증)
    (58명이면 11R 드래프트 지명 110명 중 유저 구단 잔류가 5.7명/시즌으로 줄어 후반 라운드가 사라진다) */
-const ROSTER_HARD_CAP = 66;
+const ROSTER_HARD_CAP = 65;
 
-/* 📋 1군 엔트리 등록 상한 (KBO 규정) — 정규시즌 30명 · 9월 확대 엔트리 35명
+/* 📋 1군 엔트리 등록 상한 (KBO 규정) — 정규시즌 28명 · 9월 확대 엔트리 33명
    확대 엔트리는 팀 정규시즌 경기 수가 115경기에 도달한 뒤(9월 확대 엔트리 구간)부터 적용한다. */
 const FIRST_TEAM_ENTRY = {
-    base: 30,              /* 정규시즌 1군 등록 상한 */
-    expanded: 35,          /* 9월 확대 엔트리 상한 */
+    base: 28,              /* 정규시즌 1군 등록 상한 */
+    expanded: 33,          /* 9월 확대 엔트리 상한 */
     expandGames: 115       /* 확대 엔트리 진입 기준 팀 경기 수 */
 };
 
@@ -5385,7 +5399,9 @@ function releasedFlawPoolFor(pos) {
 /* 국내 이름 풀 — 30시즌 장기 플레이에서 20년차 무렵 풀이 마르지 않도록 확장했다
    (성 50 × 이름 66 = 3,300 · 연 110명 생성 × 30시즌 = 3,300 을 여유 있게 덮는다) */
 const KR_LAST = ['김','이','박','최','정','강','조','윤','장','임','한','오','서','신','권','황','안','송','전','홍','유','고','문','양','손','배','백','허','남','심','노','하','곽','성','차','주','우','구','민','진','나','엄','채','원','천','방','공','표','연','석','길','봉','옥','탁','편','어','금','맹','제','모','피','감','은','경'];
-const KR_FIRST = ['도영','지환','주원','시환','원태','승환','영표','진욱','재환','성범','현종','광현','정후','혜성','우석','동원','민호','건우','경민','찬호','서현','주영','승엽','준우','백호','재훈','상수','지훈','민재','현수','성빈','도윤','시우','하준','예준','서준','지호','건희','태양','동현','태현','준서','지성','민성','우진','현우','준혁','도현','시윤','규민','태윤','승민','재현','정우','영준','성훈','민규','동건','승우','호준','원준','기범','남우','도훈','시원','건율','태호','민혁','현석','재영','승재','우빈','정민','하람','도겸','은우','찬영','민찬','태주','승호','현빈'];
+/* ⚠️ 실존 KBO 스타/패러디 이름이 연상되는 이름(도영·정후·백호·승엽·광현·현종·시환·원태·혜성·승환·지환·동원·찬호·서현·재환·성범·주원·영표·진욱·우석·민호·경민)은 제외하고
+   평범한 한국 이름으로 교체했다. (STAR_PARODY_PLAYERS 패러디는 그대로 유지) */
+const KR_FIRST = ['건호','도경','명수','병준','상현','성준','세영','승현','영훈','온유','유찬','은찬','재원','종현','주안','준희','찬우','창현','태건','현민','형준','홍민','가온','다온','서율','건우','준우','재훈','상수','지훈','민재','현수','성빈','도윤','시우','하준','예준','서준','지호','건희','태양','동현','태현','준서','지성','민성','우진','현우','준혁','도현','시윤','규민','태윤','승민','재현','정우','영준','성훈','민규','동건','승우','호준','원준','기범','남우','도훈','시원','건율','태호','민혁','현석','재영','승재','우빈','정민','하람','도겸','은우','찬영','민찬','태주','승호','현빈'];
 const FOR_FIRST = ['에릭','케이시','애런','타일러','루카스','멜','오스틴','기예르모','제임스','찰리','데이비드','웨스','윌리엄','브록','카일','다윈','로니','빅터','알버트','드류'];
 const FOR_LAST = ['페디','켈리','반즈','네일','하트','로하스','딘','에레디아','쿠에바스','벤자민','알칸타라','뷰캐넌','수아레즈','플럿코','버하겐','소크라테스','피렐라','터크먼','루친스키','스트레일리','로하스톤'];
 
@@ -8343,13 +8359,23 @@ function autoAssignLineupAndRotation(roster) {
     const slotScore = b => (Number(b.ovr) || 60) + (BATTING_POS_BONUS[b.lineupPos] != null ? BATTING_POS_BONUS[b.lineupPos] : 0);
     starters.slice().sort((a, b) => slotScore(b) - slotScore(a)).forEach((p, idx) => { p.lineupOrder = idx + 1; });
 
-    /* 📋 1군 엔트리 상한 — 정규시즌 30명 · 9월 확대 엔트리(팀 115경기 이후) 35명.
+    /* 📋 1군 엔트리 상한 — 정규시즌 28명 · 9월 확대 엔트리(팀 115경기 이후) 33명.
        기본 1군 28명(5선발+8불펜+타순9+벤치6).
        9월 확대 구간에는 남은 자리를 투수(불펜)와 야수(벤치)를 구분 없이
-       실력(firstTeamEntryValue)·팀 필요에 따라 균형 있게 함께 채워 35명까지 쓴다 */
+       실력(firstTeamEntryValue)·팀 필요에 따라 균형 있게 함께 채워 33명까지 쓴다 */
     const entryLimit = firstTeamEntryLimit(teamRef);
     const expandedEntry = entryLimit > FIRST_TEAM_ENTRY.base;
-    const baseBench = batters.filter(b => !starters.includes(b)).slice(0, 6);
+    const pickedPitchers = [];
+    const pickedBatters = [];
+    const byEntryValueDesc = (a, b) => (firstTeamEntryValue(b) - firstTeamEntryValue(a)) || ((Number(b.ovr) || 0) - (Number(a.ovr) || 0));
+    /* 사용자가 직접 콜업한 선수(manualCallup) — 선발·불펜·타순에 이미 든 선수를 뺀 나머지(벤치·추가 불펜 후보).
+       1군 28명이 꽉 차 있어도 수동 콜업한 선수가 밀려나지 않도록, 기본 벤치 6명 자리에서 그만큼 앞당겨 비워 둔다
+       (예: 벤치 야수 1명을 말소하고 2군 투수를 콜업해 붙인 불펜 1명 → 기본 벤치 5명으로 줄어 28명 유지) */
+    const manualCands = active.filter(p => p.squad === 1 && p.manualCallup === true && !sps.includes(p) && !rps.includes(p) && !starters.includes(p));
+    const manualPitcherN = manualCands.filter(p => isPitcherPos(p.pos) || p.role === 'SP' || p.role === 'RP').length;
+    const manualBatterN = manualCands.length - manualPitcherN;
+    const baseBenchSize = Math.max(0, 6 - manualPitcherN - manualBatterN);
+    const baseBench = batters.filter(b => !starters.includes(b)).slice(0, baseBenchSize);
     baseBench.forEach(b => {
         b.squad = 1;
         b.lineupOrder = 0;
@@ -8359,9 +8385,6 @@ function autoAssignLineupAndRotation(roster) {
     const inactive1 = roster.filter(p => p.squad === 1 && !coreSet.has(p.id) && active.indexOf(p) < 0 && !isSameYearDraftRookie(p)
         && !onInjuredList(p) && !(Number(p.militaryMonths) > 0)).length;
     let room = Math.max(0, entryLimit - coreSet.size - inactive1);
-    const pickedPitchers = [];
-    const pickedBatters = [];
-    const byEntryValueDesc = (a, b) => (firstTeamEntryValue(b) - firstTeamEntryValue(a)) || ((Number(b.ovr) || 0) - (Number(a.ovr) || 0));
 
     /* 상한에 여유가 있으면 사용자가 직접 콜업한 선수(manualCallup)를 먼저 유지한다 — 야수(벤치) · 투수(불펜) 공통.
        선발 로테이션 5자리가 꽉 차 있어도 콜업한 투수는 불펜으로 1군에 남는다(사라지지 않는다) */
@@ -9092,12 +9115,12 @@ function syncHallOfFameFromRetiredLegends(g) {
 }
 
 /* ============================ 📋 1군 엔트리 상한 (KBO 규정) ============================
-   정규시즌 1군 등록 상한은 기본 30명, 9월 확대 엔트리 구간(팀 115경기 이후)에는 35명.
+   정규시즌 1군 등록 상한은 기본 28명, 9월 확대 엔트리 구간(팀 115경기 이후)에는 33명.
    team 인자를 받는 함수는 normalizeGame(g) 같은 오프라인 경로에서도 동작하도록 g 를 함께 받는다. */
 function firstTeamEntryLimit(team, g) {
     const gg = g || (typeof game !== 'undefined' ? game : null);
-    const cfg = (typeof FIRST_TEAM_ENTRY === 'object' && FIRST_TEAM_ENTRY) ? FIRST_TEAM_ENTRY : { base: 30, expanded: 35, expandGames: 115 };
-    /* 시즌 중(개막~가을야구)이고 팀 경기 수가 115경기 이상이면 9월 확대 엔트리 35명.
+    const cfg = (typeof FIRST_TEAM_ENTRY === 'object' && FIRST_TEAM_ENTRY) ? FIRST_TEAM_ENTRY : { base: 28, expanded: 33, expandGames: 115 };
+    /* 시즌 중(개막~가을야구)이고 팀 경기 수가 115경기 이상이면 9월 확대 엔트리 33명.
        DRAFT(8월 드래프트) · POSTSEASON(시즌 종료 직후 가을야구)도 같은 시즌의 연장이다. */
     if (team && gg && (gg.phase === 'SEASON' || gg.phase === 'DRAFT' || gg.phase === 'POSTSEASON')) {
         const gp = (Number(team.wins) || 0) + (Number(team.losses) || 0) + (Number(team.draws) || 0);
@@ -9108,7 +9131,7 @@ function firstTeamEntryLimit(team, g) {
 function firstTeamEntryCount(team) {
     return ((team && team.roster) || []).filter(p => p.squad === 1 && !onInjuredList(p) && !(Number(p.militaryMonths) > 0)).length;
 }
-/* 🛏️ IL(부상자 명단) — injuryWeeks > 0 인 선수. 활성 1군 엔트리(30·35명)에서 제외하고
+/* 🛏️ IL(부상자 명단) — injuryWeeks > 0 인 선수. 활성 1군 엔트리(28·33명)에서 제외하고
    별도 IL 섹션·배지로 표시해, 쉬는 동안 대타 선수를 콜업할 자리를 비워 준다 */
 function onInjuredList(p) { return !!(p && Number(p.injuryWeeks) > 0); }
 function firstTeamIlList(team) { return ((team && team.roster) || []).filter(p => p && p.squad === 1 && onInjuredList(p)); }
@@ -9163,10 +9186,10 @@ function enforceFirstTeamEntryCap(team, opts) {
     return moved;
 }
 
-/* 로스터 상한(ROSTER_HARD_CAP = 66) — 초과분을 저가치·고령 2군 선수부터 정리한다
+/* 로스터 상한(ROSTER_HARD_CAP = 65) — 초과분을 저가치·고령 2군 선수부터 정리한다
    (핵심 주전·선발 로테이션·프랜차이즈 레전드·군 복무 중 선수는 보호) */
 function enforceRosterCap(team, opts) {
-    const ROSTER_CAP = (typeof ROSTER_HARD_CAP === 'number') ? ROSTER_HARD_CAP : 66;
+    const ROSTER_CAP = (typeof ROSTER_HARD_CAP === 'number') ? ROSTER_HARD_CAP : 65;
     if (!team || !Array.isArray(team.roster) || team.roster.length <= ROSTER_CAP) return [];
     const options = opts || {};
     const valueOf = p => p.ovr + Math.max(0, p.pot - p.ovr) * 0.4 + (p.age <= 24 ? 2 : 0) - (p.age >= 34 ? 3 : 0);
@@ -9221,13 +9244,37 @@ function enforceRosterCap(team, opts) {
 }
 
 /* ============================ 재정 ============================ */
-/* 샐러리캡 산입 연봉 — 1군 100%, 2군(squad 2)은 50%만 산입 */
+/* ⚖️ KBO 경쟁균형세 샐러리캡 — 선수 연봉 100% 기준 (2군 이동 시 감액 없음)
+   · 캡 산입 = 팀 국내 선수 연봉 상위 40명 100% 합계 (외국인·아시아쿼터 제외)
+   · 2군(squad 2)에 내려도 연봉이 그대로 캡에 산입된다 */
 function capSalaryOf(p) {
-    return (p.salary || 0) * (p.squad === 2 ? SQUAD2_CAP_WEIGHT : 1);
+    return Number(p && p.salary) || 0;
+}
+
+/* 연봉 목록 → 국내 선수 연봉 상위 40명 100% 합계 */
+function capTop40Total(list) {
+    const dom = (list || []).filter(p => p && !p.isForeign)
+        .map(p => Number(p.salary) || 0)
+        .sort((a, b) => b - a);
+    let sum = 0;
+    const n = Math.min(dom.length, (typeof CAP_TOP_N === 'number') ? CAP_TOP_N : 40);
+    for (let i = 0; i < n; i++) sum += dom[i];
+    return r1(sum);
 }
 
 function getTeamPayroll(team) {
-    return r1(team.roster.filter(p => !p.isForeign).reduce((sum, p) => sum + capSalaryOf(p), 0));
+    return capTop40Total(team && team.roster);
+}
+
+/* 트레이드·영입·방출 시뮬레이션용 — 내보낼 선수/추가 연봉을 반영한 상위 40명 합계
+   opts: { outIds: [id...], outPlayers: [p...], addSalaries: [숫자...] } */
+function getTeamPayrollAfter(team, opts) {
+    const o = opts || {};
+    const outIds = (o.outIds || []).concat((o.outPlayers || []).filter(Boolean).map(p => p.id)).map(String);
+    const list = ((team && team.roster) || []).filter(p => p && !p.isForeign && outIds.indexOf(String(p.id)) < 0)
+        .map(p => ({ isForeign: false, salary: Number(p.salary) || 0 }));
+    (o.addSalaries || []).forEach(s => { if (Number(s) > 0) list.push({ isForeign: false, salary: Number(s) }); });
+    return capTop40Total(list);
 }
 
 function getSalaryCapStatus(team) {
@@ -9266,25 +9313,28 @@ function calibratePayroll(meta, roster) {
         let v = marketSalary(p.ovr, p.faYears);
         if (p.id === starId) v *= 1.6;
         raw[p.id] = v;
-        sum += v * (p.squad === 2 ? SQUAD2_CAP_WEIGHT : 1);
+        sum += v;
     });
     const factor = clamp(target / Math.max(1, sum), 0.6, 3.2);
     /* 개인 연봉 상한은 30억(게임 공통 규칙) — 뎁스가 얇은 구단도 초기 연봉이 30억을 넘지 않게 한다 */
     dom.forEach(p => { p.salary = r1(clamp(raw[p.id] * factor, 0.3, 30)); });
-    const total = r1(dom.reduce((s, p) => s + capSalaryOf(p), 0));
+    /* 상위 40명 100% 합계 기준으로 맞춘다 (초기 국내 로스터는 40명 이하라 전원 합산) */
+    const topN = (typeof CAP_TOP_N === 'number') ? CAP_TOP_N : 40;
+    const topSet = new Set(dom.slice().sort((a, b) => b.salary - a.salary).slice(0, topN).map(p => p.id));
+    const total = r1(dom.reduce((s, p) => s + (topSet.has(p.id) ? capSalaryOf(p) : 0), 0));
     let diff = r1(target - total);
     if (Math.abs(diff) >= 0.05) {
         /* 남는 차액은 연봉 상한(30억)을 넘지 않는 선에서 고액 연봉자부터 순서대로 반영한다 */
         const pool = dom.slice().sort((a, b) => b.salary - a.salary);
         for (let i = 0; i < pool.length && Math.abs(diff) >= 0.05; i++) {
             const p = pool[i];
-            const w = p.squad === 2 ? SQUAD2_CAP_WEIGHT : 1;
+            const w = topSet.has(p.id) ? 1 : 0;
             const before = p.salary;
-            p.salary = r1(clamp(before + diff / w, 0.3, 30));
-            diff = r1(diff - (p.salary - before) * w);
+            p.salary = r1(clamp(before + (w ? diff : 0), 0.3, 30));
+            if (w) diff = r1(diff - (p.salary - before));
         }
     }
-    return r1(dom.reduce((s, p) => s + capSalaryOf(p), 0));
+    return capTop40Total(dom);
 }
 
 /* ============================ 영입예산 (시장 규모 티어) ============================ */
@@ -9351,7 +9401,11 @@ function foreignSigningBlock(team, p, salary) {
 
 function capProjectionPct(team, addSalary) {
     const cap = game ? game.salaryCap : SALARY_CAP;
-    return r1((getTeamPayroll(team) + (addSalary || 0)) / cap * 100);
+    const add = Number(addSalary) || 0;
+    /* 연봉 상위 40명 100% 합계 기준 — 영입(+add)은 새 연봉을 목록에 넣어 상위 40명 합을 다시 계산 */
+    const pay = add > 0 ? getTeamPayrollAfter(team, { addSalaries: [add] })
+        : r1(Math.max(0, getTeamPayroll(team) + add));
+    return r1(pay / cap * 100);
 }
 
 /* ============================ 경쟁균형세 · 개막 하드캡 ============================ */
@@ -9463,13 +9517,12 @@ function projectRenewalCap(team, standingCtx) {
     const pressure = renewalCapPressure(team);
     /* 개막 안내 모달의 우승(+8%)·가을야구(+4%) 시나리오용 — 구단 성적 프리미엄을 얹어 미리 돌려본다 */
     const renewCtx = Object.assign({ pressure: pressure }, standingCtx || {});
-    let payroll = 0;
     let expiringCount = 0;
     let raise = 0;
     let changed = 0;
+    const projSalaries = [];
     ((team && team.roster) || []).forEach(p => {
         if (p.isForeign) return;
-        const w = p.squad === 2 ? SQUAD2_CAP_WEIGHT : 1;
         const prev = Number(p.salary) || 0;
         let ovr = Number(p.ovr) || 60;
         /* 정산과 같은 조건: 시즌 말 나이 +1 기준 25세 이하 성장 */
@@ -9479,10 +9532,15 @@ function projectRenewalCap(team, standingCtx) {
         if ((Number(p.contractYears) || 0) <= 1) {
             expiringCount += 1;
             salary = offseasonRenewalSalary(p, renewCtx, ovr).salary;
-            if (salary - prev >= 0.05) { raise = r1(raise + (salary - prev) * w); changed += 1; }
+            if (salary - prev >= 0.05) { raise = r1(raise + (salary - prev)); changed += 1; }
         }
-        payroll += salary * w;
+        projSalaries.push(salary);
     });
+    /* 상위 40명 100% 합계 기준 (2군 감액 없음) */
+    projSalaries.sort((a, b) => b - a);
+    const topN = (typeof CAP_TOP_N === 'number') ? CAP_TOP_N : 40;
+    let payroll = 0;
+    for (let i = 0; i < projSalaries.length && i < topN; i++) payroll += projSalaries[i];
     payroll = r1(payroll);
     const pct = cap ? r1(payroll / cap * 100) : 0;
     const nowPayroll = r1(getTeamPayroll(team));
@@ -9507,39 +9565,17 @@ function capTrimCandidates(team, limit) {
         .slice(0, n);
 }
 
-/* 하드캡 맞추기 — 고연봉 비주전을 2군으로 내려 캡 산입을 절반으로 줄이고,
-   그래도 넘으면 1군 최소 인원(야수 9·투수 5)을 지키는 선에서 고연봉자를 2군으로 내린다. */
+/* 하드캡 맞추기 — KBO 샐러리캡은 ‘연봉 상위 40명 100% 합계’ 규정이므로
+   2군 이동으로는 캡이 줄지 않는다(2군 이동 시 샐캡 감액 없음).
+   고연봉 비주전·베테랑부터 방출로 정리하고, 방출 불가(최소 인원·포지션)면 다음 후보로 넘어간다. */
 function autoTrimToCapCeiling(team, opts) {
     const o = opts || {};
     const out = { moved: [], released: [], payroll: 0, pct: 0, reached: false };
     if (!team) return out;
     const ceiling = r1((game ? game.salaryCap : SALARY_CAP) * CAP_RULES.openCeiling);
-    /* 2군으로 내리면 squadLock 때문에 다시 1군으로 못 올린다 — 1군 9야수/5투수를
-       채울 수 있는 '가용' 선수(건강·미잠금)가 남는 선에서만 내린다. */
-    const avail = () => {
-        const pool = team.roster.filter(x => !x.isForeign && healthy(x) && x.squadLock !== 2);
-        const arms = pool.filter(x => isPitcherPos(x.pos)).length;
-        return { bat: pool.length - arms, arm: arms };
-    };
     let guard = 0;
-    while (getTeamPayroll(team) > ceiling && guard++ < 40) {
-        const a = avail();
-        const pool = team.roster.filter(p => !p.isForeign && p.squad !== 2 &&
-                (isPitcherPos(p.pos) ? a.arm > 5 : a.bat > 9))
-            .sort((x, y) => (y.salary - y.ovr * 0.05) - (x.salary - x.ovr * 0.05));
-        const p = pool[0];
-        if (!p) break;
-        p.squad = 2;
-        p.squadLock = 2;
-        p.lineupOrder = 0;
-        p.rotationSlot = 0;
-        out.moved.push({ name: p.name, pos: p.pos, salary: r1(p.salary || 0) });
-        autoAssignLineupAndRotation(team.roster);
-    }
-    /* 2군 이동만으로 부족하면 — 고연봉자 방출 + 필요한 만큼 2군 잠금 해제로 1군을 다시 채운다 */
-    let relGuard = 0;
-    while (getTeamPayroll(team) > ceiling && relGuard++ < 12) {
-        /* 🪖 복무 중 선수는 캡 정리 방출 대상에서 제외 */
+    while (getTeamPayroll(team) > ceiling && guard++ < 30) {
+        /* 🪖 복무 중 선수·방출 불가 선수는 제외 — 연봉 - OVR 가치가 낮은(=고연봉 저효율) 순으로 방출 */
         const cands = team.roster.filter(p => !p.isForeign && !(Number(p.militaryMonths) > 0) && !releaseBlockReason(p, team))
             .slice()
             .sort((x, y) => (y.salary - y.ovr * 0.05) - (x.salary - x.ovr * 0.05));
@@ -9560,25 +9596,14 @@ function autoTrimToCapCeiling(team, opts) {
         if (!game.markets.fa) game.markets.fa = [];
         game.markets.fa.push(p);
         out.released.push({ name: p.name, pos: p.pos, salary: r1(p.salary || 0), buyout });
-        /* 방출로 1군이 비면 — 2군 잠금을 풀어 가장 쓸만한 선수를 다시 올린다 */
-        ['arm', 'bat'].forEach(g => {
-            const need = g === 'arm' ? 5 : 9;
-            let g2 = 0;
-            while (avail()[g] < need && g2++ < 6) {
-                const locked = team.roster.filter(x => x.squadLock === 2 && (g === 'arm' ? isPitcherPos(x.pos) : !isPitcherPos(x.pos)))
-                    .sort((x, y) => y.ovr - x.ovr)[0];
-                if (!locked) break;
-                locked.squadLock = null;
-            }
-        });
         autoAssignLineupAndRotation(team.roster);
     }
     const st = capCeilingStatus(team);
     out.payroll = st.payroll;
     out.pct = st.pct;
     out.reached = !st.isOver;
-    if ((out.moved.length || out.released.length) && !o.silent) {
-        addLog(`⚖️ [개막 하드캡 정리] 연봉 ${st.pct.toFixed(1)}% — 2군 이동 ${out.moved.length}명${out.released.length ? ` · 방출 ${out.released.length}명` : ''}. (하드캡 ${Math.round(CAP_RULES.openCeiling * 100)}% 이내 조정)`, 'INFO');
+    if (out.released.length && !o.silent) {
+        addLog(`⚖️ [개막 하드캡 정리] 연봉 ${st.pct.toFixed(1)}% — 방출 ${out.released.length}명. (하드캡 ${Math.round(CAP_RULES.openCeiling * 100)}% 이내 조정 · 연봉 상위 40명 100% 기준)`, 'INFO');
     }
     return out;
 }
@@ -12973,7 +12998,7 @@ function renderCapBudgetPanel(team, compact) {
         ${capForecastHtml(team, compact)}
         ${team && team.capPickPenalty ? `<p class="cap-note" style="color:#fda4af">🎓 경쟁균형세 ${team.capExcessStreak}년 연속 초과 — 이번 신인 드래프트 지명 순번이 1라운드 맨 뒤로 밀렸습니다.</p>` : ''}
         ${compact ? '' : `<p class="cap-note">캡 초과 시 시즌 종료에 초과액의 50%(2회 연속 100%) · 115% 초과는 100%(2년 연속 150%)가 <b>경쟁균형세</b>로 부과됩니다. · ⛔ <b class="text-rose-300">캡 ${Math.round(CAP_RULES.openCeiling * 100)}%를 넘긴 채로는 개막할 수 없습니다</b> · ⚖️ ${CAP_RULES.pickDropStreak}년 연속 초과 시 다음 드래프트 1라운드 맨 뒤. <button class="cap-more" onclick="openBudgetGuideModal('CAP')">세 한도 관계 보기 ➔</button></p>`}
-        ${compact ? '' : '<p class="cap-note">※ 2군 선수 연봉은 50%만 캡에 산입 · 방출 시 잔여 연봉 50% 위약금(영입예산 차감, 부족분은 다음 시즌)으로 캡을 줄일 수 있습니다.</p>'}
+        ${compact ? '' : '<p class="cap-note">※ 샐러리캡 = 연봉 상위 40명 100% 합계 기준 · 2군 이동 시 샐캡 감액 없음 · 방출 시 잔여 연봉 50% 위약금(영입예산 차감, 부족분은 다음 시즌)으로 캡을 줄일 수 있습니다.</p>'}
     </div>`;
 }
 
@@ -13188,6 +13213,52 @@ function confirmJerseySubmissionAutoFix() {
     return r;
 }
 
+/* 🔢 개막 전 등번호 명단 제출 확인 모달 — 정규시즌 개막 시 등번호가 아직 제출되지 않은 시즌이면 띄운다.
+   · 요약: 1군 N명 · 2군 N명 · 충돌/미배정 건수
+   · 버튼: 로스터에서 번호 수정(openJerseyManagerModal) / ✅ 등번호 명단 제출 후 개막
+   · 헤드리스 자동 진행은 이 모달을 건너뛰고 ensureOpeningJerseySubmitted() 로 자동 제출된다. */
+function openOpeningJerseyModal(team) {
+    const t = team || getUserTeam();
+    if (!t) return false;
+    const a = jerseyAudit(t);
+    const issues = a.unassigned.length + a.duplicates.length + a.retiredClash.length + a.invalid.length;
+    openUniversalModal(`🔢 ${game.year} 시즌 개막 등번호 명단 제출`, `
+        <div class="space-y-3 text-[11px] text-slate-300">
+            <div class="p-2.5 rounded-xl bg-amber-950/40 border border-amber-500/40 text-amber-200 leading-relaxed">
+                정규시즌 개막 전 <b>${game.year} 시즌 개막 등번호 명단</b>을 제출해야 합니다. 번호를 확인·수정한 뒤 개막하세요.
+            </div>
+            <div class="p-3 rounded-xl bg-[#070b14] border border-slate-800 space-y-1.5">
+                <div class="flex items-center justify-between gap-2"><span class="text-slate-400">우리 구단 1군</span><b class="text-white tabular-nums">${a.squad1}명</b></div>
+                <div class="flex items-center justify-between gap-2"><span class="text-slate-400">2군</span><b class="text-white tabular-nums">${a.squad2}명</b></div>
+                <div class="flex items-center justify-between gap-2"><span class="text-slate-400">충돌·미배정</span><b class="${issues ? 'text-rose-300' : 'text-emerald-300'} tabular-nums">${issues}건</b></div>
+                <div class="flex flex-wrap gap-1 pt-1">
+                    <span class="chip ${a.unassigned.length ? 'chip-rose' : 'chip-green'}">미배정 ${a.unassigned.length}</span>
+                    <span class="chip ${a.duplicates.length ? 'chip-rose' : 'chip-green'}">중복 ${a.duplicates.length}</span>
+                    <span class="chip ${a.retiredClash.length ? 'chip-rose' : 'chip-green'}">영구결번 충돌 ${a.retiredClash.length}</span>
+                    ${a.invalid.length ? `<span class="chip chip-rose">범위 오류 ${a.invalid.length}</span>` : ''}
+                </div>
+                ${issues ? `<div class="text-[10px] text-rose-200 leading-relaxed">제출하면 충돌·미배정 번호는 자동으로 빈 번호로 정리됩니다.</div>` : ''}
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-2">
+                <button onclick="closeUniversalModal(); openJerseyManagerModal();" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 font-bold text-[11px] cursor-pointer">로스터에서 번호 수정</button>
+                <button onclick="confirmOpeningJerseyAndStart()" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-[11px] cursor-pointer">✅ 등번호 명단 제출 후 개막</button>
+            </div>
+        </div>
+    `);
+    return true;
+}
+
+/* 개막 등번호 모달의 ‘✅ 등번호 명단 제출 후 개막’ — 제출(충돌 자동 정리) 후 개막 흐름으로 이어 간다 */
+function confirmOpeningJerseyAndStart() {
+    closeUniversalModal();
+    const r = submitOpeningJerseyList({ autoFix: true });
+    if (r && r.ok) {
+        sfx('fanfare');
+        showToast(`등번호 명단을 제출하고 ${game.year} 시즌을 개막합니다.`, 'success');
+    }
+    return openRegularSeasonOpening({ userOpening: true, jerseyConfirmed: true });
+}
+
 function stoveStep1Html(team) {
     const highDone = !!game.winterHighCampDone;
     const vetDone = !!game.winterVetCampDone;
@@ -13321,8 +13392,11 @@ function stoveStep2Html(team) {
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                 ${multiCandidates.map(p => {
-                    const offerAnnual = r1(p.salary * 1.25 + 1.5);
-                    const probPct = Math.round(nonFaAcceptProb(p, offerAnnual) * 100);
+                    const allowed = nonFaAllowedYears(p);
+                    const defYears = nonFaDefaultYears(p);
+                    const offerAnnual = nonFaRecommendedOffer(p, defYears);
+                    const mood = nonFaMoodOf(nonFaAcceptProb(p, offerAnnual, defYears));
+                    const canAfford = team.acqBudget >= offerAnnual;
                     return `
                         <div class="p-3 rounded-xl bg-[#070b14] border border-slate-800 space-y-2">
                             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -13331,11 +13405,11 @@ function stoveStep2Html(team) {
                                     <div class="text-[10px] text-slate-400">${POS_LABEL[p.pos]} · ${p.age}세 · 현 연봉 ${money(p.salary)}</div>
                                     <div class="text-[10px] text-amber-300/90">${faPersonalityOf(p).icon} ${faPersonalityOf(p).label}</div>
                                 </div>
-                                <span class="chip ${probPct >= 60 ? 'chip-green' : (probPct >= 35 ? 'chip-gold' : 'chip-rose')}">수락 확률 ${probPct}%</span>
+                                <span class="chip ${mood.cls}">${mood.text}</span>
                             </div>
-                            <div class="text-[10px] text-slate-400">4년 연 ${offerAnnual}억 제안 시 <b class="text-emerald-300">영입예산 정확히 ${offerAnnual}억 차감</b> · 현재 ${money(team.acqBudget)}${team.acqBudget < offerAnnual ? ' <span class="text-rose-300 font-bold">(예산 부족)</span>' : ''}</div>
-                            <button onclick="offerNonFaMultiYear('${p.id}', ${offerAnnual}, 4)" ${team.acqBudget < offerAnnual ? 'disabled' : ''} class="w-full px-2.5 py-1.5 rounded-lg ${team.acqBudget < offerAnnual ? 'bg-slate-900 text-slate-500' : 'bg-amber-500 hover:bg-amber-400 text-slate-950'} font-black text-[11px] shrink-0 cursor-pointer">
-                                4년 연 ${offerAnnual}억 제안 (차감 ${offerAnnual}억 · 수락 ${probPct}%)
+                            <div class="text-[10px] text-slate-400">나이 맞춤 계약 <b class="text-slate-200">${allowed[0]}~${allowed[allowed.length - 1]}년</b> · 적정선 <b class="text-emerald-300">${defYears}년 연 ${offerAnnual}억</b> · <b class="text-emerald-300">영입예산 ${offerAnnual}억 차감</b> · 현재 ${money(team.acqBudget)}${canAfford ? '' : ' <span class="text-rose-300 font-bold">(예산 부족)</span>'}</div>
+                            <button onclick="openNonFaOfferModal('${p.id}')" class="w-full px-2.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-[11px] shrink-0 cursor-pointer text-center flex items-center justify-center gap-1">
+                                ✍️ 계약 기간·연봉 협상하기
                             </button>
                         </div>
                     `;
@@ -13897,7 +13971,7 @@ function openExhibitionResultModal() {
             <div class="p-2.5 rounded-xl bg-[#0b1220] border border-slate-800 text-[10px] text-slate-400 leading-relaxed">
                 시범경기 결과는 정규시즌 순위·선수 기록·캠프 버프에 반영되지 않습니다. 부상과 개막 버프만 정규시즌으로 이어집니다.
             </div>
-            <button onclick="closeUniversalModal(); openRegularSeasonOpening()" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm cursor-pointer">🔥 정규시즌 개막전 돌입 ➔</button>
+            <button onclick="closeUniversalModal(); openRegularSeasonOpening()" class="w-full px-3 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm cursor-pointer">🔥 정규시즌 개막전 돌입 ➔</button>
         </div>
     `);
 }
@@ -14022,31 +14096,225 @@ function signReleasedPlayer(id) {
     renderCurrentTab();
 }
 
-function nonFaAcceptProb(p, annual) {
-    const base = clamp(0.3 + (p.loyalty - 55) * 0.014 + (annual - p.salary) * 0.04, 0.12, 0.92);
+/* ---------------------------- 비FA 다년계약 (나이별 기간·밸류에이션) ---------------------------- */
+/* 2026-12-22 — 계약 기간을 나이에 맞춰 제한한다: 29세 이하 2~6년 · 30~32세 2~5년 · 33~34세 2~4년 · 35세 이상 2~3년 */
+function nonFaAgeOf(p) {
+    return typeof p === 'number' ? p : ((p && Number(p.age)) || 30);
+}
+function nonFaAllowedYears(p) {
+    const age = nonFaAgeOf(p);
+    if (age <= 29) return [2, 3, 4, 5, 6];
+    if (age <= 32) return [2, 3, 4, 5];
+    if (age <= 34) return [2, 3, 4];
+    return [2, 3];
+}
+function nonFaDefaultYears(p) {
+    const age = nonFaAgeOf(p);
+    if (age <= 32) return 4;
+    if (age <= 34) return 3;
+    return 2;
+}
+function nonFaClampYears(p, years) {
+    const allowed = nonFaAllowedYears(p);
+    const y = Math.round(Number(years) || nonFaDefaultYears(p));
+    return Math.max(allowed[0], Math.min(allowed[allowed.length - 1], y));
+}
+function nonFaGradeBonus(ovr) {
+    const v = Number(ovr) || 0;
+    if (v >= 95) return 2.0;
+    if (v >= 88) return 1.5;
+    if (v >= 85) return 1.2;
+    if (v >= 80) return 0.8;
+    if (v >= 75) return 0.4;
+    return 0.2;
+}
+/* 나이·OVR·계약 기간을 함께 반영한 KBO 비FA 다년계약 적정 연봉(연 AAV, 억) */
+function nonFaRecommendedOffer(p, years) {
+    const age = nonFaAgeOf(p);
+    const ovr = Number(p && p.ovr) || 70;
+    const salary = Math.max(0, Number(p && p.salary) || 0);
+    const y = nonFaClampYears(p, years);
+    let mult, durAdj;
+    if (age <= 29) {
+        /* 영건 프라임 — 강한 프라임 프리미엄. 장기 보장을 주면 연봉 요구를 조금 낮춘다 */
+        mult = clamp(1.36 + (ovr - 80) * 0.004, 1.30, 1.45);
+        durAdj = y >= 6 ? 0.955 : (y === 5 ? 0.97 : (y === 4 ? 0.985 : (y === 3 ? 0.995 : 1.0)));
+    } else if (age <= 32) {
+        mult = clamp(1.20 + (ovr - 80) * 0.004, 1.15, 1.30);
+        durAdj = y >= 5 ? 0.97 : (y === 4 ? 0.985 : (y === 3 ? 0.995 : 1.0));
+    } else if (age <= 34) {
+        /* 베테랑 — 에이징 커브 할인. 4년 장기 계약에는 할인이 더 깊다 */
+        mult = clamp(1.04 + (ovr - 80) * 0.003, 1.00, 1.10);
+        durAdj = y >= 4 ? 0.95 : (y === 3 ? 0.98 : 1.0);
+    } else {
+        /* 35세 이상 — 뚜렷한 노쇠 할인. 3년 계약은 2년보다 더 깎는다 */
+        mult = clamp(0.93 + (ovr - 80) * 0.003, 0.88, 0.98);
+        durAdj = y >= 3 ? 0.91 : 1.0;
+    }
+    return Math.max(1.0, r1(salary * mult * durAdj + nonFaGradeBonus(ovr)));
+}
+/* 확률 숫자 대신 화면에 보여 주는 선수 반응 — 내부 수치는 노출하지 않는다 */
+function nonFaMoodOf(prob) {
+    if (prob >= 0.6) return { text: '긍정적 기류', cls: 'chip-green' };
+    if (prob >= 0.38) return { text: '고민 중', cls: 'chip-gold' };
+    if (prob >= 0.2) return { text: '조건 협상 필요', cls: 'chip-rose' };
+    return { text: '시장 테스트 유력', cls: 'chip-rose' };
+}
+function nonFaAcceptProb(p, annual, years) {
+    const y = nonFaClampYears(p, years === undefined ? 4 : years);
+    const expected = nonFaRecommendedOffer(p, y);
+    const ask = Math.max(0.5, expected * faPersonalityTargetMult(p, true));
+    const ratio = (Number(annual) || 0) / ask;
+    let base = ratio >= 1 ? 0.5 + (ratio - 1) * 0.9 : 0.5 - (1 - ratio) * 1.15;
+    base = clamp(base + ((Number(p.loyalty) || 60) - 55) * 0.008, 0.08, 0.94);
     /* S급(OVR 88+) 스타는 충성도가 높아도 수락 확률 78% 상한 — 22% 이상은 FA 시장을 테스트한다 */
     if (Number(p.ovr) >= 88) return Math.min(base, 0.78);
     return base;
+}
+
+let nonFaOfferDraft = null;
+function nonFaOfferDraftFor(p) {
+    if (!nonFaOfferDraft || nonFaOfferDraft.id !== p.id) {
+        const years = nonFaDefaultYears(p);
+        nonFaOfferDraft = { id: p.id, years, annual: nonFaRecommendedOffer(p, years) };
+    }
+    nonFaOfferDraft.years = nonFaClampYears(p, nonFaOfferDraft.years);
+    if (!(nonFaOfferDraft.annual > 0)) nonFaOfferDraft.annual = nonFaRecommendedOffer(p, nonFaOfferDraft.years);
+    nonFaOfferDraft.annual = Math.max(0.5, r1(nonFaOfferDraft.annual));
+    return nonFaOfferDraft;
+}
+
+function openNonFaOfferModal(id) {
+    const team = getUserTeam();
+    const p = team.roster.find(x => x.id === id);
+    if (!p) return;
+    if (p.rejectedMultiYear) {
+        showToast(`${p.name} 선수는 이미 비FA 다년계약을 거절했습니다.`, 'warn');
+        return;
+    }
+    const allowed = nonFaAllowedYears(p);
+    const draft = nonFaOfferDraftFor(p);
+    const years = draft.years;
+    const annual = draft.annual;
+    const rec = nonFaRecommendedOffer(p, years);
+    const low = Math.max(0.5, r1(rec * 0.85));
+    const high = r1(rec * 1.15);
+    const total = r1(annual * years);
+    const mood = nonFaMoodOf(nonFaAcceptProb(p, annual, years));
+    const canAfford = team.acqBudget >= annual;
+    const pers = faPersonalityOf(p);
+    const btnBase = 'text-center flex items-center justify-center gap-1 cursor-pointer';
+    const yearPills = allowed.map(y => `
+        <button onclick="setNonFaOfferYears('${p.id}', ${y})" class="${y === years ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 hover:bg-slate-700 text-slate-300'} flex-1 py-2 px-1 rounded-lg font-black text-[11px] ${btnBase}">${y}년</button>
+    `).join('');
+    const salPreset = (action, label, value) => `
+        <button onclick="adjustNonFaOffer('${p.id}', '${action}')" class="py-2 px-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-[10px] ${btnBase} flex-col leading-tight">${label}<span class="text-[12px] font-black text-amber-200">${value}억</span></button>
+    `;
+    const stepBtn = (action, label) => `
+        <button onclick="adjustNonFaOffer('${p.id}', '${action}')" class="py-2 px-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 font-bold text-[11px] ${btnBase}">${label}</button>
+    `;
+    const ageNote = p.age >= 35
+        ? '35세 이상 베테랑은 장기 계약을 어려워합니다 — 에이징 커브를 반영해 3년보다 2년을 더 선호합니다.'
+        : (p.age >= 33 ? '33~34세 구간은 4년 장기 계약에 할인이 붙습니다.' : '20~30대 초반은 장기 보장에 대한 프리미엄이 가장 큽니다.');
+    openUniversalModal(`✍️ 비FA 다년계약 협상 · ${p.name}`, `
+        <div class="space-y-3">
+            <div class="rounded-xl bg-[#070b14] border border-slate-800 p-3 space-y-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                    ${gradeBadge(p.ovr)}
+                    <span class="font-extrabold text-white text-sm">${p.name}</span>
+                    <span class="text-[11px] text-slate-400">${POS_LABEL[p.pos]} · ${p.age}세 · OVR ${p.ovr} · 현 연봉 ${money(p.salary)}</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 text-[10px]">
+                    <span class="chip chip-gold">${pers.icon} ${pers.label}</span>
+                    <span class="chip">계약 가능 ${allowed[0]}~${allowed[allowed.length - 1]}년</span>
+                    <span class="chip">FA 취득 1년 전</span>
+                </div>
+                <div class="text-[10px] text-slate-400 leading-relaxed">${ageNote}</div>
+            </div>
+            <div class="rounded-xl bg-[#070b14] border border-slate-800 p-3 space-y-2">
+                <div class="text-[11px] font-bold text-slate-300">1. 계약 기간</div>
+                <div class="flex flex-wrap gap-1.5">${yearPills}</div>
+            </div>
+            <div class="rounded-xl bg-[#070b14] border border-slate-800 p-3 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="text-[11px] font-bold text-slate-300">2. 연봉 제안</div>
+                    <span class="chip ${mood.cls}">${mood.text}</span>
+                </div>
+                <div class="text-center">
+                    <div class="text-2xl font-black text-amber-300">연 ${annual}억</div>
+                    <div class="text-[11px] text-slate-400">${years}년 총 <b class="text-slate-200">${total}억</b> 보장 · 영입예산 <b class="text-emerald-300">${annual}억 차감</b> · 보유 ${money(team.acqBudget)}</div>
+                </div>
+                <div class="grid grid-cols-3 gap-1.5">
+                    ${salPreset('SAL_LOW', '낮게', low)}
+                    ${salPreset('SAL_STD', '표준', rec)}
+                    ${salPreset('SAL_HIGH', '높게', high)}
+                </div>
+                <div class="grid grid-cols-4 gap-1.5">
+                    ${stepBtn('SAL_DOWN1', '−1억')}
+                    ${stepBtn('SAL_DOWN', '−0.5억')}
+                    ${stepBtn('SAL_UP', '+0.5억')}
+                    ${stepBtn('SAL_UP1', '+1억')}
+                </div>
+            </div>
+            ${canAfford ? '' : `<div class="text-[11px] font-bold text-rose-300">⛔ 영입예산이 부족합니다 (${annual}억 필요 · 현재 ${money(team.acqBudget)})</div>`}
+            <button onclick="offerNonFaMultiYear('${p.id}', ${annual}, ${years})" ${canAfford ? '' : 'disabled'} class="w-full px-3 py-3 rounded-xl ${canAfford ? 'bg-amber-500 hover:bg-amber-400 text-slate-950' : 'bg-slate-900 text-slate-500'} font-black text-xs ${btnBase}">
+                ✍️ ${years}년 연 ${annual}억 제안${canAfford ? ` (영입예산 ${annual}억 차감)` : ' — 예산 부족'}
+            </button>
+            <div class="text-[10px] text-slate-500 leading-relaxed text-center">제안은 선수당 한 번뿐입니다. 거절하면 선수는 내년 FA 시장으로 향합니다.</div>
+        </div>
+    `);
+}
+
+function setNonFaOfferYears(id, years) {
+    const team = getUserTeam();
+    const p = team.roster.find(x => x.id === id);
+    if (!p) return;
+    const draft = nonFaOfferDraftFor(p);
+    draft.years = nonFaClampYears(p, years);
+    draft.annual = nonFaRecommendedOffer(p, draft.years);
+    sfx('click');
+    openNonFaOfferModal(id);
+}
+
+function adjustNonFaOffer(id, action) {
+    const team = getUserTeam();
+    const p = team.roster.find(x => x.id === id);
+    if (!p) return;
+    const draft = nonFaOfferDraftFor(p);
+    const rec = nonFaRecommendedOffer(p, draft.years);
+    sfx('click');
+    if (action === 'SAL_LOW') draft.annual = Math.max(0.5, r1(rec * 0.85));
+    else if (action === 'SAL_STD') draft.annual = rec;
+    else if (action === 'SAL_HIGH') draft.annual = r1(rec * 1.15);
+    else if (action === 'SAL_DOWN1') draft.annual = Math.max(0.5, r1(draft.annual - 1));
+    else if (action === 'SAL_DOWN') draft.annual = Math.max(0.5, r1(draft.annual - 0.5));
+    else if (action === 'SAL_UP') draft.annual = r1(draft.annual + 0.5);
+    else if (action === 'SAL_UP1') draft.annual = r1(draft.annual + 1);
+    openNonFaOfferModal(id);
 }
 
 function offerNonFaMultiYear(id, annual, years) {
     const team = getUserTeam();
     const p = team.roster.find(x => x.id === id);
     if (!p) return;
-    if (team.acqBudget < annual) return showToast(`국내 영입예산이 부족합니다 (${annual}억 필요).`, 'warn');
-    const acceptProb = nonFaAcceptProb(p, annual);
+    const offerAnnual = Math.max(0.5, r1(Number(annual) || 0));
+    const term = nonFaClampYears(p, years === undefined ? 4 : years);
+    if (team.acqBudget < offerAnnual) return showToast(`국내 영입예산이 부족합니다 (${offerAnnual}억 필요).`, 'warn');
+    const acceptProb = nonFaAcceptProb(p, offerAnnual, term);
+    closeUniversalModal();
     if (Math.random() < acceptProb) {
-        team.acqBudget = r1(team.acqBudget - annual);
-        p.salary = annual;
-        p.contractYears = years;
+        team.acqBudget = r1(team.acqBudget - offerAnnual);
+        p.salary = offerAnnual;
+        p.contractYears = term;
         p.loyalty = Math.min(99, p.loyalty + 10);
-        addLog(`✍️ [비FA 다년계약 체결] ${p.name} 선수가 ${years}년 연 ${annual}억에 도장을 찍었습니다! (영입예산 ${annual}억 차감)`, 'GOOD');
-        showToast(`${p.name} 다년계약 체결! (영입예산 ${annual}억 차감)`, 'success');
+        addLog(`✍️ [비FA 다년계약 체결] ${p.name} 선수가 ${term}년 연 ${offerAnnual}억에 도장을 찍었습니다! (영입예산 ${offerAnnual}억 차감)`, 'GOOD');
+        showToast(`${p.name} 다년계약 체결! (영입예산 ${offerAnnual}억 차감)`, 'success');
     } else {
         p.rejectedMultiYear = true;
         addLog(`💔 [비FA 다년계약 거절] ${p.name} 선수가 "내년 FA 시장에서 가치를 평가받겠다"며 제안을 거절했습니다.`, 'WARN');
         showToast(`${p.name} 선수가 다년계약을 거절했습니다.`, 'warn');
     }
+    nonFaOfferDraft = null;
     renderCurrentTab();
 }
 
@@ -14714,7 +14982,7 @@ function openCompensationPlayerPick() {
                         <span class="text-xs font-extrabold text-white">${pick.name}</span>
                         <span class="text-[11px] font-black text-rose-300">OVR ${pick.ovr}</span>
                     </div>
-                    <div class="text-[10px] text-slate-400">${POS_LABEL[pick.pos]} · ${pick.age}세 · 잠재 ${pick.pot} · 연봉 ${money(pick.salary)} · ${pick.squad === 2 ? '2군(캡 50%)' : '1군'}</div>
+                    <div class="text-[10px] text-slate-400">${POS_LABEL[pick.pos]} · ${pick.age}세 · 잠재 ${pick.pot} · 연봉 ${money(pick.salary)} · ${pick.squad === 2 ? '2군' : '1군'}</div>
                     <div class="text-[10px] text-slate-500">보호선수 명단 밖 최고 가치 선수 — ${decision.kind === 'PLAYER' ? '지명 기준 충족' : '지명 기준 미달'}</div>
                 </div>
                 <div class="text-[10px] text-slate-500">외국인 · 군 복무 중 · 올해 지명/영입 선수는 자동 보호되어 보상선수 대상에서 제외됩니다.</div>
@@ -14936,7 +15204,7 @@ function openForeignRenewalModal(id) {
                 ${isAsian ? '' : `<button onclick="adjustForeignRenewal('${p.id}', 'MULTI_2Y')" class="m-tap p-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-600 text-white font-bold text-[11px] text-left cursor-pointer">2년 다년계약 승부수</button>`}
                 <button onclick="adjustForeignRenewal('${p.id}', 'HOME_VISIT')" ${r.homeVisitUsed ? 'disabled' : ''} class="m-tap p-2.5 rounded-xl ${r.homeVisitUsed ? 'bg-slate-900 text-slate-500' : 'bg-rose-800 hover:bg-rose-700 text-white'} font-bold text-[11px] text-left cursor-pointer">🙇 자택 방문 읍소 (여론 -3%)</button>
             </div>
-            <button onclick="commitForeignRenewal('${p.id}')" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs cursor-pointer">${r.majorOffer ? '✍️ MLB 오퍼에 맞설 최종 조건 제시' : (r.asianBigOffer ? '✍️ 해외 오퍼에 맞설 최종 조건 제시' : '✍️ 최종 재계약 확정')} (증액분 ${increase.toFixed(1)}억 차감)</button>
+            <button onclick="commitForeignRenewal('${p.id}')" class="w-full px-3 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs cursor-pointer">${r.majorOffer ? '✍️ MLB 오퍼에 맞설 최종 조건 제시' : (r.asianBigOffer ? '✍️ 해외 오퍼에 맞설 최종 조건 제시' : '✍️ 최종 재계약 확정')} (증액분 ${increase.toFixed(1)}억 차감)</button>
         </div>
     `);
 }
@@ -16411,11 +16679,11 @@ function incomingTradeOfferComment(role, aiTeam, ourP, theirP, cash) {
     return `"리빌딩 중입니다. ${ourP.name} 선수를 주시면 베테랑 ${theirP.name} 선수와 ${cashLine}."`;
 }
 
-/* 트레이드 후 양 팀 연봉 총액 (트레이드로 편입된 선수는 1군 100% 산입) */
+/* 트레이드 후 양 팀 연봉 총액 (KBO 샐러리캡 = 연봉 상위 40명 100% 합계 기준으로 재계산) */
 function incomingTradePayrolls(userTeam, aiTeam, ourP, theirP) {
     const cap = Number(game.salaryCap) || SALARY_CAP;
-    const userPayAfter = r1(getTeamPayroll(userTeam) - capSalaryOf(ourP) + (Number(theirP.salary) || 0));
-    const aiPayAfter = r1(getTeamPayroll(aiTeam) - capSalaryOf(theirP) + (Number(ourP.salary) || 0));
+    const userPayAfter = getTeamPayrollAfter(userTeam, { outPlayers: [ourP], addSalaries: [Number(theirP.salary) || 0] });
+    const aiPayAfter = getTeamPayrollAfter(aiTeam, { outPlayers: [theirP], addSalaries: [Number(ourP.salary) || 0] });
     return {
         cap, userPayAfter, aiPayAfter,
         userPct: cap ? r1(userPayAfter / cap * 100) : 0,
@@ -16602,7 +16870,7 @@ function renderIncomingTradeOffersHtml() {
         const pl = p => POS_LABEL[p.pos] || p.pos;
         const cash = Number(off.cash) || 0;
         const roleText = off.kind === 'CONTENDER' ? '🏆 우승 도전 팀 · 즉시전력 원함' : '🌱 리빌딩 팀 · 유망주 원함';
-        const afterPct = capProjectionPct(team, (Number(theirP.salary) || 0) - capSalaryOf(ourP));
+        const afterPct = r1(getTeamPayrollAfter(team, { outPlayers: [ourP], addSalaries: [Number(theirP.salary) || 0] }) / (Number(game.salaryCap) || SALARY_CAP) * 100);
         const capNote = afterPct >= 115 ? `<span class="text-rose-300 font-bold">⛔ 트레이드 후 하드캡 초과 (${afterPct.toFixed(1)}%)</span>`
             : (afterPct >= 100 ? `<span class="text-rose-300 font-bold">트레이드 후 우리 연봉 총액 ${afterPct.toFixed(1)}% (캡 초과)</span>`
             : `<span class="text-slate-400">트레이드 후 우리 연봉 총액 ${afterPct.toFixed(1)}%</span>`);
@@ -20693,13 +20961,14 @@ function runAiTradeWindow(force) {
             if (buyer.roster.filter(x => x.pos === pr.pos).length <= 1) continue;
             const c = r1(AI_TRADE_RULES.cashMin + Math.random() * (AI_TRADE_RULES.cashMax - AI_TRADE_RULES.cashMin));
             if ((Number(buyer.acqBudget) || 0) < c) continue;
-            /* 바이어가 받을 수 있는 연봉 상한 — 넘으면 셀러가 일부 보전 */
-            const fitMax = r1(cap * AI_TRADE_RULES.capHeadroomPct - getTeamPayroll(buyer) + capSalaryOf(pr));
+            /* 바이어가 받을 수 있는 연봉 상한 — 넘으면 셀러가 일부 보전 (연봉 상위 40명 100% 합계 기준) */
+            const baseAfterOut = getTeamPayrollAfter(buyer, { outPlayers: [pr] });
+            const fitMax = r1(cap * AI_TRADE_RULES.capHeadroomPct - baseAfterOut);
             if (fitMax < 0.5) continue;
             const vetSalary = Number(vet.salary) || 0;
             const keep = vetSalary > fitMax ? r1(vetSalary - fitMax) : 0;
             if (vetSalary > 0 && keep > vetSalary * 0.6) continue;
-            const buyerPay = r1(getTeamPayroll(buyer) - capSalaryOf(pr) + capSalaryOf(vet) - keep);
+            const buyerPay = getTeamPayrollAfter(buyer, { outPlayers: [pr], addSalaries: [Math.max(0, capSalaryOf(vet) - keep)] });
             if (buyerPay > cap * AI_TRADE_RULES.capHeadroomPct) continue;
             pickVet = vet; pickProspect = pr; cash = c; retain = keep;
             break;
@@ -21308,7 +21577,7 @@ function salaryGuideModalHtml(team) {
                 <div class="mt-1.5 text-[10px] text-slate-400">위 예상은 <b class="text-slate-200">구단 성적을 제외한 보수적인 금액</b>입니다. <b class="text-emerald-300">우승(+8%)</b>을 하면 예상 연봉이 약 <b class="text-emerald-200 tabular-nums">${projChamp.payroll.toFixed(1)}억</b>(지금 예상보다 +${extraChamp.toFixed(1)}억), <b class="text-sky-300">가을야구(+4%)</b>라면 약 <b class="text-sky-200 tabular-nums">${projPs.payroll.toFixed(1)}억</b>(지금 예상보다 +${extraPs.toFixed(1)}억)까지 늘어납니다 — 그만큼 캡 여유를 두고 운영하세요.</div>
             </div>
 
-            <button onclick="sfx('click'); closeUniversalModal()" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs cursor-pointer">확인 · 시즌 시작</button>
+            <button onclick="sfx('click'); closeUniversalModal()" class="w-full px-3 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs cursor-pointer">확인 · 시즌 시작</button>
         </div>
     `;
 }
@@ -21336,12 +21605,13 @@ function maybeOpenOpeningSalaryGuide(team, opts) {
     return openSalaryGuideModal(t);
 }
 
-function openRegularSeasonOpening() {
+function openRegularSeasonOpening(opts) {
     if (!game || game.phase === 'FIRED') return false;
     /* 👔 첫해 감독 공석(감독대행) — 초대 감독을 선임하기 전에는 정규시즌을 개막할 수 없다 */
     if (typeof guardManagerBeforeOpening === 'function' && !guardManagerBeforeOpening()) return false;
     const team = getUserTeam();
     const aiTeams = game.teams.filter(t => t.id !== game.userTeamId);
+    const openOpt = opts || {};
     /* ⛔ 개막 하드캡 — 캡 115%를 넘긴 채로는 정규시즌에 나설 수 없다 (유저·AI 공통 규칙).
        AI 는 enforceTeamPayroll 로 밴드 상한(최대 101%)에 묶여 있으므로 실질 대상은 유저 구단이다. */
     if (team) {
@@ -21351,7 +21621,16 @@ function openRegularSeasonOpening() {
             return false;
         }
     }
-    /* 🔢 개막 등번호 명단 — 아직 제출하지 않은 시즌이면 자동 점검·정리 후 제출한다 (개막 흐름이 막히지 않게) */
+    /* 🔢 개막 등번호 명단 — 아직 제출하지 않은 시즌이면,
+       · 실제 브라우저 개막(userOpening)에서는 제출 확인 모달을 먼저 띄운다 (로스터에서 수정 / 제출 후 개막)
+       · 헤드리스 자동 진행(시뮬·테스트)에서는 기존처럼 자동 점검·정리 후 제출하여 흐름이 막히지 않게 한다 */
+    const browserUi = (typeof isLiveBrowserUi === 'function') && isLiveBrowserUi();
+    const userGate = (openOpt.userOpening != null) ? !!openOpt.userOpening : browserUi;
+    const jerseyPending = team && Number(game.jerseySubmittedYear) !== Number(game.year);
+    if (jerseyPending && userGate && !openOpt.jerseyConfirmed && typeof openOpeningJerseyModal === 'function') {
+        openOpeningJerseyModal(team);
+        return false;
+    }
     if (typeof ensureOpeningJerseySubmitted === 'function') ensureOpeningJerseySubmitted();
 
     /* 1) 열리지 않은 용병 재계약( renewalData )은 개막 시 자동 해소 — 요구액에 50% 자동 재계약 / 50% 이탈
@@ -21427,33 +21706,9 @@ function openRegularSeasonOpening() {
     };
     const aiFaCapLimitOf = (t) => SALARY_CAP * Math.max((PAYROLL_BANDS[t.payrollTier] || PAYROLL_BANDS.MID).max, (typeof AI_FA_SALARY_CEILING === 'number' ? AI_FA_SALARY_CEILING : 1.0));
     const aiCapRoomFor = (t, annual) => aiFaCapLimitOf(t) - getTeamPayroll(t) >= annual;
-    /* 🧮 상한에 꽉 찬 AI 구단이 FA 를 잡을 수 있게, 고연봉 비주전을 2군으로 내려 캡을 반으로 줄인다 (최대 AI_FA_CAP_BURY_MAX명).
-       문제의 잔여 슬롯으로 부족함을 먼저 계산해, 어차피 모자라면 손을 대지 않는다 (신중한 시장 참여 · 캡 건강 유지) */
-    const aiFreeCapRoom = (t, annual) => {
-        if (aiCapRoomFor(t, annual)) return true;
-        const maxN = (typeof AI_FA_CAP_BURY_MAX === 'number') ? AI_FA_CAP_BURY_MAX : 2;
-        const isArm = x => isPitcherPos(x.pos) || x.role === 'SP' || x.role === 'RP';
-        const pool = t.roster.filter(x => x && !x.isForeign && x.squad === 1 && healthy(x)
-                && !(Number(x.militaryMonths) > 0) && (Number(x.salary) || 0) > 1.0 && (Number(x.ovr) || 0) <= 80)
-            .sort((a, b) => ((b.salary || 0) - (b.ovr || 0) * 0.05) - ((a.salary || 0) - (a.ovr || 0) * 0.05));
-        const picks = [];
-        let save = 0;
-        for (const x of pool) {
-            if (picks.length >= maxN) break;
-            const arm = isArm(x);
-            const cnt = t.roster.filter(y => y.squad === 1 && healthy(y) && isArm(y) === arm).length - picks.filter(pk => isArm(pk) === arm).length;
-            if (arm ? cnt <= 12 : cnt <= 14) continue;
-            picks.push(x);
-            save += (Number(x.salary) || 0) * 0.5;
-        }
-        const room = aiFaCapLimitOf(t) - getTeamPayroll(t);
-        if (room + save < annual - 0.05) return false;
-        picks.forEach(x => {
-            x.squad = 2; x.squadLock = 2; x.lineupOrder = 0; x.rotationSlot = 0; x.bullpenRole = ''; x.isCloser = false;
-        });
-        if (picks.length) autoAssignLineupAndRotation(t.roster);
-        return aiCapRoomFor(t, annual);
-    };
+    /* ⚖️ KBO 샐러리캡 = 연봉 상위 40명 100% 합계 — 2군 이동으로 캡이 줄지 않으므로
+       ‘2군에 내려 캡 반으로 줄이기’는 동작하지 않는다. 캡 여유가 없으면 FA 영입을 조정한다. */
+    const aiFreeCapRoom = (t, annual) => aiCapRoomFor(t, annual);
     faList.forEach(p => {
         const annual = p.faData ? p.faData.annual : (p.salary || 6.0);
         const cands = [];
@@ -21547,7 +21802,9 @@ function openRegularSeasonOpening() {
                 t.roster.push(rook);
                 assignUniqueJerseyNumber(t, rook);
             }
-            if (fillGuard > 1) { ensurePositionCoverage(t); autoAssignLineupAndRotation(t.roster); }
+            /* fillGuard 는 보충한 유망주 수와 같다 (마지막 조건 검사에서 ++ 연산이 일어나지 않음) —
+               1명만 보충해도 새 유망주(squad 1 기본)가 1군 상한(28명)을 넘지 않도록 반드시 자동배치 */
+            if (fillGuard > 0) { ensurePositionCoverage(t); autoAssignLineupAndRotation(t.roster); }
             let capGuard2 = 0;
             while (capCeilingStatus(t).isOver && capGuard2++ < 2) {
                 autoTrimToCapCeiling(t, { silent: true });
@@ -21616,32 +21873,33 @@ function confirmOpeningWithoutExhibition() {
     return openRegularSeasonOpening();
 }
 
-/* ⛔ 개막 하드캡 모달 — 초과분을 어떻게 줄일지 플레이어가 직접 고른다 */
+/* ⛔ 개막 하드캡 모달 — 초과분을 어떻게 줄일지 플레이어가 직접 고른다.
+   KBO 샐러리캡은 ‘연봉 상위 40명 100% 합계’ 규정이라 2군 이동으로는 캡이 줄지 않는다 → 방출·트레이드로 정리한다. */
 function openCapCeilingModal(team, ceil) {
     const st = ceil || capCeilingStatus(team);
     const cap = getSalaryCapStatus(team);
     const cands = capTrimCandidates(team, 6);
     const rows = cands.map(p => {
-        const relief = r1(capSalaryOf(p) * (1 - SQUAD2_CAP_WEIGHT));
+        const relief = r1(capSalaryOf(p));
         return `<div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[#070b14] border border-slate-800 text-[11px]">
             <span class="min-w-0 truncate text-slate-200"><b>${p.name}</b> <span class="text-slate-500">${POS_LABEL[p.pos]} · OVR ${p.ovr}</span></span>
             <span class="tabular-nums text-amber-300 shrink-0">${money(p.salary)}</span>
-            <button onclick="capTrimToSquad2('${p.id}')" class="shrink-0 px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-emerald-300 font-bold text-[10px] cursor-pointer">2군 (캡 -${relief.toFixed(1)})</button>
+            <button onclick="capTrimReleasePlayer('${p.id}')" class="shrink-0 px-2 py-1 rounded bg-rose-900/80 hover:bg-rose-800 text-rose-100 font-bold text-[10px] cursor-pointer">방출 (캡 -${relief.toFixed(1)})</button>
         </div>`;
-    }).join('') || '<p class="text-[11px] text-slate-500">정리할 1군 선수가 없습니다.</p>';
+    }).join('') || '<p class="text-[11px] text-slate-500">정리할 국내 선수가 없습니다.</p>';
     openUniversalModal(`⛔ 개막 하드캡 · 캡 ${st.limitPct}% 초과`, `
         <div class="space-y-3 text-[11px] text-slate-300">
             <div class="p-3 rounded-xl bg-rose-950/40 border border-rose-500/40 space-y-1">
                 <div class="font-black text-rose-200">연봉 ${st.payroll.toFixed(1)}억 = 캡의 ${st.pct.toFixed(1)}% (상한 ${st.limitPct}% · ${st.limit.toFixed(1)}억)</div>
                 <div class="text-rose-300">${st.needTrim.toFixed(1)}억을 줄여야 정규시즌 개막이 가능합니다.</div>
-                <div class="text-[10px] text-slate-400 leading-relaxed">경쟁균형세만으로는 정리되지 않는 초과 지출을 막기 위한 리그 규정입니다. AI 10개 구단도 같은 상한(시장 밴드 최대 101%)을 지켜 시즌을 시작합니다.</div>
+                <div class="text-[10px] text-slate-400 leading-relaxed">샐러리캡은 <b>연봉 상위 40명 100% 합계</b> 기준입니다 — 2군 이동 시 샐캡 감액 없음. 경쟁균형세만으로는 정리되지 않는 초과 지출을 막기 위한 리그 규정이며, AI 10개 구단도 같은 상한(시장 밴드 최대 101%)을 지켜 시즌을 시작합니다.</div>
             </div>
             <div class="space-y-1">
-                <div class="text-[10px] font-bold text-slate-400">2군 이동 — 연봉의 50%만 캡에 산입 (선수는 보유)</div>
+                <div class="text-[10px] font-bold text-slate-400">방출 — 연봉 100% 가 캡에서 빠집니다 (선수는 FA 시장으로)</div>
                 ${rows}
             </div>
             <div class="p-2.5 rounded-xl bg-[#0b1220] border border-slate-800 text-[10px] text-slate-400 leading-relaxed">
-                더 줄여야 한다면 로스터 탭에서 <b class="text-rose-300">방출</b>(잔여 연봉 50% 위약금 · 캡 즉시 절감)을 쓰세요.
+                더 줄여야 한다면 로스터 탭에서 <b class="text-rose-300">방출</b>(FA·다년계약 잔여 연봉 50% 위약금 · 캡 즉시 절감) 또는 <b class="text-sky-300">트레이드</b>를 쓰세요.
                 현재 캡 ${cap.pct.toFixed(1)}% · 1군 평균 OVR ${mean(team.roster.filter(p => p.squad === 1 && healthy(p)).map(p => p.ovr)).toFixed(1)}
             </div>
             <div class="grid grid-cols-2 gap-2">
@@ -21652,9 +21910,25 @@ function openCapCeilingModal(team, ceil) {
     `);
 }
 
+/* 하드캡 모달의 방출 버튼 — 방출 후에도 초과면 모달을 다시 띄워 이어서 정리한다 */
+function capTrimReleasePlayer(id) {
+    const team = getUserTeam();
+    if (!team) return null;
+    const p = team.roster.find(x => x.id === id);
+    if (!p) return null;
+    const block = releaseBlockReason(p, team);
+    if (block) { showToast(`방출 불가 — ${block}`, 'warn'); return null; }
+    releaseDomesticPlayer(id);
+    const st = capCeilingStatus(team);
+    if (st.isOver) openCapCeilingModal(team, st);
+    return st;
+}
+
+/* (구) 2군 이동 정리 버튼 — KBO 상위 40명 100% 규정상 2군 이동으로는 캡이 줄지 않는다.
+   버튼 호환용으로 남겨 두되, 실제 캡 정리는 방출로 안내한다. */
 function capTrimToSquad2(id) {
     const team = getUserTeam();
-    const p = team.roster.find(x => x.id === id);
+    const p = team && team.roster.find(x => x.id === id);
     if (!p || p.squad === 2) return;
     p.squad = 2;
     p.squadLock = 2;
@@ -21662,10 +21936,10 @@ function capTrimToSquad2(id) {
     p.rotationSlot = 0;
     autoAssignLineupAndRotation(team.roster);
     const st = capCeilingStatus(team);
-    addLog(`⚖️ [하드캡 정리] ${p.name} 2군 이동 — 캡 ${st.pct.toFixed(1)}% (${st.excess > 0 ? `하드캡까지 ${st.excess.toFixed(1)}억 남음` : '하드캡 이내'})`, 'INFO');
+    addLog(`⚖️ [하드캡 정리] ${p.name} 2군 이동 — 연봉 상위 40명 100% 기준이라 캡 감액 없음 (캡 ${st.pct.toFixed(1)}%)`, 'INFO');
+    showToast('2군 이동으로는 샐러리캡이 줄지 않습니다 — 방출·트레이드로 정리하세요.', 'warn');
     renderCurrentTab();
     if (st.isOver) openCapCeilingModal(team, st);
-    else { closeUniversalModal(); showToast('하드캡 이내로 정리되었습니다. 개막할 수 있습니다.', 'success'); }
 }
 
 function autoTrimAndOpenSeason() {
@@ -22213,7 +22487,7 @@ function careerEndModalHtml(info) {
                 <div class="p-2 rounded-xl bg-[#070b14] border border-amber-500/40"><div class="text-slate-400">구단주 신뢰도</div><div class="font-bold text-violet-300 tabular-nums">${info.gmTrust}</div></div>
             </div>
             <p class="text-[11px] text-slate-400 leading-relaxed">${expired ? '구단주가 새 단장을 찾습니다.' : '프런트는 새 단장을 찾습니다.'} 다른 구단에서 새 커리어를 시작해 4년 연속 왕조에 다시 도전해 보세요.</p>
-            <button onclick="sfx('click'); restartCareer()" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-sm cursor-pointer">🔄 새 커리어 시작하기</button>
+            <button onclick="sfx('click'); restartCareer()" class="w-full px-3 py-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-sm cursor-pointer">🔄 새 커리어 시작하기</button>
         </div>`;
 }
 
@@ -22232,7 +22506,7 @@ function renewalModalHtml(info) {
             </div>
             <p class="text-[11px] text-slate-400">임기가 새 ${GM_TERM_YEARS}년 주기로 리셋되었습니다. 이제 다음 목표는 4년 연속 왕조입니다!</p>
             ${info.showAwards ? `<button onclick="sfx('click'); openAwardsCeremonyModal()" class="w-full py-2 rounded-xl bg-amber-500/20 border border-amber-400/60 text-amber-200 font-black text-xs cursor-pointer">🏆 ${info.year} 시즌 KBO 연말 시상식 보기</button>` : ''}
-            <button onclick="sfx('click'); closeUniversalModal()" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-sm cursor-pointer">다음 ${GM_TERM_YEARS}년 임기 시작 ➔</button>
+            <button onclick="sfx('click'); closeUniversalModal()" class="w-full px-3 py-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-sm cursor-pointer">다음 ${GM_TERM_YEARS}년 임기 시작 ➔</button>
         </div>`;
 }
 
@@ -23015,13 +23289,13 @@ function finalizeSeasonAndNextYear(championId, ksMvpLabel) {
     game.phase = 'STOVE';
     /* 📩 비시즌(스토브리그)에는 미응답 선제 트레이드 오퍼가 남지 않는다 — 자동 정리 */
     if (typeof expireStaleIncomingTradeOffers === 'function') expireStaleIncomingTradeOffers();
-    /* 📋 비시즌 진입 — 9월 확대 엔트리(35명)를 정규 1군 엔트리 상한(30명)으로 되돌린다 */
+    /* 📋 비시즌 진입 — 9월 확대 엔트리(33명)를 정규 1군 엔트리 상한(28명)으로 되돌린다 */
     game.teams.forEach(t => {
         if (t && Array.isArray(t.roster) && t.roster.length) autoAssignLineupAndRotation(t.roster);
     });
 
-    /* ⚠️ 경쟁균형세는 STOVE 재배치(확대 엔트리 35명 → 정규 30명) 이후의 실제 연봉 기준으로 부과한다.
-       9월 확대 엔트리 기준으로 계산하면 2군으로 내려간 선수의 연봉(캡 50% 산입)만큼 제재금이 어긋난다. */
+    /* ⚠️ 경쟁균형세는 STOVE 재배치(확대 엔트리 33명 → 정규 28명) 이후의 실제 연봉 기준으로 부과한다.
+       (연봉 상위 40명 100% 합계 기준 · 2군 이동 시 샐캡 감액 없음) */
     /* ---------------------------- 경쟁균형세 (재계약·시장가 갱신 이후 실제 연봉 기준) ---------------------------- */
     let userCapFine = 0;
     let aiTaxTeams = 0;
@@ -23057,7 +23331,7 @@ function finalizeSeasonAndNextYear(championId, ksMvpLabel) {
             }
             const ceil = capCeilingStatus(t);
             if (ceil.isOver) {
-                addLog(`⛔ [개막 하드캡] 재계약 반영 연봉이 캡의 ${Math.round(CAP_RULES.openCeiling * 100)}%(${ceil.limit.toFixed(1)}억)를 ${ceil.excess.toFixed(1)}억 넘습니다. 개막 전에 2군 이동·방출로 정리해야 정규시즌에 나설 수 있습니다. (스토브 4·5단계에서 정리)`, 'WARN');
+                addLog(`⛔ [개막 하드캡] 재계약 반영 연봉이 캡의 ${Math.round(CAP_RULES.openCeiling * 100)}%(${ceil.limit.toFixed(1)}억)를 ${ceil.excess.toFixed(1)}억 넘습니다. 개막 전에 방출·트레이드로 정리해야 정규시즌에 나설 수 있습니다. (스토브 4·5단계에서 정리)`, 'WARN');
             }
         } else {
             aiTaxTeams += 1;
@@ -23636,9 +23910,12 @@ function liveAdvanceBases(st, batSide, kind, opts) {
             else next[2] = cur[1];
         }
         if (cur[0]) {
-            if (!next[1] && Math.random() < 0.94) next[1] = cur[0];
+            /* H2 — 1·2루에서 2루 주자가 3루에 멈췄으면(next[2]=cur[1]) 1루 주자는 2루까지만 간다.
+               1루 주자가 3루에 멈춰 선 2루 주자를 지나쳐 홈으로 들어가는 ‘유령 통과’는 절대 일어나지 않는다 */
+            const pushAgg94 = Math.random() < 0.94;
+            if (!next[1] && pushAgg94) next[1] = cur[0];
             else if (!next[2]) next[2] = cur[0];
-            else scoreRunner(cur[0], true);
+            else if (!next[1]) next[1] = cur[0];
         }
         next[0] = runner;
         st.bases = next;
@@ -23683,6 +23960,12 @@ function liveAdvanceBases(st, batSide, kind, opts) {
     if (kind === 'DP') {
         st.outs = Math.min(3, st.outs + 2);
         st.bases = [null, cur[1] || null, cur[2] || null];
+        return { runs: 0, rbi: 0 };
+    }
+    if (kind === 'DP1') {
+        /* 🔁 병살 판독 번복 — 2루 주자는 세이프(2루), 타자만 1루 아웃 */
+        st.outs = Math.min(3, st.outs + 1);
+        st.bases = [null, cur[0] || null, cur[2] || null];
         return { runs: 0, rbi: 0 };
     }
     if (kind === 'ERR') {
@@ -23983,23 +24266,74 @@ function liveTacticSign(st, batSide, batter) {
     return null;
 }
 
-/* 📺 비디오 판독 — 아슬아슬한 1루 플레이 · 파울폴 홈런 확인 (팀당 2회, 번복되면 유지) */
-function liveVideoReview(st, batSide, kind, info) {
-    if (liveVrLeft(st, batSide) <= 0) return null;
-    const spot = info.spot || [170, 200];
-    const pole = kind === '2B' && (spot[0] < 70 || spot[0] > 272);
-    const infield = kind === 'OUT' && /땅볼|송구/.test(String(info.text || ''));
-    if (!pole && !infield) return null;
-    if (Math.random() >= (pole ? 0.10 : 0.06)) return null;
+/* 📺 비디오 판독 (KBO) — 아슬아슬한 판정에서만 드물게 요청된다.
+   · 팀당 2회(st.vr) · 경기당 최대 2회(LIVE_VR.maxPerGame) · 원심 유지시 1회 차감 · 번복되면 유지
+   · 유형: OUT(1루 아웃 확인) · POLE(파울폴 홈런 확인) · DP(병살 2루 태그) · CS(도루 저지 태그) · ASSIST(외야 보살 태그)
+   · 번복 확률 30%선(파울폴만 50%) — 화면에는 확률 % 를 절대 노출하지 않는다 */
+const LIVE_VR = {
+    perTeam: 2,
+    maxPerGame: 2,
+    outChance: 0.10,
+    poleChance: 0.10,
+    dpChance: 0.10,
+    csChance: 0.10,
+    assistChance: 0.15,
+    overturn: 0.30
+};
+
+function liveVrUsed(st) {
+    return Math.max(0, Number(st && st.vrUsed) || 0);
+}
+
+function liveVrKeepWord(type) {
+    return type === 'POLE' ? '2루타' : (type === 'DP' ? '병살 OUT' : 'OUT');
+}
+
+function liveVrOverWord(type) {
+    return type === 'POLE' ? '2루타 → 홈런!!' : (type === 'DP' ? '2루 세이프 · 병살 무효' : 'OUT → SAFE!');
+}
+
+/* 판독 요청 확정 — 횟수 차감·중계 로그·결과 반환까지 한 곳에서 처리한다 */
+function liveVideoReviewCommit(st, batSide, type, what, overturn) {
     const mgr = st.mgr[batSide] || {};
-    const what = pole ? '파울폴 홈런 확인' : '1루 아웃 판정';
-    livePushDrama(st, batSide, `📺 [비디오 판독 신청] ${mgr.name || '감독'} 감독 네모 사인! — ${what} (남은 판독 ${liveVrLeft(st, batSide)}회)`, 'vr');
-    const overturn = Math.random() < (pole ? 0.5 : 0.30);
+    st.vrUsed = liveVrUsed(st) + 1;
+    const leftBefore = liveVrLeft(st, batSide);
+    livePushDrama(st, batSide, `📺 [비디오 판독 신청] ${mgr.name || '감독'} 감독 네모 사인! — ${what} (남은 판독 ${leftBefore}회)`, 'vr');
     if (!overturn) {
-        st.vr[batSide] = Math.max(0, liveVrLeft(st, batSide) - 1);
-        livePushDrama(st, batSide, `📺 판독 결과 — 원심 유지 ${pole ? '2루타' : '아웃'} · 남은 판독 ${liveVrLeft(st, batSide)}회`, 'vr');
+        if (st.vr) st.vr[batSide] = Math.max(0, leftBefore - 1);
+        livePushDrama(st, batSide, `📺 판독 결과 — 원심 유지 · ${liveVrKeepWord(type)} · 남은 판독 ${liveVrLeft(st, batSide)}회`, 'vr');
+    } else {
+        livePushDrama(st, batSide, `📺 판독 결과 — 🔁 판정 번복! ${liveVrOverWord(type)} · 남은 판독 ${liveVrLeft(st, batSide)}회 유지`, 'vr');
     }
-    return { overturn: overturn, pole: pole, what: what };
+    return { requested: true, overturn: !!overturn, type: type, pole: type === 'POLE', what: what, leftBefore: leftBefore, leftAfter: liveVrLeft(st, batSide) };
+}
+
+/* 📺 비디오 판독 — 아슬아슬한 1루 플레이(OUT) · 파울폴 홈런 확인(2B)
+   기존 고정 시드 난수 흐름을 유지하기 위해 Math.random 을 그대로 쓴다 */
+function liveVideoReview(st, batSide, kind, info) {
+    if (liveVrUsed(st) >= LIVE_VR.maxPerGame) return null;
+    if (liveVrLeft(st, batSide) <= 0) return null;
+    const o = info || {};
+    const spot = o.spot || [170, 200];
+    const pole = kind === '2B' && (spot[0] < 70 || spot[0] > 272);
+    const infield = kind === 'OUT' && /땅볼|송구/.test(String(o.text || ''));
+    if (!pole && !infield) return null;
+    if (Math.random() >= (pole ? LIVE_VR.poleChance : LIVE_VR.outChance)) return null;
+    const what = pole ? '파울폴 홈런 확인' : '1루 아웃 판정';
+    const overturn = Math.random() < LIVE_VR.overturn;
+    return liveVideoReviewCommit(st, batSide, pole ? 'POLE' : 'OUT', what, overturn);
+}
+
+/* 📺 해시 기반 비디오 판독 — 병살(DP) · 도루 저지(CS) · 외야 보살(ASSIST)
+   새로 추가된 유형이라 기존 시드 난수열을 건드리지 않도록 타석 상태 해시(liveCsHash)로 뽑는다 */
+function liveVideoReviewHash(st, batSide, type, what) {
+    if (liveVrUsed(st) >= LIVE_VR.maxPerGame) return null;
+    if (liveVrLeft(st, batSide) <= 0) return null;
+    const salt = (type === 'CS') ? 41 : (type === 'DP' ? 43 : (type === 'ASSIST' ? 47 : 53));
+    const chance = (type === 'CS') ? LIVE_VR.csChance : (type === 'DP' ? LIVE_VR.dpChance : LIVE_VR.assistChance);
+    if (liveCsHash(st, salt) >= chance) return null;
+    const overturn = liveCsHash(st, salt + 101) < LIVE_VR.overturn;
+    return liveVideoReviewCommit(st, batSide, type, what, overturn);
 }
 
 /* 🗣️ 감독 항의 → 🟥 퇴장 */
@@ -24063,7 +24397,7 @@ function liveMovesOf(before, after, batterPid, kind) {
     const isHR = (kind === 'HR');
     /* 인플레이 아웃(땅볼·뜬공·병살·희생타) — 타자도 타격 순간 1루로 뛴다.
        삼진(K/SO) · 볼넷 · 도루/견제(CS·PKO)는 타자가 뛰지 않는다 */
-    const batterOutInPlay = (kind === 'OUT' || kind === 'DP' || kind === 'SAC');
+    const batterOutInPlay = (kind === 'OUT' || kind === 'DP' || kind === 'DP1' || kind === 'SAC');
     (before || []).forEach((r, i) => {
         if (!r) return;
         const j = afterPids.indexOf(r.pid);
@@ -24073,7 +24407,8 @@ function liveMovesOf(before, after, batterPid, kind) {
             const mv = {
                 pid: r.pid, from: from,
                 to: out ? String(Math.min(3, i + 2)) : 'H',
-                fade: true, out: out
+                /* 홈으로 들어오는 주자는 홈을 밟은 뒤 옅은 잔상(0.1) 없이 깔끔하게 사라진다 (fadeOut) */
+                fade: true, out: out, fadeOut: !out
             };
             /* 홈런 트로트 — 앞 주자(3루 → 2루 → 1루)부터 조금씩 앞서 출발해 베이스에서 겹치지 않게 */
             if (isHR) mv.delay = Math.round((2 - i) * 0.05 * 1000) / 1000;
@@ -24084,8 +24419,8 @@ function liveMovesOf(before, after, batterPid, kind) {
     });
     const bj = afterPids.indexOf(batterPid);
     if (isHR) {
-        /* 홈런 — 타자도 H→1→2→3→H 네 베이스를 밟고, 홈을 통과하면 자연스럽게 사라진다 */
-        moves.push({ pid: batterPid, from: 'H', to: 'H', batter: true, fade: true, out: false, delay: 0.15 });
+        /* 홈런 — 타자도 H→1→2→3→H 네 베이스를 밟고, 홈을 통과하면 깔끔하게 사라진다 (fadeOut) */
+        moves.push({ pid: batterPid, from: 'H', to: 'H', batter: true, fade: true, out: false, fadeOut: true, delay: 0.15 });
     } else if (batterOutInPlay) {
         /* 땅볼·뜬공·병살·희생타 — 타자는 타자석에서 1루로 전력 질주하다 아웃 */
         moves.push({ pid: batterPid, from: 'H', to: '1', batter: true, fade: true, out: true });
@@ -24241,8 +24576,8 @@ function liveInfieldFlyOf(st) {
 function liveResolveAtBat(st) {
     const batSide = liveBattingSide(st);
     const fldSide = liveFieldingSide(st);
-    const batter = liveCurrentBatter(st);
-    const pitcher = st.pitcher[fldSide];
+    let batter = liveCurrentBatter(st);
+    let pitcher = st.pitcher[fldSide];
     /* ⚾ 2026-12-19 · 투수 성향(타구·투구 스타일) · 타자 스타일 · 매치업 상성 — 이 타석의 확률에 반영
        (pitchStyle 이 없는 목업·예전 객체는 배율 1 = 기존 확률 그대로) */
     const pitGb = pitcher.gb || '중립형';
@@ -24252,15 +24587,20 @@ function liveResolveAtBat(st) {
     const dpCut = 0.22 + (PITCH_TENDENCY_FX.gbDpAdd[pitGb] || 0);      /* 땅볼형 병살 유도↑ / 뜬볼형↓ */
     const errCut = 0.05 * liveDefenseErrorMult(st, fldSide);          /* 수비의달인 실책 억제 */
     /* 이 타석의 손 방향 — 타석·투구 애니메이션이 투수 교체/타순 진행 뒤에도 같은 기준을 쓰도록 lastPlay 에 남긴다 */
-    const pitHand = livePitcherHand(pitcher);
-    const batSideHand = liveBatterSide(batter, pitHand);
-    const box = liveBoxOf(st, batSide, batter.pid);
-    const pidLine = livePitLineOf(st, fldSide, pitcher.pid);
+    let pitHand = livePitcherHand(pitcher);
+    let batSideHand = liveBatterSide(batter, pitHand);
+    let box = liveBoxOf(st, batSide, batter.pid);
+    let pidLine = livePitLineOf(st, fldSide, pitcher.pid);
     const tac = st.tac[batSide] || {};
     const half = st.half, inn = st.inning;
     const outsBefore = Number(st.outs) || 0;
+    /* M3 — 타석 전 수비 시프트 스냅샷: 이 타석에서 실제로 쓰는 야수 위치·시프트 칩을 lastPlay 에 남긴다 */
+    let preShift = liveDefenseShiftOf(st);
     const drama = { foul: false, foulSide: '', brawl: false, headshot: false, argue: false, eject: false, walkoff: false, injury: false, steal: false, charge: false, full: false, breath: false, breathT: 0, dive: false, assist: false, infieldFly: false, foulFly: false, foulWord: '', groundAdv: '', tagUp: false, tagUpPid: '', tagUpName: '' };
     st.paNo = (Number(st.paNo) || 0) + 1;
+    /* ⚾ H3 — 타석마다 볼카운트 초기화: 새 타자의 승부는 0-0 에서 시작한다 (이전 타자 · 도루/견제 장면의 카운트 누수 방지) */
+    st.balls = 0;
+    st.strikes = 0;
     /* 📜 대기록 도전 — 이 타석에서 1개 앞둔 시즌 기록(20·30·40홈런 / 100·150안타 / 30도루) 안내 (난수 소비 없음) */
     const msBefore = {
         hr: liveStatNow(st, batSide, batter.pid, 'hr'),
@@ -24285,9 +24625,26 @@ function liveResolveAtBat(st) {
             st.bases[1] = runner; st.bases[0] = null;
             liveBoxOf(st, batSide, runner.pid).sb += 1;
             livePushEvent(st, { inn: inn, half: half, kind: 'SB', side: batSide, text: `🏃 ${runner.name} 2루 도루 성공!` });
-            stealMove = { pid: runner.pid, from: '1', to: '2', fade: false, out: false, begin: 0, steal: true };
+            /* L1 — 도루는 투구 릴리스(LIVE_PITCH_T=0.40s)에 출발한다 */
+            stealMove = { pid: runner.pid, from: '1', to: '2', fade: false, out: false, begin: LIVE_PITCH_T, steal: true };
             drama.steal = true;
         } else {
+            /* 📺 비디오 판독 — 아슬아슬한 도루 저지(2루 태그 아웃) */
+            const vrCs = liveVideoReviewHash(st, batSide, 'CS', '2루 도루 태그 아웃');
+            if (vrCs && vrCs.overturn) {
+                /* 번복 → 세이프: 베이스·아웃·기록을 도루 성공과 똑같이 맞춘다 */
+                st.bases[1] = runner; st.bases[0] = null;
+                liveBoxOf(st, batSide, runner.pid).sb += 1;
+                livePushEvent(st, { inn: inn, half: half, kind: 'SB', side: batSide, text: `🏃 ${runner.name} 2루 도루 성공! (비디오 판독 번복)` });
+                st.lastPlay = {
+                    kind: 'CS', side: batSide, ball: null, arc: 0, runs: 0, fpos: 'C', throwTo: '2',
+                    moves: [{ pid: runner.pid, from: '1', to: '2', fade: false, out: false }],
+                    batSide: batSideHand, pitHand: pitHand, drama: drama, abs: null, preShift: preShift, no: st.paNo,
+                    vr: 'overturn',
+                    vrInfo: { requested: true, overturned: true, type: 'CS', what: '2루 도루 태그 아웃' }
+                };
+                return { kind: 'SB', text: `${runner.name} 2루 도루 성공 (비디오 판독 번복)`, runs: 0, batter: batter.name, pitcher: pitcher.name, side: batSide, inning: inn, half: half };
+            }
             st.bases[0] = null;
             st.outs += 1;
             livePushEvent(st, { inn: inn, half: half, kind: 'CS', side: batSide, text: `🏃 ${runner.name} 도루 실패 — 2루에서 아웃` });
@@ -24300,7 +24657,9 @@ function liveResolveAtBat(st) {
                 moves: [{ pid: runner.pid, from: '1', to: '2', fade: true, out: true }],
                 rundown: rd12,
                 batSide: batSideHand, pitHand: pitHand,
-                drama: drama, abs: liveAbsOf(st, 'CS', ''), no: st.paNo
+                drama: drama, abs: null, preShift: preShift, no: st.paNo,
+                vr: vrCs ? 'upheld' : '',
+                vrInfo: vrCs ? { requested: true, overturned: false, type: 'CS', what: '2루 도루 태그 아웃' } : null
             };
             return { kind: 'CS', text: `${runner.name} 도루 실패`, runs: 0, batter: batter.name, pitcher: pitcher.name, side: batSide, inning: inn, half: half };
         }
@@ -24312,9 +24671,23 @@ function liveResolveAtBat(st) {
             st.bases[2] = runner; st.bases[1] = null;
             liveBoxOf(st, batSide, runner.pid).sb += 1;
             livePushEvent(st, { inn: inn, half: half, kind: 'SB', side: batSide, text: `🏃 ${runner.name} 3루 도루 성공!` });
-            stealMove = { pid: runner.pid, from: '2', to: '3', fade: false, out: false, begin: 0, steal: true };
+            stealMove = { pid: runner.pid, from: '2', to: '3', fade: false, out: false, begin: LIVE_PITCH_T, steal: true };
             drama.steal = true;
         } else {
+            const vrCs = liveVideoReviewHash(st, batSide, 'CS', '3루 도루 태그 아웃');
+            if (vrCs && vrCs.overturn) {
+                st.bases[2] = runner; st.bases[1] = null;
+                liveBoxOf(st, batSide, runner.pid).sb += 1;
+                livePushEvent(st, { inn: inn, half: half, kind: 'SB', side: batSide, text: `🏃 ${runner.name} 3루 도루 성공! (비디오 판독 번복)` });
+                st.lastPlay = {
+                    kind: 'CS', side: batSide, ball: null, arc: 0, runs: 0, fpos: 'C', throwTo: '3',
+                    moves: [{ pid: runner.pid, from: '2', to: '3', fade: false, out: false }],
+                    batSide: batSideHand, pitHand: pitHand, drama: drama, abs: null, preShift: preShift, no: st.paNo,
+                    vr: 'overturn',
+                    vrInfo: { requested: true, overturned: true, type: 'CS', what: '3루 도루 태그 아웃' }
+                };
+                return { kind: 'SB', text: `${runner.name} 3루 도루 성공 (비디오 판독 번복)`, runs: 0, batter: batter.name, pitcher: pitcher.name, side: batSide, inning: inn, half: half };
+            }
             st.bases[1] = null;
             st.outs += 1;
             livePushEvent(st, { inn: inn, half: half, kind: 'CS', side: batSide, text: `🏃 ${runner.name} 3루 도루 실패 — 아웃` });
@@ -24326,7 +24699,9 @@ function liveResolveAtBat(st) {
                 moves: [{ pid: runner.pid, from: '2', to: '3', fade: true, out: true }],
                 rundown: rd23,
                 batSide: batSideHand, pitHand: pitHand,
-                drama: drama, abs: liveAbsOf(st, 'CS', ''), no: st.paNo
+                drama: drama, abs: null, preShift: preShift, no: st.paNo,
+                vr: vrCs ? 'upheld' : '',
+                vrInfo: vrCs ? { requested: true, overturned: false, type: 'CS', what: '3루 도루 태그 아웃' } : null
             };
             return { kind: 'CS', text: `${runner.name} 도루 실패`, runs: 0, batter: batter.name, pitcher: pitcher.name, side: batSide, inning: inn, half: half };
         }
@@ -24361,7 +24736,7 @@ function liveResolveAtBat(st) {
                     moves: [{ pid: runner.pid, from: String(pb + 1), to: String(pb + 1), wiggle: true, fade: true, out: true }],
                     rundown: rdPk,
                     batSide: batSideHand, pitHand: pitHand,
-                    drama: drama, abs: liveAbsOf(st, 'PKO', ''), no: st.paNo
+                    drama: drama, abs: null, preShift: preShift, no: st.paNo
                 };
                 return { kind: 'PKO', text: `${runner.name} 견제사`, runs: 0, batter: batter.name, pitcher: pitcher.name, side: batSide, inning: inn, half: half };
             }
@@ -24395,7 +24770,7 @@ function liveResolveAtBat(st) {
                 kind: wkind, side: batSide, ball: null, arc: 0, runs: wAdv.runs,
                 moves: wMoves, fpos: 'C', throwTo: '',
                 batSide: batSideHand, pitHand: pitHand,
-                drama: drama, abs: liveAbsOf(st, wkind, wText), no: st.paNo
+                drama: drama, abs: null, preShift: preShift, no: st.paNo
             };
             return { kind: wkind, text: wText, runs: wAdv.runs, batter: batter.name, pitcher: pitcher.name, side: batSide, inning: inn, half: half };
         }
@@ -24403,6 +24778,8 @@ function liveResolveAtBat(st) {
 
     /* 🧠 감독 작전 사인 — 번트 / 히트앤런 / 강공 */
     const sign = liveTacticSign(st, batSide, batter);
+    /* 사인이 정해졌으면 그 사인(번트·히트앤런)까지 반영해 수비 시프트 스냅샷을 다시 잡는다 (상태 변경 전) */
+    if (sign && sign.kind) preShift = liveDefenseShiftOf(Object.assign({}, st, { lastPlay: { sign: sign.kind } }));
 
     /* 🔥 3-2 풀카운트 — 승부가 몰린 타석 (약 20%) */
     if (Math.random() < 0.20) {
@@ -24419,9 +24796,23 @@ function liveResolveAtBat(st) {
         drama.breathT = drama.full ? 0.20 : 0.45;
     }
 
-    /* 🏥 경기 중 부상 */
+    /* 🏥 경기 중 부상 — 타석 도중 부상 교체가 일어나면 남은 승부·타석 결과는 실제로 마친 선수에게 돌린다 (M6) */
     const inj = liveMaybeInjury(st, batSide, fldSide, batter, pitcher);
-    if (inj) drama.injury = true;
+    if (inj) {
+        drama.injury = true;
+        if (inj.side === batSide) {
+            /* 타자 부상 → 대타가 타석을 이어 받는다: 타석 결과·박스 기록은 대타 몫 */
+            batter = liveCurrentBatter(st);
+            box = liveBoxOf(st, batSide, batter.pid);
+            batSideHand = liveBatterSide(batter, pitHand);
+        } else if (inj.side === fldSide) {
+            /* 투수 부상 → 새 구원투수가 남은 승부를 마친다: 승부 결과는 새 투수 기록으로 */
+            pitcher = st.pitcher[fldSide];
+            pidLine = livePitLineOf(st, fldSide, pitcher.pid);
+            pitHand = livePitcherHand(pitcher);
+            batSideHand = liveBatterSide(batter, pitHand);
+        }
+    }
 
     /* ⚾ 체크스윙 — 존 경계·유인구에서 배트를 멈추는 순간 (해시 난수라 기존 시드 흐름을 건드리지 않는다) */
     const cs = liveCheckSwingTry(st, batSide, {
@@ -24695,13 +25086,18 @@ function liveResolveAtBat(st) {
     }
 
     if (kind === 'OUT') {
-        st.balls = Math.floor(Math.random() * 3);
-        st.strikes = 1 + Math.floor(Math.random() * 2);
+        /* H3 — OUT 카운트도 이 타석의 실제 흐름을 따른다: 풀카운트(3-2)와 체크스윙으로 정정된 카운트를 덮어쓰지 않는다.
+           난수는 기존과 똑같이 2회 뽑아 고정 시드 흐름을 유지한다 */
+        const bRoll = Math.random();
+        const sRoll = Math.random();
+        if (cs) { st.balls = cs.counts.balls; st.strikes = cs.counts.strikes; }
+        else if (drama.full) { st.balls = 3; st.strikes = 2; }
+        else { st.balls = Math.floor(bRoll * 3); st.strikes = 1 + Math.floor(sRoll * 2); }
     }
     /* 타구가 인플레이로 끝난 타석은 카운트 초기화 */
     if (kind === '1B' || kind === '2B' || kind === '3B' || kind === 'ERR') { st.balls = 0; st.strikes = 0; }
 
-    /* 📺 비디오 판독 — 아슬아슬한 1루 아웃 / 파울폴 홈런 확인 */
+    /* 📺 비디오 판독 — 아슬아슬한 1루 아웃 / 파울폴 홈런 확인, 그리고 병살(DP) 추가 */
     let vr = null;
     if (kind === 'OUT' || kind === '2B') {
         vr = liveVideoReview(st, batSide, kind, { spot: ball || [170, 200], text: text });
@@ -24727,6 +25123,15 @@ function liveResolveAtBat(st) {
         } else if (vr) {
             if (liveArgue(st, batSide, '판독 유지') === 'EJECT') drama.eject = true;
         }
+    } else if (kind === 'DP') {
+        /* 📺 병살 시도 — 2루 태그 아웃 판정 확인. 번복되면 2루 주자 세이프 · 타자만 1루 아웃(DP1)으로 바꿔 베이스·아웃·기록을 일관되게 유지한다 */
+        vr = liveVideoReviewHash(st, batSide, 'DP', '병살 2루 태그 아웃');
+        if (vr && vr.overturn) {
+            kind = 'DP1';
+            text = `${batter.name} 땅볼 — 비디오 판독 끝에 2루 세이프! (병살 무효, 타자 1루 아웃)`;
+        } else if (vr) {
+            if (liveArgue(st, batSide, '판독 유지') === 'EJECT') drama.eject = true;
+        }
     }
 
     /* 파울 타구 — 이번 승부 전에 파울로 관중석에 날아간 공 하나
@@ -24744,6 +25149,7 @@ function liveResolveAtBat(st) {
 
     /* 🎯 외야 보살 — 강한 어깨의 외야수가 홈·3루로 빨래줄 송구 (3~4% 정도) */
     let assistMove = null;
+    let vrAssist = null;
     if ((kind === '1B' || kind === 'SAC') && !bunt && st.outs < 2) {
         const ofPos = (fpos === 'LF' || fpos === 'CF' || fpos === 'RF') ? fpos : liveNearestFielder(['LF', 'CF', 'RF'], ball || [170, 200]);
         const baseIdx = st.bases[2] ? 2 : (st.bases[1] ? 1 : -1);
@@ -24751,15 +25157,26 @@ function liveResolveAtBat(st) {
             const fp = liveFielderPlayer(st, fldSide, ofPos);
             if (fp && fp.ovr >= 80 && Math.random() < 0.035) {
                 const runner = st.bases[baseIdx];
-                st.bases[baseIdx] = null;
-                st.outs += 1;
-                drama.assist = true;
-                drama.assistName = fp.name;
-                drama.assistPos = ofPos;
+                /* 📺 비디오 판독 — 홈/3루 태그 아웃 확인. 보살 성립 여부를 먼저 결정해 베이스·아웃·기록을 일관되게 맞춘다 */
+                vrAssist = liveVideoReviewHash(st, batSide, 'ASSIST', baseIdx === 2 ? '홈 태그 아웃' : '3루 태그 아웃');
                 fpos = ofPos;
                 throwTo = baseIdx === 2 ? 'H' : '3';
-                assistMove = { pid: runner.pid, from: String(baseIdx + 1), to: (baseIdx === 2 ? 'H' : '3'), fade: true, out: true };
-                livePushDrama(st, fldSide, `🎯 [외야 보살!!] ${ofPos} ${fp.name} — ${baseIdx === 2 ? '홈' : '3루'} 빨래줄 송구, ${runner.name} 아웃!`, 'drama');
+                if (vrAssist && vrAssist.overturn) {
+                    /* 번복 → 주자 세이프: 주자를 지우지 않고 계속 진루시킨다 (보살 불성립) */
+                    drama.assist = true;
+                    drama.assistName = fp.name;
+                    drama.assistPos = ofPos;
+                    drama.assistOver = true;
+                    livePushDrama(st, fldSide, `🎯 [외야 송구!!] ${ofPos} ${fp.name} — ${baseIdx === 2 ? '홈' : '3루'} 송구, 태그 승부 → 비디오 판독 번복! ${runner.name} 세이프`, 'vr');
+                } else {
+                    st.bases[baseIdx] = null;
+                    st.outs += 1;
+                    drama.assist = true;
+                    drama.assistName = fp.name;
+                    drama.assistPos = ofPos;
+                    assistMove = { pid: runner.pid, from: String(baseIdx + 1), to: (baseIdx === 2 ? 'H' : '3'), fade: true, out: true };
+                    livePushDrama(st, fldSide, `🎯 [외야 보살!!] ${ofPos} ${fp.name} — ${baseIdx === 2 ? '홈' : '3루'} 빨래줄 송구, ${runner.name} 아웃!`, 'drama');
+                }
             }
         }
     }
@@ -24862,8 +25279,20 @@ function liveResolveAtBat(st) {
     }
     /* 외야 보살로 잡힌 주자 — 홈/3루로 달리다 태그 아웃 */
     if (assistMove) movesOut = [assistMove].concat(movesOut);
-    /* 도루 성공 — 이 타석에서 다른 이동이 없으면 1루→2루 주루를 보여준다 */
-    if (stealMove && !movesOut.some(m => String(m.pid) === String(stealMove.pid))) movesOut.unshift(stealMove);
+    /* 도루 성공 — 타구가 이어져도 도루 주루(1→2 · 투구 릴리스 출발)를 버리지 않는다 (L1) */
+    if (stealMove) {
+        const samePid = movesOut.filter(m => String(m.pid) === String(stealMove.pid));
+        if (!samePid.length) {
+            movesOut.unshift(stealMove);
+        } else {
+            const cont = samePid.filter(m => String(m.from) === String(stealMove.to))[0] || samePid[0];
+            movesOut = movesOut.filter(m => m !== cont);
+            /* 도루 도착 뒤에 타구로 인한 추가 진루가 이어지도록 시작 시각을 미룬다 */
+            cont.begin = Math.round((Number(stealMove.begin) + LIVE_RUN_LEG_T + LIVE_RUN_LEG_EXTRA) * 1000) / 1000;
+            movesOut.unshift(stealMove);
+            movesOut.push(cont);
+        }
+    }
 
     /* ⚾ 체크스윙 연출 타이밍 — 체크스윙 배너가 풀카운트·만루·파울·숨 고르기 배너와 겹치지 않게
        빌드업 배너가 모두 끝난 뒤에 시작하도록 pre(투구 전 대기)에 체크스윙 구간을 덧붙인다 */
@@ -24882,13 +25311,15 @@ function liveResolveAtBat(st) {
         drama.csPre = Math.round(Math.max(0, csStart + csSeqDur - preBase) * 100) / 100;
     }
 
+    const vrFinal = vr || vrAssist || null;
     st.lastPlay = {
         kind: kind, side: batSide, ball: ball, arc: arc, runs: runs,
         moves: movesOut, sign: sign ? sign.kind : '',
         fpos: fpos, throwTo: throwTo, bunt: bunt,
         batSide: batSideHand, pitHand: pitHand,
-        drama: drama, abs: cs ? liveCheckSwingAbs(st, cs) : liveAbsOf(st, kind, text), no: st.paNo,
-        vr: vr ? (vr.overturn ? 'overturn' : 'upheld') : '',
+        drama: drama, abs: (cs && cs.decisive) ? liveCheckSwingAbs(st, cs) : liveAbsOf(st, kind, text), preShift: preShift, no: st.paNo,
+        vr: vrFinal ? (vrFinal.overturn ? 'overturn' : 'upheld') : '',
+        vrInfo: vrFinal ? { requested: true, overturned: !!vrFinal.overturn, type: vrFinal.type || '', what: vrFinal.what || '' } : null,
         csVr: (cs && cs.vrRequested) ? (cs.overturned ? 'overturn' : 'upheld') : '',
         hrInfo: hrInfo
     };
@@ -25348,8 +25779,14 @@ function liveMaybeDefSub(st, side) {
     if (worstIdx < 0) return null;
     const bench = (st.bench[side] || []).filter(x => x.pid && x.pos !== 'DH');
     if (!bench.length) return null;
+    /* 같은 포지션을 볼 수 있는 벤치 선수를 우선한다 — 포수를 유격수에 넣는 식의 어긋난 교체 방지 */
+    const posMatch = (x) => {
+        if (x.pos === worstPos || x.posLabel === (POS_LABEL[worstPos] || worstPos)) return 1;
+        if (Array.isArray(x.subPositions) && x.subPositions.indexOf(worstPos) >= 0) return 1;
+        return 0;
+    };
     const cand = bench.filter(x => (Number(x.eff) || 0) > worstEff + 2)
-        .sort((x, y) => (Number(y.eff) || 0) - (Number(x.eff) || 0))[0];
+        .sort((x, y) => (posMatch(y) - posMatch(x)) || ((Number(y.eff) || 0) - (Number(x.eff) || 0)))[0];
     if (!cand) return null;
     const out = st.order[side][worstIdx];
     st.order[side][worstIdx] = {
@@ -25378,10 +25815,27 @@ function liveMaybePinchRun(st, side) {
     const bench = (st.bench[side] || []).filter(x => x.pid);
     if (!bench.length) return null;
     if (Math.random() >= 0.55) return null;
-    const cand = bench.slice().sort((x, y) => (Number(y.eff) || 0) - (Number(x.eff) || 0))[0];
-    st.bases[idx] = { pid: cand.pid, name: cand.name, eff: cand.eff, charged: runner.charged, pinched: true };
+    /* M5 — 순수 실력(eff)이 아니라 주력·주루 특성(sb · 리드오프형 · 호타준족)이 받뛴 벤치 선수를 고른다 */
+    const speedOf = (x) => (x.sb === true || x.style === '리드오프형' || x.style === '호타준족' ? 100 : 0)
+        + (x.style === '호타준족' ? 20 : (x.style === '리드오프형' ? 14 : 0))
+        + (Number(x.eff) || 0) * 0.1;
+    const cand = bench.slice().sort((x, y) => speedOf(y) - speedOf(x))[0];
+    /* M5 — 주자의 타순 자리(st.order)를 대주자로 교체하고 수비 포지션은 그대로 유지한다.
+       교체된 원래 주자는 타석·수비에서 빠지고, 대주자는 liveRunnerIsFast 에서도 발 빠른 주자로 인식된다 */
+    const orderArr = st.order[side] || [];
+    const oIdx = orderArr.findIndex(o => o && String(o.pid) === String(runner.pid));
+    if (oIdx >= 0) {
+        const oldEntry = orderArr[oIdx] || {};
+        orderArr[oIdx] = {
+            pid: cand.pid, name: cand.name, age: cand.age || 25, eff: cand.eff, ovr: cand.ovr || cand.eff,
+            pos: oldEntry.pos, posLabel: oldEntry.posLabel || POS_LABEL[oldEntry.pos] || oldEntry.pos,
+            power: !!cand.power, sb: true, style: cand.style || '', isForeign: !!cand.isForeign,
+            hand: cand.hand || oldEntry.hand || '우투우타'
+        };
+    }
+    st.bases[idx] = { pid: cand.pid, name: cand.name, eff: cand.eff, charged: runner.charged, pinched: true, sb: true };
     st.bench[side] = st.bench[side].filter(x => x.pid !== cand.pid);
-    return livePushSign(st, side, `🏃 대주자 ${cand.name}(${cand.posLabel}) 투입! — ${runner.name} 교체`);
+    return livePushSign(st, side, `🏃 대주자 ${cand.name}(${cand.posLabel || ''}) 투입! — ${runner.name} 교체`);
 }
 
 /* 감독 지휘 판단 — 등급이 낮으면 1~2타자 늦게 반응한다 */
@@ -25550,7 +26004,9 @@ function liveCuePlay(st) {
     st.cuePa = lp.no;
     const sp = (Number(st.speed) === 2) ? 2 : 1;
     const csPreS = (lp.drama && lp.drama.csPre) ? Number(lp.drama.csPre) : 0;
-    const preS = ((lp.drama && lp.drama.foul) ? LIVE_FOUL_T : 0) + ((lp.drama && lp.drama.full) ? LIVE_FULL_T : 0) + csPreS;
+    /* M7 — 풀카운트·만루·클러치의 숨 고르기(breathT) 구간까지 preS 에 넣어 효과음이 0.20~0.45s 빨리 울리지 않게 한다 */
+    const breathS = (lp.drama && lp.drama.breath) ? Math.max(0.2, Number(lp.drama.breathT) || 0.45) : 0;
+    const preS = ((lp.drama && lp.drama.foul) ? LIVE_FOUL_T : 0) + ((lp.drama && lp.drama.full) ? LIVE_FULL_T : 0) + breathS + csPreS;
     const at = (preS + LIVE_PITCH_T) / sp;   /* 타격 순간 */
     const kind = lp.kind;
     const dr = lp.drama || {};
@@ -26416,7 +26872,9 @@ function liveDefenseShiftOf(st) {
 function liveFielderBasePos(st) {
     const pos = {};
     ['P', 'C', '1B', '2B', 'SS', '3B', 'LF', 'CF', 'RF'].forEach(p => { pos[p] = LIVE_POS_XY[p].slice(); });
-    const sh = liveDefenseShiftOf(st);
+    /* 🛡️ M3 — 이 타석에 실제로 쓴 수비 시프트(preShift)를 우선 읽는다. 3아웃 스냅샷·리플레이에서도
+       타석 후 상태로 재계산하지 않아 현재 플레이의 야수 위치와 시프트 칩이 일치한다 */
+    const sh = (st && st.lastPlay && st.lastPlay.preShift) ? st.lastPlay.preShift : liveDefenseShiftOf(st);
     if (sh.dp) Object.keys(LIVE_SHIFT_POS.dp).forEach(p => { pos[p] = LIVE_SHIFT_POS.dp[p].slice(); });
     if (sh.bunt) {
         Object.keys(LIVE_SHIFT_POS.bunt).forEach(p => { pos[p] = LIVE_SHIFT_POS.bunt[p].slice(); });
@@ -26428,7 +26886,8 @@ function liveFielderBasePos(st) {
 }
 
 function liveShiftBadgeHtml(st) {
-    const sh = liveDefenseShiftOf(st);
+    /* M3 — 현재 플레이에 스냅샷된 preShift 가 있으면 그걸로 칩을 보여준다 */
+    const sh = (st && st.lastPlay && st.lastPlay.preShift) ? st.lastPlay.preShift : liveDefenseShiftOf(st);
     const chips = [];
     if (sh.infieldIn) chips.push({ cls: 'in', txt: '🛡️ 내야 전진 수비', tip: '내야수가 홈 쪽으로 바짝 당겨져 있습니다' });
     if (sh.bunt) chips.push({ cls: 'bunt', txt: '🛡️ 번트 경계', tip: '1·3루수 전진 · 2루수가 1루를 커버합니다' });
@@ -26699,7 +27158,8 @@ function liveExitTokensOf(st, m, sides, at, T, r3) {
     const pos = liveFielderEndPos(st, m);
     const moving = {};
     (m.moves || []).forEach(mv => { if (mv.pid != null) moving[String(mv.pid)] = true; });
-    const batMv = (m.moves || []).some(mv => mv.batter);
+    const batMove = (m.moves || []).find(mv => mv.batter) || null;
+    const batMv = !!batMove;
     const dur = T(LIVE_EXIT_MOVE_T);
     const tokens = [];
     if (sides.indexOf(fld) >= 0) {
@@ -26729,6 +27189,15 @@ function liveExitTokensOf(st, m, sides, at, T, r3) {
                 side: bat, kind: 'B', label: '타', from: [box[0], box[1]], to: liveDugoutXY(st, bat),
                 begin: r3(at + T(0.01)), dur: dur, r: 8.6, fs: 6.8,
                 fade: true, fadeOut: true, walk: true
+            });
+        } else if (batMove && batMove.pid != null && !(st.bases || []).some(r => r && String(r.pid) === String(batMove.pid))) {
+            /* L5 — 타자 주자가 베이스에 없는 경우(타구 아웃 · 홈런 통과 · 끝내기 타격 등)에도 더그아웃 퇴장 토큰을 만든다 */
+            const lastPt = (batMove.wps && batMove.wps.length) ? batMove.wps[batMove.wps.length - 1] : null;
+            const from = lastPt ? [Number(lastPt[0]), Number(lastPt[1])] : liveBatterBoxXY(st);
+            tokens.push({
+                side: bat, kind: 'B', label: '타', from: from, to: liveDugoutXY(st, bat),
+                begin: r3(at + T(0.01)), dur: dur, r: 8.6, fs: 6.8,
+                fade: true, fadeOut: true, walk: true, hide: true
             });
         }
     }
@@ -26909,6 +27378,50 @@ function liveActionModelPlay(st) {
         fieldedBy: '', cutoff: ''
     };
     if (!kind) return m;
+    /* 📺 비디오 판독 결과 — 이 타석에 판독이 걸렸는지 */
+    const vrInfo = (lp.vrInfo && lp.vrInfo.requested) ? lp.vrInfo : null;
+    const vrOver = !!(vrInfo && vrInfo.overturned);
+    /* 📺 판독 배너 — 요청 → 판독 중… → 결과 (판독이 걸린 타석은 OUT! 배너가 결과 배너로 대신된다) */
+    const pushVrBanners = (baseAt) => {
+        if (!vrInfo) return;
+        const bAt = Math.round(Number(baseAt || 0) * 1000) / 1000;
+        m.banners.push({ text: '📺 비디오 판독 요청!', tone: 'sky', at: Math.round((bAt + T(0.08)) * 1000) / 1000, dur: T(0.86) });
+        m.banners.push({ text: '📺 판독 중…', tone: 'slate', plain: true, at: Math.round((bAt + T(0.96)) * 1000) / 1000, dur: T(0.90) });
+        const resTxt = vrOver
+            ? (vrInfo.type === 'POLE' ? '🔁 판정 번복 · 홈런!' : '🔁 판정 번복 · SAFE!')
+            : (vrInfo.type === 'POLE' ? '원심 유지 · 2루타' : (vrInfo.type === 'DP' ? '원심 유지 · 병살 OUT' : '원심 유지 · OUT'));
+        m.banners.push({ text: resTxt, tone: vrOver ? 'green' : 'gold', at: Math.round((bAt + T(1.92)) * 1000) / 1000, dur: T(1.2) });
+        m.vr = { at: Math.round((bAt + T(0.08)) * 1000) / 1000, overturned: vrOver, type: vrInfo.type || '' };
+    };
+    /* 판독 결과 배너가 끝난 뒤에 워크가 출발하도록 워크 시각을 계산한다 (판독이 없으면 null → 기본 outT+0.16) */
+    const vrWalkAt = (outT) => {
+        if (!vrInfo || outT == null) return null;
+        return Math.round((outT + T(0.08) + T(0.86) + T(0.98) + T(0.90) + T(1.2) + T(0.08)) * 1000) / 1000;
+    };
+    /* 🏃 H1 — 아웃 주자: 베이스/태그 순간(outT)까지 페이드 없이 전력 질주한 뒤,
+       그 자리에서 더그아웃으로 걸어 나가 까끔하게 사라진다 (질주 토큰은 walk.begin 시점에 종료) */
+    const addOutWalk = (outTFor, walkAt) => {
+        const dug = liveDugoutXY(st, liveBattingSide(st));
+        m.moves.filter(mv => mv.out && !mv.walk && mv.walkAt == null).forEach(mv => {
+            const tRaw = (typeof outTFor === 'function') ? outTFor(mv) : outTFor;
+            if (tRaw == null) return;
+            const outT = Math.round(Number(tRaw) * 1000) / 1000;
+            const end = (mv.wps && mv.wps.length) ? mv.wps[mv.wps.length - 1] : mv.from;
+            if (!Array.isArray(end)) return;
+            mv.dur = Math.max(mv.dur, Math.round((outT - mv.begin) * 1000) / 1000);
+            mv.fade = false;
+            const wAt = Math.round((walkAt != null ? walkAt : Math.max(outT, mv.begin + mv.dur) + T(0.16)) * 1000) / 1000;
+            mv.walkAt = wAt;
+            const dist = Math.hypot(dug[0] - end[0], dug[1] - end[1]);
+            m.moves.push({
+                pid: mv.pid, from: [Number(end[0]), Number(end[1])], wps: [[dug[0], dug[1]]],
+                label: mv.label, batter: false,
+                fade: true, fadeOut: true, out: !!mv.out, walk: true, hideUntilBegin: true,
+                begin: wAt,
+                dur: T(Math.max(0.45, Math.min(1.05, dist / 58)))
+            });
+        });
+    };
 
     /* 수비 시프트가 반영된 야수 기본 위치 — 야수 선택 · 추격 · 병살 피벗의 출발점 */
     const fposXY = liveFielderBasePos(st);
@@ -27071,7 +27584,8 @@ function liveActionModelPlay(st) {
             parts.push({ t: 0.22, seg: `L${hbpX} 236`, sp: '0.5 0 0.9 0.5' });
         }
         m.ball = liveBallParts(parts, P0, T, pre);
-        liveMovesFx(m, lp, T(pre + contact), st);
+        /* L2 — 볼넷·사구의 타자 트로트는 타격 순간(contact)이 아니라 투구가 포수 글러브에 도달하는 순간에 시작한다 */
+        liveMovesFx(m, lp, T(pre + contact + (kind === 'K' ? 0 : 0.10)), st);
         /* ⚾ 삼진 아웃 배너 — 공이 홈플레이트를 통과해 스트라이크가 선언되는 순간 */
         if (kind === 'K') m.banners.push({ text: '삼진 OUT!', tone: 'rose', at: T(pre + contact + 0.04), dur: T(0.95) });
         else if (kind === 'BB' && dr.cs) m.banners.push({ text: '⚾ 볼넷!', tone: 'sky', at: T(pre + contact + 0.04), dur: T(0.95) });
@@ -27149,8 +27663,13 @@ function liveActionModelPlay(st) {
                 dur: T(1.0 + nThrows * 0.12)
             });
             /* ⚾ 협살 태그 아웃 배너 — 마지막 송구가 도착해 태그가 찍히는 순간 */
-            m.banners.push({ text: isPk ? '견제사 OUT!' : '도루 저지 OUT!', tone: 'rose', at: Math.round((m.ball.begin + m.ball.dur) * 1000) / 1000, dur: T(0.95) });
+            if (!vrInfo) m.banners.push({ text: isPk ? '견제사 OUT!' : '도루 저지 OUT!', tone: 'rose', at: Math.round((m.ball.begin + m.ball.dur) * 1000) / 1000, dur: T(0.95) });
             liveDramaFx(m, st, lp, dr, T(pre + contact + 0.30));
+            /* 📺 비디오 판독 · H1 아웃 주자 질주 → 더그아웃 워크 */
+            const rdEnd = Math.round((m.ball.begin + m.ball.dur) * 1000) / 1000;
+            m.outAt = rdEnd;
+            if (vrInfo) { pushVrBanners(rdEnd); m.vrBase = rdEnd; }
+            if (!vrOver) addOutWalk(rdEnd, vrWalkAt(rdEnd));
             return m;
         }
         const tkey = lp.throwTo === '3' ? '3' : (lp.throwTo === '2' ? '2' : '1');
@@ -27170,10 +27689,15 @@ function liveActionModelPlay(st) {
         /* 🧤 도루 저지·견제사 — 송구가 향한 베이스로 커버 야수가 달려가 공을 받는다 */
         addCover(tkey, lp.fpos || (isPk ? 'P' : 'C'), (isPk ? 0 : contact) + LIVE_HOLD_T + (isPk ? 0.42 : LIVE_THROW_T), isPk ? 0 : contact);
         /* ⚾ 태그 아웃 배너 — 송구가 베이스에 도착해 주자를 태그하는 순간 */
-        m.banners.push({ text: isPk ? '견제사 OUT!' : '도루 저지 OUT!', tone: 'rose', at: Math.round((m.ball.begin + m.ball.dur) * 1000) / 1000, dur: T(0.95) });
+        if (!vrInfo) m.banners.push({ text: isPk ? '견제사 OUT!' : '도루 저지 OUT!', tone: 'rose', at: Math.round((m.ball.begin + m.ball.dur) * 1000) / 1000, dur: T(0.95) });
         /* 견제는 투구 전에 일어나므로 주자 몸부림도 처음부터 시작한다 */
         liveMovesFx(m, lp, isPk ? T(pre) : T(pre + contact), st);
         liveDramaFx(m, st, lp, dr, T(pre + contact + 0.30));
+        /* 📺 비디오 판독 · H1 아웃 주자 질주 → 더그아웃 워크 */
+        const csEnd = Math.round((m.ball.begin + m.ball.dur) * 1000) / 1000;
+        m.outAt = csEnd;
+        if (vrInfo) { pushVrBanners(csEnd); m.vrBase = csEnd; }
+        if (!vrOver) addOutWalk(csEnd, vrWalkAt(csEnd));
         return m;
     }
 
@@ -27260,6 +27784,8 @@ function liveActionModelPlay(st) {
             chaseBegin: m.chase ? m.chase.begin : null,
             chaseEnd: m.chase ? Math.round((m.chase.begin + m.chase.dur) * 1000) / 1000 : null
         };
+        /* 외야 보살 — 송구 릴리스 시각(banner: 외야 보살)과 송구 도착 시각(OUT! · 판독 기준)을 기록한다 */
+        m.assistFx = { throwAt: T(pre + throwAt), outAt: Math.round((m.ball.begin + m.ball.dur) * 1000) / 1000 };
     } else if (isHit && !bunt) {
         /* 안타 — 타구는 야수를 피해 빈 잔디에 먼저 떨어져 바운드·구르고, 그 공을 뒤늦게 쫓아간
            외야수가 주워 올린 뒤에야 컷오프(SS/2B)로 송구해 플레이를 끊는다.
@@ -27369,8 +27895,8 @@ function liveActionModelPlay(st) {
             m.ball = liveBallParts(parts, P0, T, pre);
             if (fpos) m.chase = mkChase(fpos, fposXY[fpos], [errSpot], contact + fly + errT, contact);
         }
-    } else if (kind === 'DP') {
-        /* 병살 — 땅볼 포구 → 2루 송구 → 2루 커버 야수의 1루 릴레이 */
+    } else if (kind === 'DP' || kind === 'DP1') {
+        /* 병살 — 땅볼 포구 → 2루 송구 → 2루 커버 야수의 1루 릴레이 (판독 번복 DP1 도 같은 궤적) */
         const bag2 = LIVE_THROW_XY['2'], bag1 = LIVE_THROW_XY['1'];
         const parts = [
             { t: LIVE_PITCH_T, seg: pitchSeg, sp: '0.32 0 0.86 0.46' },
@@ -27526,6 +28052,8 @@ function liveActionModelPlay(st) {
         m.tagUp = true;
         tagUpOpt = { at: catchAtT };
     }
+    /* M4 — 홈런은 공이 담장을 넘어가는 시각까지 모든 주자 출발을 함께 늦춘다 (r3 < r2 < r1 < 타자 순서 유지) */
+    if (isHR) tagUpOpt = { shared: T(fly * 0.55) };
     liveMovesFx(m, lp, T(pre + contact), st, tagUpOpt);
 
     /* ---- 관중 배너 ---- */
@@ -27540,7 +28068,13 @@ function liveActionModelPlay(st) {
         m.banners.push({ text: `🛡️ [호수비!] ${dr.diveName || ''} 다이빙 캐치!!`, tone: 'sky', at: T(pre + contact + fly * 0.55), dur: T(2.3) });
     }
     if (dr.assist) {
-        m.banners.push({ text: `🎯 [외야 보살!!] ${dr.assistName || ''} 빨래줄 송구!`, tone: 'rose', at: T(pre + contact + fly + 0.1), dur: T(2.3) });
+        /* M1 — 외야 보살 배너는 송구 릴리스에 띄워 송구 도착(OUT!·판독 결과)과 맞게 나눈다 */
+        const aAt = (m.assistFx && m.assistFx.throwAt != null) ? m.assistFx.throwAt : T(pre + contact + fly * 0.7);
+        const aEnd = (m.assistFx && m.assistFx.outAt != null) ? m.assistFx.outAt : T(pre + contact + fly + 0.5);
+        const aTxt = (vrInfo && vrOver)
+            ? `🎯 [외야 송구!!] ${dr.assistName || ''} — 태그 승부!`
+            : `🎯 [외야 보살!!] ${dr.assistName || ''} 빨래줄 송구!`;
+        m.banners.push({ text: aTxt, tone: 'rose', at: aAt, dur: Math.round(Math.max(0.3, aEnd - aAt) * 1000) / 1000 });
     }
     if (kind === '1B' || kind === '2B' || kind === '3B') {
         const word = kind === '2B' ? '2루타' : (kind === '3B' ? '3루타' : '안타');
@@ -27551,19 +28085,42 @@ function liveActionModelPlay(st) {
         m.banners.push({ text: '🎯 번트 성공!', tone: 'sky', at: T(pre + contact + 0.1), dur: T(1.7) });
     }
 
-    /* ⚾ 아웃 배너 — 실제 포구·송구 도착 순간에 맞춰 'OUT!' 을 명확하게 (파울 플라이는 '파울 아웃!') */
+    /* ⚾ 아웃 배너 — 실제 포구·송구 도착 순간에 맞춰 'OUT!' 을 명확하게 (파울 플라이는 '파울 아웃!')
+       📺 비디오 판독이 걸린 타석은 OUT! 배너 대신 [요청 → 판독 중… → 결과] 배너가 그 자리를 대신한다 */
+    const ballEndT = m.ball ? Math.round((m.ball.begin + m.ball.dur) * 1000) / 1000 : 0;
+    const dpOut2 = T(pre + contact + fly + LIVE_HOLD_T + LIVE_THROW_T);
     if (m.ball) {
-        const ballEndT = Math.round((m.ball.begin + m.ball.dur) * 1000) / 1000;
         if (kind === 'OUT') {
             const of = !bunt && (!!LIVE_OF_POS[fpos] || fpos === 'C' || dr.infieldFly || dr.foulFly);
-            const outAt = of ? T(pre + contact + fly) : ballEndT;
-            m.banners.push({ text: dr.foulFly ? '파울 아웃!' : 'OUT!', tone: 'rose', at: outAt, dur: T(0.95) });
-        } else if (kind === 'DP') {
-            m.banners.push({ text: '병살 OUT!', tone: 'rose', at: T(pre + contact + fly + LIVE_HOLD_T + LIVE_THROW_T), dur: T(0.95) });
+            m.outAt = of ? T(pre + contact + fly) : ballEndT;
+            if (!vrInfo) m.banners.push({ text: dr.foulFly ? '파울 아웃!' : 'OUT!', tone: 'rose', at: m.outAt, dur: T(0.95) });
+        } else if (kind === 'DP' || kind === 'DP1') {
+            m.outAt = dpOut2;
+            if (!vrInfo) m.banners.push({ text: (kind === 'DP' ? '병살 OUT!' : 'OUT!'), tone: 'rose', at: (kind === 'DP' ? dpOut2 : ballEndT), dur: T(0.95) });
         } else if (kind === 'SAC') {
-            m.banners.push({ text: '희생 아웃!', tone: 'rose', at: bunt ? ballEndT : T(pre + contact + fly), dur: T(0.95) });
+            m.outAt = bunt ? ballEndT : T(pre + contact + fly);
+            if (!vrInfo) m.banners.push({ text: '희생 아웃!', tone: 'rose', at: m.outAt, dur: T(0.95) });
+        } else if (kind === '1B' && dr.assist && m.assistFx) {
+            m.outAt = m.assistFx.outAt;
+            if (!vrInfo) m.banners.push({ text: 'OUT!', tone: 'rose', at: m.outAt, dur: T(0.95) });
+        }
+        if (vrInfo) {
+            let vBase = m.outAt;
+            if (vrInfo.type === 'POLE') vBase = T(pre + contact + fly);
+            else if (vrInfo.type === 'OUT' && kind === '1B') vBase = ballEndT;
+            else if (vrInfo.type === 'DP' || kind === 'DP1') vBase = dpOut2;
+            else if (vrInfo.type === 'ASSIST' && m.assistFx) vBase = m.assistFx.outAt;
+            if (vBase == null) vBase = ballEndT;
+            m.vrBase = vBase;
+            pushVrBanners(vBase);
         }
     }
+
+    /* ---- H1: 아웃 주자 질주 → 더그아웃 워크 ---- */
+    const vrWalk = vrInfo ? vrWalkAt(m.vrBase != null ? m.vrBase : m.outAt) : null;
+    if (kind === 'DP1') addOutWalk(ballEndT, vrWalk);
+    else if (kind === 'DP') addOutWalk(mv => (mv.batter ? ballEndT : dpOut2), vrWalk);
+    else if (kind === 'OUT' || kind === 'SAC' || (kind === '1B' && dr.assist)) addOutWalk(m.outAt, vrWalk);
 
     /* ---- 빈볼 항의 · 끝내기 · 감독 항의 ---- */
     liveDramaFx(m, st, lp, dr, T(pre + contact + fly));
@@ -27578,6 +28135,8 @@ function liveActionModelPlay(st) {
 function liveMovesFx(m, lp, at, st, opts) {
     const boxXY = (st && typeof liveBatterBoxXY === 'function') ? liveBatterBoxXY(st) : LIVE_BATTER_BOX_XY.R;
     const tagUp = opts && opts.at != null ? opts : null;
+    /* 공통 출발 지연 — 홈런 트로트(M4)는 담장을 넘어가는 시각까지 모든 주자 출발을 함께 늦춘다 */
+    const shared = (opts && Number(opts.shared)) ? Number(opts.shared) : 0;
     (lp.moves || []).forEach((mv, i) => {
         const start = LIVE_BASE_XY[String(mv.from)] || LIVE_BASE_XY.H;
         /* 견제사 — 베이스에서 몸부림치다 태그 아웃 */
@@ -27606,7 +28165,7 @@ function liveMovesFx(m, lp, at, st, opts) {
             }
             m.moves.push({
                 pid: mv.pid, from: from, wps: legs, label: '주', batter: false,
-                fade: !!mv.fade, out: !!mv.out,
+                fade: !!mv.fade, fadeOut: !!mv.fadeOut, out: !!mv.out,
                 begin: begin, dur: dur, tagUp: true
             });
             return;
@@ -27619,8 +28178,10 @@ function liveMovesFx(m, lp, at, st, opts) {
             label: isBat ? '타' : '주',
             batter: isBat,
             fade: !!mv.fade,
+            fadeOut: !!mv.fadeOut,
             out: !!mv.out,
-            begin: (mv.begin != null) ? m.T(mv.begin) : Math.round((at + delay) * 1000) / 1000,
+            steal: !!mv.steal,
+            begin: (mv.begin != null) ? m.T(mv.begin) : Math.round((at + delay + shared) * 1000) / 1000,
             dur: baseDur
         });
     });
@@ -27977,11 +28538,16 @@ function liveRunnerTokensSvg(st, m, batUni) {
     const transAt = (m.exit || m.celebration || m.swap) ? m.transAt : null;
     m.moves.forEach(mv => {
         if (mv.pid != null) moving[String(mv.pid)] = true;
-        /* 타자 토큰은 타자석 토큰과 같은 크기로 이어 달린다(달리기 시작 전까지는 정지 토큰만 보인다) */
-        const ro = mv.batter
-            ? { runner: true, out: mv.out, r: 8.6, fontSize: 6.8, hideUntilBegin: true }
-            : { runner: true, out: mv.out, r: 7.2, fontSize: 6 };
-        const tok = liveRunTokenSvg(mv.from, mv.wps, mv.label, batUni, ro, mv.begin, mv.dur, mv.fade);
+        /* 타자 토큰은 타자석 토큰과 같은 크기로 이어 달린다(달리기 시작 전까지는 정지 토큰만 보인다).
+           아웃 후 더그아웃 워크 토큰(walk)은 시작 전 숨김(hideUntilBegin) · 깔끔한 페이드아웃(fadeOut=1;1;0).
+           질주 토큰은 walk.begin 시점에 liveFadeOutAt 으로 끊어져 0.1 잔상 없이 사라진다 (H1) */ 
+        const ro = {
+            runner: true, out: mv.out, r: mv.batter ? 8.6 : 7.2, fontSize: mv.batter ? 6.8 : 6,
+            walk: !!mv.walk, fadeOut: !!mv.fadeOut,
+            hideUntilBegin: mv.walk ? true : !!mv.batter
+        };
+        let tok = liveRunTokenSvg(mv.from, mv.wps, mv.label, batUni, ro, mv.begin, mv.dur, mv.fade);
+        if (mv.walkAt != null) tok = liveFadeOutAt(tok, mv.walkAt);
         s += liveFadeWrap(tok, transAt, 0.16);
     });
     let statR = '';
@@ -28428,11 +28994,17 @@ function liveReplayState(st) {
     });
 }
 
+/* 🐛 같은 하이라이트 버튼을 반복해서 눌렀을 때 타자가 사라지던 버그 —
+   다시보기를 누를 때마다 재생 세대(replayNonce)를 올려 필드 서명을 바꾸고, renderLiveBroadcast 가
+   같은 HTML 문자열이어도 경기장 SVG 를 새로 붙여 애니메이션을 처음부터 다시 시작하게 한다. */
+let __liveReplayNonce = 0;
+
 function liveReplayHighlight(idx) {
     const st = game && game.liveMatch;
     if (!st || !st.highlights || !st.highlights[idx]) return false;
     liveStopAuto();
     st.replayIdx = Number(idx);
+    __liveReplayNonce = (__liveReplayNonce + 1) | 0;
     renderLiveBroadcast();
     return true;
 }
@@ -29190,7 +29762,7 @@ function liveScoreboardHtml(st) {
                 <div class="lb-count">
                     <span class="lb-bso"><i class="lb-k">B</i>${liveBsoDots(st.balls, 3, 'ball')}</span>
                     <span class="lb-bso"><i class="lb-k">S</i>${liveBsoDots(st.strikes, 2, 'strike')}</span>
-                    <span class="lb-bso"><i class="lb-k">O</i>${liveBsoDots(st.outs, 2, 'out')}</span>
+                    <span class="lb-bso"><i class="lb-k">O</i>${liveBsoDots(st.outs, (Number(st.outs) >= 3 ? 3 : 2), 'out')}</span>
                 </div>
             </div>
             <div class="lb-team ${batSide === 'b' ? 'bat' : ''}">
@@ -29440,7 +30012,7 @@ function liveFieldSigOf(st) {
     return [
         st.inning, st.half, st.outs, st.balls, st.strikes, st.runsA, st.runsB,
         st.status, Number(st.speed) === 2 ? 2 : 1,
-        st.replayIdx == null ? '-' : st.replayIdx,
+        st.replayIdx == null ? '-' : (st.replayIdx + ':' + (Number(__liveReplayNonce) || 0)),
         lp.no || 0, lp.kind || '', lp.side || '',
         (st.bases || []).map(b => (b && b.pid) ? b.pid : '-').join(','),
         (st.optic || ''),
@@ -29479,6 +30051,7 @@ function renderLiveBroadcast() {
         return;
     }
     host.classList.remove('hidden');
+    let fieldFresh = false;
     const canPatch = (typeof body.querySelector === 'function') && __liveShellReady && __liveRefSt === st;
     if (!canPatch) {
         body.innerHTML = liveBroadcastHtml(st);
@@ -29486,12 +30059,13 @@ function renderLiveBroadcast() {
         __liveRefSt = st;
         __liveRefFieldSig = __liveShellReady ? liveFieldSigOf(st) : '';
         __liveRefSlots = {};
+        fieldFresh = true;
     } else {
         let ok = true;
         try {
             const slots = liveBroadcastSlots(st);
-            const put = (id, html) => {
-                if (__liveRefSlots[id] === html) return;
+            const put = (id, html, force) => {
+                if (!force && __liveRefSlots[id] === html) return;
                 const el = body.querySelector('#' + id);
                 if (!el) { ok = false; return; }
                 el.innerHTML = html;
@@ -29504,8 +30078,11 @@ function renderLiveBroadcast() {
             put('lbSlotMeta', slots.meta);
             const fsig = liveFieldSigOf(st);
             if (fsig !== __liveRefFieldSig) {
-                put('lbSlotField', slots.field);
+                /* 🐛 같은 다시보기를 또 누르면 HTML 문자열은 같아도(슬롯 캐시가 건너뜀) 경기장 SVG 를 새로 붙인다 —
+                   이전 재생이 남긴 얼어붙은 opacity·이동 좌표·걷어낸 SMIL 조각 위에서 다시 재생되지 않게 */
+                put('lbSlotField', slots.field, true);
                 __liveRefFieldSig = fsig;
+                fieldFresh = true;
             }
             put('lbSlotReplay', slots.replay);
             put('lbSlotCallout', slots.callout);
@@ -29521,10 +30098,12 @@ function renderLiveBroadcast() {
             __liveRefSt = st;
             __liveRefFieldSig = liveFieldSigOf(st);
             __liveRefSlots = {};
+            fieldFresh = true;
         }
     }
-    /* 🎞️ 렌더 직후 rAF 프레임 타이밍 모션 시작 (공·주자·야수 이동·스윙 아크·잔상 트레일) */
-    if (typeof liveMotionStart === 'function') { try { liveMotionStart(st); } catch (e) {} }
+    /* 🎞️ 경기장 레이어가 새로 그려졌을 때만 rAF 프레임 타이밍 모션 시작 (공·주자·야수 이동·스윙 아크·잔상 트레일).
+       필드가 그대로인 재렌더(소리 토글 등)에서는 진행 중인 모션을 낡은 DOM 위에서 다시 시작하지 않는다 */
+    if (fieldFresh && typeof liveMotionStart === 'function') { try { liveMotionStart(st); } catch (e) {} }
 }
 
 /* 대시보드 — 진행 중인 라이브 경기 이어보기 */
@@ -31945,7 +32524,7 @@ function renderRosterTab(body, team) {
                 ${(() => {
                     const entryN = firstTeamEntryCount(team), entryMax = firstTeamEntryLimit(team);
                     const expanded = entryMax > FIRST_TEAM_ENTRY.base;
-                    return `<span class="chip ${entryN > entryMax ? 'chip-rose' : (entryN >= entryMax ? 'chip-gold' : 'chip-green')}" title="KBO 1군 활성 엔트리 등록 상한 — 정규시즌 30명 · 9월 확대 엔트리 35명 (IL 부상자는 활성 엔트리에서 제외)">📋 1군 ${entryN}/${entryMax}명${expanded ? ' (9월 확대)' : ''}${ilList.length ? ' · IL 제외' : ''}</span>`;
+                    return `<span class="chip ${entryN > entryMax ? 'chip-rose' : (entryN >= entryMax ? 'chip-gold' : 'chip-green')}" title="KBO 1군 활성 엔트리 등록 상한 — 정규시즌 28명 · 9월 확대 엔트리 33명 (IL 부상자는 활성 엔트리에서 제외)">📋 1군 ${entryN}/${entryMax}명${expanded ? ' (9월 확대)' : ''}${ilList.length ? ' · IL 제외' : ''}</span>`;
                 })()}
                 ${ilList.length ? `<span class="chip chip-rose" title="IL(부상자 명단) — 쉬는 동안 활성 1군 엔트리 자리를 차지하지 않아 대체 선수를 콜업할 수 있습니다">🛏️ IL ${ilList.length}명</span>` : ''}
                 <span class="chip">1군 등록 ${squad1Raw}명</span>
@@ -31956,7 +32535,7 @@ function renderRosterTab(body, team) {
                 <button onclick="recoverTeamFatigue()" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] cursor-pointer">🔋 피로회복 (0.8억)</button>
                 <button onclick="openJerseyManagerModal()" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 font-bold text-[11px] cursor-pointer">🔢 등번호 관리</button>
             </div>
-            <p class="text-[10px] text-slate-400 leading-snug">💡 2군으로 내린 선수는 연봉의 <b class="text-emerald-300">50%</b>만 샐러리캡에 산입됩니다(수동 2군 배치는 유지). <b class="text-rose-300">방출</b> 시 FA·다년계약 잔여 기간이 있는 선수만 잔여 연봉의 50% 위약금이 영입예산에서 차감(부족분은 다음 시즌)되고, <b class="text-emerald-300">일반 단년 연봉 선수는 위약금 없이</b> 방출됩니다. 팬 여론 -2% · 캡이 즉시 줄어듭니다.</p>
+            <p class="text-[10px] text-slate-400 leading-snug">💡 샐러리캡은 <b class="text-amber-300">연봉 상위 40명 100% 합계</b> 기준입니다 — <b class="text-amber-300">2군 이동 시 샐캡 감액 없음</b>. 2군으로 내린 선수는 🔒 2군 고정으로 유지되며(자동배치가 1군으로 돌리지 않음), 필요하면 <b class="text-amber-300">🔓 고정 해제</b>로 풀 수 있습니다. <b class="text-rose-300">방출</b> 시 FA·다년계약 잔여 기간이 있는 선수만 잔여 연봉의 50% 위약금이 영입예산에서 차감(부족분은 다음 시즌)되고, <b class="text-emerald-300">일반 단년 연봉 선수는 위약금 없이</b> 방출됩니다. 팬 여론 -2% · 캡이 즉시 줄어듭니다.</p>
             <p class="text-[10px] text-slate-400 leading-snug">${traitLegendHtml()}</p>
         </div>
 
@@ -32091,7 +32670,7 @@ function renderRosterTab(body, team) {
 
         ${ilList.length ? `
         <div class="panel p-4 space-y-2">
-            <h4 class="font-extrabold text-rose-300 text-xs">🛏️ IL (부상자 명단) <span class="text-slate-500 text-[10px] font-normal">${ilList.length}명 · 활성 1군 엔트리(30·35명)에서 제외 — 복귀하면 자동으로 다시 등록됩니다</span></h4>
+            <h4 class="font-extrabold text-rose-300 text-xs">🛏️ IL (부상자 명단) <span class="text-slate-500 text-[10px] font-normal">${ilList.length}명 · 활성 1군 엔트리(28·33명)에서 제외 — 복귀하면 자동으로 다시 등록됩니다</span></h4>
             <div class="space-y-1.5">
                 ${ilList.map(p => `
                     <div class="p-2 rounded-xl bg-[#0b1220] border border-rose-500/30 text-[10px] flex items-center justify-between gap-1.5">
@@ -32110,6 +32689,7 @@ function renderRosterTab(body, team) {
                         <div class="flex items-center justify-between gap-1.5">
                             <button onclick="openPlayerDetailModal('${p.id}')" class="min-w-0 flex-1 text-left flex flex-wrap items-center gap-x-1 gap-y-0.5"><span class="text-slate-400 whitespace-nowrap">${POS_LABEL[p.pos]}</span> <b class="text-slate-200 break-keep">${p.name}</b> <span class="text-slate-400">${p.age}세 · ${p.ovr}/${p.pot}${p.squadLock === 2 ? ' · 🔒 2군 고정' : ''}</span> ${traitMini(p)}${subPosChip(p)}${rehabBadgeHtml(p)}${complaintBadgeHtml(p)}${futuresHotBadgeHtml(p)}</button>
                             <div class="flex items-center gap-1 shrink-0">
+                                ${p.squadLock === 2 ? `<button onclick="unlockSquadLock('${p.id}')" class="chip chip-gold shrink-0 cursor-pointer" title="수동 2군 고정 해제 — 1군 자리가 비면 자동배치로 복귀할 수 있습니다">🔓 고정 해제</button>` : ''}
                                 ${isSameYearDraftRookie(p)
                                     ? `<span class="chip chip-gold shrink-0" title="당해 드래프트 지명 신인 — 다음 해 스트브리그부터 1군 등록·출전 가능">🎓 올해 지명 · 내년 1군 합류</span>`
                                     : `${(Number(p.demotedWeeks) || 0) > 0 ? `<span class="chip chip-gold shrink-0" title="KBO 1군 말소 10일 재등록 제한">⏳ ${p.demotedWeeks}주 후 콜업</span>` : ''}
@@ -32387,7 +32967,7 @@ function togglePlayerSquad(id, targetSquad) {
         showToast(`🎓 ${p.name} — 올해 지명 신인은 내년 스트브리그부터 1군 등록이 가능합니다.`, 'warn');
         return;
     }
-    /* 📋 KBO 1군 엔트리 등록 상한 — 정규시즌 30명 · 9월 확대 엔트리 35명. 상한 초과 콜업 차단 */
+    /* 📋 KBO 1군 엔트리 등록 상한 — 정규시즌 28명 · 9월 확대 엔트리 33명. 상한 초과 콜업 차단 */
     if (targetSquad === 1 && p.squad !== 1) {
         const entryLimit = firstTeamEntryLimit(team);
         const entryCount = firstTeamEntryCount(team);
@@ -32405,7 +32985,7 @@ function togglePlayerSquad(id, targetSquad) {
     p.squad = targetSquad;
     if (targetSquad === 2) {
         p.manualCallup = false;
-        /* 사용자가 직접 내린 2군 배치 — 자동배치·주간 정리에서도 1군으로 되돌리지 않는다 (캡 50% 산입) */
+        /* 사용자가 직접 내린 2군 배치 — 자동배치·주간 정리에서도 1군으로 되돌리지 않는다 (샐러리캡은 상위 40명 100% 합계 기준 · 2군 이동 감액 없음) */
         p.squadLock = 2;
         p.lineupOrder = 0;
         p.rotationSlot = 0;
@@ -32413,14 +32993,14 @@ function togglePlayerSquad(id, targetSquad) {
         if (!isPitcherPos(p.pos)) { p.playPos = p.pos; p.playPosManual = false; }
         /* 시즌 중 말소는 10일(2주) 콜업 대기 — 스토브리그·개막 전·포스트시즌은 제한 없음 */
         if (game.phase === 'SEASON') p.demotedWeeks = 2;
-        showToast(`${p.name} 2군 이동 — 샐러리캡 산입 ${r1(capSalaryOf(p)).toFixed(1)}억(50%)${game.phase === 'SEASON' ? ' · ⏳ 10일(2주) 콜업 대기' : ''}`, 'info');
+        showToast(`${p.name} 2군 이동 — 샐러리캡 감액 없음(연봉 상위 40명 100% 합계 기준)${game.phase === 'SEASON' ? ' · ⏳ 10일(2주) 콜업 대기' : ''}`, 'info');
         /* 😤 A/B급(OVR 75+) 선수의 갑작스러운 2군 강등 — 불만 트리거 */
         if (wasSquad === 1 && game.phase === 'SEASON' && typeof handleDemotionComplaint === 'function') handleDemotionComplaint(team, p);
     } else {
         p.squadLock = null;
         p.demotedWeeks = 0;
         p.rustHold = false;      /* 부상 복귀 후 2군 실전감각 회복 중이어도 사용자가 직접 콜업하면 1군에서 바로 기용 */
-        p.manualCallup = true;   /* 사용자가 직접 콜업 — 상한(30·35명) 안에서 주간 자동배치에도 1군 유지 */
+        p.manualCallup = true;   /* 사용자가 직접 콜업 — 상한(28·33명) 안에서 주간 자동배치에도 1군 유지 */
         /* 🔥 2군 폼 절정 선수 콜업 — 잠시 폼이 올라간다 */
         if (typeof applyFuturesHotCallupBonus === 'function' && applyFuturesHotCallupBonus(p)) {
             addLog(`🔥 [2군 폼 절정] ${p.name}(${POS_LABEL[p.pos] || p.pos})이(가) 물오른 감각 그대로 1군에 콜업됩니다!`, 'GOOD');
@@ -32444,6 +33024,20 @@ function togglePlayerSquad(id, targetSquad) {
         assignBullpenRoles(team.roster.filter(x => x.squad === 1 && (x.role === 'RP' || x.pos === 'RP')));
     }
     renderCurrentTab();
+}
+
+/* 🔓 2군 고정 해제 — 수동 2군 배치(squadLock 2)를 풀어 1군 자리가 비면 자동배치·주간 정리로 복귀할 수 있게 한다.
+   1군 엔트리가 꽉 차 있어도(28/28) 잠금 자체는 해제된다. */
+function unlockSquadLock(id) {
+    const team = getUserTeam();
+    if (!team) return null;
+    const p = team.roster.find(x => x.id === id);
+    if (!p || p.squadLock !== 2) return null;
+    p.squadLock = null;
+    addLog(`🔓 [2군 고정 해제] ${p.name}(${POS_LABEL[p.pos] || p.pos}) — 1군 자리가 비면 자동배치로 복귀할 수 있습니다.`, 'INFO');
+    showToast(`${p.name} — 2군 고정 해제 (1군 자리가 비면 자동배치로 복귀)`, 'success');
+    renderCurrentTab();
+    return p;
 }
 
 /* 로스터 카드용 방출 버튼 — 국내선수는 확인 모달, 외국인은 웨이버 */
@@ -32479,14 +33073,14 @@ function openReleaseConfirmModal(id) {
             ${blockReason ? `<div class="p-2.5 rounded-xl bg-rose-950/70 border border-rose-500/50 text-[11px] font-bold text-rose-300">⛔ 방출 불가 — ${blockReason}</div>` : ''}
             <div class="p-3 rounded-xl bg-[#070b14] border border-slate-800 space-y-1.5 text-[11px] text-slate-300">
                 <div class="flex items-center gap-2 flex-wrap">${gradeBadge(p.ovr)}<b class="text-white text-xs">${p.name}</b><span class="text-slate-400">${POS_LABEL[p.pos]} · ${p.age}세 · OVR ${p.ovr}</span></div>
-                <div>연봉 <b class="text-amber-300">${money(p.salary)}</b> · 계약 잔여 <b>${Math.max(1, p.contractYears || 0)}년</b>${p.squad === 2 ? ' · 2군(캡 50% 산입)' : ' · 1군'}</div>
+                <div>연봉 <b class="text-amber-300">${money(p.salary)}</b> · 계약 잔여 <b>${Math.max(1, p.contractYears || 0)}년</b>${p.squad === 2 ? ' · 2군' : ' · 1군'}</div>
                 <div class="p-2 rounded-lg bg-slate-900/80 space-y-0.5">
                     ${buyout > 0
                         ? `<div>💰 방출 위약금(다년계약 잔여 연봉의 50%): <b class="text-rose-300">${buyout.toFixed(1)}억</b></div>
                     <div>→ 영입예산 ${money(team.acqBudget)}에서 <b class="text-emerald-300">${cashNow.toFixed(1)}억</b> 즉시 차감${deferred > 0 ? `, 부족분 <b class="text-rose-300">${deferred.toFixed(1)}억</b>은 다음 시즌 영입예산에서 차감` : ''}</div>`
                         : `<div>💰 방출 위약금: <b class="text-emerald-300">0.0억</b> <span class="text-slate-400">(일반 연봉 선수 · 위약금 없음)</span></div>
                     <div>→ 영입예산 차감 <b class="text-emerald-300">없음</b> <span class="text-slate-500">(단년 계약 · 위약금 없음)</span></div>`}
-                    <div>📉 샐러리캡 절감: <b class="text-emerald-300">최대 ${capRelief.toFixed(1)}억</b> (${capNow.pct.toFixed(1)}% → ${afterPct.toFixed(1)}%) <span class="text-slate-500">※ 방출 후 자동배치로 2군 선수가 1군에 올라오면 그 선수 연봉의 50%만큼 환산됩니다</span></div>
+                    <div>📉 샐러리캡 절감: <b class="text-emerald-300">최대 ${capRelief.toFixed(1)}억</b> (${capNow.pct.toFixed(1)}% → ${afterPct.toFixed(1)}%) <span class="text-slate-500">※ 연봉 상위 40명 100% 합계 기준 — 방출 후 자동배치로 2군 선수가 1군에 올라와도 연봉 100%가 캡에 산입됩니다</span></div>
                     <div>🗣 팬 여론: <b class="text-rose-300">-2%</b> · 방출된 선수는 FA 시장으로 나갑니다</div>
                 </div>
             </div>
@@ -34218,7 +34812,7 @@ function openBudgetGuideModal(focus) {
                     <div class="font-black text-amber-300">① 샐러리캡 — 국내 연봉 총액 한도</div>
                     <span class="text-[11px] font-bold ${c.isOver ? 'text-rose-300' : 'text-emerald-300'}">${c.payroll.toFixed(1)} / ${c.cap.toFixed(1)}억</span>
                 </div>
-                <div class="mt-1">한도 <b>137.1억</b>. 외국인·아시아쿼터 연봉은 제외하고 국내 선수 연봉 합계만 봅니다. <b>2군 선수는 연봉의 50%</b>만 산입됩니다.
+                <div class="mt-1">한도 <b>137.1억</b>. 외국인·아시아쿼터 연봉은 제외하고 <b>국내 선수 연봉 상위 40명의 100% 합계</b>를 봅니다. <b>2군 이동 시 샐캡 감액 없음</b>.
                 85% 미만이면 여유, 85~99%는 ‘찰랑’, 100% 이상이면 <b class="text-rose-300">경쟁균형세 경고</b>입니다.
                 초과 상태로 시즌을 마치면 초과액의 <b>50%</b>(2회 연속이면 100%)가 제재금으로 나갑니다.</div>
                 <div class="mt-1 p-2 rounded-lg bg-rose-950/30 border border-rose-500/30 text-rose-200">
@@ -34226,10 +34820,10 @@ function openBudgetGuideModal(focus) {
                     <div class="mt-1">① 캡 100~115% 초과 — 제재금 초과액의 <b>50%</b> (2년 연속 <b>100%</b>)</div>
                     <div>② 캡 <b>115% 초과</b> — 제재금 초과액의 <b>100%</b> (2년 연속 <b>150%</b>)</div>
                     <div>③ 경쟁균형세 <b>${CAP_RULES.pickDropStreak}년 연속</b> — 다음 신인 드래프트 <b>지명 순번이 1라운드 맨 뒤(막내)</b></div>
-                    <div>④ <b>캡 ${Math.round(CAP_RULES.openCeiling * 100)}% 초과 상태로는 정규시즌 개막 불가</b> — 2군 이동(캡 50% 산입)·방출로 정리해야 합니다</div>
+                    <div>④ <b>캡 ${Math.round(CAP_RULES.openCeiling * 100)}% 초과 상태로는 정규시즌 개막 불가</b> — 방출·트레이드로 정리해야 합니다 (2군 이동은 샐캡 감액 없음)</div>
                     <div class="mt-1 text-[10px] text-rose-300/80">AI 10개 구단도 시장 밴드 상한(77~101%) 안에서만 시즌을 시작합니다 — 같은 규칙입니다.</div>
                 </div>
-                <div class="mt-1 text-[10px] text-slate-500">줄이는 방법: 로스터 탭에서 고액 베테랑 <b>2군 이동(캡 50% 산입)</b> 또는 <b>방출</b>(FA·다년계약만 잔여 연봉 50% 위약금 · 영입예산 차감, 부족분은 다음 시즌 · 단년 선수는 위약금 없음) · 트레이드 · FA 재계약 대신 유망주 콜업.</div>
+                <div class="mt-1 text-[10px] text-slate-500">줄이는 방법: 로스터 탭에서 고액 베테랑 <b>방출</b>(FA·다년계약만 잔여 연봉 50% 위약금 · 영입예산 차감, 부족분은 다음 시즌 · 단년 선수는 위약금 없음) · 트레이드 · FA 재계약 대신 유망주 콜업.</div>
             </div>
 
             <div class="p-2.5 rounded-xl bg-[#070b14]${hi('ACQ')}">
@@ -34309,28 +34903,28 @@ function openSaveModal() {
             <div class="p-2.5 rounded-xl bg-[#070b14] border border-slate-800 space-y-1.5">
                 <div class="font-black text-amber-300">💾 저장</div>
                 <div class="text-slate-400">진행 상황은 자동 저장됩니다. 지금 바로 저장하려면 아래 버튼을 누르세요.</div>
-                <button onclick="sfx('click'); saveGameManual()" class="w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-[11px] cursor-pointer">💾 지금 저장</button>
+                <button onclick="sfx('click'); saveGameManual()" class="w-full py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-[11px] text-center flex items-center justify-center gap-1 cursor-pointer">💾 지금 저장</button>
                 <div class="text-[10px] text-slate-500">불러오기는 오프닝 화면의 <b class="text-slate-300">저장된 프런트 연대기 이어하기</b>로 할 수 있습니다.</div>
             </div>
             <div class="p-2.5 rounded-xl bg-[#070b14] border border-slate-800 space-y-1.5">
                 <div class="font-black text-violet-300">🎵 주제가 · 🎺 응원가·효과음</div>
                 <div class="text-[10px] text-slate-500">오프닝·한국시리즈 우승 주제가와 라이브 구단 응원 브라스·효과음을 따로 켜고 끌 수 있습니다.</div>
                 <div class="grid grid-cols-2 gap-2">
-                    <button id="btnBgmSave" onclick="sfx('click'); toggleBgm(); openSaveModal();" class="px-2.5 py-1.5 rounded-lg border border-slate-700 ${bgmOn ? 'bg-slate-800 text-slate-200' : 'bg-emerald-700 text-white'} font-bold text-[10px] cursor-pointer">${bgmOn ? '🎵 주제가 끄기' : '🔇 주제가 켜기'}</button>
-                    <button id="btnSfxSave" onclick="toggleSfx(); openSaveModal();" class="px-2.5 py-1.5 rounded-lg border border-slate-700 ${sfxOn ? 'bg-slate-800 text-slate-200' : 'bg-emerald-700 text-white'} font-bold text-[10px] cursor-pointer">${sfxOn ? '🎺 응원가·효과음 끄기' : '🔇 응원가·효과음 켜기'}</button>
+                    <button id="btnBgmSave" onclick="sfx('click'); toggleBgm(); openSaveModal();" class="px-2.5 py-1.5 rounded-lg border border-slate-700 ${bgmOn ? 'bg-slate-800 text-slate-200' : 'bg-emerald-700 text-white'} font-bold text-[10px] text-center flex items-center justify-center gap-1 cursor-pointer">${bgmOn ? '🎵 주제가 끄기' : '🔇 주제가 켜기'}</button>
+                    <button id="btnSfxSave" onclick="toggleSfx(); openSaveModal();" class="px-2.5 py-1.5 rounded-lg border border-slate-700 ${sfxOn ? 'bg-slate-800 text-slate-200' : 'bg-emerald-700 text-white'} font-bold text-[10px] text-center flex items-center justify-center gap-1 cursor-pointer">${sfxOn ? '🎺 응원가·효과음 끄기' : '🔇 응원가·효과음 켜기'}</button>
                 </div>
             </div>
             <div class="p-2.5 rounded-xl bg-[#070b14] border border-slate-800 flex items-center justify-between gap-2 flex-wrap">
                 <div class="min-w-0"><div class="font-black text-sky-300">🔔 제니 시즌 이벤트 브리핑</div><div class="text-[10px] text-slate-500">${muted ? '이번 시즌 자동 브리핑이 꺼져 있습니다.' : '개막·올스타·트레이드 마감·드래프트·가을야구·우승 순간에 제니가 브리핑합니다.'}</div></div>
-                <button onclick="sfx('click'); toggleJennyEventsMute(); openSaveModal();" class="shrink-0 px-2.5 py-1.5 rounded-lg border border-slate-700 ${muted ? 'bg-emerald-700 text-white' : 'bg-slate-800 text-slate-200'} font-bold text-[10px] cursor-pointer">${muted ? '🔔 브리핑 켜기' : '🔕 브리핑 끄기'}</button>
+                <button onclick="sfx('click'); toggleJennyEventsMute(); openSaveModal();" class="w-full sm:w-auto shrink-0 px-2.5 py-1.5 rounded-lg border border-slate-700 ${muted ? 'bg-emerald-700 text-white' : 'bg-slate-800 text-slate-200'} font-bold text-[10px] text-center flex items-center justify-center gap-1 cursor-pointer">${muted ? '🔔 브리핑 켜기' : '🔕 브리핑 끄기'}</button>
             </div>
             <div class="p-2.5 rounded-xl bg-[#070b14] border border-rose-500/40 space-y-1.5">
                 <div class="font-black text-rose-300">🏠 구단 선택 / 새 게임</div>
                 <div class="text-slate-400">${team ? `현재 <b class="text-slate-200">${game.year}시즌 · ${team.name}</b> (${team.wins || 0}승 ${team.losses || 0}패) 진행 중입니다. ` : ''}오프닝 화면(구단 선택)으로 돌아가 다른 구단으로 새 게임을 시작할 수 있습니다.</div>
-                <button onclick="sfx('click'); openLeaveToOpeningConfirmModal()" class="w-full py-2 rounded-xl bg-rose-700 hover:bg-rose-600 text-white font-black text-[11px] cursor-pointer">🏠 구단 선택 / 새 게임으로 이동</button>
+                <button onclick="sfx('click'); openLeaveToOpeningConfirmModal()" class="w-full py-2 px-3 rounded-xl bg-rose-700 hover:bg-rose-600 text-white font-black text-[11px] text-center flex items-center justify-center gap-1 cursor-pointer">🏠 구단 선택 / 새 게임으로 이동</button>
                 <div class="text-[10px] text-slate-500">이동 전 현재 진행을 저장해 두므로, 오프닝 화면의 <b class="text-slate-300">이어하기</b>로 언제든 돌아올 수 있습니다.</div>
             </div>
-            <button onclick="closeUniversalModal()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-[11px] cursor-pointer">닫기</button>
+            <button onclick="closeUniversalModal()" class="w-full py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-[11px] text-center flex items-center justify-center gap-1 cursor-pointer">닫기</button>
         </div>
     `);
 }
@@ -34450,7 +35044,7 @@ function openGuideModal() {
             <div class="p-2.5 rounded-xl bg-[#070b14] border border-amber-500/30">
                 <div class="font-black text-amber-300 mb-1">4. 경쟁 입찰</div>
                 제안이 목표선을 넘으면 타 구단이 맞불을 놓습니다. <b>연봉·기간·옵션</b>으로 맞불을 놓거나 철수하세요. 옵션은 총액의 50%만 인정되고 첫해 현금·캡은 30%가 반영되며, 계약 기간은 최대 6년까지입니다. 상대도 기간·연봉으로 맞불을 놓습니다(최대 2회).
-                선수마다 <b>💰 돈 최우선 · 🏆 우승 선호 · 💙 원소속 충성</b> 성향이 있고, 카드의 <b>🧠 에이전트 인내심</b>이 바닥나면 협상이 결렬됩니다(목표 미달 제안 반복 금지). S급(OVR 88+)은 충성도가 높아도 비FA 다년계약 수락률이 78%를 넘지 않습니다.
+                선수마다 <b>💰 돈 최우선 · 🏆 우승 선호 · 💙 원소속 충성</b> 성향이 있고, 카드의 <b>🧠 에이전트 인내심</b>이 바닥나면 협상이 결렬됩니다(목표 미달 제안 반복 금지). S급(OVR 88+)은 충성도가 높아도 FA 시장 테스트를 선호합니다. 비FA 다년계약은 선수 나이에 따라 계약 가능 기간이 달라지고(20대 최대 6년 → 35세 이상 최대 3년), 30대 후반일수록 노쇠를 반영해 적정 연봉이 낮아집니다.
             </div>
             <div class="p-2.5 rounded-xl bg-[#070b14] border border-emerald-500/30">
                 <div class="font-black text-emerald-300 mb-1">5. 유망주 육성</div>
@@ -34458,7 +35052,7 @@ function openGuideModal() {
             </div>
             <div class="p-2.5 rounded-xl bg-[#070b14] border border-sky-500/30">
                 <div class="font-black text-sky-300 mb-1">6. 8월 신인 드래프트 (120명 · 11라운드)</div>
-                1~3라운드는 직접 지명하고, 나머지는 자동 지명으로 11라운드까지 갑니다(10구단 110명 지명). 하위 티어에는 OVR 58~63인데 잠재 88~93인 <b>💎 숨은 원석</b>이 섞여 있습니다 — 스카우트 등급이 높아야 잠재력이 보이고, <b>AI 구단도 자기 스카우트 등급만큼 원석을 봅니다</b>(빅마켓 A~S · 하위 구단 C~D). 로스터는 <b>1군 28 + 2군 최대 38 = 66명</b>까지 보유할 수 있어 11라운드 지명권이 실제 전력으로 남습니다.
+                1~3라운드는 직접 지명하고, 나머지는 자동 지명으로 11라운드까지 갑니다(10구단 110명 지명). 하위 티어에는 OVR 58~63인데 잠재 88~93인 <b>💎 숨은 원석</b>이 섞여 있습니다 — 스카우트 등급이 높아야 잠재력이 보이고, <b>AI 구단도 자기 스카우트 등급만큼 원석을 봅니다</b>(빅마켓 A~S · 하위 구단 C~D). 로스터는 <b>1군 28 + 2군 최대 37 = 65명</b>까지 보유할 수 있어 11라운드 지명권이 실제 전력으로 남습니다.
             </div>
             <div class="p-2.5 rounded-xl bg-[#070b14] border border-slate-800">
                 <div class="font-black text-amber-300 mb-1">7. 코치 등급은 실제 수식</div>
