@@ -3740,6 +3740,12 @@ const PAYROLL_BANDS = {
     MID:   { min: 0.78, max: 0.88 },
     SMALL: { min: 0.62, max: 0.72 }
 };
+/* 🧮 AI 구단 FA 영입 상한 — 자체 밴드 상한이 리그 샐러리캡(100%)보다 낮은 중위·스몰마켓 구단도
+   FA 영입으로는 캡 100%까지 쓸 수 있게 한다 (다음 스트브리그 정산에서 밴드 안으로 스스로 정리).
+   2026-12-22 50시즌 감사: 밴드 상한에 꽉 찬 AI 구단이 많아 2044년 이후에도 FA 시장이 얼어붙고
+   거물 FA(연 15~20억)가 해마다 18~20명 계약 없이 사라졌다. */
+const AI_FA_SALARY_CEILING = 1.0;
+const AI_FA_CAP_BURY_MAX = 2;
 
 /* =====================================================================
    ⚖️ 2군 생성 선수 밴드 (2026-12-18 · 패러디 28명/구단 확장 이후)
@@ -4510,9 +4516,11 @@ const STAR_PARODY_PLAYERS = [
     /* 뎁스 — 선발 3~5선발 · 불펜 4명 · 1군 주전/백업 야수 5명 */
     { teamId: 'TWINS',   name: '김영욱', pos: 'SP', age: 21, ovr: 72, pot: 84, militaryExempt: true, depth: true, groundBallType: '중립형', pitchStyle: '제구형' },
     { teamId: 'TWINS',   name: '이지갼', pos: 'SP', age: 25, ovr: 74, pot: 81, militaryDone: true, depth: true, groundBallType: '중립형', pitchStyle: '강속구' },
-    { teamId: 'TWINS',   name: '송승긔', pos: 'SP', age: 22, ovr: 71, pot: 82, militaryDone: true, depth: true, groundBallType: '중립형', pitchStyle: '강속구' },
+    /* 2026-12-22 나이 보정 — 송승기 2002.4.10생 → 만 24세 (기존 22세) */
+    { teamId: 'TWINS',   name: '송승긔', pos: 'SP', age: 24, ovr: 71, pot: 82, militaryDone: true, depth: true, groundBallType: '중립형', pitchStyle: '강속구' },
     { teamId: 'TWINS',   name: '장현싁', pos: 'RP', age: 32, ovr: 80, pot: 82, depth: true, hand: '우투우타', armSlot: 'SIDE', groundBallType: '땅볼형', pitchStyle: '강속구' },
-    { teamId: 'TWINS',   name: '김진셩', pos: 'RP', age: 36, ovr: 74, pot: 74, depth: true, hand: '우투우타', armSlot: 'SIDE', groundBallType: '땅볼형', pitchStyle: '기교파' },
+    /* 2026-12-22 나이 보정 — 김진성 1985.3.7생 → 만 41세 (기존 36세) */
+    { teamId: 'TWINS',   name: '김진셩', pos: 'RP', age: 41, ovr: 74, pot: 74, depth: true, hand: '우투우타', armSlot: 'SIDE', groundBallType: '땅볼형', pitchStyle: '기교파' },
     /* 2026-12-21 LG 우완 불펜 김진수(1998.8.31 · 28세 · 우투우타 · 60G 61IP 6-4 1SV 13홀드 ERA 3.84) 패러디 김진슈 — 기존 가상 RP 백승혁 자리 */
     { teamId: 'TWINS',   name: '김진슈', pos: 'RP', age: 28, ovr: 76, pot: 77, depth: true, hand: '우투우타', groundBallType: '중립형', pitchStyle: '제구형' },
     { teamId: 'TWINS',   name: '이정룡', pos: 'RP', age: 29, ovr: 68, pot: 72, depth: true, groundBallType: '중립형', pitchStyle: '강속구' },
@@ -4735,7 +4743,8 @@ const STAR_PARODY_PLAYERS = [
     { teamId: 'BEARS',   name: '이병허', pos: 'RP', age: 36, ovr: 82, pot: 82, depth: true, groundBallType: '땅볼형', pitchStyle: '제구형' },
     { teamId: 'BEARS',   name: '최지갼', pos: 'RP', age: 25, ovr: 78, pot: 84, depth: true, groundBallType: '중립형', pitchStyle: '강속구' },
     { teamId: 'BEARS',   name: '박치굮', pos: 'RP', age: 29, ovr: 79, pot: 79, militaryExempt: true, depth: true, hand: '우투우타', armSlot: 'SIDE', groundBallType: '땅볼형', pitchStyle: '제구형' },
-    { teamId: 'BEARS',   name: '김명싱', pos: 'RP', age: 33, ovr: 78, pot: 79, depth: true, hand: '우투우타', armSlot: 'SIDE', groundBallType: '땅볼형', pitchStyle: '기교파' },
+    /* 2026-12-22 양도 — 실제 김명신(두산 방출 → 2026-12-01 SSG 랜더스 영입 · 33세 · 통산 45홀드) 패러디 '김명싱' 을 BEARS → LANDERS 로 이동 (원소속 BEARS · 이적생) */
+    { teamId: 'LANDERS', name: '김명싱', pos: 'RP', age: 33, ovr: 78, pot: 79, depth: true, hand: '우투우타', armSlot: 'SIDE', groundBallType: '땅볼형', pitchStyle: '기교파' },
     /* 베테랑 코어(정수혁·양석헌)는 뎁스로 내려 1년 계약으로 재편 — 안죄석·박쥰순을 코어 5에 올린다 */
     { teamId: 'BEARS',   name: '정수혁', pos: 'CF', age: 31, ovr: 81, pot: 83, depth: true, style: '리드오프형' },
     { teamId: 'BEARS',   name: '양찬녈', pos: 'CF', age: 25, ovr: 73, pot: 78, militaryDone: true, depth: true, style: '호타준족' },
@@ -4900,7 +4909,8 @@ const STAR_PARODY_PLAYERS = [
     /* 2026-12-21 키움 우완 전준표(2005.5.7 · 21세 · 우투우타 · 21G 65IP 0-6 ERA 4.29 · APBC 준우승) 패러디 전준포 — 기존 가상 SP 오석쥬 자리 */
     { teamId: 'HEROES',  name: '전준포', pos: 'SP', age: 21, ovr: 73, pot: 82, depth: true, hand: '우투우타', groundBallType: '중립형', pitchStyle: '제구형' },
     { teamId: 'HEROES',  name: '김성징', pos: 'RP', age: 26, ovr: 74, pot: 79, militaryDone: true, depth: true, groundBallType: '중립형', pitchStyle: '제구형' },
-    { teamId: 'HEROES',  name: '정철웡', pos: 'RP', age: 25, ovr: 80, pot: 80, militaryDone: true, depth: true, groundBallType: '중립형', pitchStyle: '강속구' },
+    /* 2026-12-22 나이 보정 — 정철원 1999.3.27생 → 만 27세 (기존 25세). 2026-11-20 롯데↔키움 1:1 트레이드(임지열↔정철원)로 키움 소속 */
+    { teamId: 'HEROES',  name: '정철웡', pos: 'RP', age: 27, ovr: 80, pot: 80, militaryDone: true, depth: true, groundBallType: '중립형', pitchStyle: '강속구' },
     { teamId: 'HEROES',  name: '김건히', pos: 'C',  age: 28, ovr: 70, pot: 78, militaryExempt: true, depth: true, style: '수비의달인' },
     /* 2026-12-21 키움 FA 복귀 — 실제 KIA 외야수 고종욱(1989.1.11 · 37세 · 179cm/82kg · 우투좌타 · 2011 신인 3R 히어로즈 → 2018년까지 넥센 → SK · KIA → 2026-10-23 KIA 방출 → 8년 만에 키움 복귀
        KBO 14시즌 1,133G .300 992안타 50홈런 131도루 · 2026 KIA 27G 32타수 3안타 .094) 패러디 고종옥
@@ -4996,7 +5006,8 @@ const PARODY_TRANSFER_ORIGINS = {
     '천현제': 'BEARS',    /* WIZ ← BEARS (2026-12-21 천현재 두산→KT 2:1 트레이드 — 원클럽맨 아님) */
     '이우셩': 'TIGERS',   /* DINOS ← TIGERS (오배치 정정 — 실제 이우성 2025-07 KIA→NC 트레이드) */
     '장진햑': 'EAGLES',   /* WIZ ← EAGLES (오배치 정정 — 실제 장진혁 2026 KT 소속) */
-    '천성헌': 'WIZ'       /* TWINS ← WIZ (오배치 정정 — 실제 천성호 2025-06 KT→LG 이적) */
+    '천성헌': 'WIZ',      /* TWINS ← WIZ (오배치 정정 — 실제 천성호 2025-06 KT→LG 이적) */
+    '김명싱': 'BEARS'     /* LANDERS ← BEARS (2026-12-01 김명신 두산 방출 → SSG 랜더스 영입 — 원클럽맨 아님) */
 };
 
 const MANAGER_TYPES = [
@@ -5015,27 +5026,27 @@ const TACTIC_STYLES = [
     { id: 'BIG_BALL', icon: '💥', name: '빅볼 · 거포형', tag: '빅볼',
       power: 0.8, hrMult: 1.35, soMult: 1.20, sbMult: 1.0, variance: 1.45,
       oneRunWin: 0, clutchSave: 0, fatigueCut: 0, injMult: 1.0, devMult: 1.0, latePower: 0,
-      desc: '홈런·타점 생산 폭발. 대신 삼진 +20%와 경기 기복(변동성 +45%)이 커집니다.' },
+      desc: '홈런·타점이 터지는 화끈한 야구. 대신 삼진과 경기 기복이 커집니다.' },
     { id: 'SMALL_BALL', icon: '🎯', name: '스몰볼 · 작전야구', tag: '작전야구',
       power: 0.2, hrMult: 0.92, soMult: 0.94, sbMult: 1.2, variance: 0.8,
       oneRunWin: 0.30, clutchSave: 0, fatigueCut: 0, injMult: 1.0, devMult: 1.0, latePower: 0,
-      desc: '희생타·주루로 1점 차 승부를 뒤집습니다. (1점 차 역전 확률 +30%p · 변동성 -20%)' },
+      desc: '희생타·주루로 1점 차 승부를 뒤집는 작전야구. 기복이 적습니다.' },
     { id: 'BULLPEN_WAR', icon: '🔥', name: '승부사 · 불펜총력', tag: '불펜총력',
       power: 0.5, hrMult: 1.0, soMult: 1.0, sbMult: 1.0, variance: 1.0,
       oneRunWin: 0.12, clutchSave: 0.26, fatigueCut: -2, injMult: 1.12, devMult: 1.0, latePower: 0,
-      desc: '접전마다 필승조를 조기 투입해 상대 득점 1점을 지웁니다(+26%). 대신 불펜 피로·부상 위험 ↑' },
+      desc: '접전마다 필승조를 조기 투입해 상대 득점을 지워 냅니다. 대신 불펜 피로·부상 위험이 커집니다.' },
     { id: 'ROTATION', icon: '⚖️', name: '관리 · 로테이션 야구', tag: '로테이션',
       power: 0.3, hrMult: 1.0, soMult: 1.0, sbMult: 1.0, variance: 0.95,
       oneRunWin: 0.05, clutchSave: 0.05, fatigueCut: 3, injMult: 0.80, devMult: 1.0, latePower: 0.7,
-      desc: '선발 로테이션을 지켜 피로·부상 위험을 20% 줄이고, 후반기(7월~) 전력 +0.7.' },
+      desc: '선발 로테이션을 지켜 피로·부상 위험을 줄이고, 후반기(7월~)에 힘을 냅니다.' },
     { id: 'SPEED', icon: '🚀', name: '기동력 · 뛰는 야구', tag: '뛰는 야구',
       power: 0.35, hrMult: 0.98, soMult: 1.0, sbMult: 1.65, variance: 1.05,
       oneRunWin: 0.16, clutchSave: 0, fatigueCut: 0, injMult: 1.06, devMult: 1.0, latePower: 0,
-      desc: '도루 시도 +65% · 1점 차 승부 +16%. 몸을 사리지 않아 가벼운 부상 위험이 조금 늘어납니다.' },
+      desc: '도루와 주루로 1점 차 승부를 흔듭니다. 몸을 사리지 않아 가벼운 부상 위험이 조금 늘어납니다.' },
     { id: 'REBUILD_DEV', icon: '🌱', name: '육성 · 리빌딩형', tag: '육성',
       power: -0.3, hrMult: 1.0, soMult: 1.02, sbMult: 1.0, variance: 1.0,
       oneRunWin: 0, clutchSave: 0, fatigueCut: 1, injMult: 0.95, devMult: 1.35, latePower: 0,
-      desc: '24세 이하 유망주 성장 속도 +35%(주간·비시즌 모두). 당장의 전력은 조금 손해.' }
+      desc: '24세 이하 유망주가 빨리 성장합니다(주간·비시즌 모두). 당장의 전력은 조금 손해.' }
 ];
 
 /* 👔 감독 시장·계약 규칙 */
@@ -5416,7 +5427,7 @@ const BULLPEN_ROLE_DEFAULTS = ['CL', 'SU', 'SU', 'MR', 'MR', 'SPCL', 'LR', 'MP']
 const BULLPEN_ROLE_FX = {
     clutchSaveChance: 0.07,   /* SU + CL 을 모두 1군에 보유하면 접전에서 상대 득점 1점을 지울 확률 */
     reserveFatigueSave: 1,    /* LR + MP 를 보유하면 CL·SU 가 주당 추가로 회복하는 피로 */
-    fatigue: { CL: 4, SU: 4, MR: 4, SPCL: 2, LR: 5, MP: 3 },
+    fatigue: { CL: 4, SU: 5, MR: 4, SPCL: 2, LR: 5, MP: 3 },
     appearChance: { CL: 0.42, SU: 0.46, MR: 0.42, SPCL: 0.30, LR: 0.16, MP: 0.10 }
 };
 const BULLPEN_ROLE_CAP = { CL: 1, SU: 2, MR: 2, SPCL: 2, LR: 2, MP: 2 };
@@ -5463,7 +5474,8 @@ const BAT_STYLE_INFO = {
 const BAT_STYLE_FX = {
     '교타자':     { hit: 1.07, hrRate: 0.035, so: 0.80, bbRate: 0.19, hbp: 0.85, sbNet: 0.00, xbAdd: 0.10, errDef: 1.00 },
     /* 2026-12-22 거포형 타율 보정 — S급 거포도 3할 안팎이 나오도록 hit 0.94 → 0.97 완화 (홈런 성향·삼진 성향은 유지) */
-    '거포형':     { hit: 0.97, hrRate: 0.220, so: 1.26, bbRate: 0.23, hbp: 1.30, sbNet: 0.00, xbAdd: -0.02, errDef: 1.00 },
+    /* 2026-12-22 장기 시뮬 파워 유지 — 50시즌 감사에서 4~5번째 10년대 홈런왕이 31개 수준으로 내려앉아 hrRate 0.220 → 0.245 (약 +11%) */
+    '거포형':     { hit: 0.97, hrRate: 0.245, so: 1.26, bbRate: 0.23, hbp: 1.30, sbNet: 0.00, xbAdd: -0.02, errDef: 1.00 },
     '리드오프형': { hit: 0.99, hrRate: 0.045, so: 0.90, bbRate: 0.38, hbp: 1.15, sbNet: 0.15, xbAdd: 0.02, errDef: 1.00 },
     '호타준족':   { hit: 1.02, hrRate: 0.060, so: 1.00, bbRate: 0.26, hbp: 1.00, sbNet: 0.24, xbAdd: -0.10, errDef: 1.00 },
     '수비의달인': { hit: 0.96, hrRate: 0.055, so: 1.00, bbRate: 0.22, hbp: 0.95, sbNet: 0.00, xbAdd: 0.02, errDef: 0.62 }
@@ -7970,6 +7982,19 @@ function pitcherProfileShort(p) {
     return p.pitchStyle + ' · ' + p.groundBallType + ' · ' + (ARM_SLOT_LABEL[p.armSlot] || '오버핸드');
 }
 
+/* ============================ ⚾ 생성 타자 스타일 추첨 (2026-12-22) ============================
+   50시즌 감사: 세대 교체가 반복되며 거포형 비중이 37% → 15~20%로 줄자 홈런왕이 41 → 31개로 완만하게 하락했다.
+   새로 생성되는 타자(드래프트·로스터 보충·FA 풀)의 파워 자원을 보수적으로 보강해
+   거포형 31% · 호타준족 20% · 교타자 18% · 리드오프형 16% · 수비의달인 15% 로 뽑는다 (추첨 1회). */
+function pickGeneratedBatStyle() {
+    const r = Math.random() * 100;
+    if (r < 31) return '거포형';
+    if (r < 51) return '호타준족';
+    if (r < 69) return '교타자';
+    if (r < 85) return '리드오프형';
+    return '수비의달인';
+}
+
 function createPlayer({ pos, age, ovr, pot, isForeign = false, number = null, isAmateur = false, draftTier = '', name = null, style = null, isGenerational = false, hand = null }) {
     const isPitcher = pos === 'SP' || pos === 'RP';
     /* 👑 S+ 특급(isGenerational)만 OVR/POT 105까지 허용 — 일반 선수는 기존 상한 유지(OVR 95 / POT 98) */
@@ -7982,7 +8007,7 @@ function createPlayer({ pos, age, ovr, pot, isForeign = false, number = null, is
     } else {
         salary = r1(clamp(marketSalary(actualOvr, faYears), 0.3, 30));
     }
-    const styleValue = style || (isPitcher ? pickOne(PITCH_STYLES) : pickOne(BAT_STYLES));
+    const styleValue = style || (isPitcher ? pickOne(PITCH_STYLES) : pickGeneratedBatStyle());
     const player = {
         id: nextPlayerId(),
         name: name || pickUniqueName(isForeign),
@@ -8053,6 +8078,13 @@ function createPlayer({ pos, age, ovr, pot, isForeign = false, number = null, is
         formBoostWeeks: 0,
         hasChampionAura: false,
         flawInfo: null,
+        /* 🛌 선발 1턴 휴식 잔여 턴 · ⚾ 금주 대체 선발 표시 — 신규 생성 선수도 0 으로 초기화한다 */
+        restTurn: 0,
+        spotStarter: 0,
+        /* 🌱 2군 퓨처스 경기 기록 · 🔥 2군 폼 절정 — 새로 생성한 선수도 안전한 기본값 */
+        futuresStats: null,
+        futuresHotWeeks: 0,
+        futuresHot: false,
         seasonStats: createEmptyStats(),
         careerStats: createEmptyStats(),
         awards: [],
@@ -8324,7 +8356,8 @@ function autoAssignLineupAndRotation(roster) {
     });
     const bench = baseBench.slice();
     const coreSet = new Set([].concat(sps, rps, starters, bench).map(p => p.id));
-    const inactive1 = roster.filter(p => p.squad === 1 && !coreSet.has(p.id) && active.indexOf(p) < 0 && !isSameYearDraftRookie(p)).length;
+    const inactive1 = roster.filter(p => p.squad === 1 && !coreSet.has(p.id) && active.indexOf(p) < 0 && !isSameYearDraftRookie(p)
+        && !onInjuredList(p) && !(Number(p.militaryMonths) > 0)).length;
     let room = Math.max(0, entryLimit - coreSet.size - inactive1);
     const pickedPitchers = [];
     const pickedBatters = [];
@@ -9073,8 +9106,12 @@ function firstTeamEntryLimit(team, g) {
     return cfg.base;
 }
 function firstTeamEntryCount(team) {
-    return ((team && team.roster) || []).filter(p => p.squad === 1).length;
+    return ((team && team.roster) || []).filter(p => p.squad === 1 && !onInjuredList(p) && !(Number(p.militaryMonths) > 0)).length;
 }
+/* 🛏️ IL(부상자 명단) — injuryWeeks > 0 인 선수. 활성 1군 엔트리(30·35명)에서 제외하고
+   별도 IL 섹션·배지로 표시해, 쉬는 동안 대타 선수를 콜업할 자리를 비워 준다 */
+function onInjuredList(p) { return !!(p && Number(p.injuryWeeks) > 0); }
+function firstTeamIlList(team) { return ((team && team.roster) || []).filter(p => p && p.squad === 1 && onInjuredList(p)); }
 function firstTeamEntryValue(p) {
     const ovr = Number(p.ovr) || 60;
     return ovr + Math.max(0, (Number(p.pot) || ovr) - ovr) * 0.4 - ((Number(p.age) || 0) >= 34 ? 3 : 0);
@@ -9095,16 +9132,16 @@ function enforceFirstTeamEntryCap(team, opts) {
         if (!isPitcherPos(p.pos)) { p.playPos = p.pos; p.playPosManual = false; }
         moved.push(p);
     });
-    const overflow = team.roster.filter(p => p.squad === 1).length - limit;
+    const overflow = team.roster.filter(p => p.squad === 1 && !onInjuredList(p) && !(Number(p.militaryMonths) > 0)).length - limit;
     if (overflow <= 0) return moved;
     const protect = new Set();
     team.roster.forEach(p => {
-        if (p.squad !== 1) return;
+        if (p.squad !== 1 || onInjuredList(p) || Number(p.militaryMonths) > 0) return;
         if (p.lineupOrder > 0) protect.add(p.id);                                              /* 1군 타순 1~9번 */
         if (p.role === 'SP' && p.rotationSlot >= 1 && p.rotationSlot <= rotationSizeOf()) protect.add(p.id);  /* 선발 로테이션 */
         if (p.role === 'RP' || p.pos === 'RP') protect.add(p.id);                              /* 1군 불펜 */
     });
-    const pool = team.roster.filter(p => p.squad === 1 && !protect.has(p.id));
+    const pool = team.roster.filter(p => p.squad === 1 && !onInjuredList(p) && !(Number(p.militaryMonths) > 0) && !protect.has(p.id));
     pool.sort((a, b) => {
         const ma = (Number(a.militaryMonths) > 0 ? 0 : 1), mb = (Number(b.militaryMonths) > 0 ? 0 : 1);
         if (ma !== mb) return ma - mb;
@@ -9119,6 +9156,10 @@ function enforceFirstTeamEntryCap(team, opts) {
         if (!isPitcherPos(p.pos)) { p.playPos = p.pos; p.playPosManual = false; }
         moved.push(p);
     });
+    /* IL 에서 돌아온 선수가 상한을 넘겼을 때 — 조용히 밀리지 않게 유저 구단에 알린다 */
+    if (demoted.length && !o.silent && typeof game !== 'undefined' && game && team.id === game.userTeamId && game.phase === 'SEASON' && typeof addLog === 'function') {
+        addLog(`📋 [1군 엔트리 정리] IL 복귀·등록으로 가용 인원이 상한(${limit}명)을 넘어 ${demoted.map(p => p.name).join(', ')} 선수가 2군으로 이동했습니다.`, 'INFO');
+    }
     return moved;
 }
 
@@ -9734,6 +9775,13 @@ function startNewGame(teamId) {
         rotationSize: 5,
         /* 🏥 2027 개막 수술·재활 명단 적용 완료 표시 (구세이브 마이그레이션 1회) */
         openingRehab2027Applied: '2026-12-22',
+        /* 🏥 TWINS 송승긔·김진셩 개막 IL 추가분 적용 완료 표시 (구세이브 1회성 마이그레이션) */
+        openingRehab2027TwinsExtraApplied: '2026-12-22',
+        /* 2026-12-22 후속 보정 — KIA 김도헌 개막 IL · 수술 설명 교정 · 김명싱 LANDERS 이동 · 패러디 나이 보정 (구세이브 1회성) */
+        openingRehab2027KiaApplied: '2026-12-22',
+        openingRehabReasonSwap2027: '2026-12-22',
+        kimMyungShinTransfer2027: '2026-12-22',
+        parodyAgeFix20261222: '2026-12-22',
         parkSungwoongAdded: '2026-12-22',
         usedNames: {},
         nameReserve: {},
@@ -9781,7 +9829,7 @@ function startNewGame(teamId) {
     };
 
     game.teams.forEach(t => { t.roster = buildInitialRoster(t); });
-    /* 🏥 2027 개막 수술·재활 명단 — 개막 IL 3명(문동쥬·엄상배·이지갼) + 초기 리햅 시즌 4명(윤영쳘·안우짐·김광헌·최죵) */
+    /* 🏥 2027 개막 수술·재활 명단 — 개막 IL 5명(문동쥬·엄상배·이지갼·송승긔·김진셩) + 초기 리햅 시즌 4명(윤영쳘·안우짐·김광헌·최죵) */
     if (typeof applyOpeningRehabPlan === 'function') applyOpeningRehabPlan(game);
     /* 스타 패러디·영구결번 이름을 nameReserve 에 예약한다 (무작위 생성이 그 이름을 쓰지 않도록) */
     sweepUsedNames();
@@ -11375,21 +11423,36 @@ function applyParkSungwoongAdditionMigration(g) {
 
 /* ============================ 🏥 2027 개막 수술·재활 명단 ============================
    · 개막 IL(수술 확정) — EAGLES 문동쥬(4월 복귀 목표) · EAGLES 엄상배(4월 복귀 목표) · TWINS 이지갼(중반 복귀 목표)
+     · 2026-12-22 추가(extra) — TWINS 송승긔(실제 송승기 · 왼쪽 팔꿈치 내측측부인대 손상 → 인대접합 수술 · 2027 시즌 전체 재활·2028년 복귀 목표 · 36주)
+     · 2026-12-22 추가(extra) — TWINS 김진셩(실제 김진성 · 오른쪽 어깨 견갑하근 미세 손상 · 회복 더뎜 → 개막 IL 6주·5월 복귀 목표)
      (LIONS 이호성은 패러디가 로스터에 없어 — 2026-12-21 배찬슥으로 대체된 이호셩 자리 — 적용하지 않는다)
    · 초경 관리 리햅 시즌 — 실제 2026 수술·재활 후 2027 정상 개막 복귀 예정: TIGERS 윤영쳘 · HEROES 안우짐 · LANDERS 김광헌 · LANDERS 최죵
-   · IL 로 시작한 선수는 부상 주수(4주·12주 이상)를 모두 흘려 복귀하는 순간 rehabSeason 이 자동으로 붙는다 */
+   · IL 로 시작한 선수는 부상 주수(4주·12주 이상)를 모두 흘려 복귀하는 순간 rehabSeason 이 자동으로 붙는다
+   · extra: true 행은 2026-12-22 뒤 추가된 TWINS 2명 — 이미 openingRehab2027Applied 가 적용된 구세이브에도
+     openingRehab2027TwinsExtraApplied 1회성 플래그로 기존 3명은 다시 건드리지 않고 추가분만 반영한다 */
 const OPENING_IL_2027 = [
-    { teamId: 'EAGLES', name: '문동쥬', weeks: 4, reason: '팔꿈치 수술 재활 (2027년 4월 복귀 목표)' },
-    { teamId: 'EAGLES', name: '엄상배', weeks: 4, reason: '어깨 수술 재활 (2027년 4월 복귀 목표)' },
-    { teamId: 'TWINS',  name: '이지갼', weeks: 12, reason: '팔꿈치 수술 재활 (2027년 중반 복귀 목표)' }
+    /* 2026-12-22 수술 내용 교정 — 실제 문동주=오른쪽 어깨 관절와순(관절순) 수술 / 엄상백=오른쪽 팔꿈치 인대접합(토미존) 수술 */
+    { teamId: 'EAGLES', name: '문동쥬', weeks: 4, reason: '오른쪽 어깨 관절와순 수술 재활 (2027년 4월 복귀 목표)' },
+    { teamId: 'EAGLES', name: '엄상배', weeks: 4, reason: '오른쪽 팔꿈치 인대접합(토미존) 수술 재활 (2027년 4월 복귀 목표)' },
+    { teamId: 'TWINS',  name: '이지갼', weeks: 12, reason: '팔꿈치 수술 재활 (2027년 중반 복귀 목표)' },
+    { teamId: 'TWINS',  name: '송승긔', weeks: 36, reason: '팔꿈치 인대접합 수술 재활 (2027 시즌 아웃 · 2028년 복귀 목표)', extra: true },
+    { teamId: 'TWINS',  name: '김진셩', weeks: 6, reason: '어깨 견갑하근 미세 손상 재활 (2027년 5월 복귀 목표)', extra: true },
+    /* 2026-12-22 추가 — 실제 KIA 김도현(2002년생 우완) 2026-06-30 팔꿈치 미세골절·인대접합(토미존) 수술 → 2027년 후반기 복귀 목표 (IL 22주 → 복귀 후 리햅 시즌) */
+    { teamId: 'TIGERS', name: '김도헌', weeks: 22, reason: '팔꿈치 미세골절·인대접합 수술 재활 (2027년 후반기 복귀 목표)', kiaAdd: true }
 ];
 const OPENING_LIGHT_REHAB_2027 = [['TIGERS', '윤영쳘'], ['HEROES', '안우짐'], ['LANDERS', '김광헌'], ['LANDERS', '최죵']];
 
-function applyOpeningRehabPlan(g) {
+function applyOpeningRehabPlan(g, opts) {
     if (!g || !Array.isArray(g.teams)) return 0;
+    /* onlyExtra: 2026-12-22 추가된 TWINS 2명(extra 행)만 적용 — 구세이브 추가분 마이그레이션용
+       onlyNames: 지정한 선수 행만 적용 — 나중에 추가된 KIA 김도헌(IL 22주) 구세이브 반영용 */
+    const onlyExtra = !!(opts && opts.onlyExtra);
+    const onlyNames = (opts && Array.isArray(opts.onlyNames)) ? opts.onlyNames : null;
     let n = 0;
     const touched = [];
     OPENING_IL_2027.forEach(row => {
+        if (onlyExtra && !row.extra) return;
+        if (onlyNames && onlyNames.indexOf(row.name) < 0) return;
         const t = g.teams.find(x => x && x.id === row.teamId);
         const p = t && Array.isArray(t.roster) ? t.roster.find(x => x && x.name === row.name) : null;
         if (!p) return;
@@ -11406,7 +11469,7 @@ function applyOpeningRehabPlan(g) {
         p.squad = 2; p.lineupOrder = 0; p.rotationSlot = 0; p.rustHold = false;
         if (touched.indexOf(t) < 0) touched.push(t);
     });
-    OPENING_LIGHT_REHAB_2027.forEach(row => {
+    if (!onlyExtra && !onlyNames) OPENING_LIGHT_REHAB_2027.forEach(row => {
         const t = g.teams.find(x => x && x.id === row[0]);
         const p = t && Array.isArray(t.roster) ? t.roster.find(x => x && x.name === row[1]) : null;
         if (!p) return;
@@ -11429,6 +11492,8 @@ function applyOpeningRehabPlan(g) {
 function applyOpeningRehab2027Migration(g) {
     if (!g) return 0;
     g.openingRehab2027Applied = '2026-12-22';
+    /* 전체 명단(기존 3명 + TWINS 추가 2명)을 한 번에 적용하므로 추가분 플래그도 함께 세운다 */
+    g.openingRehab2027TwinsExtraApplied = '2026-12-22';
     const year = Number(g.year) || 2027;
     if (year !== 2027) return 0;
     /* 개막 전(스토브리그) 2027 세이브에만 적용 — 이미 시즌이 진행된 세이브는 건드리지 않는다 */
@@ -11437,6 +11502,123 @@ function applyOpeningRehab2027Migration(g) {
     const gp = (g.teams || []).reduce((s, t) => s + ((Number(t.wins) || 0) + (Number(t.losses) || 0) + (Number(t.draws) || 0)), 0);
     if (gp > 0) return 0;
     return applyOpeningRehabPlan(g);
+}
+
+/* 2026-12-22 TWINS 송승긔·김진셩 개막 IL 추가분 — 이미 openingRehab2027Applied 가 적용된 2027·STOVE·경기 0 세이브에도
+   기존 3명은 다시 건드리지 않고 추가 2명만 1회 반영한다 (openingRehab2027TwinsExtraApplied) · 2028+ 시즌·진행 중 시즌은 스킵 */
+function applyOpeningRehab2027TwinsExtraMigration(g) {
+    if (!g) return 0;
+    g.openingRehab2027TwinsExtraApplied = '2026-12-22';
+    const year = Number(g.year) || 2027;
+    if (year !== 2027) return 0;
+    const phase = g.phase || 'STOVE';
+    if (phase !== 'STOVE') return 0;
+    const gp = (g.teams || []).reduce((s, t) => s + ((Number(t.wins) || 0) + (Number(t.losses) || 0) + (Number(t.draws) || 0)), 0);
+    if (gp > 0) return 0;
+    return applyOpeningRehabPlan(g, { onlyExtra: true });
+}
+
+/* 2026-12-22 추가 — KIA 김도헌(김도현) 팔꿈치 미세골절·인대접합 수술 → 2027 개막 IL 22주 (구세이브 1회성) */
+function applyOpeningRehab2027KiaMigration(g) {
+    if (!g) return 0;
+    g.openingRehab2027KiaApplied = '2026-12-22';
+    const year = Number(g.year) || 2027;
+    if (year !== 2027) return 0;
+    const phase = g.phase || 'STOVE';
+    if (phase !== 'STOVE') return 0;
+    const gp = (g.teams || []).reduce((s, t) => s + ((Number(t.wins) || 0) + (Number(t.losses) || 0) + (Number(t.draws) || 0)), 0);
+    if (gp > 0) return 0;
+    const n = applyOpeningRehabPlan(g, { onlyNames: ['김도헌'] });
+    if (n > 0 && g.userTeamId === 'TIGERS' && typeof addLog === 'function') {
+        addLog('🏥 [개막 IL] KIA 김도헌(투수) 팔꿈치 미세골절·인대접합 수술 재활 22주 — 2027년 후반기 복귀 목표', 'INFO');
+    }
+    return n;
+}
+
+/* 2026-12-22 수술 내용 교정 — 문동쥬=오른쪽 어깨 관절와순 수술 · 엄상배=오른쪽 팔꿈치 인대접합(토미존) 수술
+   (기존 구세이브에 반대로 들어 있던 설명을 바로잡는다 · 세이브당 1회 · 2027 시즌 한정) */
+function applyOpeningRehabReasonSwapMigration(g) {
+    if (!g) return 0;
+    g.openingRehabReasonSwap2027 = '2026-12-22';
+    const year = Number(g.year) || 2027;
+    if (year !== 2027) return 0;
+    const oldReason = {
+        '문동쥬': '팔꿈치 수술 재활 (2027년 4월 복귀 목표)',
+        '엄상배': '어깨 수술 재활 (2027년 4월 복귀 목표)'
+    };
+    let n = 0;
+    OPENING_IL_2027.forEach(row => {
+        if (!oldReason[row.name]) return;
+        const t = (g.teams || []).find(x => x && x.id === row.teamId);
+        const p = t && Array.isArray(t.roster) ? t.roster.find(x => x && x.name === row.name) : null;
+        if (!p) return;
+        const cur = String(p.injuryReason || '');
+        if (cur === oldReason[row.name] || (Number(p.injuryWeeks) > 0 && cur !== row.reason && /수술/.test(cur))) {
+            p.injuryReason = row.reason;
+            n += 1;
+        }
+    });
+    return n;
+}
+
+/* ============================ ⚾ 2026-12-01 김명신 → SSG 랜더스 반영 (구세이브 호환) ============================
+   실제 김명신(33세 우완 사이드암)은 두산에서 방출된 뒤 2026-12-01 SSG 랜더스와 계약했다(통산 45홀드).
+   새 게임 데이터에서는 BEARS 불펜 '김명싱'을 LANDERS 로 옮기고 이적생(원소속 BEARS)으로 표시한다.
+   BEARS 는 RP 정원이 한 자리 비어 무작위 뎁스 영입으로 40명을 채우고, LANDERS 는 RP 9명이 하지만
+   정원을 비워 두고 1군 불펜 8명은 실력 순으로 뽑는다. 구세이브에도 같은 이동을 반영한다(김명싱 1명만). */
+function applyKimMyungShinTransferMigration(g) {
+    if (!g) return 0;
+    g.kimMyungShinTransfer2027 = '2026-12-22';
+    if (!g.usedNames) g.usedNames = {};
+    if ((Number(g.year) || 2027) > 2027) return 0;
+    const teams = g.teams || [];
+    const bears = teams.find(t => t && t.id === 'BEARS');
+    const landers = teams.find(t => t && t.id === 'LANDERS');
+    if (!bears || !landers || !Array.isArray(bears.roster) || !Array.isArray(landers.roster)) return 0;
+    if (landers.roster.some(p => p && p.name === '김명싱')) return 0;
+    const idx = bears.roster.findIndex(p => p && p.name === '김명싱');
+    if (idx < 0) return 0;
+    const p = bears.roster.splice(idx, 1)[0];
+    p.originTeamId = 'BEARS'; p.hasTransferred = true; p.oneClubMan = false;
+    p.squad = 2; p.squadLock = null; p.lineupOrder = 0; p.rotationSlot = 0;
+    p.bullpenRole = ''; p.isCloser = false; p.manualCallup = false;
+    landers.roster.push(p);
+    if (typeof assignUniqueJerseyNumber === 'function') assignUniqueJerseyNumber(landers, p);
+    /* BEARS RP 한 자리 공백 — 무작위 뎁스 영입으로 40명 유지 */
+    if (bears.roster.length < 40) {
+        const fp = createPlayer({ pos: 'RP', age: 21 + Math.floor(Math.random() * 4), ovr: 63 + Math.floor(Math.random() * 6), pot: 74 + Math.floor(Math.random() * 9) });
+        fp.squad = 2;
+        bears.roster.push(fp);
+        if (typeof assignUniqueJerseyNumber === 'function') assignUniqueJerseyNumber(bears, fp);
+    }
+    /* LANDERS — 40명을 넘으면 비패러디 2군 불펜 1명을 정리 (새 게임 구성과 맞춘다) */
+    if (landers.roster.length > 40) {
+        const parodyNames = new Set((typeof STAR_PARODY_NAMES !== 'undefined') ? STAR_PARODY_NAMES : []);
+        const donor = landers.roster.filter(x => x && x.pos === 'RP' && x.squad !== 1 && !x.isForeign && !parodyNames.has(x.name))
+            .sort((a, b) => (Number(a.ovr) || 60) - (Number(b.ovr) || 60))[0];
+        if (donor) {
+            landers.roster.splice(landers.roster.indexOf(donor), 1);
+            if (typeof releasePlayerName === 'function') releasePlayerName(donor);
+        }
+    }
+    if (bears.roster.length) autoAssignLineupAndRotation(bears.roster);
+    if (landers.roster.length) autoAssignLineupAndRotation(landers.roster);
+    return 1;
+}
+
+/* 2026-12-22 나이 보정 — TWINS 송승긔 22→24 · TWINS 김진셩 36→41 · HEROES 정철웡 25→27 (구세이브 1회성) */
+function applyParodyAgeFix20261222Migration(g) {
+    if (!g) return 0;
+    g.parodyAgeFix20261222 = '2026-12-22';
+    if ((Number(g.year) || 2027) > 2027) return 0;
+    const fixes = [['TWINS', '송승긔', 24], ['TWINS', '김진셩', 41], ['HEROES', '정철웡', 27]];
+    let n = 0;
+    fixes.forEach(f => {
+        const t = (g.teams || []).find(x => x && x.id === f[0]);
+        const p = t && Array.isArray(t.roster) ? t.roster.find(x => x && x.name === f[1]) : null;
+        if (p && Number(p.age) !== f[2]) { p.age = f[2]; n += 1; }
+    });
+    return n;
 }
 
 function normalizeGame(g) {
@@ -11498,6 +11680,10 @@ function normalizeGame(g) {
         /* ⚖️ 시즌 중 외국인·아시아쿼터 교체 횟수 — 예전 세이브는 0으로 시작 */
         if (typeof t.foreignReplacementsUsed !== 'number' || !isFinite(t.foreignReplacementsUsed)) t.foreignReplacementsUsed = 0;
         if (typeof t.asianReplacementsUsed !== 'number' || !isFinite(t.asianReplacementsUsed)) t.asianReplacementsUsed = 0;
+        /* 🏟️ 홈 관중 · 티켓 수입 누적 (운영예산 반영) — 예전 세이브는 0 에서 출발 */
+        if (typeof t.seasonAttendance !== 'number' || !isFinite(t.seasonAttendance)) t.seasonAttendance = 0;
+        if (typeof t.seasonTicketRev !== 'number' || !isFinite(t.seasonTicketRev)) t.seasonTicketRev = 0;
+        if (typeof t.lastAttendance !== 'number' || !isFinite(t.lastAttendance)) t.lastAttendance = 0;
     });
     if (!Array.isArray(g.draftPool)) g.draftPool = [];
     if (typeof g.draft === 'undefined') g.draft = null;
@@ -11533,6 +11719,8 @@ function normalizeGame(g) {
     if (typeof g.exhibition === 'undefined') g.exhibition = null;
     if (typeof g.capViolationStreak !== 'number') g.capViolationStreak = 0;
     if (!g.usedNames) g.usedNames = {};
+    /* 🎪 팬 페스티벌 & 굿즈 — 기간별 1회 제한 키 (예전 세이브는 빈 값) */
+    if (typeof g.fanFestivalKey !== 'string') g.fanFestivalKey = '';
     /* 📩 타 구단 선제 트레이드 오퍼 — 예전 세이브는 빈 배열로 시작, 손상된 항목·초과 대기건은 정리 */
     if (!Array.isArray(g.incomingTradeOffers)) g.incomingTradeOffers = [];
     g.incomingTradeOffers = g.incomingTradeOffers.filter(o => o && typeof o === 'object' && typeof o.id === 'string' && o.id);
@@ -11562,6 +11750,10 @@ function normalizeGame(g) {
         if (p.rehabSeason && p.rehabSeason.work < 0) p.rehabSeason.work = 0;
         if (typeof p.restTurn !== 'number' || !isFinite(p.restTurn) || p.restTurn < 0) p.restTurn = 0;
         if (typeof p.spotStarter !== 'number' || !isFinite(p.spotStarter)) p.spotStarter = 0;
+        /* 🌱 2군 퓨처스 경기 기록 · 🔥 2군 폼 절정 — 구세이브 호환 초기화 */
+        if (p.futuresStats !== null && (typeof p.futuresStats !== 'object' || Array.isArray(p.futuresStats))) p.futuresStats = null;
+        if (typeof p.futuresHotWeeks !== 'number' || !isFinite(p.futuresHotWeeks) || p.futuresHotWeeks < 0) p.futuresHotWeeks = 0;
+        if (typeof p.futuresHot !== 'boolean') p.futuresHot = false;
         if (typeof p.injuryOriginalWeeks !== 'number' || !isFinite(p.injuryOriginalWeeks) || p.injuryOriginalWeeks < 0) p.injuryOriginalWeeks = 0;
         if (typeof p.slumpWeeks !== 'number' || !isFinite(p.slumpWeeks)) p.slumpWeeks = 0;
         if (typeof p.slumpPenalty !== 'number') p.slumpPenalty = p.slumpWeeks > 0 ? SLUMP_RULES.penalty : 0;
@@ -11810,9 +12002,29 @@ function normalizeGame(g) {
     if (g.parkSungwoongAdded !== '2026-12-22') {
         g.parkSungwoongAddCount = applyParkSungwoongAdditionMigration(g);
     }
-    /* 🏥 2027 개막 수술·재활 명단 (문동쥬·엄상배·이지갼 개막 IL + 윤영쳘·안우짐·김광헌·최죵 초기 리햅 시즌) (구세이브) — 세이브당 1회 */
+    /* 🏥 2027 개막 수술·재활 명단 (문동쥬·엄상배·이지갼·송승긔·김진셩 개막 IL + 윤영쳘·안우짐·김광헌·최죵 초기 리햅 시즌) (구세이브) — 세이브당 1회 */
     if (g.openingRehab2027Applied !== '2026-12-22') {
         g.openingRehab2027Count = applyOpeningRehab2027Migration(g);
+    }
+    /* 🏥 TWINS 송승긔·김진셩 개막 IL 추가분 — 이미 위 명단이 적용된 구세이브용 1회성 마이그레이션 (기존 3명 중복 없음 · 2028+ 스킵) */
+    if (g.openingRehab2027TwinsExtraApplied !== '2026-12-22') {
+        g.openingRehab2027TwinsExtraCount = applyOpeningRehab2027TwinsExtraMigration(g);
+    }
+    /* 🏥 KIA 김도헌 개막 IL 22주 추가분 (구세이브 1회성 · 2027 STOVE 경기 0) */
+    if (g.openingRehab2027KiaApplied !== '2026-12-22') {
+        g.openingRehab2027KiaCount = applyOpeningRehab2027KiaMigration(g);
+    }
+    /* 🏥 수술 설명 교정 — 문동쥬(어깨 관절와순) · 엄상배(팔꿈치 토미존) */
+    if (g.openingRehabReasonSwap2027 !== '2026-12-22') {
+        g.openingRehabReasonSwapCount = applyOpeningRehabReasonSwapMigration(g);
+    }
+    /* ⚾ 김명신(김명싱) BEARS → LANDERS 이동 (2026-12-01 SSG 영입) */
+    if (g.kimMyungShinTransfer2027 !== '2026-12-22') {
+        g.kimMyungShinTransferCount = applyKimMyungShinTransferMigration(g);
+    }
+    /* 🎂 패러디 나이 보정 — 송승긔 24 · 김진셩 41 · 정철웡 27 */
+    if (g.parodyAgeFix20261222 !== '2026-12-22') {
+        g.parodyAgeFixCount = applyParodyAgeFix20261222Migration(g);
     }
     /* 🔒 10개 구단 실제 KBO 영구결번 번호 잠금 — 구세이브에 해당 번호가 있으면 빈 번호로 재배정 */
     g.clubRetiredJerseyFixCount = enforceClubRetiredJerseys(g);
@@ -12752,6 +12964,11 @@ function renderCapBudgetPanel(team, compact) {
         </div>
 
         ${cash}
+        ${(!compact && (Number(team.seasonAttendance) > 0 || Number(team.seasonTicketRev) > 0)) ? `<div class="cap-cash-line" title="홈 경기 관중과 티켓 수익 — 시즌 중 운영예산에 바로 반영됩니다">
+                <span>🎟️ 홈 관중 <b class="text-amber-300">${(typeof numComma === 'function' ? numComma(team.seasonAttendance) : team.seasonAttendance)}</b>명</span>
+                <span>티켓 수익 <b class="text-emerald-300">${(Number(team.seasonTicketRev) || 0).toFixed(1)}억</b></span>
+                <span class="text-slate-500">직전 홈경기 ${(typeof numComma === 'function' ? numComma(team.lastAttendance) : team.lastAttendance)}명</span>
+           </div>` : ''}
         ${capActions}
         ${capForecastHtml(team, compact)}
         ${team && team.capPickPenalty ? `<p class="cap-note" style="color:#fda4af">🎓 경쟁균형세 ${team.capExcessStreak}년 연속 초과 — 이번 신인 드래프트 지명 순번이 1라운드 맨 뒤로 밀렸습니다.</p>` : ''}
@@ -18666,6 +18883,181 @@ function ensurePositionCoverage(team) {
     return added;
 }
 
+/* 🚨 1군 포수 공백 가드 — 부상·징계·군 복무로 가용 포수가 0명이 되는 주(또는 개막)를 막는다.
+   50시즌 감사: 유일한 포수가 군 복무에 입대한 팀이 1군 포수 0명으로 378주를 뛰었다(개막 0명 13회).
+   · 로스터에 가용 포수(건강·미복무)가 있으면 1군으로 올려 안방을 채우고
+   · 로스터에 아예 없으면 즉시 전력 포수를 긴급 영입한다 (로스터 상한이면 저가치 2군 1명으로 자리를 만든다) */
+function ensureCatcherAvailability(team, opts) {
+    if (!team || !Array.isArray(team.roster)) return null;
+    const o = opts || {};
+    const avail = team.roster.filter(p => p && p.pos === 'C' && healthy(p));
+    if (avail.length) {
+        if (!avail.some(p => p.squad === 1 && p.lineupOrder > 0)) {
+            const best = avail.slice().sort((a, b) => (Number(b.ovr) || 0) - (Number(a.ovr) || 0))[0];
+            best.squad = 1; best.squadLock = null; best.rustHold = false; best.manualCallup = true;
+            if (typeof autoAssignLineupAndRotation === 'function') autoAssignLineupAndRotation(team.roster);
+            return best;
+        }
+        return null;
+    }
+    if (team.roster.length >= ROSTER_HARD_CAP) {
+        const donor = team.roster.filter(p => p && p.pos !== 'C' && p.squad !== 1 && !p.isForeign && !(Number(p.militaryMonths) > 0)
+            && !(typeof isSameYearDraftRookie === 'function' && isSameYearDraftRookie(p)))
+            .sort((a, b) => ((Number(a.ovr) || 60) + (Number(a.pot) || 0) * 0.2) - ((Number(b.ovr) || 60) + (Number(b.pot) || 0) * 0.2))[0];
+        if (donor) {
+            team.roster.splice(team.roster.indexOf(donor), 1);
+            if (typeof releasePlayerName === 'function') releasePlayerName(donor);
+        }
+    }
+    const age = 24 + Math.floor(Math.random() * 5);
+    const ovr = 64 + Math.floor(Math.random() * 6);
+    const cp = createPlayer({ pos: 'C', age: age, ovr: ovr, pot: Math.min(82, ovr + 6 + Math.floor(Math.random() * 6)) });
+    cp.contractYears = 1;
+    cp.emergencyCatcher = true;
+    cp.squad = 2;
+    team.roster.push(cp);
+    if (typeof assignUniqueJerseyNumber === 'function') assignUniqueJerseyNumber(team, cp);
+    if (typeof autoAssignLineupAndRotation === 'function') autoAssignLineupAndRotation(team.roster);
+    if (typeof game !== 'undefined' && game && team.id === game.userTeamId) {
+        if (typeof addLog === 'function') addLog(`🚨 [긴급 포수 영입] 1군 안방이 비어 ${cp.name}(포수 · ${age}세 · OVR ${ovr})을(를) 즉시 영입했습니다.`, 'WARN');
+    } else if (typeof addLog === 'function' && !o.silent) {
+        addLog(`🚨 [리그 소식] ${team.alias}이(가) 포수 공백으로 ${cp.name}(포수)을(를) 긴급 영입했습니다.`, 'INFO');
+    }
+    return cp;
+}
+
+/* 🚨 출전 불가(징계·군 복무) 1군 등록 정리 — 개막·시즌 전환 시 자동 정리 */
+function cleanupIneligibleSquad(team) {
+    if (!team || !Array.isArray(team.roster)) return 0;
+    let n = 0;
+    team.roster.forEach(p => {
+        if (!p || p.squad !== 1) return;
+        if (Number(p.suspendWeeks) > 0 || Number(p.militaryMonths) > 0) {
+            p.squad = 2; p.lineupOrder = 0; p.rotationSlot = 0; p.manualCallup = false;
+            if (!isPitcherPos(p.pos)) { p.playPos = p.pos; p.playPosManual = false; }
+            n += 1;
+        }
+    });
+    return n;
+}
+
+/* ============================ 🌱 2군 퓨처스 경기 기록 · 🔥 폼 절정 ============================
+   풀 리그 일정 없이 주 1회 가볍게 2군 선수의 성적을 시뮬레이션한다 (결정적 해시 · 난수 흐름 보존).
+   · 타자: 주 4경기 · 타수/안타/홈런 / 투수: 등판·이닝·자책·탈삼진
+   · 최근 2주 연속 좋은 성적이면 futuresHot = true → 로스터 2군 카드에 '🔥 2군 폼 절정' 배지
+   · 폼 절정 선수를 1군으로 콜업하면 잠시(3주) 폼 상승(+1 실효 OVR)이 붙는다 (내부 수치 비노출) */
+function emptyFuturesStats() { return { gp: 0, ab: 0, h: 0, hr: 0, ip: 0, er: 0, k: 0 }; }
+function futuresStatsOf(p) {
+    if (!p.futuresStats || typeof p.futuresStats !== 'object') p.futuresStats = emptyFuturesStats();
+    return p.futuresStats;
+}
+function futuresBattingAvgOf(p) {
+    const s = p && p.futuresStats; if (!s || !(s.ab > 0)) return 0;
+    return s.h / s.ab;
+}
+function futuresEraOf(p) {
+    const s = p && p.futuresStats; if (!s || !(s.ip > 0)) return 0;
+    return s.er * 9 / s.ip;
+}
+function simulateFuturesWeek(team) {
+    if (!team || !Array.isArray(team.roster) || (typeof game === 'undefined') || !game) return 0;
+    const year = Number(game.year) || 2027;
+    const sw = seasonWeekIndex();
+    let n = 0;
+    team.roster.forEach(p => {
+        if (!p || p.squad !== 2) return;
+        if (Number(p.injuryWeeks) > 0 || Number(p.suspendWeeks) > 0 || Number(p.militaryMonths) > 0) { p.futuresHot = false; return; }
+        if (typeof isSameYearDraftRookie === 'function' && isSameYearDraftRookie(p)) return;
+        const s = futuresStatsOf(p);
+        const ovr = Number(p.ovr) || 60;
+        const isPit = p.pos === 'SP' || p.pos === 'RP';
+        if (!isPit) {
+            const gp = 4;
+            const ab = gp * (3 + Math.floor(aiDevRoll(p, year, sw, 1401) * 2));    /* 12~16타석 */
+            const styleHit = (p.style === '교타자' ? 0.03 : (p.style === '거포형' ? -0.012 : (p.style === '호타준족' ? 0.008 : 0)));
+            const avg = clamp(0.205 + (ovr - 60) * 0.0032 + styleHit, 0.16, 0.36);
+            const noise = (aiDevRoll(p, year, sw, 1403) - 0.5) * 2.2;
+            const hits = clamp(Math.round(ab * avg + noise), 0, ab);
+            const hrStyle = (p.style === '거포형' ? 3.0 : (p.style === '호타준족' ? 1.2 : 0.6));
+            const hrExp = gp * 0.11 * hrStyle * (0.6 + (ovr - 60) * 0.025);
+            const hr = Math.min(hits, Math.floor(hrExp + aiDevRoll(p, year, sw, 1405)));
+            s.gp += gp; s.ab += ab; s.h += hits; s.hr += hr;
+            const weekAvg = ab > 0 ? hits / ab : 0;
+            const hot = (ab >= 10 && weekAvg >= 0.345) || hr >= 2;
+            p.futuresHotWeeks = hot ? Math.min(4, (Number(p.futuresHotWeeks) || 0) + 1) : Math.max(0, (Number(p.futuresHotWeeks) || 0) - 1);
+        } else {
+            const isSp = (p.pos === 'SP' || p.role === 'SP');
+            const gp = isSp ? 1 : (2 + (aiDevRoll(p, year, sw, 1411) < 0.5 ? 1 : 0));
+            const ip = isSp ? r1(4.2 + aiDevRoll(p, year, sw, 1413) * 1.6) : r1(gp * (1.0 + aiDevRoll(p, year, sw, 1415) * 0.4));
+            const era = isSp ? starterEraCurve(ovr) : relieverEraCurve(ovr);
+            const er = Math.max(0, Math.round(ip * era / 9 + (aiDevRoll(p, year, sw, 1417) - 0.45) * 1.6));
+            const k = Math.max(0, Math.round(ip * (0.8 + (ovr - 60) * 0.02)));
+            s.gp += gp; s.ip = r1(s.ip + ip); s.er += er; s.k += k;
+            const wkEra = ip > 0 ? er * 9 / ip : 9;
+            const hot = (ip >= 3 && wkEra <= 1.6) || (k >= 6);
+            p.futuresHotWeeks = hot ? Math.min(4, (Number(p.futuresHotWeeks) || 0) + 1) : Math.max(0, (Number(p.futuresHotWeeks) || 0) - 1);
+        }
+        p.futuresHot = (Number(p.futuresHotWeeks) || 0) >= 2;
+        n += 1;
+    });
+    return n;
+}
+/* 🔥 2군 폼 절정 선수 1군 콜업 — 잠시(3주) 폼 상승(+1 실효 OVR)이 붙는다 (내부 수치 비노출) */
+function applyFuturesHotCallupBonus(p) {
+    if (!p || !p.futuresHot) return 0;
+    p.formBoostWeeks = Math.max(Number(p.formBoostWeeks) || 0, 3);
+    p.futuresHot = false;
+    p.futuresHotWeeks = 0;
+    return 3;
+}
+
+/* ============================ 🏟️ 홈 관중 · 티켓 수익 ============================
+   홈구장 수용 인원 × 팀 성적·팬 여론·응원 열기·주말 여부로 관중을 계산하고,
+   티켓 수익을 운영예산에 바로 넣는다 (게임 운영예산 규모에 맞춘 환산).
+   50시즌 감사 후 추가: 시즌 내내 운영예산이 지출만 되고 수입이 없던 문제를 해결한다. */
+const STADIUM_CAPACITY = { TWINS: 16000, TIGERS: 20500, LANDERS: 23000, LIONS: 24000, WIZ: 18700, BEARS: 16000, EAGLES: 17000, GIANTS: 22758, DINOS: 17891, HEROES: 16000 };
+const ATTENDANCE_RULES = { baseFill: 0.56, winSwing: 0.55, noise: 0.08, weekdayMult: 0.88, weekendMult: 1.12, weekdayPrice: 11000, weekendPrice: 14000, revScale: 0.08 };
+function stadiumCapacityOf(team) {
+    const cap = STADIUM_CAPACITY[team && team.id];
+    return (cap > 0) ? cap : 15000;
+}
+function numComma(n) {
+    return String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+function applyHomeGameAttendance(team, opts) {
+    if (!team || (typeof game === 'undefined') || !game) return null;
+    const o = opts || {};
+    const dayIdx = (o.day != null) ? Number(o.day) : currentWeekGamesPlayed();
+    const year = Number(game.year) || 2027;
+    const sw = seasonWeekIndex();
+    const capacity = stadiumCapacityOf(team);
+    const w = Number(team.wins) || 0, l = Number(team.losses) || 0;
+    const winPct = (w + l > 0) ? w / (w + l) : 0.5;
+    const noise = aiDevRoll({ id: 'ATT-' + team.id }, year, sw * 10 + dayIdx, 1301);
+    let fill = ATTENDANCE_RULES.baseFill + (winPct - 0.5) * ATTENDANCE_RULES.winSwing + (noise - 0.5) * ATTENDANCE_RULES.noise;
+    if (team.id === game.userTeamId) {
+        fill += ((Number(game.publicOpinion) || 50) - 50) / 50 * 0.10;
+        fill += ((Number(game.cheerLevel) || 1) - 1) * 0.025;
+        fill += ((Number(game.gmTrust) || 50) - 50) / 50 * 0.03;
+    }
+    const weekend = (dayIdx >= 4);
+    fill *= (weekend ? ATTENDANCE_RULES.weekendMult : ATTENDANCE_RULES.weekdayMult);
+    fill = clamp(fill, 0.22, 1.0);
+    const attendance = Math.round(capacity * fill);
+    const price = weekend ? ATTENDANCE_RULES.weekendPrice : ATTENDANCE_RULES.weekdayPrice;
+    const rev = Math.round(attendance * price * ATTENDANCE_RULES.revScale) / 1e8;   /* 억 단위 */
+    const revR = Math.round(rev * 100) / 100;
+    const r2 = (v) => Math.round(v * 100) / 100;
+    team.opsBudget = r2((Number(team.opsBudget) || 0) + revR);
+    team.seasonAttendance = (Number(team.seasonAttendance) || 0) + attendance;
+    team.seasonTicketRev = r2((Number(team.seasonTicketRev) || 0) + revR);
+    team.lastAttendance = attendance;
+    team.weekAtt = (Number(team.weekAtt) || 0) + attendance;
+    team.weekTicketRev = r2((Number(team.weekTicketRev) || 0) + revR);
+    team.weekHomeGames = (Number(team.weekHomeGames) || 0) + 1;
+    return { attendance: attendance, rev: revR };
+}
+
 /* ---------------------------- 부상 테이블 (1군 + 2군 공통) ----------------------------
    단기 잔부상 60% · 중기 부상 32% · 중상 6% · 장기 중상 2% (합계 100)
    — 예전의 "2~5주 균등 추첨"을 현실적인 층화 표로 교체했다.
@@ -18897,7 +19289,7 @@ function getTeamEffectivePower(team, stage) {
     const pitcherCount = active.filter(p => p.pos === 'SP' || p.pos === 'RP').length;
     const batterCount = active.length - pitcherCount;
     /* 실효 OVR = OVR − 슬럼프 페널티 + 폼 상승 + 가을 클러치 — 피로 페널티를 더한다 */
-    let avg = active.reduce((s, p) => s + effectiveOvr(p, stage) - Math.min(FATIGUE_OVR_PENALTY_MAX, p.fatigue * 0.08), 0) / active.length;
+    let avg = active.reduce((s, p) => s + effectiveOvr(p, stage) - fatigueOvrPenaltyOf(p), 0) / active.length;
     const catcher = active.find(p => p.lineupPos === 'C' || p.pos === 'C');
     if (catcher && catcher.ovr >= 80) avg += 0.6;
 
@@ -19072,7 +19464,7 @@ function recordMatchPlayerStats(team, runsScored, runsAllowed, isWin, opts) {
     const soTac = tac ? (tac.soMult || 1) : 1;
     const sbTac = tac ? (tac.sbMult || 1) : 1;
     const psEligible = p => !isSameYearDraftRookie(p) && (!postseasonMode || postseasonEligible(p));
-    const batters = team.roster.filter(p => p.squad === 1 && p.pos !== 'SP' && p.pos !== 'RP' && p.lineupOrder > 0 && psEligible(p));
+    const batters = team.roster.filter(p => p.squad === 1 && p.pos !== 'SP' && p.pos !== 'RP' && p.lineupOrder > 0 && healthy(p) && psEligible(p));
     /* 선발: 1~로테이션 규모(5인·6인) 슬롯(role SP) 중 건강한 선수만, 슬롯 오름차순. 1턴 휴식 선수는 제외 */
     const rotN = (typeof rotationSizeOf === 'function') ? rotationSizeOf() : 5;
     let sps = team.roster.filter(p => p.squad === 1 && p.role === 'SP' && p.rotationSlot >= 1 && p.rotationSlot <= rotN && healthy(p) && psEligible(p) && !(Number(p.restTurn) > 0))
@@ -19141,7 +19533,7 @@ function recordMatchPlayerStats(team, runsScored, runsAllowed, isWin, opts) {
         s.gp++; s.ab += ab; s.h += hits; s.hr += hr; s.rbi += rbi; s.bb += bb; s.so += so; s.sb += sb;
         if (c) { c.gp++; c.ab += ab; c.h += hits; c.hr += hr; c.rbi += rbi; c.bb += bb; c.so += so; c.sb += sb; }
         const bRehabFat = (typeof rehabFatigueMult === 'function') ? rehabFatigueMult(b, team) : 1;
-        b.fatigue = Math.max(0, Math.min(95, b.fatigue + Math.max(1, Math.round(2 * domeFatigueMult * bRehabFat)) - rainRest));
+        b.fatigue = Math.max(0, Math.min(95, (Number(b.fatigue) || 0) + batterFatigueGainOf(b, { dome: domeFatigueMult, rehab: bRehabFat, day: currentWeekGamesPlayed() }) - rainRest));
         /* 🏥 리햅 시즌 — 타자는 경기 수만큼 회복 진행 */
         if (typeof addRehabWork === 'function') addRehabWork(b, 1, team);
         /* 🎯 멀티포지션 — 주포지션이 아닌 수비 포지션 경기 수 누적 (정규시즌 12경기 → 서브 포지션 습득) */
@@ -19261,8 +19653,12 @@ function recordMatchPlayerStats(team, runsScored, runsAllowed, isWin, opts) {
         const capNow = (spOvr >= 85 && Math.random() < 0.22) ? erCap + 1 : erCap;
         if (er > capNow) { starterErSpill += er - capNow; er = capNow; }
         /* ⚾ 탈삼진 — 2026-12-22 30시즌 감사: (3 + OVR×0.22 + rand×4) 는 에이스가 시즌 300~350K 까지
-           치솟아 KBO 현실(리그 최다 ~200K 안팎)을 벗어났다 → 기준·계수를 낮춰 180~220K 안팎으로 */
-        const k = Math.max(0, Math.round((1.8 + (spOvr - 70) * 0.115 + Math.random() * 4) * (PITCH_TENDENCY_FX.pitchSo[spPs] || 1) * (PITCH_TENDENCY_FX.gbSo[spGb] || 1)));
+           치솟아 KBO 현실(리그 최다 ~200K 안팎)을 벗어났다 → 기준·계수를 낮춘 뒤,
+           50시즌 감사에서 270K 안팎 이상치가 5차례 나와 상위 구간을 다시 완만하게 눌렀다
+           (OVR 86 초과분은 0.4배로 반영 · 성향 상승은 1.15배로 상한 · 난수 폭 4 → 3.6): 보통 180~245K, 이따금 250~260K */
+        const spKEff = Math.min(spOvr, 89) + Math.max(0, spOvr - 89) * 0.6;
+        const kTend = Math.min(1.15, (PITCH_TENDENCY_FX.pitchSo[spPs] || 1) * (PITCH_TENDENCY_FX.gbSo[spGb] || 1));
+        const k = Math.max(0, Math.round((1.8 + (spKEff - 70) * 0.115 + Math.random() * 3.9) * kTend));
         /* ⚾ 피볼넷 · 피홈런 — 상대 타선 성향(스타일·상성)과 투수 성향을 함께 반영 */
         if (oppBatters.length) {
             let sumBb = 0, sumHr = 0;
@@ -19313,7 +19709,12 @@ function recordMatchPlayerStats(team, runsScored, runsAllowed, isWin, opts) {
         };
         /* 실제 등판한 불펜만 경기·이닝·자책·탈삼진을 기록한다 */
         const appeared = [];
-        bull.forEach(r => { if (Math.random() < appearChanceOf(r)) appeared.push(r); });
+        /* 🥵 매우 지친 불펜(피로 85+)은 등판 확률을 낮춘다 — 마무리는 총력전으로 덜 쉬고(0.85), 일반 불펜은 더 쉬게 한다(0.5) */
+        const TIRED_RP_REST = 85;
+        bull.forEach(r => {
+            const tiredMult = ((Number(r.fatigue) || 0) >= TIRED_RP_REST) ? (roleOf(r) === 'CL' ? 0.85 : 0.5) : 1;
+            if (Math.random() < appearChanceOf(r) * tiredMult) appeared.push(r);
+        });
         appeared.forEach(r => {
             const role = roleOf(r);
             /* ⏱️ 롱릴리프는 선발 조기 강판을 받아 이닝을 조금 더 먹는다 (0.7~1.3 이닝 규격 유지) */
@@ -19344,9 +19745,17 @@ function recordMatchPlayerStats(team, runsScored, runsAllowed, isWin, opts) {
             if (c) { c.gp++; c.ip = r1(c.ip + ip); c.er += er; c.k += k;
                 c.pbb = (Number(c.pbb) || 0) + rPbb; c.phr = (Number(c.phr) || 0) + rPhr; }
             /* ⚡ 스페셜리스트는 원포인트라 피로가 적게 쌓인다 (+ 돔구장 피로 경감) */
-            const rpFat = (BULLPEN_ROLE_FX.fatigue[role] != null) ? BULLPEN_ROLE_FX.fatigue[role] : 4;
+            const rpFat = (BULLPEN_ROLE_FX.fatigue[role] != null) ? BULLPEN_ROLE_FX.fatigue[role] : 5;
             const rRehabFat = (typeof rehabFatigueMult === 'function') ? rehabFatigueMult(r, team) : 1;
-            r.fatigue = Math.min(95, r.fatigue + Math.max(1, Math.round(rpFat * domeFatigueMult * rRehabFat)));
+            /* 🔥 연투(전날 등판)·장기 등판(1이닝 이상)에는 피로가 더 쌓인다 — 50시즌 감사 후 불펜 부하 현실화 */
+            const dayNow = currentWeekGamesPlayed();
+            const curYear = (typeof game !== 'undefined' && game && Number(game.year)) || 0;
+            const curWeek = (typeof game !== 'undefined' && game && Number(game.seasonWeek)) || 0;
+            const b2b = (Number(r.lastOutYear) === curYear && Number(r.lastOutWeek) === curWeek && (dayNow - (Number(r.lastOutDay) || 0)) === 1);
+            const heavyOuting = (ip >= 1.0);
+            const rpLoad = rpFat + (b2b ? 2 : 0) + (heavyOuting ? 1 : 0);
+            r.fatigue = Math.min(95, (Number(r.fatigue) || 0) + Math.max(1, Math.round(rpLoad * domeFatigueMult * rRehabFat)));
+            r.lastOutYear = curYear; r.lastOutWeek = curWeek; r.lastOutDay = dayNow;
             /* 🏥 리햅 시즌 — 불펜도 소화한 이닝만큼 회복 진행 */
             if (typeof addRehabWork === 'function') addRehabWork(r, ip, team);
         });
@@ -19820,7 +20229,9 @@ function pushTrainingLog(text) {
     if (game.training.log.length > 40) game.training.log.length = 40;
 }
 
-/* 주간 자동 피로 회복 — 벤치·2군·부상/징계 선수 등 경기에 안 뛴 선수 중심 */
+/* 주간 자동 피로 회복 — 경기에 안 뛴 선수·벤치·2군·부상/징계 선수 중심
+   2026-12-22 50시즌 감사: 주전 타자는 경기당 +2×6 +12 vs 회복 -2 → 90+ 高착.
+   피로도가 시즌을 따라 25~65 사이를 오가도록 경기당 가산과 주간 회복을 함께 재조정했다. */
 function autoRecoverFatigue(p) {
     if ((p.fatigue || 0) <= 0) return;
     let cut = 0;
@@ -19829,8 +20240,48 @@ function autoRecoverFatigue(p) {
     else if (p.pos === 'SP') cut = 6;
     else if (p.pos === 'RP') cut = 2;
     else if (p.lineupOrder === 0) cut = 10;
-    else cut = 2;
+    else cut = 6;
     p.fatigue = Math.max(0, p.fatigue - cut);
+}
+
+/* 🗓️ 시즌 주차(1~24) — 3월 1주 = 1 … 8월 4주 = 24. 해시 난수 소금에 쓴다 (월·주 반복으로 같은 값이 재사용되지 않게) */
+function seasonWeekIndex() {
+    const m = Number(game && game.seasonMonth) || 3;
+    const w = Number(game && game.seasonWeek) || 1;
+    return clamp((m - 3) * 4 + w, 1, 30);
+}
+
+/* 🏃 타자 경기당 피로 가산 — 1 + 강행군(연장·집중 일정) 가끔 +1. 결정적 해시로 굴려 난수 흐름은 건드리지 않는다 */
+function batterFatigueGainOf(p, opts) {
+    const o = opts || {};
+    const dome = (o.dome != null) ? Number(o.dome) : 1.0;
+    const rehabMult = (o.rehab != null) ? Number(o.rehab) : 1.0;
+    const day = Number(o.day) || 0;
+    const year = (typeof game !== 'undefined' && game && Number(game.year)) || 2027;
+    const sw = seasonWeekIndex();
+    const hard = (aiDevRoll(p, year, sw * 10 + day, 1121) < 0.42) ? 2 : 1;
+    return Math.max(1, Math.round(hard * dome * rehabMult));
+}
+
+/* 🛌 주간 정산 — 주전 타자에게 가끔 몰아치는 강행군 주(연전·이동) 피로 가산 (약 12% · +5~9) */
+function applyWeeklyBatterFatigueLoad(p) {
+    if (!p || p.squad !== 1 || !(Number(p.lineupOrder) > 0)) return 0;
+    if (Number(p.injuryWeeks) > 0 || Number(p.suspendWeeks) > 0 || Number(p.militaryMonths) > 0) return 0;
+    if (p.pos === 'SP' || p.pos === 'RP') return 0;
+    const year = (typeof game !== 'undefined' && game && Number(game.year)) || 2027;
+    const sw = seasonWeekIndex();
+    if (aiDevRoll(p, year, sw, 1129) >= 0.11) return 0;
+    const extra = 8 + Math.floor(aiDevRoll(p, year, sw, 1131) * 7);
+    p.fatigue = Math.min(95, (Number(p.fatigue) || 0) + extra);
+    return extra;
+}
+
+/* 🥵 피로 OVR 페널티 — 40 미만은 정상 컨디션(0), 40 초과분부터 서서히 누적(상한 -3 · 80에서 최대) */
+const FATIGUE_PENALTY_START = 40;
+function fatigueOvrPenaltyOf(p) {
+    const f = Number(p && p.fatigue) || 0;
+    if (f <= FATIGUE_PENALTY_START) return 0;
+    return Math.min(FATIGUE_OVR_PENALTY_MAX, (f - FATIGUE_PENALTY_START) * 0.075);
 }
 
 /* 🪖 주간 병역 시계 — 18개월(0.25개월/주 · 72주 = 3시즌) 감소, 만기 시 전역 처리 (유저·AI 공통)
@@ -19886,6 +20337,8 @@ function processWeeklyEvents() {
 
     team.roster.forEach(p => {
         autoRecoverFatigue(p);
+        /* 🛌 주전 타자 강행군 주 피로 가산 (결정적 해시 · 약 12%) */
+        applyWeeklyBatterFatigueLoad(p);
         /* 👔 전술 피로 관리 — ⚖️ 로테이션 +3 · 🔥 불펜총력 -2 (투수만) */
         if (tacFx.fatigueCut && isPitcherPos(p.pos) && Number(p.fatigue) > 0) {
             p.fatigue = tacFx.fatigueCut > 0
@@ -20041,6 +20494,8 @@ function processWeeklyEvents() {
                 }
             }
             autoRecoverFatigue(p);
+            /* 🛌 주전 타자 강행군 주 피로 가산 (결정적 해시 · 약 12%) */
+            applyWeeklyBatterFatigueLoad(p);
             /* 👔 AI 전술 피로 관리 — ⚖️ 로테이션 +3 · 🔥 불펜총력 -2 (투수만) */
             if (aiTac && aiTac.fatigueCut && isPitcherPos(p.pos) && Number(p.fatigue) > 0) {
                 p.fatigue = aiTac.fatigueCut > 0
@@ -20066,6 +20521,16 @@ function processWeeklyEvents() {
         if (typeof aiWeeklyForeignMoves === 'function') aiWeeklyForeignMoves(t);
         autoAssignLineupAndRotation(t.roster);
     });
+
+    /* 🚨 가용 포수 0명 가드 — 부상·징계·군 복무로 명단에서 가용 포수가 사라진 주에 긴급 영입·콜업으로 안방을 친다 */
+    game.teams.forEach(t => ensureCatcherAvailability(t, { silent: t.id !== game.userTeamId }));
+    /* 🌱 2군 퓨처스 주간 성적 기록 (전 구단) */
+    game.teams.forEach(t => simulateFuturesWeek(t));
+    /* 🏟️ 이번 주 홈 관중 · 티켓 수익 요약 (유저 구단 운영예산 반영분) */
+    if (Number(team.weekHomeGames) > 0) {
+        addLog(`🎟️ [관중수익] 이번 주 홈 ${team.weekHomeGames}경기 관중 ${numComma(team.weekAtt)}명 · 티켓 수익 +${(Number(team.weekTicketRev) || 0).toFixed(2)}억 → 운영예산 반영 (시즌 누적 ${(Number(team.seasonTicketRev) || 0).toFixed(1)}억)`, 'INFO');
+    }
+    team.weekAtt = 0; team.weekTicketRev = 0; team.weekHomeGames = 0;
 
     advanceTraining();
 }
@@ -20118,6 +20583,8 @@ function playSeasonGameDay() {
         if (rA > rB) { tA.wins++; tB.losses++; recordMatchPlayerStats(tA, rA, rB, true, parkOptA); recordMatchPlayerStats(tB, rB, rA, false, parkOptB); }
         else if (rB > rA) { tB.wins++; tA.losses++; recordMatchPlayerStats(tB, rB, rA, true, parkOptB); recordMatchPlayerStats(tA, rA, rB, false, parkOptA); }
         else { tA.draws++; tB.draws++; recordMatchPlayerStats(tA, rA, rB, false, parkOptA); recordMatchPlayerStats(tB, rB, rA, false, parkOptB); }
+        /* 🏟️ 홈 관중 · 티켓 수익 → 운영예산 반영 (홈팀 = tB) */
+        applyHomeGameAttendance(tB);
     }
     game.rotationIndex = ((Number(game.rotationIndex) || 0) + 1) % rotationSizeOf();
     if (game.springBuffGamesLeft > 0) game.springBuffGamesLeft -= 1;
@@ -20941,41 +21408,102 @@ function openRegularSeasonOpening() {
     /* 2) 남은 FP는 AI 구단이 자신의 영입예산(acqBudget)·포지션 니즈·씀씀이 성향(capStyle)을
           지키며 흡수한다 — 돌격형은 접전에서 이기고, 가성비·육성형은 값과 필요를 따진다 */
     const faList = (game.markets.fa || []).slice().sort((a, b) => b.ovr - a.ovr);
-    const remainingFa = [];
+    let remainingFa = [];
+    const aiSignFa = (buyer, p, annual) => {
+        buyer.acqBudget = r1(Math.max(0, (buyer.acqBudget || 0) - annual));
+        p.salary = annual;
+        p.contractYears = p.faData ? p.faData.years : 1;
+        /* 🛡️ AI 구단의 당해 외부 FA 영입 — 원소속 구단과 다른 구단이 데려간 경우 자동 보호 태깅 */
+        if (!p.faData || p.faData.originId !== buyer.id) p.faAutoProtectYear = game.year;
+        p.faData = null;
+        p.squad = 1;
+        p.squadLock = null;
+        buyer.roster.push(p);
+        assignUniqueJerseyNumber(buyer, p);
+        autoAssignLineupAndRotation(buyer.roster);
+        /* 영입으로 밴드 상한을 넘지만 않았다면 그대로 둔다 (다음 스트브리그 정산에서 여유분 기준으로 정리) */
+        const band = PAYROLL_BANDS[buyer.payrollTier] || PAYROLL_BANDS.MID;
+        if (getTeamPayroll(buyer) > SALARY_CAP * band.max) enforceTeamPayroll(buyer);
+    };
+    const aiFaCapLimitOf = (t) => SALARY_CAP * Math.max((PAYROLL_BANDS[t.payrollTier] || PAYROLL_BANDS.MID).max, (typeof AI_FA_SALARY_CEILING === 'number' ? AI_FA_SALARY_CEILING : 1.0));
+    const aiCapRoomFor = (t, annual) => aiFaCapLimitOf(t) - getTeamPayroll(t) >= annual;
+    /* 🧮 상한에 꽉 찬 AI 구단이 FA 를 잡을 수 있게, 고연봉 비주전을 2군으로 내려 캡을 반으로 줄인다 (최대 AI_FA_CAP_BURY_MAX명).
+       문제의 잔여 슬롯으로 부족함을 먼저 계산해, 어차피 모자라면 손을 대지 않는다 (신중한 시장 참여 · 캡 건강 유지) */
+    const aiFreeCapRoom = (t, annual) => {
+        if (aiCapRoomFor(t, annual)) return true;
+        const maxN = (typeof AI_FA_CAP_BURY_MAX === 'number') ? AI_FA_CAP_BURY_MAX : 2;
+        const isArm = x => isPitcherPos(x.pos) || x.role === 'SP' || x.role === 'RP';
+        const pool = t.roster.filter(x => x && !x.isForeign && x.squad === 1 && healthy(x)
+                && !(Number(x.militaryMonths) > 0) && (Number(x.salary) || 0) > 1.0 && (Number(x.ovr) || 0) <= 80)
+            .sort((a, b) => ((b.salary || 0) - (b.ovr || 0) * 0.05) - ((a.salary || 0) - (a.ovr || 0) * 0.05));
+        const picks = [];
+        let save = 0;
+        for (const x of pool) {
+            if (picks.length >= maxN) break;
+            const arm = isArm(x);
+            const cnt = t.roster.filter(y => y.squad === 1 && healthy(y) && isArm(y) === arm).length - picks.filter(pk => isArm(pk) === arm).length;
+            if (arm ? cnt <= 12 : cnt <= 14) continue;
+            picks.push(x);
+            save += (Number(x.salary) || 0) * 0.5;
+        }
+        const room = aiFaCapLimitOf(t) - getTeamPayroll(t);
+        if (room + save < annual - 0.05) return false;
+        picks.forEach(x => {
+            x.squad = 2; x.squadLock = 2; x.lineupOrder = 0; x.rotationSlot = 0; x.bullpenRole = ''; x.isCloser = false;
+        });
+        if (picks.length) autoAssignLineupAndRotation(t.roster);
+        return aiCapRoomFor(t, annual);
+    };
     faList.forEach(p => {
         const annual = p.faData ? p.faData.annual : (p.salary || 6.0);
-        let buyer = null;
-        let bestScore = -1;
+        const cands = [];
         aiTeams.forEach(t => {
-            const band = PAYROLL_BANDS[t.payrollTier] || PAYROLL_BANDS.MID;
-            const capRoom = SALARY_CAP * band.max - getTeamPayroll(t);
-            if (capRoom < annual) return;
+            const capRoom = aiFaCapLimitOf(t) - getTeamPayroll(t);
             if ((t.acqBudget || 0) < annual) return;
             if (t.roster.length >= ROSTER_HARD_CAP) return;
             const need = aiPositionalNeed(t, p);
             if (!aiFaStyleWilling(t, annual, need)) return;
             const style = acqStyleOf(t.capStyle);
             const score = need * 2 + (capRoom / SALARY_CAP) * 1.5 + style.scoreBonus + Math.random() * 0.4;
-            if (score > bestScore) { bestScore = score; buyer = t; }
+            cands.push({ t: t, score: score, capRoom: capRoom });
         });
-        if (buyer) {
-            buyer.acqBudget = r1(Math.max(0, (buyer.acqBudget || 0) - annual));
-            p.salary = annual;
-            p.contractYears = p.faData ? p.faData.years : 1;
-            /* 🛡️ AI 구단의 당해 외부 FA 영입 — 원소속 구단과 다른 구단이 데려간 경우 자동 보호 태깅 */
-            if (!p.faData || p.faData.originId !== buyer.id) p.faAutoProtectYear = game.year;
-            p.faData = null;
-            p.squad = 1;
-            p.squadLock = null;
-            buyer.roster.push(p);
-            assignUniqueJerseyNumber(buyer, p);
-            autoAssignLineupAndRotation(buyer.roster);
-            enforceTeamPayroll(buyer);
-        } else {
-            remainingFa.push(p);
+        cands.sort((a, b) => b.score - a.score);
+        let buyer = null;
+        for (let i = 0; i < cands.length && !buyer; i++) {
+            if (cands[i].capRoom >= annual) buyer = cands[i].t;
+            else if (aiFreeCapRoom(cands[i].t, annual)) buyer = cands[i].t;
         }
+        if (buyer) aiSignFa(buyer, p, annual);
+        else remainingFa.push(p);
     });
-    game.markets.fa = remainingFa;
+
+    /* 2-2) 🌟 세컨드 찬스 — 끝까지 남은 FA 를 포지션 공백·얇은 로스터를 가진 AI 구단이
+          부르는 금액을 낮춰(베테랑은 완만하게·비주전급은 크게) 흡수한다.
+          (50시즌 감사: 2044년 이후 해마다 18~20명이 계약 없이 사라졌다 — 시장 유동성 유지) */
+    const secondChanceFa = [];
+    remainingFa.forEach(p => {
+        const baseAnnual = p.faData ? p.faData.annual : (p.salary || 6.0);
+        const discount = (Number(p.ovr) >= 84) ? 0.9 : 0.78;
+        const annual = r1(Math.max(0.6, baseAnnual * discount));
+        const cands = [];
+        aiTeams.forEach(t => {
+            if ((t.acqBudget || 0) < annual) return;
+            if (t.roster.length >= 64) return;
+            const need = aiPositionalNeed(t, p);
+            const thin = t.roster.length < 40 ? 0.35 : 0;
+            if (need + thin < 0.55) return;
+            if (!aiFaStyleWilling(t, annual, need) && need < 0.9) return;
+            cands.push({ t: t, score: need + thin });
+        });
+        cands.sort((a, b) => b.score - a.score);
+        let buyer = null;
+        for (let i = 0; i < cands.length && !buyer; i++) {
+            if (aiCapRoomFor(cands[i].t, annual) || aiFreeCapRoom(cands[i].t, annual)) buyer = cands[i].t;
+        }
+        if (buyer) aiSignFa(buyer, p, annual);
+        else secondChanceFa.push(p);
+    });
+    game.markets.fa = secondChanceFa;
 
     /* 3) 🌴 AI 구단도 스프링캠프를 떠난다 — 캠프 성장·개막 버프를 유저가 독점하지 않는다 */
     runAiSpringCamps();
@@ -20988,21 +21516,29 @@ function openRegularSeasonOpening() {
         t.wins = 0;
         t.losses = 0;
         t.draws = 0;
+        /* 🏟️ 홈 관중 · 티켓 수익은 새 시즌에 다시 집계 */
+        t.seasonAttendance = 0;
+        t.seasonTicketRev = 0;
+        t.weekAtt = 0; t.weekTicketRev = 0; t.weekHomeGames = 0;
         t.roster.forEach(p => { p.seasonStats = createEmptyStats(); if (p) { p.complaint = null; p.promise = null; p.exiledFromRotationGp = null; } });
         /* 개막 직전 마지막 점검 — 어떤 구단도 0명 포지션을 안고 시즌을 시작하지 않는다 */
+        /* 출전 불가(징계·군 복무) 선수는 개막 1군에서 정리하고, 가용 포수 0명 구단은 긴급 보강한다 */
+        cleanupIneligibleSquad(t);
+        ensurePositionCoverage(t);
+        ensureCatcherAvailability(t, { silent: t.id !== game.userTeamId });
+        autoAssignLineupAndRotation(t.roster);
         /* 하드캡(캡 115%)은 AI 구단에도 똑같이 적용된다 — 밴드 상한까지 자체 정리
            (유저 구단도 개막 게이트 뒤 용병 재계약 자동 해소 등으로 1% 안쪽 초과할 수 있어 함께 맞춘다) */
-        ensurePositionCoverage(t);
-        autoAssignLineupAndRotation(t.roster);
         let capGuard = 0;
-        while (capCeilingStatus(t).isOver && capGuard++ < 3) {
+        while (capCeilingStatus(t).isOver && capGuard++ < 4) {
             if (t.id !== game.userTeamId) enforceTeamPayroll(t);
             autoTrimToCapCeiling(t, { silent: t.id !== game.userTeamId });
             ensurePositionCoverage(t);
             autoAssignLineupAndRotation(t.roster);
         }
         /* 2026-12-22 30시즌 감사 — AI 구단이 하드캡 정리(방출) 후 37~39명으로 개막하는 사례가 있어
-           최소 40명까지 유망주를 보충한다 (유저 구단 로스터는 직접 관리 영역이라 건드리지 않는다) */
+           최소 40명까지 유망주를 보충한다 (유저 구단 로스터는 직접 관리 영역이라 건드리지 않는다)
+           · 보충 후 다시 하드캡을 넘기면 2군 이동 중심으로 한 번 더 정리한다 */
         if (t.id !== game.userTeamId) {
             let fillGuard = 0;
             while (t.roster.length < 40 && fillGuard++ < 10) {
@@ -21012,6 +21548,12 @@ function openRegularSeasonOpening() {
                 assignUniqueJerseyNumber(t, rook);
             }
             if (fillGuard > 1) { ensurePositionCoverage(t); autoAssignLineupAndRotation(t.roster); }
+            let capGuard2 = 0;
+            while (capCeilingStatus(t).isOver && capGuard2++ < 2) {
+                autoTrimToCapCeiling(t, { silent: true });
+                if (t.roster.length < 38) break;
+                autoAssignLineupAndRotation(t.roster);
+            }
         }
     });
     addLog(`⚾ [${game.year} 프로야구 정규시즌 개막!] 144경기 대장정의 막이 올랐습니다.`, 'CHAMP');
@@ -22047,6 +22589,12 @@ function finalizeSeasonAndNextYear(championId, ksMvpLabel) {
     let userBudgetNote = null;
     let offseasonRecovered = 0;
     let aiEnlistedCount = 0;
+    /* 🏥 비시즌 재활 이월 계측 — 장기 부상 이월 · 비시즌 완료 · 리햅 시즌 이월 */
+    let rehabOverWinter = 0;
+    let rehabCarried = 0;
+    const userCarryInjury = [];
+    const userOffseasonRehab = [];
+    const nextSeasonYear = (Number(game.year) || 2027) + 1;
     let aiEarlyEnlistTotal = 0;
     let aiEarlySangmuTotal = 0;
     const userEnlisted = [];
@@ -22179,25 +22727,67 @@ function finalizeSeasonAndNextYear(championId, ksMvpLabel) {
             /* 📉 비시즌에는 슬럼프·폼 보정이 완전히 초기화된다 (새 시즌 새 몸) */
             clearSlump(p);
             p.formBoostWeeks = 0;
-            /* 비시즌(10월 말~3월)은 5개월이다 — 재활·징계 시계가 흘러 10월 부상이 4월 개막일까지
-               그대로 남지 않는다. 개막일 1군 부상자 0(멀티시즌 감사)을 지키기 위해 잔여 부상은 여기서 종결한다. */
+            /* 🏥 비시즌 재활 — 비시즌 5개월(6주) 동안 부상 시계가 흐른다.
+               2026-12-22 50시즌 감사: 예전에는 시즌 말 남은 부상 주수를 무조건 0으로 지워, 송승긔(개막 36주)처럼
+               큰 수술을 받은 선수가 리햅 없이 다음 시즌 개막에 건강하게 돌아오는 구멍이 있었다.
+               이제는 비시즌 6주를 빼고 남은 주수는 다음 시즌으로 이어 가며, 비시즌에 0이 된 장기 부상자는
+               리햅 시즌(복귀 관리)을 붙여 새 시즌을 복귀 관리로 시작한다. */
             if (p.injuryWeeks > 0) {
-                p.injuryWeeks = 0;
-                p.injuryReason = '';
-                p.injuryTier = '';
-                p.injuryOriginalWeeks = 0;
-                if (t.id === game.userTeamId) offseasonRecovered += 1;
+                const beforeWeeks = Number(p.injuryWeeks) || 0;
+                const wasLongInj = (p.injuryTier === 'SEVERE' || p.injuryTier === 'CRITICAL' || Math.max(Number(p.injuryOriginalWeeks) || 0, beforeWeeks) >= REHAB_RULES.longInjuryWeeks);
+                p.injuryWeeks = Math.max(0, beforeWeeks - offseasonWeeks);
+                if (p.injuryWeeks <= 0) {
+                    p.injuryWeeks = 0;
+                    p.injuryReason = '';
+                    p.injuryTier = '';
+                    p.injuryOriginalWeeks = 0;
+                    if (t.id === game.userTeamId) offseasonRecovered += 1;
+                    if (wasLongInj) {
+                        const rs = startRehabSeason(p, { source: 'INJURY', team: t, silent: true });
+                        if (rs) {
+                            rs.year = nextSeasonYear;
+                            rehabOverWinter += 1;
+                            if (t.id === game.userTeamId) userOffseasonRehab.push(p);
+                        }
+                    }
+                } else {
+                    /* 남은 주수는 새 시즌 개막 IL 로 이어 간다 (2군 재활군에서 출발) */
+                    p.squad = 2; p.lineupOrder = 0; p.rotationSlot = 0; p.manualCallup = false;
+                    p.rustWeeks = 0; p.rustHold = false;
+                    if (t.id === game.userTeamId) userCarryInjury.push(p);
+                }
             }
             /* 🩹 비시즌에는 실전감각 저하와 자동 2군 고정도 함께 초기화된다 (새 시즌 새 몸) */
             p.rustWeeks = 0;
             p.rustHold = false;
-            /* 🏥 리햅 시즌·턴 휴식·원 부상 주수도 새 시즌에 초기화 */
-            p.rehabSeason = null;
+            /* 🏥 리햅 시즌(복귀 관리) — 비시즌에도 회복 프로그램은 이어진다.
+               · 절반 이상 진도면 비시즌 재활로 마무리(다음 시즌 정상 컨디션)
+               · 절반 미만이면 진행도를 그대로 이월해 새 시즌 초반에 마무리하도록 이어 간다 */
+            if (p.rehabSeason) {
+                if (rehabProgressOf(p) >= 0.5) {
+                    p.rehabSeason = null;
+                    if (t.id === game.userTeamId) rehabOverWinter += 1;
+                } else {
+                    p.rehabSeason.carried = true;
+                    p.rehabSeason.year = nextSeasonYear;
+                    rehabCarried += 1;
+                }
+            }
             p.restTurn = 0;
-            p.injuryOriginalWeeks = 0;
+            if (!(p.injuryWeeks > 0)) p.injuryOriginalWeeks = 0;
+            /* 🌱 2군 퓨처스 성적·폼 절정 표시는 새 시즌에 초기화 + AI 구단이 FA 영입 자리 만들기용으로 2군 고정한 선수는 해제 */
+            p.futuresStats = null;
+            p.futuresHotWeeks = 0;
+            p.futuresHot = false;
+            if (t.id !== game.userTeamId) p.squadLock = null;
             if (p.suspendWeeks > 0) {
                 p.suspendWeeks = Math.max(0, p.suspendWeeks - offseasonWeeks);
                 if (p.suspendWeeks <= 0) p.suspendReason = '';
+            }
+            /* 🚨 개막 1군에 출전 불가(징계·군 복무) 선수가 남지 않게 정리 (50시즌 감사 37건) */
+            if (Number(p.suspendWeeks) > 0 || Number(p.militaryMonths) > 0) {
+                p.squad = 2; p.lineupOrder = 0; p.rotationSlot = 0; p.manualCallup = false;
+                if (!isPitcherPos(p.pos)) { p.playPos = p.pos; p.playPosManual = false; }
             }
 
             if (p.ovr < p.pot) {
@@ -22484,6 +23074,18 @@ function finalizeSeasonAndNextYear(championId, ksMvpLabel) {
     if (offseasonRecovered > 0) {
         addLog(`🏥 [비시즌 재활] ${offseasonWeeks}주가 흐르며 부상자 ${offseasonRecovered}명이 개막 전에 재활을 마쳤습니다.`, 'GOOD');
     }
+    if (userCarryInjury.length) {
+        addLog(`🏥 [장기 부상 개막 IL 이월] ${userCarryInjury.map(p => `${p.name}(${p.injuryWeeks}주)`).join(', ')} — 비시즌 재활로도 주수가 남아 새 시즌을 재활군에서 시작합니다.`, 'WARN');
+    }
+    if (userOffseasonRehab.length) {
+        addLog(`🏥 [비시즌 재활 완료 · 복귀 관리] ${userOffseasonRehab.map(p => p.name).join(', ')} — 장기 부상을 이겨내고 새 시즌을 복귀 관리(리햅 시즌)로 시작합니다.`, 'INFO');
+    }
+    if (rehabCarried > 0) {
+        addLog(`🏥 [리햅 시즌 이월] 회복 프로그램이 끝나지 않은 선수 ${rehabCarried}명의 진행 상황을 새 시즌 봄으로 이어 갑니다.`, 'INFO');
+    }
+    if (rehabOverWinter > 0 && !userOffseasonRehab.length) {
+        addLog(`🏥 [비시즌 재활] 복귀 관리 중이던 선수 ${rehabOverWinter}명이 비시즌 재활을 마치고 정상 컨디션으로 새 시즌을 맞이합니다.`, 'GOOD');
+    }
     game.stoveStep = 1;
     game.draftDone = false;
     game.draft = null;
@@ -22574,7 +23176,8 @@ function liveManagerOfTeam(team) {
 }
 
 function liveEffOf(p, stage) {
-    const base = effectiveOvr(p, stage) - Math.min(FATIGUE_OVR_PENALTY_MAX, (Number(p.fatigue) || 0) * 0.08);
+    const fatPen = (typeof fatigueOvrPenaltyOf === 'function') ? fatigueOvrPenaltyOf(p) : Math.min(FATIGUE_OVR_PENALTY_MAX, (Number(p.fatigue) || 0) * 0.08);
+    const base = effectiveOvr(p, stage) - fatPen;
     return Math.round(base * 10) / 10;
 }
 
@@ -25224,7 +25827,9 @@ function liveApplyBox(st, team, side) {
         if (c) { c.gp += 1; c.ab += b.ab; c.h += b.h; c.hr += b.hr; c.rbi += b.rbi; c.bb += b.bb; c.so += b.so; c.sb += b.sb; }
         const domeMult = (st.park && st.park.trait === 'DOME') ? 0.70 : 1.0;
         const pRehabFat = (typeof rehabFatigueMult === 'function') ? rehabFatigueMult(p, team) : 1;
-        p.fatigue = Math.min(95, (Number(p.fatigue) || 0) + Math.max(1, Math.round(2 * domeMult * pRehabFat)));
+        const dayNowLive = (typeof currentWeekGamesPlayed === 'function') ? currentWeekGamesPlayed() : 0;
+        const gainLive = (typeof batterFatigueGainOf === 'function') ? batterFatigueGainOf(p, { dome: domeMult, rehab: pRehabFat, day: dayNowLive }) : Math.max(1, Math.round(2 * domeMult * pRehabFat));
+        p.fatigue = Math.min(95, (Number(p.fatigue) || 0) + gainLive);
         if (typeof addRehabWork === 'function') addRehabWork(p, 1, team);
         /* 🎯 멀티포지션 — 라이브 중계로 치른 정규시즌 경기도 서브 포지션 경기 수에 반영 */
         if (!postseasonMode && typeof trackBatterPosExp === 'function') trackBatterPosExp(p);
@@ -25293,6 +25898,8 @@ function liveCommitSeason(st) {
     else { tA.draws += 1; tB.draws += 1; }
     liveApplyBox(st, tA, 'a');
     liveApplyBox(st, tB, 'b');
+    /* 🏟️ 라이브 중계 경기도 홈 관중 · 티켓 수익에 반영 (홈팀 = tB) */
+    if (typeof applyHomeGameAttendance === 'function') applyHomeGameAttendance(tB);
 
     const log = makeGameLog(tA, tB, liveDetailForLog(st), { stageLabel: '정규시즌', live: true, postseason: false });
     game.recentGames.unshift(log);
@@ -31010,7 +31617,7 @@ function renderTrainingPanel(team) {
             <div class="flex items-start justify-between gap-2">
                 <div>
                     <h4 class="font-extrabold text-emerald-300 text-sm">🧪 2군 집중 육성 슬롯 (최대 3명)</h4>
-                    <p class="text-[10px] text-slate-400 mt-0.5">25세 이하 2군 유망주를 전담 트랙에 배정합니다. 아카데미 Lv.${game.academyLevel} · 감독 육성 ×${devMult().toFixed(2)} · 코치 등급이 주간 성장률에 반영됩니다.</p>
+                    <p class="text-[10px] text-slate-400 mt-0.5">25세 이하 2군 유망주를 전담 트랙에 배정합니다. 아카데미 Lv.${game.academyLevel} · 감독의 육성 성향과 코치 등급이 주간 성장에 반영됩니다.</p>
                 </div>
                 <div class="flex flex-wrap items-center justify-end gap-1.5 shrink-0">
                     <span class="chip chip-green shrink-0">${slots.filter(Boolean).length}/3</span>
@@ -31275,6 +31882,27 @@ function fatigueBadgeHtml(p) {
     return '';
 }
 
+/* 🔥 2군 폼 절정 배지 — 2군에서 최근 2주 연속 물오른 타자·투수 */
+function futuresHotBadgeHtml(p) {
+    if (!p || p.squad !== 2 || !p.futuresHot) return '';
+    return '<span class="chip chip-gold" title="2군에서 최근 폼이 절정입니다 — 1군으로 콜업하면 폼이 잠시 오른다">🔥 2군 폼 절정</span>';
+}
+/* 🌱 2군 퓨처스 시즌 성적 한 줄 (AVG·HR / ERA·G) — 성적이 없으면 안내 */
+function futuresStatLine(p) {
+    if (!p || p.squad !== 2) return '';
+    const s = p.futuresStats;
+    const isPit = p.pos === 'SP' || p.pos === 'RP';
+    if (!s || !(Number(s.gp) > 0)) return '🌱 2군 실전 기록 없음';
+    if (isPit) {
+        const ip = Number(s.ip) || 0;
+        const era = ip > 0 ? (s.er * 9 / ip) : 0;
+        return `🌱 2군 ${s.gp}경기 · ${ip.toFixed(1)}이닝 · ERA ${era.toFixed(2)} · ${s.k}K`;
+    }
+    const ab = Number(s.ab) || 0;
+    const avg = ab > 0 ? ((s.h / ab).toFixed(3).replace(/^0\./, '.')) : '.000';
+    return `🌱 2군 ${s.gp}경기 · 타율 ${avg} · ${s.hr}홈런 (${s.h}/${ab})`;
+}
+
 function renderRosterTab(body, team) {
     ensureCaptains();
     const battersCapPool = team.roster.filter(p => !p.isForeign && p.pos !== 'SP' && p.pos !== 'RP');
@@ -31289,9 +31917,11 @@ function renderRosterTab(body, team) {
     const squad2All = team.roster.filter(p => p.squad === 2);
     const squad2Out = squad2All.length - squad2.length;
     const injured = team.roster.filter(p => p.injuryWeeks > 0);
+    const ilList = team.roster.filter(p => p.squad === 1 && p.injuryWeeks > 0);
+    const squad1Raw = team.roster.filter(p => p.squad === 1).length;
     const suspended = team.roster.filter(p => p.suspendWeeks > 0);
     const military = team.roster.filter(p => p.militaryMonths > 0);
-    const squadTag = p => `<span class="px-1 py-0.5 rounded text-[9px] font-bold ${p.squad === 2 ? 'bg-slate-700 text-slate-300' : 'bg-emerald-900/70 text-emerald-300'}">${p.squad === 2 ? '2군' : '1군'}</span>`;
+    const squadTag = p => `<span class="px-1 py-0.5 rounded text-[9px] font-bold ${p.injuryWeeks > 0 ? 'bg-rose-900/80 text-rose-200' : (p.squad === 2 ? 'bg-slate-700 text-slate-300' : 'bg-emerald-900/70 text-emerald-300')}">${p.injuryWeeks > 0 ? 'IL' : (p.squad === 2 ? '2군' : '1군')}</span>`;
 
     body.innerHTML = `
         ${(typeof renderIncomingTradeOffersHtml === 'function') ? renderIncomingTradeOffersHtml() : ''}
@@ -31315,9 +31945,11 @@ function renderRosterTab(body, team) {
                 ${(() => {
                     const entryN = firstTeamEntryCount(team), entryMax = firstTeamEntryLimit(team);
                     const expanded = entryMax > FIRST_TEAM_ENTRY.base;
-                    return `<span class="chip ${entryN > entryMax ? 'chip-rose' : (entryN >= entryMax ? 'chip-gold' : 'chip-green')}" title="KBO 1군 엔트리 등록 상한 — 정규시즌 30명 · 9월 확대 엔트리 35명">📋 1군 ${entryN}/${entryMax}명${expanded ? ' (9월 확대)' : ''}</span>`;
+                    return `<span class="chip ${entryN > entryMax ? 'chip-rose' : (entryN >= entryMax ? 'chip-gold' : 'chip-green')}" title="KBO 1군 활성 엔트리 등록 상한 — 정규시즌 30명 · 9월 확대 엔트리 35명 (IL 부상자는 활성 엔트리에서 제외)">📋 1군 ${entryN}/${entryMax}명${expanded ? ' (9월 확대)' : ''}${ilList.length ? ' · IL 제외' : ''}</span>`;
                 })()}
-                <span class="chip">2군 ${team.roster.length - firstTeamEntryCount(team)}명</span>
+                ${ilList.length ? `<span class="chip chip-rose" title="IL(부상자 명단) — 쉬는 동안 활성 1군 엔트리 자리를 차지하지 않아 대체 선수를 콜업할 수 있습니다">🛏️ IL ${ilList.length}명</span>` : ''}
+                <span class="chip">1군 등록 ${squad1Raw}명</span>
+                <span class="chip">2군 ${team.roster.filter(p => p.squad === 2).length}명</span>
             </div>
             <div class="flex flex-wrap gap-2">
                 <button onclick="autoAssignLineupAndRotation(getUserTeam().roster); renderCurrentTab(); showToast('포지션별 최적 라인업 배치 완료', 'success');" class="flex-1 py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-[11px] cursor-pointer">⚡ 자동배치</button>
@@ -31457,13 +32089,26 @@ function renderRosterTab(body, team) {
             </div>
         </div>
 
+        ${ilList.length ? `
+        <div class="panel p-4 space-y-2">
+            <h4 class="font-extrabold text-rose-300 text-xs">🛏️ IL (부상자 명단) <span class="text-slate-500 text-[10px] font-normal">${ilList.length}명 · 활성 1군 엔트리(30·35명)에서 제외 — 복귀하면 자동으로 다시 등록됩니다</span></h4>
+            <div class="space-y-1.5">
+                ${ilList.map(p => `
+                    <div class="p-2 rounded-xl bg-[#0b1220] border border-rose-500/30 text-[10px] flex items-center justify-between gap-1.5">
+                        <button onclick="openPlayerDetailModal('${p.id}')" class="min-w-0 flex-1 text-left flex flex-wrap items-center gap-x-1 gap-y-0.5">${gradeBadge(p.ovr)} <b class="text-slate-200 break-keep">${p.name}</b> <span class="text-slate-400">${POS_LABEL[p.pos]} · ${ovrLabel(p)}</span> <span class="chip chip-rose">🚑 IL</span> <span class="text-rose-200">${p.injuryReason || '부상 재활'} (${p.injuryWeeks}주)</span></button>
+                        ${rehabBadgeHtml(p)}
+                    </div>
+                `).join('')}
+            </div>
+        </div>` : ''}
+
         <div class="panel p-4 space-y-2">
             <h4 class="font-extrabold text-amber-300 text-xs">🌱 2군 퓨처스 육성군 (${squad2All.length}명${squad2Out ? ` <span class="text-rose-300 text-[10px] font-bold">· 부상·징계 ${squad2Out}명 별도</span>` : ''})</h4>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                 ${squad2.map(p => `
                     <div class="p-2 rounded-xl bg-[#070b14] border border-slate-800 text-[10px]">
                         <div class="flex items-center justify-between gap-1.5">
-                            <button onclick="openPlayerDetailModal('${p.id}')" class="min-w-0 flex-1 text-left flex flex-wrap items-center gap-x-1 gap-y-0.5"><span class="text-slate-400 whitespace-nowrap">${POS_LABEL[p.pos]}</span> <b class="text-slate-200 break-keep">${p.name}</b> <span class="text-slate-400">${p.age}세 · ${p.ovr}/${p.pot}${p.squadLock === 2 ? ' · 🔒 2군 고정' : ''}</span> ${traitMini(p)}${subPosChip(p)}${rehabBadgeHtml(p)}${complaintBadgeHtml(p)}</button>
+                            <button onclick="openPlayerDetailModal('${p.id}')" class="min-w-0 flex-1 text-left flex flex-wrap items-center gap-x-1 gap-y-0.5"><span class="text-slate-400 whitespace-nowrap">${POS_LABEL[p.pos]}</span> <b class="text-slate-200 break-keep">${p.name}</b> <span class="text-slate-400">${p.age}세 · ${p.ovr}/${p.pot}${p.squadLock === 2 ? ' · 🔒 2군 고정' : ''}</span> ${traitMini(p)}${subPosChip(p)}${rehabBadgeHtml(p)}${complaintBadgeHtml(p)}${futuresHotBadgeHtml(p)}</button>
                             <div class="flex items-center gap-1 shrink-0">
                                 ${isSameYearDraftRookie(p)
                                     ? `<span class="chip chip-gold shrink-0" title="당해 드래프트 지명 신인 — 다음 해 스트브리그부터 1군 등록·출전 가능">🎓 올해 지명 · 내년 1군 합류</span>`
@@ -31472,6 +32117,7 @@ function renderRosterTab(body, team) {
                                 ${rosterReleaseBtn(p)}
                             </div>
                         </div>
+                        <div class="text-[9px] text-slate-500 mt-1 tabular-nums">${futuresStatLine(p)}</div>
                     </div>
                 `).join('') || '<p class="text-xs text-slate-500">2군 선수가 없습니다.</p>'}
             </div>
@@ -31566,6 +32212,7 @@ function fillEmptyRotationSlot(kind, pid) {
         p.squad = 1; p.squadLock = null; p.demotedWeeks = 0; p.rustHold = false; p.manualCallup = true;
         p.pos = 'SP'; p.role = 'SP'; p.lineupOrder = 0;
         p.rotationSlot = slot;
+        if (typeof applyFuturesHotCallupBonus === 'function') applyFuturesHotCallupBonus(p);
     } else {
         p.pos = 'SP'; p.role = 'SP'; p.rotationSlot = slot; p.bullpenRole = ''; p.isCloser = false;
         p.exiledFromRotationGp = null;
@@ -31655,6 +32302,7 @@ function applyStarterReplacement(tiredId, candId, kind) {
         if (kind === 'FARM_SP') {
             cand.squad = 1; cand.squadLock = null; cand.demotedWeeks = 0; cand.rustHold = false; cand.manualCallup = true;
             cand.lineupOrder = 0;
+            if (typeof applyFuturesHotCallupBonus === 'function') applyFuturesHotCallupBonus(cand);
         }
         cand.pos = 'SP'; cand.role = 'SP'; cand.rotationSlot = slot;
         cand.bullpenRole = ''; cand.isCloser = false;
@@ -31729,6 +32377,11 @@ function togglePlayerSquad(id, targetSquad) {
     const team = getUserTeam();
     const p = team.roster.find(x => x.id === id);
     if (!p) return;
+    /* 🛏️ IL(부상자 명단) — 부상 중인 선수는 1군 콜업 불가 (복귀 후 가능) */
+    if (targetSquad === 1 && p.squad !== 1 && (Number(p.injuryWeeks) > 0)) {
+        showToast(`🛏️ ${p.name} — 부상 재활 중(${p.injuryWeeks}주 남음)입니다. 복귀한 뒤 콜업할 수 있습니다.`, 'warn');
+        return;
+    }
     /* 🎓 당해 드래프트 지명 신인 — 지명 당해 시즌(SEASON·DRAFT·POSTSEASON)에는 1군 등록·출전 불가 (내년 스트브리그부터 가능) */
     if (targetSquad === 1 && isSameYearDraftRookie(p)) {
         showToast(`🎓 ${p.name} — 올해 지명 신인은 내년 스트브리그부터 1군 등록이 가능합니다.`, 'warn');
@@ -31768,6 +32421,10 @@ function togglePlayerSquad(id, targetSquad) {
         p.demotedWeeks = 0;
         p.rustHold = false;      /* 부상 복귀 후 2군 실전감각 회복 중이어도 사용자가 직접 콜업하면 1군에서 바로 기용 */
         p.manualCallup = true;   /* 사용자가 직접 콜업 — 상한(30·35명) 안에서 주간 자동배치에도 1군 유지 */
+        /* 🔥 2군 폼 절정 선수 콜업 — 잠시 폼이 올라간다 */
+        if (typeof applyFuturesHotCallupBonus === 'function' && applyFuturesHotCallupBonus(p)) {
+            addLog(`🔥 [2군 폼 절정] ${p.name}(${POS_LABEL[p.pos] || p.pos})이(가) 물오른 감각 그대로 1군에 콜업됩니다!`, 'GOOD');
+        }
         if (isPitcherPos(p.pos) || p.role === 'SP' || p.role === 'RP') {
             /* ⚾ 투수 콜업 — 선발 자리가 비면 로테이션, 선발 5자리가 꽉 차 있으면 불펜 합류 */
             const slot = placePitcherInFirstTeam(team, p);
@@ -31977,7 +32634,7 @@ function renderStaffTab(body, team) {
     const coachLabels = [
         { key: 'pitch', name: '투수 코치', desc: '선발·불펜 전력 보정 + 투수 유망주 육성 속도', cost: 5.5 },
         { key: 'bat', name: '타격 코치', desc: '야수 전력 보정 + 타자 유망주 육성 속도', cost: 5.0 },
-        { key: 'med', name: '메디컬 코치', desc: '주간 부상 발생률 억제 + 재활 속도(주당 1주 추가 회복 확률)', cost: 4.5 },
+        { key: 'med', name: '메디컬 코치', desc: '주간 부상 발생 억제 + 재활 회복 속도 향상', cost: 4.5 },
         { key: 'krScout', name: '국내 스카우트', desc: '드래프트 잠재력 오차 축소 · 스카우팅 리포트 정확도', cost: 4.0 },
         { key: 'forScout', name: '해외 스카우트', desc: '용병 후보 풀 상향 · 협상 성공률 보정', cost: 4.0 }
     ];
@@ -32008,7 +32665,7 @@ function renderStaffTab(body, team) {
                     <span class="chip">연 ${money(currentMgr.salary)}</span>
                 </div>
                 <div class="text-[10px] text-slate-300 leading-relaxed">
-                    전력 <b class="text-emerald-400">${currentMgr.powerBonus >= 0 ? '+' : ''}${currentMgr.powerBonus}</b> · 부상배율 ×${currentMgr.injMult} · 육성배율 ×${currentMgr.devMult} · 기강(징계) ×${managerDisciplineMult()}
+                    전력 <b class="text-emerald-400">${currentMgr.powerBonus >= 0 ? '+' : ''}${currentMgr.powerBonus}</b> · ${managerTraitWords(currentMgr)}
                 </div>
                 <div class="text-[10px] text-emerald-300/90 leading-snug">⚙️ ${tacticEffectLine()}</div>
                 <div class="text-[10px] text-slate-400 leading-snug">${currentMgr.fx.desc}</div>
@@ -32017,7 +32674,7 @@ function renderStaffTab(body, team) {
                 <button onclick="openManagerMarket()" class="py-2.5 rounded-xl bg-cyan-700 hover:bg-cyan-600 text-white font-bold text-[11px] cursor-pointer">👔 감독 시장 · 계약 협상</button>
                 <button onclick="requestFireManager()" ${(currentMgr.interim || currentMgr.contractExpired) ? 'disabled' : ''} class="py-2.5 rounded-xl ${(currentMgr.interim || currentMgr.contractExpired) ? 'bg-slate-900 text-slate-500' : 'bg-rose-700 hover:bg-rose-600 text-white'} font-bold text-[11px] cursor-pointer">🔥 감독 경질 (${managerBuyout()}억)</button>
             </div>
-            <p class="text-[10px] text-slate-500 leading-snug">S·A 급 감독은 선수단 기강을 잡아 징계·스캔들 빈도를 낮춥니다 (S 0.45× · A 0.65×). 계약은 2~3년, 경질 시 잔여 연봉의 50% 위약금이 운영예산에서 차감됩니다. 🌎 <b class="text-sky-300">외국인 감독</b>은 S·A급 시장에만 나오며, 등급·전술 효과는 국내 감독과 똑같습니다.</p>
+            <p class="text-[10px] text-slate-500 leading-snug">S·A 급 감독은 선수단 기강을 잡아 징계·스캔들 빈도를 크게 낮춥니다. 계약은 2~3년, 경질 시 잔여 연봉의 50% 위약금이 운영예산에서 차감됩니다. 🌎 <b class="text-sky-300">외국인 감독</b>은 S·A급 시장에만 나오며, 등급·전술 효과는 국내 감독과 똑같습니다.</p>
         </div>
 
         <div class="panel p-4 space-y-2.5">
@@ -32042,7 +32699,7 @@ function renderStaffTab(body, team) {
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
                     <h3 class="font-extrabold text-emerald-300 text-sm">🏗️ 2군 육성시설 (Lv.${game.academyLevel} · ${acadCosts[game.academyLevel - 1].name})</h3>
-                    <p class="text-[10px] text-slate-400">집중 육성 슬롯의 주간 성장률과 2군 전체 성장 확률에 반영됩니다.</p>
+                    <p class="text-[10px] text-slate-400">집중 육성 슬롯과 2군 유망주들의 성장 속도를 높여 줍니다.</p>
                 </div>
                 ${nextAcad ? (game.academyUpgradedThisYear
                     ? `<button onclick="upgradeAcademyFacility()" disabled class="px-3 py-2 rounded-xl bg-slate-900 text-slate-500 font-bold text-[10px] cursor-not-allowed">
@@ -32111,6 +32768,17 @@ function renderStaffTab(body, team) {
 }
 
 /* ---------------------------- 👔 감독 시장 · 계약 · 경질 ---------------------------- */
+/* 👔 감독 능력 평가 문구 — 내부 배율·수치 대신 자연어 평가로만 보여 준다 */
+function managerTraitWords(m) {
+    if (!m) return '';
+    const inj = Number(m.injMult) || 1;
+    const dev = Number(m.devMult) || 1;
+    const disc = managerDisciplineMult();
+    const injWord = inj <= 0.9 ? '부상 관리 매우 안정' : (inj < 1 ? '부상 관리 안정' : (inj <= 1.05 ? '부상 관리 표준' : (inj <= 1.2 ? '부상 관리 주의' : '부상 관리 부담')));
+    const devWord = dev >= 1.3 ? '유망주 육성 탁월' : (dev >= 1.08 ? '유망주 육성 우수' : (dev >= 0.95 ? '유망주 육성 보통' : '유망주 육성 완만'));
+    const discWord = disc <= 0.5 ? '선수단 기강 매우 강함' : (disc <= 0.7 ? '선수단 기강 강함' : (disc <= 1.02 ? '선수단 기강 표준' : '선수단 기강 관리 필요'));
+    return `${injWord} · ${devWord} · ${discWord}`;
+}
 function tacticEffectLine() {
     const t = managerTactic();
     const parts = [];
@@ -33487,14 +34155,26 @@ function executeOwnerPitch(type) {
     renderCurrentTab();
 }
 
+/* 🎪 팬 페스티벌 & 굿즈 — 기간(한 달)에 한 번만 열 수 있다 (반복 클릭 무한 수익 방지) */
+function fanFestivalPeriodKey() {
+    if (!game) return '';
+    const y = Number(game.year) || 0;
+    if (game.phase === 'SEASON' || game.phase === 'POSTSEASON' || game.phase === 'DRAFT') return `${y}-M${Number(game.seasonMonth) || 0}`;
+    return `${y}-STOVE`;
+}
+function fanFestivalUsedThisPeriod() {
+    return !!(game && game.fanFestivalKey && game.fanFestivalKey === fanFestivalPeriodKey());
+}
+
 function openMarketingModal() {
     const team = getUserTeam();
+    const festUsed = fanFestivalUsedThisPeriod();
     openUniversalModal('📣 상황실 · 응원단 · 굿즈 · 팬 페스티벌', `
         <div class="space-y-3">
             <p class="text-[11px] text-slate-300">응원단 Lv.<b class="text-pink-300">${game.cheerLevel}</b> · 팬 여론 <b>${game.publicOpinion}%</b> · ⚙️ 운영예산 <b class="text-amber-300 tabular-nums">${money(team.opsBudget)}</b></p>
             <button onclick="runMarketingEvent('CHEER')" class="w-full p-2.5 rounded-xl bg-pink-600 hover:bg-pink-500 text-white font-bold text-[11px] text-left cursor-pointer">💃 치어리더 팀장 영입 <span class="opacity-85">(운영 2.5억 · 여론 +6% · 홈 응원 버프 Lv.${Math.min(5, game.cheerLevel + 1)})</span></button>
-            <button onclick="runMarketingEvent('FEST')" class="w-full p-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-slate-950 font-black text-[11px] text-left cursor-pointer">🎪 팬 페스티벌 & 굿즈 <span class="opacity-80">(운영 1.5억 · 여론 +4% · 순이익 +0.7억)</span></button>
-            <p class="text-[10px] text-slate-500 leading-relaxed">응원단을 키우면 팀 전력이 오르고, 팬 여론이 높을수록 구단주 신뢰와 예산 담판 성공률에 좋습니다.</p>
+            <button onclick="runMarketingEvent('FEST')" ${festUsed ? 'disabled' : ''} class="w-full p-2.5 rounded-xl ${festUsed ? 'bg-slate-800 text-slate-500 cursor-not-allowed' : 'bg-amber-600 hover:bg-amber-500 text-slate-950 cursor-pointer'} font-black text-[11px] text-left">🎪 팬 페스티벌 & 굿즈 <span class="opacity-80">${festUsed ? '(이번 달 개최 완료 · 다음 달 가능)' : '(운영 1.5억 · 여론 +4% · 순이익 +0.7억 · 한 달에 1회)'}</span></button>
+            <p class="text-[10px] text-slate-500 leading-relaxed">응원단을 키우면 팀 전력이 오르고, 팬 여론이 높을수록 구단주 신뢰와 예산 담판 성공률에 좋습니다. 팬 페스티벌 & 굿즈는 한 달에 한 번만 열 수 있습니다.</p>
         </div>
     `);
 }
@@ -33508,9 +34188,14 @@ function runMarketingEvent(type) {
         game.publicOpinion = Math.min(100, game.publicOpinion + 6);
         addLog(`💃 [치어리더 영입] 응원 열기 Lv.${game.cheerLevel}! 팬 여론 급상승.`, 'GOOD');
     } else {
+        if (fanFestivalUsedThisPeriod()) {
+            showToast('🎪 팬 페스티벌 & 굿즈는 한 달에 한 번만 열 수 있습니다 — 다음 달에 다시 준비하세요.', 'warn');
+            return;
+        }
         if (team.opsBudget < 1.5) return showToast('운영예산 1.5억이 필요합니다.', 'warn');
         team.opsBudget = r1(team.opsBudget - 1.5 + 2.2);
         game.publicOpinion = Math.min(100, game.publicOpinion + 4);
+        game.fanFestivalKey = fanFestivalPeriodKey();
         addLog(`🎪 [팬 페스티벌] 굿즈 완판으로 운영예산 순이익(+0.7억)과 팬심 확보!`, 'GOOD');
     }
     closeUniversalModal();
@@ -33575,7 +34260,7 @@ function openBudgetGuideModal(focus) {
                     <div class="font-black text-amber-200">④ 운영예산</div>
                     <span class="text-[11px] font-bold text-amber-200">${money(team.opsBudget)}</span>
                 </div>
-                <div class="mt-1">스프링캠프·코치 승급·감독 계약·경질 위약금·육성시설·피로회복·해외 스카우트 파견·마케팅에 쓰는 <b>시즌 운영비</b>입니다. 샐러리캡·국내 영입예산과 별개 통장입니다.
+                <div class="mt-1">스프링캠프·코치 승급·감독 계약·경질 위약금·육성시설·피로회복·해외 스카우트 파견·마케팅에 쓰는 <b>시즌 운영비</b>입니다. 샐러리캡·국내 영입예산과 별개 통장입니다. 시즌 중에는 <b>홈 경기 관중 티켓 수익</b>이 운영예산으로 바로 들어옵니다 (성적·팬 여론·응원 열기·주말 여부에 따라 달라집니다).
                 시즌마다 새로 편성되고, <b>상황실의 💼 예산 담판</b>으로 한 번 더 늘릴 수 있습니다.</div>
                 <button onclick="sfx('click'); closeUniversalModal(); openOwnerPitchModal()" class="mt-1.5 w-full py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-[10px] cursor-pointer">🏛️ 상황실에서 💼 예산 담판으로 늘리기 ➔</button>
             </div>
@@ -33769,7 +34454,7 @@ function openGuideModal() {
             </div>
             <div class="p-2.5 rounded-xl bg-[#070b14] border border-emerald-500/30">
                 <div class="font-black text-emerald-300 mb-1">5. 유망주 육성</div>
-                로스터 탭의 <b>집중 육성 슬롯 3개</b>에 25세 이하 2군 선수를 배정하면 매주 성장합니다. 아카데미 Lv·감독 육성배율·투수/타격 코치 등급이 속도를 결정합니다.
+                로스터 탭의 <b>집중 육성 슬롯 3개</b>에 25세 이하 2군 선수를 배정하면 매주 성장합니다. 아카데미 시설·감독의 육성 성향·투수/타격 코치 등급이 성장 속도를 결정합니다.
             </div>
             <div class="p-2.5 rounded-xl bg-[#070b14] border border-sky-500/30">
                 <div class="font-black text-sky-300 mb-1">6. 8월 신인 드래프트 (120명 · 11라운드)</div>
@@ -33782,7 +34467,7 @@ function openGuideModal() {
             </div>
             <div class="p-2.5 rounded-xl bg-[#070b14] border border-amber-400/40">
                 <div class="font-black text-amber-300 mb-1">8. 감독 · 전술 성향</div>
-                코칭 탭에서 감독 시장을 열어 <b>D~S 등급 · 전술 6종(💥빅볼 · 🎯스몰볼 · 🔥불펜총력 · ⚖️로테이션 · 🚀기동력 · 🌱육성)</b> 중 하나를 골라 2~3년 계약을 협상합니다. 연봉은 운영예산에서 나가고, 경질 시 잔여 연봉 50% 위약금이 듭니다. S·A 감독은 징계·스캔들 빈도를 0.45~0.65배로 줄입니다. <b>AI 9개 구단도 시장 규모·목표에 맞는 감독(등급·전술)을 갖고 같은 보정을 받습니다</b> — 부진하거나 계약이 끝나면 감독이 교체됩니다.
+                코칭 탭에서 감독 시장을 열어 <b>D~S 등급 · 전술 6종(💥빅볼 · 🎯스몰볼 · 🔥불펜총력 · ⚖️로테이션 · 🚀기동력 · 🌱육성)</b> 중 하나를 골라 2~3년 계약을 협상합니다. 연봉은 운영예산에서 나가고, 경질 시 잔여 연봉 50% 위약금이 듭니다. S·A 감독은 징계·스캔들 빈도를 크게 줄입니다. <b>AI 9개 구단도 시장 규모·목표에 맞는 감독(등급·전술)을 갖고 같은 보정을 받습니다</b> — 부진하거나 계약이 끝나면 감독이 교체됩니다.
             </div>
             <div class="p-2.5 rounded-xl bg-[#070b14] border border-slate-800">
                 <div class="font-black text-amber-300 mb-1">9. 샐러리캡 · 국내 영입예산 · 운영예산 · 외국인 한도</div>
