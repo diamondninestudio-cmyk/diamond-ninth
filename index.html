@@ -33436,17 +33436,25 @@ function rosterPosSort(a, b) {
     if (ra !== rb) return ra - rb;
     return (Number(b.ovr) || 0) - (Number(a.ovr) || 0);
 }
-/* 1군 불펜 정렬 — 불펜 보직순(셋업→중간→원포인트→롱릴리프→패전조) 뒤 마무리(CL)를 맨 끝에 */
+/* 1군 불펜 표시 정렬 — 마무리 → 셋업 → 중간계투 → 패전조 → 롱릴리프 → 스페셜리스트.
+   같은 보직 안에서는 OVR 내림차순, 동률이면 이름순. 보직 미지정·알 수 없는 값은 맨 뒤(OVR 내림차순).
+   (보직 지정 드롭다운·자동배치·경기 중 기용 우선순위는 기존 BULLPEN_ROLE_ORDER 를 그대로 쓴다) */
+const ROSTER_BULLPEN_SORT_ORDER = ['CL', 'SU', 'MR', 'MP', 'LR', 'SPCL'];
+const ROSTER_BULLPEN_SORT_RANK = ROSTER_BULLPEN_SORT_ORDER.reduce((m, id, i) => { m[id] = i + 1; return m; }, {});
+function rosterRelieverPriority(p) {
+    if (!p) return 99;
+    if (ROSTER_BULLPEN_SORT_RANK[p.bullpenRole]) return ROSTER_BULLPEN_SORT_RANK[p.bullpenRole];
+    /* 구세이브 호환 — 보직이 비어 있고 isCloser 만 켜져 있으면 마무리로 본다 */
+    if (p.isCloser) return ROSTER_BULLPEN_SORT_RANK.CL;
+    return 99;
+}
 function rosterRelieverSort(a, b) {
-    const rank = p => {
-        if (!p) return 99;
-        if (p.bullpenRole === 'CL' || p.isCloser) return 90;
-        const r = BULLPEN_ROLES[p.bullpenRole];
-        return r ? r.order : 50;
-    };
-    const ra = rank(a), rb = rank(b);
+    const ra = rosterRelieverPriority(a), rb = rosterRelieverPriority(b);
     if (ra !== rb) return ra - rb;
-    return (Number(b.ovr) || 0) - (Number(a.ovr) || 0);
+    const oa = Number(a && a.ovr) || 0, ob = Number(b && b.ovr) || 0;
+    if (oa !== ob) return ob - oa;
+    const na = String((a && a.name) || ''), nb = String((b && b.name) || '');
+    return na < nb ? -1 : (na > nb ? 1 : 0);
 }
 
 /* ⚾ 6인 로테이션 · 피로 경고 · 리햅 시즌 UI 공통 */
@@ -33605,7 +33613,7 @@ function renderRosterTab(body, team) {
                 <div class="flex items-center justify-between gap-2 flex-wrap">
                     <h5 class="font-bold text-indigo-300 text-[11px]">🔥 1군 불펜 (${rps.length}명) <span class="text-slate-500 font-normal">보직 지정 가능</span></h5>
                     <div class="flex flex-wrap gap-1">
-                        ${BULLPEN_ROLE_ORDER.map(rid => {
+                        ${ROSTER_BULLPEN_SORT_ORDER.map(rid => {
                             const r = BULLPEN_ROLES[rid];
                             const n = rps.filter(p => p.bullpenRole === rid).length;
                             return `<span class="chip" title="${r.desc}">${r.icon} ${r.label} ${n}</span>`;
