@@ -35137,8 +35137,9 @@ function renderHonorsTab(body, team) {
     const newRetiredCount = myRetired.length;
     const totalRetired = officialRetired.length + newRetiredCount;
     const retiredBreakdown = officialRetired.length ? `공식 ${officialRetired.length} · 신규 ${newRetiredCount}` : '';
-    /* 2026-12-22 승진님 요청 — 한국시리즈 우승 카드: 큰 숫자는 재임 중 우승(champs), 아래 작은 줄은 구단 실제 역대 우승 + 재임 신규 */
+    /* 2026-12-23 승진님 요청 — 한국시리즈 우승 카드: 큰 숫자는 영구결번 카드와 동일하게 '공식 + 신규' 합계, 아래 작은 줄은 구단 실제 역대 우승 + 재임 신규 */
     const officialKs = (typeof OFFICIAL_KS_TITLES !== 'undefined' && userTeam && userTeam.id != null) ? OFFICIAL_KS_TITLES[userTeam.id] : null;
+    const totalKs = (officialKs != null ? officialKs : 0) + champs;
     body.innerHTML = `
         <div class="grid grid-cols-3 gap-2">
             <div class="panel p-3 text-center">
@@ -35147,7 +35148,7 @@ function renderHonorsTab(body, team) {
             </div>
             <div class="panel p-3 text-center">
                 <div class="text-[10px] text-slate-400">한국시리즈 우승</div>
-                <div class="text-xl font-black text-amber-300 mt-0.5 tabular-nums">${champs}</div>
+                <div class="text-xl font-black text-amber-300 mt-0.5 tabular-nums">${totalKs}</div>
                 ${officialKs != null ? `<div class="text-[9px] text-slate-400 mt-0.5 tabular-nums leading-tight" title="KBO 역대 한국시리즈 우승 ${officialKs}회 + 재임 중 ${champs}회">공식 ${officialKs} · 신규 ${champs}</div>` : ''}
             </div>
             <div class="panel p-3 text-center">
