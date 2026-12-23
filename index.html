@@ -273,8 +273,8 @@ textarea{resize:vertical}
 .max-h-\[46vh\]{max-height:46vh}
 .max-h-\[52vh\]{max-height:52vh}
 .max-h-\[58vh\]{max-height:58vh}
-.max-h-\[88vh\]{max-height:88vh}
-.max-h-\[97vh\]{max-height:97vh}
+.max-h-\[88dvh\]{max-height:88dvh}
+.max-h-\[92dvh\]{max-height:92dvh}
 .max-w-2xl{max-width:42rem}
 .max-w-5xl{max-width:64rem}
 .max-w-7xl{max-width:80rem}
@@ -711,23 +711,41 @@ option {
 
 /* ---------- 💼 구단 수석 비서 제니 브리핑 모달 (다크 네이비 · 골드) ---------- */
 .sec-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    /* 2026-12-23: 모바일 브라우저 주소창·하단 바를 뺀 실제 화면 높이(dvh) 안에 카드가 들어가게 한다.
+       예전 max-h 97vh 는 주소창 높이까지 포함해 카드가 화면 밖으로 밀렸고 [다음 →] 버튼이 잘렸다.
+       구형 브라우저용 vh 폴백을 먼저 쓰고 dvh 로 덮어쓴다. */
+    max-height: 92vh;
+    max-height: 92dvh;
     background: linear-gradient(165deg, #101a30 0%, #0a1120 56%, #080d19 100%);
     border: 1px solid rgba(245, 185, 66, 0.45);
     border-radius: 22px;
     box-shadow: 0 26px 70px -20px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(245, 185, 66, 0.08) inset, 0 1px 0 rgba(255, 255, 255, 0.06) inset;
 }
-/* 제니 브리핑 모달 오버레이 — 카드가 아주 낮은 화면에서 화면보다 길어져도
-   flex 세로 중앙 정렬(items-center) 때문에 카드 위쪽(제니 초상)이 화면 밖으로 잘려
-   되돌릴 수 없는 일을 막는다. 평소에는 margin auto 로 세로 중앙, 넘칠 때는 맨 위부터 스크롤된다. */
+/* 제니 브리핑 모달 오버레이 — 2026-12-23 이중 스크롤·버튼 잘림 제거:
+   · 카드가 항상 92dvh 안에 들어오므로 바깥 오버레이는 스크롤하지 않는다(overflow: hidden).
+   · 스크롤은 설명칸(.sec-body) 한 곳에서만 일어나고, .sec-foot 버튼은 카드 하단에 항상 붙어 있다.
+   · 예전에는 오버레이도 overflow-y:auto 라, .sec-body 터치 스크롤과 오버레이 스크롤이 서로
+     먹혀 설명칸에서는 안 내려가고 제니 옆쪽을 잡아야 오버레이가 내려가는 현상이 났다.
+   · 평소에는 margin auto 로 세로 중앙, 화면이 아주 낮으면 맨 위에 붙는다. */
 #secretaryBriefingModal, #secretaryEventModal {
     align-items: flex-start;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
+    overflow: hidden;
     overscroll-behavior: contain;
 }
 #secretaryBriefingModal > .sec-card, #secretaryEventModal > .sec-card {
     margin-top: auto;
     margin-bottom: auto;
+}
+/* 넓은 화면은 오버레이 padding(sm:p-5 = 위아래 20px)까지 빼고 카드가 화면 안에 들어오게 보정.
+   (min() 미지원 브라우저는 바로 위 max-height: 92dvh 로 폴백) */
+@media (min-width: 640px) {
+    .sec-card {
+        max-height: 92vh;
+        max-height: min(92dvh, calc(100dvh - 40px));
+    }
 }
 /* 캐릭터가 대화 상자 위에 서 있는 모바일 타이쿤 구도 — 세로 3:4 전신/반신 초상
    (2026-12-18: 초상이 너무 작다는 피드백 → 모바일·데스크톱 모두 크게 키우고 단계별 3포즈로 전환) */
@@ -821,10 +839,10 @@ option {
     .sec-portrait { --sec-w: 268px; }
 }
 /* 짧은 화면 — 대화 본문·버튼이 잘리지 않도록 초상만 단계적으로 줄인다 */
-@media (max-height: 780px) {
+@media (max-height: 760px) {
     .sec-portrait { --sec-w: clamp(180px, 54vw, 224px); }
 }
-@media (max-height: 680px) {
+@media (max-height: 660px) {
     .sec-portrait { --sec-w: clamp(150px, 42vw, 190px); margin-top: 2px; }
 }
 @media (max-height: 580px) {
@@ -1448,6 +1466,11 @@ option {
 /* ---------- 모달 ---------- */
 #universalModal {
     overscroll-behavior: contain;
+}
+/* 범용 모달도 실제 화면 높이(dvh) 안에 들어오게 — 88vh 폴백 후 88dvh */
+#universalModal > div {
+    max-height: 88vh;
+    max-height: 88dvh;
 }
 #modalBody {
     -webkit-overflow-scrolling: touch;
@@ -3630,7 +3653,7 @@ html.theme-light .sec-card .text-amber-200 { color: #fde68a !important; }
 
 <!-- 범용 모달 -->
 <div id="universalModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
-    <div class="bg-[#0e1524] border border-slate-700 rounded-2xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden animate-pop">
+    <div class="bg-[#0e1524] border border-slate-700 rounded-2xl max-w-2xl w-full max-h-[88dvh] flex flex-col shadow-2xl overflow-hidden animate-pop">
         <div class="flex items-center justify-between gap-2 px-4 py-3 border-b border-slate-800 bg-[#0b1220]/90">
             <h3 id="modalTitle" class="font-extrabold text-sm text-amber-300 min-w-0 break-words">상세 정보</h3>
             <button onclick="closeUniversalModal()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold shrink-0 cursor-pointer">✕ 닫기</button>
@@ -3641,7 +3664,7 @@ html.theme-light .sec-card .text-amber-200 { color: #fde68a !important; }
 
 <!-- 💼 구단 수석 비서 제니 브리핑 — 취임 3단계 온보딩 (1·2·3단계 3포즈 초상) -->
 <div id="secretaryBriefingModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-5" role="dialog" aria-modal="true" aria-labelledby="secBriefingTitle">
-    <div class="sec-card sec-modal relative w-full max-w-[520px] max-h-[97vh] flex flex-col overflow-hidden animate-pop">
+    <div class="sec-card sec-modal relative w-full max-w-[520px] max-h-[92dvh] flex flex-col overflow-hidden animate-pop">
         <div class="sec-stage">
             <div class="sec-stage-top">
                 <div class="sec-onair"><span class="sec-live-dot"></span>CLUB SECRETARY · 제니</div>
@@ -3666,7 +3689,7 @@ html.theme-light .sec-card .text-amber-200 { color: #fde68a !important; }
 
 <!-- 🌟 수석 비서 제니 시즌 이벤트 브리핑 — 개막 · 올스타 · 트레이드 마감 · 드래프트 · 가을야구 · 우승 -->
 <div id="secretaryEventModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-5" role="dialog" aria-modal="true" aria-labelledby="secEventTitle">
-    <div id="secEventCard" class="sec-card sec-modal sec-event-card relative w-full max-w-[520px] max-h-[97vh] flex flex-col overflow-hidden animate-pop">
+    <div id="secEventCard" class="sec-card sec-modal sec-event-card relative w-full max-w-[520px] max-h-[92dvh] flex flex-col overflow-hidden animate-pop">
         <div class="sec-stage">
             <div class="sec-stage-top">
                 <div class="sec-onair"><span class="sec-live-dot"></span>CLUB SECRETARY · 제니</div>
