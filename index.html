@@ -4637,8 +4637,8 @@ const STAR_PARODY_PLAYERS = [
     { teamId: 'TIGERS',  name: '도용킴', pos: '3B', age: 23, ovr: 90, pot: 100, militaryExempt: true, isGenerational: true, style: '호타준족' },
     { teamId: 'TIGERS',  name: '양현존', pos: 'SP', age: 33, ovr: 82, pot: 83, militaryExempt: true, groundBallType: '중립형', pitchStyle: '제구형' },
     /* 2026-12-22 승진님 확정 등급 조정 — 정해융 83/87 → 79/87 · 나성봉 82/82 → 85/86 */
-    /* 2026-12-23 정합성 — 정해영(정해융) 2026-12-07 상무 입대 · 2028-06-06 전역 예정 → 2027 개막 상무 복무 중(17.5개월) · 1군 제외 · 마무리는 전상헌(전상현)이 맡는다 */
-    { teamId: 'TIGERS',  name: '정해융', pos: 'RP', age: 24, ovr: 79, pot: 87, depth: true, militaryType: '상무', militaryMonths: 17.5, groundBallType: '중립형', pitchStyle: '강속구' },
+    /* 2026-12-23 정합성 — 정해영(정해융) 2026-12-07 상무 입대 · 2028-06-06 전역 예정 → 2027 개막(3/20) 기준 잔여 15개월 · 1군 제외 · 마무리는 전상헌(전상현)이 맡는다 */
+    { teamId: 'TIGERS',  name: '정해융', pos: 'RP', age: 24, ovr: 79, pot: 87, depth: true, militaryType: '상무', militaryMonths: 15, groundBallType: '중립형', pitchStyle: '강속구' },
     { teamId: 'TIGERS',  name: '나성봉', pos: 'RF', age: 36, ovr: 85, pot: 86, militaryExempt: true, style: '거포형' },
     { teamId: 'TIGERS',  name: '김선빙', pos: '2B', age: 36, ovr: 80, pot: 82, style: '교타자' },
     /* 뎁스 — 영건 선발 · 좌완 셋업 · 백업 포수 */
@@ -4692,7 +4692,8 @@ const STAR_PARODY_PLAYERS = [
     { teamId: 'LANDERS', name: '전의삼', pos: '1B', age: 25, ovr: 72, pot: 80, militaryDone: true, depth: true, style: '거포형' },
     /* 뎁스 — 선발 3~5선발 · 불펜 4명 · 2루/외야 주전 5명 (김재홴 = BEARS 에서 이적 · 한유심 = LANDERS 원소속 복귀) */
     { teamId: 'LANDERS', name: '김건웅', pos: 'SP', age: 23, ovr: 73, pot: 82, militaryDone: true, depth: true, groundBallType: '중립형', pitchStyle: '제구형' },
-    { teamId: 'LANDERS', name: '송영질', pos: 'SP', age: 25, ovr: 75, pot: 82, depth: true, groundBallType: '중립형', pitchStyle: '강속구' },
+    /* 2026-12-23 정합성 — SSG 우완 송영진(2004.5.28 · 185cm/90kg · 2023 입단) 패러디 송영질 · 2026-04-27 상무 입대(2027-10-26 전역 예정) → 2027 개막(3/20) 기준 잔여 7개월 · 1군 제외 */
+    { teamId: 'LANDERS', name: '송영질', pos: 'SP', age: 25, ovr: 75, pot: 82, depth: true, militaryType: '상무', militaryMonths: 7, groundBallType: '중립형', pitchStyle: '강속구' },
     { teamId: 'LANDERS', name: '김재홴', pos: 'LF', age: 38, ovr: 77, pot: 77, depth: true, style: '거포형' },
     { teamId: 'LANDERS', name: '서진룡', pos: 'RP', age: 35, ovr: 77, pot: 77, depth: true, groundBallType: '중립형', pitchStyle: '강속구' },
     { teamId: 'LANDERS', name: '노경언', pos: 'RP', age: 41, ovr: 70, pot: 70, depth: true, groundBallType: '땅볼형', pitchStyle: '기교파' },
@@ -4732,7 +4733,8 @@ const STAR_PARODY_PLAYERS = [
     { teamId: 'LIONS',   name: '김재선', pos: 'C',  age: 24, ovr: 71, pot: 79, militaryDone: true, depth: true, style: '수비의달인' },
     { teamId: 'LIONS',   name: '김셩윤', pos: 'RF', age: 27, ovr: 82, pot: 85, militaryDone: true, depth: true, style: '호타준족' },
     /* 뎁스 — 선발 2~5선발 · 불펜 5명 · 포수/내외야 주전 5명 */
-    { teamId: 'LIONS',   name: '이승헌', pos: 'SP', age: 25, ovr: 76, pot: 82, depth: true, groundBallType: '땅볼형', pitchStyle: '제구형' },
+    /* 2026-12-23 정합성 — 삼성 좌완 이승현(2002.5.19 · 좌투좌타 · 183cm/102kg · 2021 1차 지명 · 2026 20G 44⅔IP ERA 6.25) 패러디 이승헌 (우완 이승현 1991년생 = RP 이승횬과 다른 선수) · 2026-12-07 상무 입대(2028-06-06 전역 예정) → 2027 개막(3/20) 기준 잔여 15개월 · 1군 제외 */
+    { teamId: 'LIONS',   name: '이승헌', pos: 'SP', age: 25, ovr: 76, pot: 82, depth: true, hand: '좌투좌타', militaryType: '상무', militaryMonths: 15, groundBallType: '땅볼형', pitchStyle: '제구형' },
     /* 2026-12-21 승진님 요청 — 삼성 좌완 불펜 이승민(26세 · 좌투좌타 · 2026 74G 68IP 6-2 2SV 23홀드(2위) ERA 2.65 · PO 5G ERA 1.69 · KS 3G 1홀드 ERA 0.00 · 삼성 우승 주역) 패러디 이승밍 — B급 77/82 → A급 81/85 상향 */
     { teamId: 'LIONS',   name: '이승밍', pos: 'RP', age: 26, ovr: 81, pot: 85, militaryDone: true, depth: true, hand: '좌투좌타', groundBallType: '중립형', pitchStyle: '제구형' },
     { teamId: 'LIONS',   name: '임기용', pos: 'RP', age: 34, ovr: 76, pot: 77, depth: true, groundBallType: '중립형', pitchStyle: '제구형' },
@@ -4754,7 +4756,8 @@ const STAR_PARODY_PLAYERS = [
     { teamId: 'LIONS',   name: '이승횬', pos: 'RP', age: 22, ovr: 74, pot: 84, militaryDone: true, depth: true, groundBallType: '중립형', pitchStyle: '제구형' },
     /* 2026-12-21 삼성 우완 장찬희(2007.10.5 · 19세 · 우투우타 · 41G 76IP 4-5 3홀드 ERA 4.50 57K · 신인상 후보) 패러디 장찬히 — 기존 가상 RP 배도율 자리 */
     { teamId: 'LIONS',   name: '장찬히', pos: 'RP', age: 19, ovr: 72, pot: 84, depth: true, hand: '우투우타', groundBallType: '중립형', pitchStyle: '제구형' },
-    { teamId: 'LIONS',   name: '심재후', pos: '2B', age: 21, ovr: 67, pot: 83, depth: true, style: '교타자' },
+    /* 2026-12-23 정합성 — 삼성 내야수 심재훈(2006.3.3 · 21세 · 180cm/80kg · 2025 신인 · 우투우타) 패러디 심재후 · 2026-12-07 상무 입대(2028-06-06 전역 예정) → 2027 개막(3/20) 기준 잔여 15개월 · 1군 제외 */
+    { teamId: 'LIONS',   name: '심재후', pos: '2B', age: 21, ovr: 67, pot: 83, depth: true, militaryType: '상무', militaryMonths: 15, style: '교타자' },
     { teamId: 'LIONS',   name: '손태오', pos: '2B', age: 31, ovr: 66, pot: 70, depth: true, style: '수비의달인' },
     { teamId: 'LIONS',   name: '박승률', pos: '1B', age: 23, ovr: 74, pot: 81, depth: true, style: '거포형' },
     { teamId: 'LIONS',   name: '오현도', pos: '1B', age: 29, ovr: 71, pot: 73, depth: true, style: '거포형' },
@@ -4837,7 +4840,8 @@ const STAR_PARODY_PLAYERS = [
     { teamId: 'BEARS',   name: '최민셕', pos: 'SP', age: 20, ovr: 82, pot: 93, militaryExempt: true, depth: true, hand: '우투우타', groundBallType: '중립형', pitchStyle: '강속구' },
     { teamId: 'BEARS',   name: '최춘호', pos: 'SP', age: 22, ovr: 79, pot: 87, depth: true, groundBallType: '중립형', pitchStyle: '강속구' },
     { teamId: 'BEARS',   name: '이병허', pos: 'RP', age: 36, ovr: 82, pot: 82, depth: true, groundBallType: '땅볼형', pitchStyle: '제구형' },
-    { teamId: 'BEARS',   name: '최지갼', pos: 'RP', age: 25, ovr: 78, pot: 84, depth: true, groundBallType: '중립형', pitchStyle: '강속구' },
+    /* 2026-12-23 정합성 — 두산 우완 최지강(2001.7.23 · 우투좌타 · 2022 육성선수 입단 · 2024 55G 15홀드 ERA 3.24) 패러디 최지갼 · 2026-12-07 상무 입대(2028-06-06 전역 예정) → 2027 개막(3/20) 기준 잔여 15개월 · 1군 제외 */
+    { teamId: 'BEARS',   name: '최지갼', pos: 'RP', age: 25, ovr: 78, pot: 84, depth: true, militaryType: '상무', militaryMonths: 15, groundBallType: '중립형', pitchStyle: '강속구' },
     { teamId: 'BEARS',   name: '박치굮', pos: 'RP', age: 29, ovr: 79, pot: 79, militaryExempt: true, depth: true, hand: '우투우타', armSlot: 'SIDE', groundBallType: '땅볼형', pitchStyle: '제구형' },
     /* 2026-12-22 양도 — 실제 김명신(두산 방출 → 2026-12-01 SSG 랜더스 영입 · 33세 · 통산 45홀드) 패러디 '김명싱' 을 BEARS → LANDERS 로 이동 (원소속 BEARS · 이적생) */
     { teamId: 'LANDERS', name: '김명싱', pos: 'RP', age: 33, ovr: 78, pot: 79, depth: true, hand: '우투우타', armSlot: 'SIDE', groundBallType: '땅볼형', pitchStyle: '기교파' },
@@ -4919,7 +4923,9 @@ const STAR_PARODY_PLAYERS = [
     { teamId: 'GIANTS',  name: '정보권', pos: 'C',  age: 26, ovr: 70, pot: 74, militaryDone: true, depth: true, style: '수비의달인' },
     /* 뎁스 — 선발 3~5선발 · 불펜 3명 · 내외야 주전 6명 */
     { teamId: 'GIANTS',  name: '정현슈', pos: 'SP', age: 24, ovr: 74, pot: 81, depth: true, groundBallType: '중립형', pitchStyle: '제구형' },
-    { teamId: 'GIANTS',  name: '이민셕', pos: 'SP', age: 31, ovr: 76, pot: 78, militaryAgeRuleSkip: true, depth: true, groundBallType: '땅볼형', pitchStyle: '기교파' },
+    /* 2026-12-23 정합성 — 롯데 우완 이민석(2003.12.10 · 189cm/95kg · 2022 1차 지명 · 최고 156km) 패러디 이민셕
+       나이 31세 오기 → 24세 정정 · 2026-12-07 상무 입대(2028-06-06 전역 예정) → 2027 개막(3/20) 기준 잔여 15개월 · 1군 제외 */
+    { teamId: 'GIANTS',  name: '이민셕', pos: 'SP', age: 24, ovr: 76, pot: 78, militaryAgeRuleSkip: true, militaryType: '상무', militaryMonths: 15, depth: true, groundBallType: '땅볼형', pitchStyle: '기교파' },
     { teamId: 'GIANTS',  name: '전미릐', pos: 'RP', age: 22, ovr: 72, pot: 81, militaryDone: true, depth: true, groundBallType: '중립형', pitchStyle: '강속구' },
     { teamId: 'GIANTS',  name: '구승밍', pos: 'RP', age: 36, ovr: 69, pot: 69, militaryDone: true, depth: true, hand: '우언우타', armSlot: 'SUB', groundBallType: '땅볼형', pitchStyle: '기교파' },
     { teamId: 'GIANTS',  name: '한현히', pos: 'RP', age: 34, ovr: 68, pot: 68, militaryExempt: true, depth: true, groundBallType: '땅볼형', pitchStyle: '제구형' },
@@ -5021,16 +5027,25 @@ const STAR_PARODY_PLAYERS = [
     { teamId: 'HEROES',  name: '주성웡', pos: 'DH', age: 27, ovr: 67, pot: 76, militaryDone: true, depth: true, style: '거포형' },
     /* 뎁스 — 내야 백업 (서건찬 복귀 · 이재샹 유망주) */
     { teamId: 'HEROES',  name: '서건찬', pos: '2B', age: 37, ovr: 79, pot: 79, depth: true, style: '교타자' },
-    { teamId: 'HEROES',  name: '이재샹', pos: 'SS', age: 21, ovr: 73, pot: 83, depth: true, style: '호타준족' },
+    /* 2026-12-23 승진님 요청 — 실제 키움 유격수 이재상(2005.4.17 · 21세 · 183cm/85kg · 우투우타 · 유격수 · 2024 신인 2R 전체 16순위(KIA 지명권 트레이드) · 2025 개막전 유격수 선발 데뷔
+       · KBO 통산 38G .198 1홈런 5타점 · 2026 1군 0G · 퓨처스 23G .189 1홈런 8타점)은 2026-09-28 논산 육군훈련소 현역 입대 → 2028-03-27 전역 예정 (2026-09-14 키움 구단 발표)
+       → 2027 개막(3/20) 기준 잔여 12개월(2027-03-20 → 2028-03-27 = 12.2개월 · 0.5 단위 12) · '현역' 복무 · 1군 제외 */
+    { teamId: 'HEROES',  name: '이재샹', pos: 'SS', age: 21, ovr: 73, pot: 83, depth: true, style: '호타준족', militaryType: '현역', militaryMonths: 12 },
     /* 2군·백업 뎁스 (2026-12-18 확장) — RP 3명 · 약점 포지션(CF) 주전/백업 · 백업·2군 야수 3명 */
     { teamId: 'HEROES',  name: '정우욱', pos: 'RP', age: 22, ovr: 70, pot: 80, depth: true, groundBallType: '중립형', pitchStyle: '제구형' },
     { teamId: 'HEROES',  name: '문재율', pos: 'RP', age: 28, ovr: 69, pot: 73, depth: true, groundBallType: '중립형', pitchStyle: '기교파' },
     { teamId: 'HEROES',  name: '장승찬', pos: 'RP', age: 33, ovr: 68, pot: 71, depth: true, groundBallType: '땅볼형', pitchStyle: '제구형' },
-    { teamId: 'HEROES',  name: '박도원', pos: 'CF', age: 20, ovr: 66, pot: 82, depth: true, style: '호타준족' },
-    { teamId: 'HEROES',  name: '오재원', pos: 'CF', age: 31, ovr: 64, pot: 70, militaryExempt: true, depth: true, style: '수비의달인' },
+    /* 2026-12-23 승진님 요청 — 키움 유격수 유망주 보강: 실제 키움 내야수 어준서(2006.11.27 · 20세 · 183cm/87kg · 우투좌타 · 유격수/3루수
+       · 2025 키움 3R 21순위(계약금 1.1억) · 2025 116G .238 6홈런 27타점(18세 신인 주전 유격수) · 2026 38G .230 0홈런 3타점 · 퓨처스 19G .232 · 2026 U-23 야구 월드컵 대표) 패러디 '어준섣' — 기존 가상 CF 박도원 자리 */
+    { teamId: 'HEROES',  name: '어준섣', pos: 'SS', age: 20, ovr: 72, pot: 85, depth: true, hand: '우투좌타', style: '교타자' },
+    /* 2026-12-23 승진님 요청 — 실제 키움 2026 신인 1R 유격수 박한결(2007.12.5 · 19세 · 180cm/79kg · 우투좌타 · 유격수/2루수 · 2026 키움 1R 전체 10순위(계약금 2.5억)
+       · 2026 1군 14G .128 · 퓨처스 6G .176 1홈런 7타점 · 2026-04~05 부상자명단 3회) 패러디 '박한겷' — 기존 가상 CF 오재원 자리 */
+    { teamId: 'HEROES',  name: '박한겷', pos: 'SS', age: 19, ovr: 65, pot: 85, depth: true, hand: '우투좌타', style: '수비의달인' },
     /* 2026-12-21 키움 내야수 김웅빈(1996.2.9 · 30세 · 우투좌타 · 100G 281PA .253 9홈런 32타점) 패러디 김웅븐 — 기존 가상 3B 배승규 자리 */
     { teamId: 'HEROES',  name: '김웅븐', pos: '3B', age: 30, ovr: 74, pot: 74, depth: true, hand: '우투좌타', style: '교타자' },
-    { teamId: 'HEROES',  name: '김태엽', pos: '1B', age: 33, ovr: 69, pot: 72, depth: true, style: '거포형' }
+    /* 2026-12-23 승진님 요청 — 실제 키움 베테랑 유격수 김태진(1995.10.7 · 31세 · 169cm/73kg · 우투좌타 · 유격수/2루수/3루수 · 2014 NC 2차 4R 45순위 → 2022~ 키움
+       · 2026 1군 14G .111 · 2026 퓨처스 40G .331 1홈런 27타점 · 2025 94G .233 5홈런 25타점 · KBO 통산 667G .258 13홈런 179타점) 패러디 '김태짐' — 기존 가상 1B 김태엽 자리 */
+    { teamId: 'HEROES',  name: '김태짐', pos: 'SS', age: 31, ovr: 72, pot: 74, depth: true, hand: '우투좌타', style: '교타자' }
 ];
 const STAR_PARODY_NAMES = STAR_PARODY_PLAYERS.map(s => s.name);
 const STAR_PARODY_CORE = STAR_PARODY_PLAYERS.filter(s => !s.depth);
@@ -11995,7 +12010,7 @@ function applyParodyFaContract2027Migration(g) {
 
 /* ============================ ⚾ 2026-12-23 로스터 정합성 5건 반영 (구세이브 호환) ============================
    ① 송성민(송성문) — MLB 샌디에이고 이적(2025-12 포스팅 · KBO 2027 계약 없음) → HEROES 로스터 정리 · 키움 3루 유망주 여동욱 패러디 '여동윽' 보강
-   ② 정해융(정해영) — 2026-12-07 상무 입대(2028-06-06 전역) → 2027 개막 상무 복무 중(17.5개월) · 1군 제외 · TIGERS 마무리는 전상헌
+   ② 정해융(정해영) — 2026-12-07 상무 입대(2028-06-06 전역) → 2027 개막(3/20) 기준 잔여 15개월 · 1군 제외 · TIGERS 마무리는 전상헌
    ③ 김성혁(김성현) — 2026 시즌 끝 은퇴(9/5 은퇴식) → SSG 백업 내야수 홍대인 패러디 '홍대잉' 보강
    ④ 문상천(문상철) — 2026-11-30 보류선수 제외(은퇴) → KT 2027 신인드래프트 2R 최지만 패러디 '최지맨' 보강
    ⑤ 심우전(심우준) — 나이 26세 → 33세(1994년생) 정정
@@ -12049,7 +12064,7 @@ function applyRosterIntegrity20261223Migration(g) {
         const jung = tigers.roster.find(p => p && p.name === '정해융');
         if (jung && !(Number(jung.militaryMonths) > 0)) {
             jung.militaryType = '상무';
-            jung.militaryMonths = 17.5;
+            jung.militaryMonths = 15;
             jung.militaryExempt = false; jung.militaryDone = false;
             jung.squad = 2; jung.squadLock = null; jung.lineupOrder = 0; jung.rotationSlot = 0;
             jung.bullpenRole = ''; jung.isCloser = false;
@@ -12066,6 +12081,164 @@ function applyRosterIntegrity20261223Migration(g) {
     const eagles = (g.teams || []).find(t => t && t.id === 'EAGLES');
     const sim = eagles && Array.isArray(eagles.roster) ? eagles.roster.find(p => p && p.name === '심우전') : null;
     if (sim && Number(sim.age) !== 33) { sim.age = 33; changed += 1; if (touched.indexOf(eagles) < 0) touched.push(eagles); }
+    touched.forEach(t => {
+        if (!t || !Array.isArray(t.roster) || !t.roster.length) return;
+        autoAssignLineupAndRotation(t.roster);
+        if (typeof ensurePositionCoverage === 'function') ensurePositionCoverage(t);
+    });
+    return changed;
+}
+
+/* ============================ 🪖 2026-12-23 10구단 패러디 군복무 전수 점검 (구세이브 호환) ============================
+   2027 시즌 개막(3/20) 시점에 이미 입대해 복무 중인 선수만 반영한다 — 상무 피닉스 2027 시즌 로스터(2025-12 · 2026-04-27 · 2026-12-07 입대).
+   2027-03-29 상무 입대 예정자(정현수·최우석 등)는 반영하지 않는다(게임에서 단장이 직접 보낸다).
+   현역 복무자(예: 키움 이재상 = 이재샹 · 2026-09-28 입대 → 2028-03-27 전역)는 별도 마이그레이션(applyHeroesInfield20261223Migration · 현역 12개월)에서 반영한다.
+   ① 정해융(정해영)  TIGERS  RP  상무  2026-12-07 입대 → 2028-06-06 전역  15개월 (구버전 17.5개월 → 개막 기준 보정)
+   ② 이승헌(이승현)  LIONS   SP  상무  2026-12-07 입대 → 2028-06-06 전역  15개월 · 좌투좌타(2002.5.19생 좌완)
+   ③ 심재후(심재훈)  LIONS   2B  상무  2026-12-07 입대 → 2028-06-06 전역  15개월
+   ④ 이민셕(이민석)  GIANTS  SP  상무  2026-12-07 입대 → 2028-06-06 전역  15개월 · 나이 31세 → 24세(2003.12.10생) 정정
+   ⑤ 최지갼(최지강)  BEARS   RP  상무  2026-12-07 입대 → 2028-06-06 전역  15개월
+   ⑥ 송영질(송영진)  LANDERS SP  상무  2026-04-27 입대 → 2027-10-26 전역   7개월
+   · 2027 시즌 세이브에만 1회 적용(militaryServing20261223Applied) · 2028+ 스킵 · 이미 전역(militaryDone)·병역특례(militaryExempt) 선수는 유지한다 */
+function applyMilitaryServing20261223Migration(g) {
+    if (!g || typeof STAR_PARODY_PLAYERS === 'undefined') return 0;
+    g.militaryServing20261223Applied = '2026-12-23';
+    if ((Number(g.year) || 2027) > 2027) return 0;
+    const targets = [
+        { teamId: 'TIGERS',  name: '정해융', type: '상무', months: 15 },
+        { teamId: 'LIONS',   name: '이승헌', type: '상무', months: 15, hand: '좌투좌타' },
+        { teamId: 'LIONS',   name: '심재후', type: '상무', months: 15 },
+        { teamId: 'GIANTS',  name: '이민셕', type: '상무', months: 15, age: 24 },
+        { teamId: 'BEARS',   name: '최지갼', type: '상무', months: 15 },
+        { teamId: 'LANDERS', name: '송영질', type: '상무', months: 7 }
+    ];
+    const teams = Array.isArray(g.teams) ? g.teams : [];
+    let changed = 0;
+    const touched = [];
+    const markTouched = t => { if (t && touched.indexOf(t) < 0) touched.push(t); };
+    targets.forEach(sp => {
+        const own = teams.find(t => t && t.id === sp.teamId && Array.isArray(t.roster));
+        let team = own || null;
+        let p = own ? own.roster.find(x => x && x.name === sp.name) : null;
+        if (!p) {
+            /* 2027 시즌 중 트레이드·이적으로 구단이 바뀐 세이브도 이름으로 찾아 반영한다 */
+            for (let i = 0; i < teams.length; i++) {
+                const t = teams[i];
+                if (!t || !Array.isArray(t.roster)) continue;
+                const hit = t.roster.find(x => x && x.name === sp.name);
+                if (hit) { p = hit; team = t; break; }
+            }
+        }
+        if (!p || !team) return;
+        /* 이미 병역을 마쳤거나 특례·면제로 빠진 선수는 건드리지 않는다 */
+        if (p.militaryDone || p.militaryExempt) return;
+        if (sp.hand && p.hand !== sp.hand) { p.hand = sp.hand; changed += 1; markTouched(team); }
+        if (sp.age && Number(p.age) !== sp.age) { p.age = sp.age; changed += 1; markTouched(team); }
+        if (Number(p.militaryMonths) > 0) {
+            /* 이미 복무 중 — 구버전 정해융 17.5개월만 개막 기준 15개월로 보정(주 단위로 흐른 값은 그대로 둔다) */
+            if (sp.name === '정해융' && p.militaryType === '상무' && Math.abs(Number(p.militaryMonths) - 17.5) < 0.01) {
+                p.militaryMonths = sp.months; changed += 1; markTouched(team);
+            }
+            return;
+        }
+        p.militaryType = sp.type;
+        p.militaryMonths = sp.months;
+        p.militaryExempt = false; p.militaryDone = false;
+        p.squad = 2; p.squadLock = null; p.lineupOrder = 0; p.rotationSlot = 0;
+        p.bullpenRole = ''; p.isCloser = false; p.manualCallup = false;
+        p.playPos = p.pos; p.playPosManual = false;
+        if (sp.name === '이민셕') p.militaryAgeRuleSkip = true;
+        markTouched(team);
+        changed += 1;
+    });
+    touched.forEach(t => {
+        if (!t || !Array.isArray(t.roster) || !t.roster.length) return;
+        autoAssignLineupAndRotation(t.roster);
+        if (typeof ensurePositionCoverage === 'function') ensurePositionCoverage(t);
+    });
+    return changed;
+}
+
+/* ============================ 🪖 2026-12-23 HEROES 이재상 현역 반영 + 키움 유격수·내야 유망주 보강 (구세이브 호환) ============================
+   ① 이재샹(이재상) — 2026-09-28 현역 입대 → 2028-03-27 전역 · 2027 개막(3/20) 기준 잔여 12개월 · 1군 제외
+   ② 가상 뎁스 3명을 실제 키움 유격수·내야수 패러디로 교체(같은 슬롯 · 구단 정원 28명 유지)
+      · 박도원(CF) → 어준섣(어준서 · SS · 20세 · 72/85 · 우투좌타)
+      · 오재원(CF) → 박한겷(박한결 · SS · 19세 · 65/85 · 우투좌타)
+      · 김태엽(1B) → 김태짐(김태진 · SS · 31세 · 72/74 · 우투좌타)
+   · 2027 시즌 세이브에만 1회 적용(heroesInfield20261223Applied) · 2028+ 스킵 · 이미 전역(militaryDone)·병역특례(militaryExempt)·복무 중(militaryMonths>0)인 이재샹은 건드리지 않는다 */
+function applyHeroesInfield20261223Migration(g) {
+    if (!g || typeof STAR_PARODY_PLAYERS === 'undefined') return 0;
+    g.heroesInfield20261223Applied = '2026-12-23';
+    if ((Number(g.year) || 2027) > 2027) return 0;
+    if (!g.usedNames) g.usedNames = {};
+    const specByName = {};
+    STAR_PARODY_PLAYERS.forEach(s => { specByName[s.name] = s; });
+    let changed = 0;
+    const touched = [];
+    const markTouched = t => { if (t && touched.indexOf(t) < 0) touched.push(t); };
+    const leftoverName = (name, except) => (g.teams || []).some(t => (t.roster || []).some(x => x && x !== except && x.name === name));
+    /* ② 가상 뎁스 3명 → 실제 키움 유격수·내야수 패러디 교체 (같은 슬롯 유지) */
+    const swaps = [['HEROES', '박도원', '어준섣'], ['HEROES', '오재원', '박한겷'], ['HEROES', '김태엽', '김태짐']];
+    swaps.forEach(sw => {
+        const team = (g.teams || []).find(t => t && t.id === sw[0]);
+        const spec = specByName[sw[2]];
+        if (!team || !spec || !Array.isArray(team.roster)) return;
+        if (leftoverName(spec.name, null)) return;
+        const p = team.roster.find(x => x && x.name === sw[1]);
+        if (!p) return;
+        const oldName = p.name;
+        p.name = spec.name;
+        p.pos = spec.pos; p.role = (spec.pos === 'SP' || spec.pos === 'RP') ? spec.pos : 'BAT';
+        p.lineupPos = spec.pos; p.playPos = spec.pos; p.playPosManual = false;
+        p.subPositions = []; p.posExp = {};
+        p.rotationSlot = 0; p.bullpenRole = ''; p.isCloser = false;
+        p.age = spec.age; p.ovr = spec.ovr; p.pot = spec.pot || (spec.ovr + 3);
+        p.style = spec.style || p.style;
+        p.hand = spec.hand || p.hand;
+        p.militaryExempt = !!spec.militaryExempt;
+        /* 새 게임 createPlayer 와 같은 규칙 — 데이터 나이 28세 이상 국내 선수는 군필(김태짐 31세 = 경찰야구단 군필) */
+        p.militaryDone = !!(spec.militaryExempt || spec.militaryDone || Number(spec.age) >= 28);
+        p.militaryMonths = 0; p.militaryType = '';
+        delete p.militaryAgeRuleSkip;
+        p.contractYears = parodySpecContractYears(spec, parodyContractYears(spec));
+        p.faYears = parodySpecFaYears(spec, clamp(Number(spec.age) - 20, 0, 8));
+        if (typeof marketSalary === 'function') p.salary = r1(clamp(marketSalary(p.ovr, p.faYears), 0.3, 30));
+        p.squad = 2; p.squadLock = null; p.lineupOrder = 0; p.rejectedMultiYear = false;
+        p.originTeamId = team.id; p.hasTransferred = false; p.oneClubMan = true;
+        delete p.faNote; delete p.faAutoProtectYear;
+        g.usedNames[spec.name] = true;
+        if (oldName && !leftoverName(oldName, null)) delete g.usedNames[oldName];
+        markTouched(team);
+        changed += 1;
+    });
+    /* ① 이재샹(이재상) 현역 복무 — 이미 전역·특례·복무 중이면 건드리지 않는다 */
+    let jaeTeam = null;
+    let jae = null;
+    const heroes = (g.teams || []).find(t => t && t.id === 'HEROES');
+    if (heroes && Array.isArray(heroes.roster)) {
+        const hit = heroes.roster.find(x => x && x.name === '이재샹');
+        if (hit) { jae = hit; jaeTeam = heroes; }
+    }
+    if (!jae) {
+        for (let i = 0; i < (g.teams || []).length; i++) {
+            const t = g.teams[i];
+            if (!t || !Array.isArray(t.roster)) continue;
+            const hit = t.roster.find(x => x && x.name === '이재샹');
+            if (hit) { jae = hit; jaeTeam = t; break; }
+        }
+    }
+    if (jae && jaeTeam) {
+        if (!jae.militaryDone && !jae.militaryExempt && !(Number(jae.militaryMonths) > 0)) {
+            jae.militaryType = '현역';
+            jae.militaryMonths = 12;
+            jae.militaryExempt = false; jae.militaryDone = false;
+            jae.squad = 2; jae.squadLock = null; jae.lineupOrder = 0; jae.rotationSlot = 0;
+            jae.bullpenRole = ''; jae.isCloser = false; jae.manualCallup = false;
+            jae.playPos = jae.pos; jae.playPosManual = false;
+            markTouched(jaeTeam);
+            changed += 1;
+        }
+    }
     touched.forEach(t => {
         if (!t || !Array.isArray(t.roster) || !t.roster.length) return;
         autoAssignLineupAndRotation(t.roster);
@@ -12488,6 +12661,14 @@ function normalizeGame(g) {
     /* ⚾ 2026-12-23 로스터 정합성 5건 — 송성민·정해융·김성혁·문상천·심우전 (구세이브 2027 시즌 1회) */
     if (g.rosterIntegrity20261223Applied !== '2026-12-23') {
         g.rosterIntegrity20261223Count = applyRosterIntegrity20261223Migration(g);
+    }
+    /* 🪖 2026-12-23 10구단 패러디 군복무 전수 점검 — 2027 개막 시점 상무 복무 중 구세이브 반영 (2027 시즌 1회) */
+    if (g.militaryServing20261223Applied !== '2026-12-23') {
+        g.militaryServing20261223Count = applyMilitaryServing20261223Migration(g);
+    }
+    /* 🪖 2026-12-23 HEROES 이재상 현역 반영 + 키움 유격수·내야 유망주 보강 — 구세이브 2027 시즌 1회 */
+    if (g.heroesInfield20261223Applied !== '2026-12-23') {
+        g.heroesInfield20261223Count = applyHeroesInfield20261223Migration(g);
     }
     /* 🔒 10개 구단 실제 KBO 영구결번 번호 잠금 — 구세이브에 해당 번호가 있으면 빈 번호로 재배정 */
     g.clubRetiredJerseyFixCount = enforceClubRetiredJerseys(g);
