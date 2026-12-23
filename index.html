@@ -34915,8 +34915,10 @@ function upgradeCoach(key, cost) {
     if (team.opsBudget < cost) return showToast(`운영예산 ${cost}억이 필요합니다.`, 'warn');
     team.opsBudget = r1(team.opsBudget - cost);
     game.coaches[key] = GRADE_ORDER[cur + 1];
-    addLog(`👔 [코치 승급] ${key} 코치가 ${game.coaches[key]}급으로 승급했습니다.`, 'GOOD');
-    showToast(`코치 ${game.coaches[key]}급 승급 완료!`, 'success');
+    /* 내부 키(pitch·bat·med·krScout·forScout)를 그대로 노출하지 않고 한글 직책명으로 표시 */
+    const coachLabel = (typeof COACH_LABEL !== 'undefined' && COACH_LABEL[key]) || key;
+    addLog(`👔 [코치 승급] ${coachLabel}가 ${game.coaches[key]}급으로 승급했습니다.`, 'GOOD');
+    showToast(`${coachLabel} ${game.coaches[key]}급 승급 완료!`, 'success');
     renderCurrentTab();
 }
 
