@@ -713,8 +713,15 @@ option {
 .sec-card {
     display: flex;
     flex-direction: column;
-    overflow: hidden;
-    /* 2026-12-23: 모바일 브라우저 주소창·하단 바를 뺀 실제 화면 높이(dvh) 안에 카드가 들어가게 한다.
+    /* 2026-12-23 밤: 제니 모달을 "통합 단일 스크롤"로 변경.
+       카드(.sec-card) 자체가 유일한 스크롤 컨테이너다 — 제니 사진(.sec-stage) 위·옆을 잡고 밀든,
+       아래 설명칸(.sec-body)을 잡고 밀든 사진과 설명이 한 몸으로 부드럽게 올라가고 내려간다.
+       (예전에는 사진은 위에 고정되고 좁은 .sec-body 슬릿만 따로 스크롤되어 답답했다.) */
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    /* 모바일 브라우저 주소창·하단 바를 뺀 실제 화면 높이(dvh) 안에 카드가 들어가게 한다.
        예전 max-h 97vh 는 주소창 높이까지 포함해 카드가 화면 밖으로 밀렸고 [다음 →] 버튼이 잘렸다.
        구형 브라우저용 vh 폴백을 먼저 쓰고 dvh 로 덮어쓴다. */
     max-height: 92vh;
@@ -724,11 +731,10 @@ option {
     border-radius: 22px;
     box-shadow: 0 26px 70px -20px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(245, 185, 66, 0.08) inset, 0 1px 0 rgba(255, 255, 255, 0.06) inset;
 }
-/* 제니 브리핑 모달 오버레이 — 2026-12-23 이중 스크롤·버튼 잘림 제거:
+/* 제니 브리핑 모달 오버레이 — 2026-12-23 이중 스크롤·버튼 잘림 제거 + 통합 단일 스크롤:
    · 카드가 항상 92dvh 안에 들어오므로 바깥 오버레이는 스크롤하지 않는다(overflow: hidden).
-   · 스크롤은 설명칸(.sec-body) 한 곳에서만 일어나고, .sec-foot 버튼은 카드 하단에 항상 붙어 있다.
-   · 예전에는 오버레이도 overflow-y:auto 라, .sec-body 터치 스크롤과 오버레이 스크롤이 서로
-     먹혀 설명칸에서는 안 내려가고 제니 옆쪽을 잡아야 오버레이가 내려가는 현상이 났다.
+   · 스크롤은 .sec-card 한 곳에서만 일어난다. .sec-stage(사진)와 .sec-body(설명)는 스크롤을 나누지
+     않고 한 몸으로 같이 움직이며, .sec-foot 버튼은 position: sticky; bottom: 0 으로 늘 화면 하단에 보인다.
    · 평소에는 margin auto 로 세로 중앙, 화면이 아주 낮으면 맨 위에 붙는다. */
 #secretaryBriefingModal, #secretaryEventModal {
     align-items: flex-start;
@@ -862,8 +868,9 @@ option {
 }
 .sec-dialogue {
     position: relative;
-    flex: 1 1 auto;
-    min-height: 0;
+    /* 단일 스크롤 — 설명 영역은 스스로 줄어들거나 스크롤하지 않고 자연 높이만큼 자란다 */
+    flex: 0 0 auto;
+    overflow: visible;
     display: flex;
     flex-direction: column;
     background: linear-gradient(180deg, #0d1628 0%, #0a1120 60%, #080d19 100%);
@@ -934,12 +941,10 @@ option {
 .sec-dot.is-on { background: linear-gradient(90deg, #fbbf24, #f97316); box-shadow: 0 0 10px rgba(245, 158, 11, 0.45); }
 .sec-dot.is-cur { background: linear-gradient(90deg, #fde68a, #fbbf24); }
 .sec-body {
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow-y: auto;
+    /* 단일 스크롤 — .sec-body 는 더 이상 따로 스크롤하지 않는다(스크롤은 .sec-card 가 담당) */
+    flex: 0 0 auto;
+    overflow: visible;
     padding: 12px 16px 6px;
-    -webkit-overflow-scrolling: touch;
-    overscroll-behavior: contain;
 }
 .sec-kicker {
     display: inline-flex;
@@ -1128,13 +1133,19 @@ option {
     box-shadow: 0 10px 24px -10px rgba(245, 158, 11, 0.85);
 }
 .sec-foot {
+    /* 통합 스크롤 중에도 주황 버튼이 항상 화면 하단에 보이도록 스크롤 컨테이너(.sec-card) 기준 sticky */
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
     flex-shrink: 0;
     display: flex;
     align-items: center;
     gap: 8px;
     padding: 10px 16px calc(12px + env(safe-area-inset-bottom, 0px));
-    border-top: 1px solid rgba(148, 163, 184, 0.12);
-    background: rgba(8, 13, 25, 0.72);
+    border-top: 1px solid rgba(245, 185, 66, 0.22);
+    /* 불투명 다크 네이비 — 아래로 지나가는 설명 글이 비쳐 보이지 않게 */
+    background: linear-gradient(180deg, #0a1324 0%, #070c17 100%);
+    box-shadow: 0 -10px 18px -12px rgba(0, 0, 0, 0.9);
 }
 .sec-btn {
     padding: 10px 14px;
@@ -3664,7 +3675,7 @@ html.theme-light .sec-card .text-amber-200 { color: #fde68a !important; }
 
 <!-- 💼 구단 수석 비서 제니 브리핑 — 취임 3단계 온보딩 (1·2·3단계 3포즈 초상) -->
 <div id="secretaryBriefingModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-5" role="dialog" aria-modal="true" aria-labelledby="secBriefingTitle">
-    <div class="sec-card sec-modal relative w-full max-w-[520px] max-h-[92dvh] flex flex-col overflow-hidden animate-pop">
+    <div id="secretaryBriefingCard" class="sec-card sec-modal relative w-full max-w-[520px] max-h-[92dvh] flex flex-col animate-pop">
         <div class="sec-stage">
             <div class="sec-stage-top">
                 <div class="sec-onair"><span class="sec-live-dot"></span>CLUB SECRETARY · 제니</div>
@@ -3689,7 +3700,7 @@ html.theme-light .sec-card .text-amber-200 { color: #fde68a !important; }
 
 <!-- 🌟 수석 비서 제니 시즌 이벤트 브리핑 — 개막 · 올스타 · 트레이드 마감 · 드래프트 · 가을야구 · 우승 -->
 <div id="secretaryEventModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-5" role="dialog" aria-modal="true" aria-labelledby="secEventTitle">
-    <div id="secEventCard" class="sec-card sec-modal sec-event-card relative w-full max-w-[520px] max-h-[92dvh] flex flex-col overflow-hidden animate-pop">
+    <div id="secEventCard" class="sec-card sec-modal sec-event-card relative w-full max-w-[520px] max-h-[92dvh] flex flex-col animate-pop">
         <div class="sec-stage">
             <div class="sec-stage-top">
                 <div class="sec-onair"><span class="sec-live-dot"></span>CLUB SECRETARY · 제니</div>
@@ -6864,14 +6875,15 @@ function secretaryBriefingDotsHtml(step) {
 }
 
 /* 제니 브리핑 모달 스크롤 초기화 — 단계를 넘기거나 모달을 다시 열 때
-   글 보는 칸(.sec-body)과 모달 오버레이·대화 영역(.sec-dialogue · .sec-card)의 스크롤을
+   통합 스크롤 컨테이너(.sec-card)와 글 보는 칸(.sec-body)·모달 오버레이·대화 영역의 스크롤을
    모두 맨 위(0)로 되돌린다. innerHTML 교체 직후 한 번, 레이아웃이 끝난 다음 프레임(rAF)에
    한 번 더 보정해 어느 단계에서든 제니 초상부터 위에서 아래로 자연스럽게 보이게 한다. */
 let __secretaryScrollRafs = {};
+const SECRETARY_MODAL_CARD_IDS = { secretaryBriefingModal: 'secretaryBriefingCard', secretaryEventModal: 'secEventCard' };
 
 function resetSecretaryModalScroll(modalId, bodyId) {
     if (typeof document === 'undefined' || !document.getElementById) return;
-    [bodyId, modalId].forEach(id => {
+    [bodyId, modalId, SECRETARY_MODAL_CARD_IDS[modalId]].forEach(id => {
         if (!id) return;
         const el = document.getElementById(id);
         if (el) { try { el.scrollTop = 0; } catch (e) {} }
