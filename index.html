@@ -3879,12 +3879,12 @@ const PAYROLL_BANDS = {
     MID:   { min: 0.78, max: 0.88 },
     SMALL: { min: 0.62, max: 0.72 }
 };
-/* 🧮 AI 구단 FA 영입 상한 — 자체 밴드 상한이 리그 샐러리캡(100%)보다 낮은 중위·스몰마켓 구단도
-   FA 영입으로는 캡 100%까지 쓸 수 있게 한다 (다음 스트브리그 정산에서 밴드 안으로 스스로 정리).
-   2026-12-22 50시즌 감사: 밴드 상한에 꽉 찬 AI 구단이 많아 2044년 이후에도 FA 시장이 얼어붙고
-   거물 FA(연 15~20억)가 해마다 18~20명 계약 없이 사라졌다. */
-const AI_FA_SALARY_CEILING = 1.0;
-const AI_FA_CAP_BURY_MAX = 2;
+/* 🧮 AI 구단 FA 영입 — 유저 구단과 같은 규칙 안에서 구단 성향대로 지갑을 연다 (2026-12-24).
+   · 하드캡(aiFaCapLimitOf) = 유저와 같은 개막 하드캡(CAP_RULES.openCeiling · 캡 115%) — 이 선을 넘는 영입은 어느 구단도 불가
+   · 영입 기준선(aiFaSpendLimitOf) = 돌격형은 하드캡 115%까지(밴드 초과 = 전략적 선택 → 제재 감수), 그 외 구단은 캡 100%까지
+   · 재계약 기준선(aiRenewalBudgetOf) = 돌격형 115% · 그 외 자기 밴드 상한(PAYROLL_BANDS) — 넘기면 FA 자격 만료 선수는 FA 시장으로
+   · 캡 100% 초과 시 유저와 똑같이 경쟁균형세 제재: 제재금 50%/100%(115%↑ 100%/150%) · 2년 연속 지명 순번 하락
+   (구) 100% 상한은 밴드 상한을 넘긴 AI 구단을 개막일에 강제 방출해 부상 스타까지 영구 삭제했다. */
 
 /* =====================================================================
    ⚖️ 2군 생성 선수 밴드 (2026-12-18 · 패러디 28명/구단 확장 이후)
@@ -10508,6 +10508,24 @@ function payrollTarget(meta) {
     return r1(SALARY_CAP * pct);
 }
 
+/* 💰 AI 구단의 영입·재계약 기준 — 유저 구단과 같은 규칙 안에서 구단 성향(capStyle)대로 지갑을 연다.
+   · 영입 상한(aiFaSpendLimitOf): 돌격형은 개막 하드캡(캡 115%)까지 지르고, 나머지는 캡 100%까지.
+     하드캡 115% 를 넘는 영입은 어느 구단이든 불가(2026-12-24).
+   · 재계약 기준선(aiRenewalBudgetOf): 돌격형은 하드캡까지, 나머지는 자기 밴드 상한 안에서만 인상한다.
+     — 기준선을 넘기게 되면 AI 구단은 FA 자격을 갖춘 만료 선수를 FA 시장으로 내보낸다(방출·삭제 아님).
+   돌격형이 밴드를 넘어 지른 댓가는 경쟁균형세(제재금 · 2년 연속 지명 순번 하락)로 유저와 똑같이 정산한다. */
+function aiFaSpendLimitOf(team) {
+    const style = String((team && team.capStyle) || 'BALANCED');
+    if (style === 'AGGRESSIVE') return SALARY_CAP * CAP_RULES.openCeiling;
+    return SALARY_CAP;
+}
+function aiRenewalBudgetOf(team) {
+    const style = String((team && team.capStyle) || 'BALANCED');
+    if (style === 'AGGRESSIVE') return SALARY_CAP * CAP_RULES.openCeiling;
+    const band = PAYROLL_BANDS[(team && team.payrollTier) || 'MID'] || PAYROLL_BANDS.MID;
+    return SALARY_CAP * band.max;
+}
+
 /* 연봉 시장가를 구단 목표 총액에 맞춰 스케일링 (초기 로스터 전용) */
 function calibratePayroll(meta, roster) {
     const dom = roster.filter(p => !p.isForeign);
@@ -10646,6 +10664,35 @@ function capCeilingStatus(team) {
         isOver: excess > 0.001,
         needTrim: r1(Math.max(0, excess))
     };
+}
+
+/* ⚖️ 경쟁균형세 제재 — 유저·AI 10개 구단 공통 경로 (시즌 종료 정산에서 호출)
+   · 캡 100% 초과: 초과액 × 제재율(1년차 50% · 2년 연속 100%) · 115% 이상 고액 구간: 100% / 150%
+   · 2년 연속 초과: 다음 신인 드래프트 1라운드 지명 순번이 맨 뒤(막내)로 밀린다
+   · 제재금은 다음 시즌 국내 영입예산에서 차감한다
+   · 연봉 초과를 이유로 선수를 강제 방출하지 않는다 (유저·AI 동일 — 2026-12-24) */
+function applyCompetitiveBalanceTax(team) {
+    const ci = getSalaryCapStatus(team);
+    team.acqBudgetBeforeTax = r1(team.acqBudget || 0);
+    team.capFineLastYear = 0;
+    team.capFinePct = r1(ci.pct);
+    const out = { pct: r1(ci.pct), over: !!ci.isOver, diff: ci.diff, streak: 0, rate: 0, fine: 0, highTier: false, pickPenalty: false };
+    if (!ci.isOver) {
+        team.capExcessStreak = 0;
+        team.capPickPenalty = false;
+        return out;
+    }
+    const streak = (Number(team.capExcessStreak) || 0) + 1;
+    team.capExcessStreak = streak;
+    const rate = capFineRate(ci.pct, streak);
+    const fine = r1(Math.abs(ci.diff) * rate);
+    const highTier = ci.pct >= Math.round(CAP_RULES.highOverLimit * 100);
+    team.capFineLastYear = fine;
+    team.capFineRate = rate;
+    team.capPickPenalty = streak >= CAP_RULES.pickDropStreak;
+    team.acqBudget = Math.max(0, r1((team.acqBudget || 0) - fine));
+    out.streak = streak; out.rate = rate; out.fine = fine; out.highTier = highTier; out.pickPenalty = team.capPickPenalty;
+    return out;
 }
 
 /* ============================ 비시즌 연봉 고과 (성적 + 등급) ============================ */
@@ -10787,8 +10834,9 @@ function autoTrimToCapCeiling(team, opts) {
     const ceiling = r1((game ? game.salaryCap : SALARY_CAP) * CAP_RULES.openCeiling);
     let guard = 0;
     while (getTeamPayroll(team) > ceiling && guard++ < 30) {
-        /* 🪖 복무 중 선수·방출 불가 선수는 제외 — 연봉 - OVR 가치가 낮은(=고연봉 저효율) 순으로 방출 */
-        const cands = team.roster.filter(p => !p.isForeign && !(Number(p.militaryMonths) > 0) && !releaseBlockReason(p, team))
+        /* 🪖 복무 중 · 🤕 부상 중 선수 · 방출 불가 선수는 제외 — 연봉 - OVR 가치가 낮은(=고연봉 저효율) 순으로 방출
+           (2026-12-24 — 부상자를 먼저 잘라 내던 문제 방지 · 방출자는 아래에서 반드시 FA 시장에 등록한다) */
+        const cands = team.roster.filter(p => !p.isForeign && !(Number(p.militaryMonths) > 0) && !(Number(p.injuryWeeks) > 0) && !releaseBlockReason(p, team))
             .slice()
             .sort((x, y) => (y.salary - y.ovr * 0.05) - (x.salary - x.ovr * 0.05));
         const p = cands[0];
@@ -10820,23 +10868,12 @@ function autoTrimToCapCeiling(team, opts) {
     return out;
 }
 
-/* AI 구단이 자체적으로 연봉 총액을 목표 밴드 안으로 정리 (과지출 베테랑 방출) */
+/* (구) AI 구단 연봉 밴드 강제 방출 — 2026-12-24 폐지.
+   AI 구단도 유저 구단과 같은 경쟁균형세 규정(캡 100% 초과 제재금 · 115% 이상 고액 제재율 ·
+   2년 연속 초과 드래프트 지명 순번 하락 · 개막 하드캡 115% 영입 차단)을 적용받으므로,
+   연봉 초과를 이유로 선수를 강제 방출하거나 영구 삭제하지 않는다. (호환용 — 연봉 총액만 돌려준다) */
 function enforceTeamPayroll(team) {
-    const band = PAYROLL_BANDS[team.payrollTier] || PAYROLL_BANDS.MID;
-    const ceiling = SALARY_CAP * band.max;
-    let guard = 0;
-    while (getTeamPayroll(team) > ceiling && guard++ < 8) {
-        const domCount = team.roster.filter(p => !p.isForeign).length;
-        if (domCount <= 34) break;
-        /* 🪖 복부 중(militaryMonths > 0) 선수는 연봉 정리에서도 제외 — 계약을 유지한 채 2군에 보존 */
-        const pool = team.roster.filter(p => !p.isForeign && p.squad !== 1 && !(Number(p.militaryMonths) > 0));
-        const candidates = pool.length ? pool : team.roster.filter(p => !p.isForeign && !(Number(p.militaryMonths) > 0));
-        const worst = candidates.slice().sort((a, b) => (b.salary - b.ovr * 0.04) - (a.salary - a.ovr * 0.04))[0];
-        if (!worst) break;
-        team.roster.splice(team.roster.indexOf(worst), 1);
-        releasePlayerName(worst);
-    }
-    return getTeamPayroll(team);
+    return team ? getTeamPayroll(team) : 0;
 }
 
 function foreignTotalWith(team, salary) {
@@ -15933,6 +15970,8 @@ function aiClaimMarketPlayers(poolKey, count) {
             const styleBonus = aiMarketStyleBonus(t, isDev);
             pool.forEach(p => {
                 if (!p) return;
+                /* ⛔ 개막 하드캡(캡 115%) — AI 구단은 영입 후 연봉이 하드캡을 넘으면 채가지 않는다 (유저·AI 공통 상한) */
+                if (getTeamPayrollAfter(t, { addSalaries: [Number(p.salary) || 0] }) > SALARY_CAP * CAP_RULES.openCeiling) return;
                 const need = (typeof aiPositionalNeed === 'function') ? aiPositionalNeed(t, p) : 0.3;
                 const ageBonus = isDev ? Math.max(0, (26 - (Number(p.age) || 26)) * 0.02) : 0;
                 pairs.push({ t: t, p: p, score: need * 2.0 + styleBonus + ageBonus + Math.random() * 0.55 });
@@ -23723,8 +23762,9 @@ function openRegularSeasonOpening(opts) {
     const team = getUserTeam();
     const aiTeams = game.teams.filter(t => t.id !== game.userTeamId);
     const openOpt = opts || {};
-    /* ⛔ 개막 하드캡 — 캡 115%를 넘긴 채로는 정규시즌에 나설 수 없다 (유저·AI 공통 규칙).
-       AI 는 enforceTeamPayroll 로 밴드 상한(최대 101%)에 묶여 있으므로 실질 대상은 유저 구단이다. */
+    /* ⛔ 개막 하드캡 — 캡 115%를 넘긴 채로는 정규시즌에 나설 수 없다 (유저 구단 개막 게이트).
+       AI 구단은 같은 하드캡을 영입 단계(aiFaCapLimitOf)에서 지키고, 밴드·캡 초과는 유저와 똑같이
+       경쟁균형세 제재(제재금 · 2년 연속 지명 순번 하락)로 정산한다 — 선수를 강제 방출하지 않는다. */
     if (team) {
         const ceil = capCeilingStatus(team);
         if (ceil.isOver) {
@@ -23811,12 +23851,18 @@ function openRegularSeasonOpening(opts) {
         buyer.roster.push(p);
         assignUniqueJerseyNumber(buyer, p);
         autoAssignLineupAndRotation(buyer.roster);
-        /* 영입으로 밴드 상한을 넘지만 않았다면 그대로 둔다 (다음 스트브리그 정산에서 여유분 기준으로 정리) */
-        const band = PAYROLL_BANDS[buyer.payrollTier] || PAYROLL_BANDS.MID;
-        if (getTeamPayroll(buyer) > SALARY_CAP * band.max) enforceTeamPayroll(buyer);
+        /* 영입으로 밴드 상한을 넘어도 선수를 강제 방출하지 않는다 — 유저와 같은 경쟁균형세
+           (캡 100% 초과 제재금 · 115% 이상 고액 제재율 · 2년 연속 지명 순번 하락)를 시즌 말에 받는다.
+           영입 자체는 개막 하드캡(115%) 안에서만 허용한다(aiFaCapLimitOf). */
     };
-    const aiFaCapLimitOf = (t) => SALARY_CAP * Math.max((PAYROLL_BANDS[t.payrollTier] || PAYROLL_BANDS.MID).max, (typeof AI_FA_SALARY_CEILING === 'number' ? AI_FA_SALARY_CEILING : 1.0));
-    const aiCapRoomFor = (t, annual) => aiFaCapLimitOf(t) - getTeamPayroll(t) >= annual;
+    /* ⚖️ AI 구단 FA 영입 상한 = 유저 구단과 같은 개막 하드캡(캡 115% · CAP_RULES.openCeiling).
+       이 선을 넘는 영입은 불가. 밴드 상한을 넘는 영입은 전략적 선택(돌격형)으로 허용하며,
+       시즌 말 경쟁균형세 제재(제재금 · 2년 연속 지명 순번 하락)를 유저와 똑같이 받는다. */
+    const aiFaCapLimitOf = (t) => SALARY_CAP * CAP_RULES.openCeiling;
+    /* 💰 AI 구단이 실제로 지갑을 여는 선 — 하드캡(aiFaCapLimitOf) 안에서 구단 성향별 기준선(aiFaSpendLimitOf)까지.
+       돌격형은 하드캡 115%까지 지르고(밴드 초과 → 제재금·지명 순번 하락 감수), 나머지는 캡 100%까지. */
+    const aiFaBudgetRoomOf = (t) => Math.min(aiFaCapLimitOf(t), aiFaSpendLimitOf(t)) - getTeamPayroll(t);
+    const aiCapRoomFor = (t, annual) => aiFaBudgetRoomOf(t) >= annual;
     /* ⚖️ KBO 샐러리캡 = 연봉 상위 40명 100% 합계 — 2군 이동으로 캡이 줄지 않으므로
        ‘2군에 내려 캡 반으로 줄이기’는 동작하지 않는다. 캡 여유가 없으면 FA 영입을 조정한다. */
     const aiFreeCapRoom = (t, annual) => aiCapRoomFor(t, annual);
@@ -23824,7 +23870,7 @@ function openRegularSeasonOpening(opts) {
         const annual = p.faData ? p.faData.annual : (p.salary || 6.0);
         const cands = [];
         aiTeams.forEach(t => {
-            const capRoom = aiFaCapLimitOf(t) - getTeamPayroll(t);
+            const capRoom = aiFaBudgetRoomOf(t);
             if ((t.acqBudget || 0) < annual) return;
             if (t.roster.length >= ROSTER_HARD_CAP) return;
             const need = aiPositionalNeed(t, p);
@@ -23896,18 +23942,19 @@ function openRegularSeasonOpening(opts) {
         ensurePositionCoverage(t);
         ensureCatcherAvailability(t, { silent: t.id !== game.userTeamId });
         autoAssignLineupAndRotation(t.roster);
-        /* 하드캡(캡 115%)은 AI 구단에도 똑같이 적용된다 — 밴드 상한까지 자체 정리
-           (유저 구단도 개막 게이트 뒤 용병 재계약 자동 해소 등으로 1% 안쪽 초과할 수 있어 함께 맞춘다) */
+        /* ⛔ 개막 하드캡(캡 115%) — 유저·AI 10개 구단 공통 규정.
+           유저 구단은 위 개막 게이트가 막고, AI 구단은 이 자리에서 유저의 '⚡ 자동 정리 후 개막'과 같은
+           autoTrimToCapCeiling 으로 115% 안까지 정리한다 (부상·복무 선수 제외 · 방출자는 전부 FA 시장 등록 → 증발 없음).
+           밴드(PAYROLL_BANDS) 초과는 정리하지 않는다 — 경쟁균형세 제재(제재금·지명 순번 하락)로 갚는다.
+           AI 구단은 영입 단계(aiFaCapLimitOf)에서 이미 115% 안으로 막아 두므로 이 정리는 재계약·트레이드 등의 예외 정리다. */
         let capGuard = 0;
         while (capCeilingStatus(t).isOver && capGuard++ < 4) {
-            if (t.id !== game.userTeamId) enforceTeamPayroll(t);
             autoTrimToCapCeiling(t, { silent: t.id !== game.userTeamId });
             ensurePositionCoverage(t);
             autoAssignLineupAndRotation(t.roster);
         }
-        /* 2026-12-22 30시즌 감사 — AI 구단이 하드캡 정리(방출) 후 37~39명으로 개막하는 사례가 있어
-           최소 40명까지 유망주를 보충한다 (유저 구단 로스터는 직접 관리 영역이라 건드리지 않는다)
-           · 보충 후 다시 하드캡을 넘기면 2군 이동 중심으로 한 번 더 정리한다 */
+        /* 2026-12-22 30시즌 감사 — AI 구단이 개막을 40명 미만으로 맞이하는 사례가 있어
+           최소 40명까지 유망주를 보충한다 (유저 구단 로스터는 직접 관리 영역이라 건드리지 않는다) */
         if (t.id !== game.userTeamId) {
             let fillGuard = 0;
             while (t.roster.length < 40 && fillGuard++ < 10) {
@@ -24016,7 +24063,7 @@ function openCapCeilingModal(team, ceil) {
             <div class="p-3 rounded-xl bg-rose-950/40 border border-rose-500/40 space-y-1">
                 <div class="font-black text-rose-200">연봉 ${st.payroll.toFixed(1)}억 = 캡의 ${st.pct.toFixed(1)}% (상한 ${st.limitPct}% · ${st.limit.toFixed(1)}억)</div>
                 <div class="text-rose-300">${st.needTrim.toFixed(1)}억을 줄여야 정규시즌 개막이 가능합니다.</div>
-                <div class="text-[10px] text-slate-400 leading-relaxed">샐러리캡은 <b>연봉 상위 40명 100% 합계</b> 기준입니다 — 2군 이동 시 샐캡 감액 없음. 경쟁균형세만으로는 정리되지 않는 초과 지출을 막기 위한 리그 규정이며, AI 10개 구단도 같은 상한(시장 밴드 최대 101%)을 지켜 시즌을 시작합니다.</div>
+                <div class="text-[10px] text-slate-400 leading-relaxed">샐러리캡은 <b>연봉 상위 40명 100% 합계</b> 기준입니다 — 2군 이동 시 샐캡 감액 없음. 경쟁균형세만으로는 정리되지 않는 초과 지출을 막기 위한 리그 규정이며, AI 구단도 같은 개막 하드캡(캡 ${Math.round(CAP_RULES.openCeiling * 100)}%)과 경쟁균형세(제재금·2년 연속 지명 순번 하락) 규정을 그대로 적용받습니다.</div>
             </div>
             <div class="space-y-1">
                 <div class="text-[10px] font-bold text-slate-400">방출 — 연봉 100% 가 캡에서 빠집니다 (선수는 FA 시장으로)</div>
@@ -25309,7 +25356,8 @@ function finalizeSeasonAndNextYear(championId, ksMvpLabel) {
             }
             /* AI 용병은 자동 재계약 (계약년수 1년 리셋) */
             t.roster.filter(p => p.isForeign && p.contractYears <= 0).forEach(p => { p.contractYears = 1; });
-            enforceTeamPayroll(t);
+            /* ⚖️ 2026-12-24 — AI 연봉 밴드 강제 방출(enforceTeamPayroll) 폐지: 밴드·캡 초과는 아래
+               경쟁균형세 정산(applyCompetitiveBalanceTax)에서 유저와 똑같이 제재금·지명 순번 하락으로 갚는다. */
         }
 
         /* 계약 만료 정산 — 스타/중견 이상은 실제 FA 시장으로, 나머지는 시장가 자동 재계약
@@ -25334,6 +25382,15 @@ function finalizeSeasonAndNextYear(championId, ksMvpLabel) {
                 if (p.rejectedMultiYear) toFa = true;
                 else if (!legendProtected && !lastKeyPos && faEligible && faDepart < 2 && (star ? Math.random() < 0.7 : (mid ? Math.random() < 0.3 : false))) toFa = true;
             }
+            /* 💰 AI 구단도 자기 기준선(밴드 · 돌격형만 하드캡) 안에서 연봉을 관리한다 — 재계약(자동 갱신)으로
+               팀 연봉이 기준선을 넘기게 되면 FA 자격을 갖춘 만료 선수는 FA 시장으로 내보낸다.
+               강제 방출·영구 삭제가 아니라 계약 만료 후 FA 시장 행(유저가 고연봉 FA를 놓아주는 것과 같은 선택)이며
+               다음 스토브 FA 시장에서 다시 계약할 수 있다 — 기준선 초과가 누적되어 제재만 쌓이는 것을 막는다. */
+            if (!toFa && !isUserTeam && !(Number(p.militaryMonths) > 0) && faEligible && !legendProtected && !lastKeyPos) {
+                const renewBudgetPay = aiRenewalBudgetOf(t);
+                const dealCheck = offseasonRenewalSalary(p, renewalCtx);
+                if (getTeamPayrollAfter(t, { outPlayers: [p], addSalaries: [dealCheck.salary] }) > renewBudgetPay + 0.001) toFa = true;
+            }
             if (toFa) {
                 t.roster.splice(t.roster.indexOf(p), 1);
                 p.squad = 0;
@@ -25346,12 +25403,18 @@ function finalizeSeasonAndNextYear(championId, ksMvpLabel) {
                 /* 시장가 자동 재계약 — 구단 성적(순위) + 선수 등급(S/A/B/C) 고과를 반영한다 */
                 const prevSalary = r1(p.salary || 0);
                 const deal = offseasonRenewalSalary(p, renewalCtx);
-                p.salary = deal.salary;
+                /* 💰 AI 구단은 재계약 기준선을 넘기면 비FA 만료 선수의 연봉을 동결한다 (인상 없음 · 유저는 적용하지 않음) */
+                let nextSalary = deal.salary;
+                if (!isUserTeam && nextSalary > prevSalary
+                    && getTeamPayrollAfter(t, { outPlayers: [p], addSalaries: [nextSalary] }) > aiRenewalBudgetOf(t) + 0.001) {
+                    nextSalary = prevSalary;
+                }
+                p.salary = nextSalary;
                 p.renewalGrade = deal.grade;
-                p.renewalPct = deal.pct;
+                p.renewalPct = nextSalary === deal.salary ? deal.pct : 0;
                 p.contractYears = p.age <= 28 ? 2 : 1;
                 p.rejectedMultiYear = false;
-                renewals.push({ name: p.name, prev: prevSalary, now: deal.salary, pct: deal.pct, grade: deal.grade });
+                renewals.push({ name: p.name, prev: prevSalary, now: nextSalary, pct: nextSalary === deal.salary ? deal.pct : 0, grade: deal.grade });
             }
         });
         if (isUserTeam && expirees.length) {
@@ -25447,34 +25510,18 @@ function finalizeSeasonAndNextYear(championId, ksMvpLabel) {
     let userCapFine = 0;
     let aiTaxTeams = 0;
     let aiTaxTotal = 0;
+    let aiPickPenaltyTeams = 0;
     game.teams.forEach(t => {
-        const ci = getSalaryCapStatus(t);
         const isUser = t.id === game.userTeamId;
-        t.acqBudgetBeforeTax = r1(t.acqBudget || 0);
-        t.capFineLastYear = 0;
-        t.capFinePct = r1(ci.pct);
-        if (!ci.isOver) {
-            t.capExcessStreak = 0;
-            t.capPickPenalty = false;
-            if (isUser) game.capViolationStreak = 0;
-            return;
-        }
-        const streak = (Number(t.capExcessStreak) || 0) + 1;
-        t.capExcessStreak = streak;
-        if (isUser) game.capViolationStreak = streak;
-        const rate = capFineRate(ci.pct, streak);
-        const fine = r1(Math.abs(ci.diff) * rate);
-        const highTier = ci.pct >= Math.round(CAP_RULES.highOverLimit * 100);
-        t.capFineLastYear = fine;
-        t.capFineRate = rate;
-        /* 2년 연속 초과 — 다음 드래프트 지명 순번이 1라운드 맨 뒤(막내)로 밀린다 */
-        t.capPickPenalty = streak >= CAP_RULES.pickDropStreak;
-        t.acqBudget = Math.max(0, r1((t.acqBudget || 0) - fine));
+        /* ⚖️ 유저·AI 10개 구단 공통 경로 — 제재금·연속 초과 횟수·드래프트 지명 순번 하락까지 똑같이 적용 */
+        const tax = applyCompetitiveBalanceTax(t);
+        if (isUser) game.capViolationStreak = tax.streak;
+        if (!tax.over) return;
         if (isUser) {
-            userCapFine = fine;
-            addLog(`⚖️ [경쟁균형세 초과 제재] 재계약 반영 후 캡 ${ci.pct.toFixed(1)}%(초과 ${Math.abs(ci.diff).toFixed(1)}억) — ${streak}회 연속 초과로 제재금 ${fine}억이 부과되었습니다.${highTier ? ' (115% 이상 고액 초과 구간 · 제재율 ' + Math.round(rate * 100) + '%)' : ''}`, 'BAD');
-            if (t.capPickPenalty) {
-                addLog(`🎓 [지명권 제한] 경쟁균형세 ${streak}년 연속 초과 — 다음 신인 드래프트 지명 순번이 1라운드 맨 뒤(막내)로 밀립니다.`, 'WARN');
+            userCapFine = tax.fine;
+            addLog(`⚖️ [경쟁균형세 초과 제재] 재계약 반영 후 캡 ${tax.pct.toFixed(1)}%(초과 ${Math.abs(tax.diff).toFixed(1)}억) — ${tax.streak}회 연속 초과로 제재금 ${tax.fine}억이 부과되었습니다.${tax.highTier ? ' (115% 이상 고액 초과 구간 · 제재율 ' + Math.round(tax.rate * 100) + '%)' : ''}`, 'BAD');
+            if (tax.pickPenalty) {
+                addLog(`🎓 [지명권 제한] 경쟁균형세 ${tax.streak}년 연속 초과 — 다음 신인 드래프트 지명 순번이 1라운드 맨 뒤(막내)로 밀립니다.`, 'WARN');
             }
             const ceil = capCeilingStatus(t);
             if (ceil.isOver) {
@@ -25482,11 +25529,12 @@ function finalizeSeasonAndNextYear(championId, ksMvpLabel) {
             }
         } else {
             aiTaxTeams += 1;
-            aiTaxTotal = r1(aiTaxTotal + fine);
+            aiTaxTotal = r1(aiTaxTotal + tax.fine);
+            if (tax.pickPenalty) aiPickPenaltyTeams += 1;
         }
     });
     if (aiTaxTeams) {
-        addLog(`⚖️ [경쟁균형세] 타 구단 ${aiTaxTeams}곳이 캡을 초과해 제재금 ${aiTaxTotal.toFixed(1)}억이 부과되었습니다. (다음 시즌 영입예산에서 차감)`, 'INFO');
+        addLog(`⚖️ [경쟁균형세] 타 구단 ${aiTaxTeams}곳이 캡을 초과해 제재금 ${aiTaxTotal.toFixed(1)}억이 부과되었습니다. (다음 시즌 영입예산에서 차감)${aiPickPenaltyTeams ? ` · ${aiPickPenaltyTeams}곳은 ${CAP_RULES.pickDropStreak}년 연속 초과로 다음 드래프트 지명 순번이 1라운드 맨 뒤로 밀립니다.` : ''}`, 'INFO');
         budgetNotes.push(`타 구단 경쟁균형세 ${aiTaxTeams}곳 · 총 ${aiTaxTotal.toFixed(1)}억`);
     }
     if (userBudgetNote) {
@@ -37501,7 +37549,7 @@ function openBudgetGuideModal(focus) {
                     <div>② 캡 <b>115% 초과</b> — 제재금 초과액의 <b>100%</b> (2년 연속 <b>150%</b>)</div>
                     <div>③ 경쟁균형세 <b>${CAP_RULES.pickDropStreak}년 연속</b> — 다음 신인 드래프트 <b>지명 순번이 1라운드 맨 뒤(막내)</b></div>
                     <div>④ <b>캡 ${Math.round(CAP_RULES.openCeiling * 100)}% 초과 상태로는 정규시즌 개막 불가</b> — 방출·트레이드로 정리해야 합니다 (2군 이동은 샐캡 감액 없음)</div>
-                    <div class="mt-1 text-[10px] text-rose-300/80">AI 10개 구단도 시장 밴드 상한(77~101%) 안에서만 시즌을 시작합니다 — 같은 규칙입니다.</div>
+                    <div class="mt-1 text-[10px] text-rose-300/80">AI 구단도 같은 개막 하드캡(캡 ${Math.round(CAP_RULES.openCeiling * 100)}% · 영입 단계에서 차단)과 경쟁균형세(제재금·2년 연속 지명 순번 하락)를 그대로 적용받습니다 — 같은 규칙입니다.</div>
                 </div>
                 <div class="mt-1 text-[10px] text-slate-500">줄이는 방법: 로스터 탭에서 고액 베테랑 <b>방출</b>(FA·다년계약만 잔여 연봉 50% 위약금 · 영입예산 차감, 부족분은 다음 시즌 · 단년 선수는 위약금 없음) · 트레이드 · FA 재계약 대신 유망주 콜업.</div>
             </div>
