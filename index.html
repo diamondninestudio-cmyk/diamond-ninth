@@ -1173,6 +1173,40 @@ option {
     font-weight: 900;
     box-shadow: 0 8px 20px -10px rgba(245, 158, 11, 0.9);
 }
+/* 📜 2026-12-25 스크롤 유도 버튼 — 아직 아래에 못 본 내용이 남았을 때 메인 버튼(.sec-btn-primary)이
+   '아래로 내려 주세요 ↓'로 바뀐다. 주황 [다음 ➔]와 살짝 구분되는 스카이(블루) 아웃라인 톤.
+   .sec-card 는 라이트 테마에서도 다크 네이비로 유지되므로 어두운 배경 기준 가독성을 맞춘다. */
+.sec-btn-primary.is-scroll-more {
+    background: linear-gradient(180deg, rgba(14, 165, 233, 0.26), rgba(2, 132, 199, 0.34));
+    color: #e0f2fe;
+    border-color: rgba(125, 211, 252, 0.72);
+    box-shadow: 0 8px 20px -12px rgba(56, 189, 248, 0.85), inset 0 0 0 1px rgba(186, 230, 253, 0.08);
+    letter-spacing: -0.01em;
+    animation: secScrollGuidePulse 1.8s ease-in-out infinite;
+}
+/* 은은한 빛 호흡만 준다(위치·크기는 그대로 — 바운스처럼 버튼이 움직이지 않아 누르기 쉽다) */
+@keyframes secScrollGuidePulse {
+    0%, 100% { box-shadow: 0 8px 20px -12px rgba(56, 189, 248, 0.7), inset 0 0 0 1px rgba(186, 230, 253, 0.08); }
+    50% { box-shadow: 0 8px 24px -8px rgba(56, 189, 248, 1), inset 0 0 0 1px rgba(186, 230, 253, 0.22); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .sec-btn-primary.is-scroll-more { animation: none; }
+}
+/* 하단 페이드 힌트 — 버튼 바(.sec-foot) 바로 위 22px를 은은하게 어둡게 펴서 "아래에 더 있다"는 신호만 준다.
+   pointer-events:none · 레이아웃 영향 없음 (스크롤 컨테이너 .sec-card 에 is-scroll-more 가 붙어 있는 동안만 표시) */
+.sec-card .sec-foot::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    height: 22px;
+    background: linear-gradient(180deg, rgba(8, 13, 25, 0) 0%, rgba(8, 13, 25, 0.86) 100%);
+    opacity: 0;
+    transition: opacity 0.18s ease;
+    pointer-events: none;
+}
+.sec-card.is-scroll-more .sec-foot::before { opacity: 1; }
 .sec-skip {
     margin-left: auto;
     padding: 6px 2px;
@@ -7623,13 +7657,23 @@ function secretaryBriefingFooterHtml(step) {
     const prev = s > 1
         ? `<button onclick="sfx('click'); secretaryBriefingGo(${s - 1})" class="sec-btn sec-btn-ghost">‹ 이전</button>`
         : '';
-    const next = s < SECRETARY_BRIEFING_STEPS
-        ? `<button onclick="sfx('click'); secretaryBriefingGo(${s + 1})" class="sec-btn sec-btn-primary">다음 ➔</button>`
-        : `<button onclick="sfx('click'); closeSecretaryBriefing()" class="sec-btn sec-btn-primary">단장실 입장하기</button>`;
+    /* 메인 버튼은 secretaryBriefingNext() 로 연결 — 아래에 못 본 내용이 남아 있으면 다음 단계로 가지 않고
+       .sec-card 를 끝까지 내린다(스크롤 유도). 바닥까지 본 뒤에야 원래 동작대로 다음 단계/입장 */
+    const nextLabel = s < SECRETARY_BRIEFING_STEPS ? '다음 ➔' : '단장실 입장하기';
+    const next = `<button id="secBriefingNextBtn" data-next-label="${nextLabel}" onclick="sfx('click'); secretaryBriefingNext()" class="sec-btn sec-btn-primary sec-next-btn">${nextLabel}</button>`;
     const skip = s < SECRETARY_BRIEFING_STEPS
         ? `<button onclick="sfx('click'); closeSecretaryBriefing()" class="sec-skip">건너뛰기</button>`
         : '';
     return `${prev}${next}${skip}`;
+}
+
+function secretaryBriefingNext() {
+    if (secretaryScrollGuideIsActive('secretaryBriefingModal')) {
+        return secretaryScrollGuideAdvance('secretaryBriefingModal');
+    }
+    const s = clamp(Number(__secretaryBriefingStep) || 1, 1, SECRETARY_BRIEFING_STEPS);
+    if (s < SECRETARY_BRIEFING_STEPS) return secretaryBriefingGo(s + 1);
+    return closeSecretaryBriefing();
 }
 
 function secretaryBriefingDotsHtml(step) {
@@ -7665,8 +7709,157 @@ function resetSecretaryModalScroll(modalId, bodyId) {
     }
 }
 
+/* ---------- 📜 스크롤 유도 버튼 (2026-12-25) ----------
+   제니 모달(.sec-card 단일 스크롤)에서 아직 아래에 못 본 내용이 남아 있으면
+   메인 버튼을 [아래로 내려 주세요 ↓](.is-scroll-more)로 바꾸고, 누르면 다음 단계로 넘어가지 않고
+   .sec-card 를 끝까지 부드럽게 내린다. 바닥에 닿으면 원래 버튼(다음 ➔ / 단장실 입장하기 / 확인)으로
+   되돌아가며, 한 번 바닥까지 본 스텝은 위로 다시 올려 읽어도 다시 잠기지 않는다.
+   · 판정: scrollHeight - clientHeight - scrollTop > THRESHOLD 이면 "더 볼 내용 있음"
+   · 스크롤이 필요 없는 화면(overflow <= THRESHOLD)은 처음부터 원래 버튼 그대로
+   · 스텝 이동·모달 다시 열기 때 reachedBottom 초기화, scroll 리스너는 카드마다 1회만 등록 */
+const SECRETARY_SCROLL_GUIDE_TEXT = '아래로 내려 주세요 ↓';
+const SECRETARY_SCROLL_GUIDE_THRESHOLD = 14;
+const SECRETARY_SCROLL_GUIDE_BUTTON_IDS = { secretaryBriefingModal: 'secBriefingNextBtn', secretaryEventModal: 'secEventNextBtn' };
+let __secretaryScrollGuide = {};
+
+function secretaryScrollGuideState(modalId) {
+    if (!__secretaryScrollGuide[modalId]) {
+        __secretaryScrollGuide[modalId] = { reachedBottom: false, needMore: false, applied: null };
+    }
+    return __secretaryScrollGuide[modalId];
+}
+
+function secretaryModalCardEl(modalId) {
+    if (typeof document === 'undefined' || !document.getElementById) return null;
+    const cardId = SECRETARY_MODAL_CARD_IDS[modalId];
+    const card = cardId ? document.getElementById(cardId) : null;
+    if (card) return card;
+    const modal = document.getElementById(modalId);
+    if (modal && typeof modal.querySelector === 'function') {
+        try { return modal.querySelector('.sec-card'); } catch (e) {}
+    }
+    return null;
+}
+
+function secretaryScrollGuideBaseLabel(modalId) {
+    if (modalId === 'secretaryEventModal') return '확인';
+    const s = clamp(Number(__secretaryBriefingStep) || 1, 1, SECRETARY_BRIEFING_STEPS);
+    return s < SECRETARY_BRIEFING_STEPS ? '다음 ➔' : '단장실 입장하기';
+}
+
+function resetSecretaryScrollGuideState(modalId) {
+    const st = secretaryScrollGuideState(modalId);
+    st.reachedBottom = false;
+    st.needMore = false;
+    st.applied = null;
+    return st;
+}
+
+function applySecretaryScrollGuideUi(modalId, needMore) {
+    const st = secretaryScrollGuideState(modalId);
+    const on = !!needMore;
+    const modal = (typeof document !== 'undefined' && document.getElementById) ? document.getElementById(modalId) : null;
+    const card = secretaryModalCardEl(modalId);
+    const btn = (typeof document !== 'undefined' && document.getElementById)
+        ? document.getElementById(SECRETARY_SCROLL_GUIDE_BUTTON_IDS[modalId] || '') : null;
+    if (modal && modal.classList) { if (on) modal.classList.add('sec-scroll-more'); else modal.classList.remove('sec-scroll-more'); }
+    if (card && card.classList) { if (on) card.classList.add('is-scroll-more'); else card.classList.remove('is-scroll-more'); }
+    if (btn) {
+        const label = on ? SECRETARY_SCROLL_GUIDE_TEXT : secretaryScrollGuideBaseLabel(modalId);
+        if (btn.textContent !== label) btn.textContent = label;
+        if (btn.classList) { if (on) btn.classList.add('is-scroll-more'); else btn.classList.remove('is-scroll-more'); }
+        if (typeof btn.setAttribute === 'function') {
+            try { btn.setAttribute('aria-label', on ? '아래로 더 내려서 남은 내용을 확인하세요' : label); } catch (e) {}
+        }
+    }
+    st.needMore = on;
+    st.applied = on;
+}
+
+function evaluateSecretaryScrollGuide(modalId) {
+    if (typeof document === 'undefined' || !document.getElementById) return false;
+    const modal = document.getElementById(modalId);
+    if (!modal) return false;
+    if (modal.classList && modal.classList.contains && modal.classList.contains('hidden')) return false;
+    const card = secretaryModalCardEl(modalId);
+    if (!card) return false;
+    const st = secretaryScrollGuideState(modalId);
+    const sh = Number(card.scrollHeight) || 0;
+    const ch = Number(card.clientHeight) || 0;
+    const top = Number(card.scrollTop) || 0;
+    const overflow = sh - ch;
+    const remaining = overflow - top;
+    let needMore = false;
+    if (overflow > SECRETARY_SCROLL_GUIDE_THRESHOLD) {
+        if (st.reachedBottom) {
+            needMore = false;
+        } else if (remaining <= SECRETARY_SCROLL_GUIDE_THRESHOLD) {
+            /* 이 스텝 바닥까지 확인 — 이후 위로 올려 읽어도 다시 잠기지 않는다 */
+            st.reachedBottom = true;
+            needMore = false;
+        } else {
+            needMore = true;
+        }
+    }
+    applySecretaryScrollGuideUi(modalId, needMore);
+    return needMore;
+}
+
+function secretaryScrollGuideIsActive(modalId) {
+    evaluateSecretaryScrollGuide(modalId);
+    return !!secretaryScrollGuideState(modalId).needMore;
+}
+
+function secretaryScrollGuideAdvance(modalId) {
+    const card = secretaryModalCardEl(modalId);
+    if (!card) return false;
+    const max = Math.max(0, (Number(card.scrollHeight) || 0) - (Number(card.clientHeight) || 0));
+    try {
+        if (typeof card.scrollTo === 'function') card.scrollTo({ top: max, behavior: 'smooth' });
+        else card.scrollTop = max;
+    } catch (e) {
+        try { card.scrollTop = max; } catch (e2) {}
+    }
+    evaluateSecretaryScrollGuide(modalId);
+    const later = () => evaluateSecretaryScrollGuide(modalId);
+    try { if (typeof requestAnimationFrame === 'function') requestAnimationFrame(later); } catch (e) {}
+    try { if (typeof setTimeout === 'function') setTimeout(later, 520); } catch (e) {}
+    return true;
+}
+
+function bindSecretaryScrollGuide(modalId) {
+    const card = secretaryModalCardEl(modalId);
+    if (card && typeof card.addEventListener === 'function' && !card.__secretaryScrollGuideBound) {
+        card.__secretaryScrollGuideBound = true;
+        const onScroll = function() { evaluateSecretaryScrollGuide(modalId); };
+        try { card.addEventListener('scroll', onScroll, { passive: true }); }
+        catch (e) { try { card.addEventListener('scroll', onScroll); } catch (e2) {} }
+    }
+    /* 초상 이미지가 늦게 로드되며 높이가 달라질 수 있어 load 때 다시 판정 (1회만 등록) */
+    if (typeof document !== 'undefined' && document.getElementById) {
+        const imgId = modalId === 'secretaryEventModal' ? 'secEventPortrait' : 'secretaryPortrait';
+        const img = document.getElementById(imgId);
+        if (img && typeof img.addEventListener === 'function' && !img.__secretaryScrollGuideBound) {
+            img.__secretaryScrollGuideBound = true;
+            try { img.addEventListener('load', function() { evaluateSecretaryScrollGuide(modalId); }); } catch (e) {}
+        }
+    }
+    /* 창 크기 변경 — 열려 있는 제니 모달을 다시 판정 (리스너 1회만) */
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function' && !window.__secretaryScrollGuideResizeBound) {
+        window.__secretaryScrollGuideResizeBound = true;
+        try {
+            window.addEventListener('resize', function() {
+                Object.keys(SECRETARY_MODAL_CARD_IDS).forEach(function(id) { evaluateSecretaryScrollGuide(id); });
+            });
+        } catch (e) {}
+    }
+}
+
 function scheduleSecretaryModalScrollReset(modalId, bodyId) {
     resetSecretaryModalScroll(modalId, bodyId);
+    resetSecretaryScrollGuideState(modalId);
+    bindSecretaryScrollGuide(modalId);
+    evaluateSecretaryScrollGuide(modalId);
     if (typeof requestAnimationFrame !== 'function') return;
     const prev = __secretaryScrollRafs[modalId];
     if (prev && typeof cancelAnimationFrame === 'function') {
@@ -7674,9 +7867,11 @@ function scheduleSecretaryModalScrollReset(modalId, bodyId) {
     }
     __secretaryScrollRafs[modalId] = requestAnimationFrame(() => {
         resetSecretaryModalScroll(modalId, bodyId);
+        evaluateSecretaryScrollGuide(modalId);
         __secretaryScrollRafs[modalId] = requestAnimationFrame(() => {
             __secretaryScrollRafs[modalId] = 0;
             resetSecretaryModalScroll(modalId, bodyId);
+            evaluateSecretaryScrollGuide(modalId);
         });
     });
 }
@@ -7988,8 +8183,16 @@ function secretaryEventBodyHtml(key, ctx, team) {
 
 function secretaryEventFooterHtml(key) {
     const muted = !!(game && game.muteJennyEventsThisSeason);
-    return `<button onclick="sfx('click'); closeSecretaryEvent()" class="sec-btn sec-btn-primary">확인</button>
+    /* 확인 버튼도 스크롤 유도 공통 흐름 — 아래에 못 본 내용이 남아 있으면 먼저 끝까지 내린다 */
+    return `<button id="secEventNextBtn" data-next-label="확인" onclick="sfx('click'); secretaryEventNext()" class="sec-btn sec-btn-primary sec-next-btn">확인</button>
         <button id="secEventMuteBtn" onclick="sfx('click'); toggleJennyEventsMute()" class="sec-skip">${muted ? '🔔 이번 시즌 이벤트 브리핑 다시 켜기' : '🔕 이번 시즌 이벤트 브리핑 끄기'}</button>`;
+}
+
+function secretaryEventNext() {
+    if (secretaryScrollGuideIsActive('secretaryEventModal')) {
+        return secretaryScrollGuideAdvance('secretaryEventModal');
+    }
+    return closeSecretaryEvent();
 }
 
 /* 📊 개막 브리핑의 ‘연봉 고과 · 샐러리캡 자세히 보기’ — 브리핑을 닫고 기존 전문 안내 모달을 연다.
