@@ -35795,7 +35795,7 @@ function renderRosterTab(body, team) {
                 <button onclick="recoverTeamFatigue()" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] cursor-pointer">🔋 피로회복 (0.8억)</button>
                 <button onclick="openJerseyManagerModal()" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 font-bold text-[11px] cursor-pointer">🔢 등번호 관리</button>
             </div>
-            <p class="text-[10px] text-slate-400 leading-snug">💡 샐러리캡은 <b class="text-amber-300">연봉 상위 40명 100% 합계</b> 기준입니다 — <b class="text-amber-300">2군 이동 시 샐캡 감액 없음</b>. 2군으로 내린 선수는 🔒 2군 고정으로 유지되며(자동배치가 1군으로 돌리지 않음), 필요하면 <b class="text-amber-300">🔓 고정 해제</b>로 풀 수 있습니다. <b class="text-rose-300">방출</b> 시 FA·다년계약 잔여 기간이 있는 선수만 잔여 연봉의 50% 위약금이 영입예산에서 차감(부족분은 다음 시즌)되고, <b class="text-emerald-300">일반 단년 연봉 선수는 위약금 없이</b> 방출됩니다. 팬 여론 -2% · 캡이 즉시 줄어듭니다.</p>
+            <p class="text-[10px] text-slate-400 leading-snug">💡 샐러리캡은 <b class="text-amber-300">연봉 상위 40명 100% 합계</b> 기준입니다 — <b class="text-amber-300">2군 이동 시 샐캡 감액 없음</b>. 2군으로 내린 선수는 🔒 2군 고정으로 유지되며(자동배치가 1군으로 돌리지 않음), 필요하면 <b class="text-amber-300">🔓 고정 해제</b>로 풀 수 있습니다. 2군 카드의 <b class="text-amber-300">🔒 2군 고정</b> / <b class="text-amber-300">🔓 고정 해제</b>로 2군 선수의 자동배치 포함 여부를 바꿀 수 있습니다. <b class="text-rose-300">방출</b> 시 FA·다년계약 잔여 기간이 있는 선수만 잔여 연봉의 50% 위약금이 영입예산에서 차감(부족분은 다음 시즌)되고, <b class="text-emerald-300">일반 단년 연봉 선수는 위약금 없이</b> 방출됩니다. 팬 여론 -2% · 캡이 즉시 줄어듭니다.</p>
             <p class="text-[10px] text-slate-400 leading-snug">${traitLegendHtml()}</p>
         </div>
 
@@ -35949,10 +35949,12 @@ function renderRosterTab(body, team) {
                         <div class="flex items-center justify-between gap-1.5">
                             <button onclick="openPlayerDetailModal('${p.id}')" class="min-w-0 flex-1 text-left flex flex-wrap items-center gap-x-1 gap-y-0.5"><span class="text-slate-400 whitespace-nowrap">${POS_LABEL[p.pos]}</span> <b class="text-slate-200 break-keep">${p.name}</b> <span class="text-slate-400">${p.age}세 · ${p.ovr}/${p.pot}${p.squadLock === 2 ? ' · 🔒 2군 고정' : ''}</span> ${traitMini(p)}${subPosChip(p)}${rehabBadgeHtml(p)}${complaintBadgeHtml(p)}${futuresHotBadgeHtml(p)}</button>
                             <div class="flex items-center gap-1 shrink-0">
-                                ${p.squadLock === 2 ? `<button onclick="unlockSquadLock('${p.id}')" class="chip chip-gold shrink-0 cursor-pointer" title="수동 2군 고정 해제 — 1군 자리가 비면 자동배치로 복귀할 수 있습니다">🔓 고정 해제</button>` : ''}
                                 ${isSameYearDraftRookie(p)
                                     ? `<span class="chip chip-gold shrink-0" title="당해 드래프트 지명 신인 — 다음 해 스트브리그부터 1군 등록·출전 가능">🎓 올해 지명 · 내년 1군 합류</span>`
-                                    : `${(Number(p.demotedWeeks) || 0) > 0 ? `<span class="chip chip-gold shrink-0" title="KBO 1군 말소 10일 재등록 제한">⏳ ${p.demotedWeeks}주 후 콜업</span>` : ''}
+                                    : `${p.squadLock === 2
+                                          ? `<button onclick="toggleSquadLock('${p.id}')" class="chip chip-gold shrink-0 cursor-pointer" title="수동 2군 고정 해제 — 1군 자리가 비면 자동배치로 복귀할 수 있습니다">🔓 고정 해제</button>`
+                                          : `<button onclick="toggleSquadLock('${p.id}')" class="row-ctl px-1.5 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-300 text-[10px] font-bold cursor-pointer whitespace-nowrap shrink-0" title="자동배치 시 1군으로 올라오지 않게 2군에 고정합니다">🔒 2군 고정</button>`}
+                                       ${(Number(p.demotedWeeks) || 0) > 0 ? `<span class="chip chip-gold shrink-0" title="KBO 1군 말소 10일 재등록 제한">⏳ ${p.demotedWeeks}주 후 콜업</span>` : ''}
                                        <button onclick="togglePlayerSquad('${p.id}', 1)" class="row-ctl px-1.5 py-1 rounded bg-emerald-700 hover:bg-emerald-600 text-white text-[10px] font-bold cursor-pointer whitespace-nowrap">콜업</button>`}
                                 ${rosterReleaseBtn(p)}
                             </div>
@@ -36296,6 +36298,29 @@ function unlockSquadLock(id) {
     p.squadLock = null;
     addLog(`🔓 [2군 고정 해제] ${p.name}(${POS_LABEL[p.pos] || p.pos}) — 1군 자리가 비면 자동배치로 복귀할 수 있습니다.`, 'INFO');
     showToast(`${p.name} — 2군 고정 해제 (1군 자리가 비면 자동배치로 복귀)`, 'success');
+    renderCurrentTab();
+    return p;
+}
+
+/* 🔒 2군 고정 ↔ 🔓 고정 해제 토글 — 2군 카드에서 자동배치 제외 여부를 바로 바꾼다.
+   수동 2군 말소(togglePlayerSquad(id, 2))와 동일한 squadLock=2 상태가 되며, 이미 고정된 선수는 해제한다.
+   당해 드래프트 지명 신인은 이미 2군에 묶여 있어 따로 고정할 필요가 없다. */
+function toggleSquadLock(id) {
+    const team = getUserTeam();
+    if (!team) return null;
+    const p = team.roster.find(x => x.id === id);
+    if (!p || p.squad !== 2) return null;
+    if (isSameYearDraftRookie(p)) {
+        showToast('올해 드래프트 지명 신인은 이미 2군에 자동 잠겨 있습니다.', 'warn');
+        return null;
+    }
+    if (p.squadLock === 2) return unlockSquadLock(id);
+    p.squadLock = 2;
+    p.manualCallup = false;
+    p.lineupOrder = 0;
+    p.rotationSlot = 0;
+    addLog(`🔒 [2군 고정] ${p.name}(${POS_LABEL[p.pos] || p.pos}) — 자동배치 시 1군으로 올라오지 않습니다.`, 'INFO');
+    showToast(`${p.name} — 2군 고정 (자동배치 제외)`, 'success');
     renderCurrentTab();
     return p;
 }
