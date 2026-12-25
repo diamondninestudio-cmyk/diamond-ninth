@@ -26811,7 +26811,7 @@ function liveStealOddsForAtBat(st, batSide, runner, fromBase, sbMult) {
         if (style === '거포형') attemptMult = 0.25;
         else if (style === '수비의달인') attemptMult = 0.70;
     }
-    return { fast: base.fast, attempt: base.attempt * attemptMult, success: success };
+    return { fast: base.fast, attempt: liveBigLeadOf(st, batSide) ? 0 : base.attempt * attemptMult, success: success };
 }
 
 /* 🏃 안타 때 추가 진루 확률 — 1루타에서 2루 주자 홈인 / 2루타에서 1루 주자 홈인.
@@ -27195,6 +27195,11 @@ function liveTacticSign(st, batSide, batter) {
     const orderNo = idx + 1;
     const head = `${liveOutWord(outs)} ${liveBaseText(st)} · ${orderNo}번 ${batter.name}`;
     const spot = (idx === 1) || (!!st.bases[0] && !!st.bases[1]) || inn <= 3 || inn >= 7;
+    /* ⚾ 야구계 불문율 — 크게 앞선 팀은 번트·히트앤런 사인을 내지 않는다 (난수 소비 횟수는 그대로 둬 시드 흐름 보존) */
+    if (liveBigLeadOf(st, batSide)) {
+        if (id === 'SPEED' && st.bases[0] && outs < 2) Math.random();
+        return null;
+    }
 
     if (id === 'SMALL_BALL') {
         if (outs < 2 && st.bases[0] && mid <= 2) {
@@ -27257,6 +27262,11 @@ function liveVrKeepWord(type) {
 
 function liveVrOverWord(type) {
     return type === 'POLE' ? '2루타 → 홈런!!' : (type === 'DP' ? '2루 세이프 · 병살 무효' : 'OUT → SAFE!');
+}
+
+/* 📺 심판 최초 판정 배너 문구 — 비디오 판독 4단계의 첫 배너 (유형별) */
+function liveVrFirstText(type) {
+    return type === 'POLE' ? '심판 판정 · 2루타!' : (type === 'DP' ? '심판 판정 · 병살 OUT!' : '심판 판정 · OUT!');
 }
 
 /* 판독 요청 확정 — 횟수 차감·중계 로그·결과 반환까지 한 곳에서 처리한다 */
@@ -28099,10 +28109,12 @@ function liveResolveAtBat(st) {
                     /* 안타성 타구 — 야수가 달려가야 닿는 자리로 */
                     const home = LIVE_POS_XY[op] || LIVE_POS_XY.SS;
                     const lat = op === 'LF' ? 16 : (op === 'RF' ? -16 : (Math.random() < 0.5 ? 14 : -14));
-                    ball = [
-                        Math.round(home[0] + (home[0] - 170) * 0.30 + lat),
-                        Math.round(home[1] + (home[1] - 258) * 0.18)
-                    ];
+                    /* 다이빙 캐치 지점 — 외야 펜스 · 파울 라인 안쪽으로 클램프(중견수 쪽은 계산값이 펜스 밖으로 나갔다) */
+                    ball = liveClampFairOf(
+                        home[0] + (home[0] - 170) * 0.30 + lat,
+                        home[1] + (home[1] - 258) * 0.18,
+                        LIVE_FIELD_MAX_R, 0
+                    );
                     arc = Math.max(18, arc - 14);
                     text = `${batter.name} ${livePosWordOf(op)} 방면 — ${fp.name} 다이빙 캐치!!`;
                 }
@@ -28788,6 +28800,60 @@ function liveFinalize(st) {
 }
 
 /* ---------------------------- 🧠 감독 자동 지휘 ---------------------------- */
+/* 🧹 가비지 타임(양 팀 퇴근 모드) — 7회 이후 7점 차 이상, 또는 8회 이후 5점 차 이상.
+   이기는 팀·지는 팀 구분 없이 점수차 절댓값으로 판정한다 */
+function liveGarbageTime(st) {
+    if (!st) return false;
+    const inning = Number(st.inning) || 1;
+    const margin = Math.abs((Number(st.runsA) || 0) - (Number(st.runsB) || 0));
+    return (inning >= 7 && margin >= 7) || (inning >= 8 && margin >= 5);
+}
+
+/* ⚾ 야구계 불문율 — 크게 앞선 팀(7회 이후 7점↑ · 8회 이후 5점↑): 도루·번트 사인 금지 · 필승조 보호 */
+function liveBigLeadOf(st, side) {
+    if (!st || (side !== 'a' && side !== 'b')) return false;
+    const inning = Number(st.inning) || 1;
+    const margin = (side === 'a' ? Number(st.runsA) || 0 : Number(st.runsB) || 0)
+        - (side === 'a' ? Number(st.runsB) || 0 : Number(st.runsA) || 0);
+    return (inning >= 7 && margin >= 7) || (inning >= 8 && margin >= 5);
+}
+
+/* 가비지 타임 교체 카운터 — 반이닝(공격·수비) 마다 초기화 (한 반이닝에 대타·대수비를 도배하지 않게) */
+const LIVE_GARBAGE_MAX_SUB = 2;
+function liveGarbageState(st) {
+    const key = (Number(st.inning) || 1) + String(st.half || 'TOP');
+    if (!st.garbage || st.garbage.key !== key) st.garbage = { key: key, ph: 0, def: 0 };
+    return st.garbage;
+}
+
+/* 🏆 중요 경기 — 가을야구(포스트시즌)이거나, 정규시즌 후반(100경기 이상)에 두 팀 중 하나라도
+   순위 경쟁권(1~6위, 또는 6위와 3게임차 이내)이면 true. 데이터가 없으면 조용히 false */
+function liveHighStakesMatch(st) {
+    if (!st) return false;
+    if (st.mode === 'postseason') return true;
+    try {
+        if (typeof game === 'undefined' || !game || !Array.isArray(game.teams) || typeof getSortedStandings !== 'function') return false;
+        const gpOf = (teamId) => {
+            const tm = game.teams.find(t => t && t.id === teamId);
+            if (!tm) return 0;
+            return (Number(tm.wins) || 0) + (Number(tm.losses) || 0) + (Number(tm.draws) || 0);
+        };
+        if (Math.max(gpOf(st.aId), gpOf(st.bId)) < 100) return false;
+        const standings = getSortedStandings() || [];
+        if (standings.length < 6) return false;
+        const sixth = standings[5] || {};
+        const raceOf = (teamId) => {
+            const i = standings.findIndex(t => t && t.id === teamId);
+            if (i < 0) return false;
+            if (i <= 5) return true;
+            const tm = standings[i] || {};
+            const gb = (((Number(sixth.wins) || 0) - (Number(tm.wins) || 0)) + ((Number(tm.losses) || 0) - (Number(sixth.losses) || 0))) / 2;
+            return gb <= 3;
+        };
+        return raceOf(st.aId) || raceOf(st.bId);
+    } catch (e) { return false; }
+}
+
 function livePenAvailable(st, side) {
     return (st.pen[side] || []).filter(x => x.pid && st.used[side].indexOf(x.pid) < 0 && st.appeared[side].indexOf(x.pid) < 0);
 }
@@ -28817,8 +28883,12 @@ function livePickReliever(st, side, reason) {
         }
     }
     let order;
+    /* ⚾ 야구계 불문율 — 5점 이상 크게 앞선 7회 이후에는 필승조를 아끼고 여유 투수를 먼저 기용한다.
+       단 중요 경기(가을야구·막판 순위 경쟁)의 5~6점 차는 필승조를 남겨 두고, 8점 차 이상 압도적일 때만 여유 투수 */
+    const mopUpLead = (inning >= 7 && margin >= 5) && (!liveHighStakesMatch(st) || margin >= 8);
     if (inning >= 9 && margin > 0 && margin <= 3) order = ['CL', 'SU', 'MR', 'SPCL', 'LR', 'MP'];
     else if (inning >= 7 && margin > 0 && margin <= 3) order = ['SU', 'CL', 'MR', 'SPCL', 'LR', 'MP'];
+    else if (mopUpLead) order = ['MP', 'LR', 'MR', 'SPCL', 'SU', 'CL'];
     else if (margin <= -4) order = ['MP', 'LR', 'MR', 'SPCL', 'SU', 'CL'];
     else if (reason === 'long') order = ['LR', 'MR', 'MP', 'SPCL', 'SU', 'CL'];
     else order = ['MR', 'SPCL', 'LR', 'SU', 'CL', 'MP'];
@@ -28967,7 +29037,8 @@ function liveShouldPull(st, side) {
     return '';
 }
 
-/* 대타 — 7회 이후 접전(±2)에서 약한 타자 자리에 벤치 방망이가 더 강할 때 */
+/* 대타 — 7회 이후 접전(±2)에서 약한 타자 자리에 벤치 방망이가 더 강할 때.
+   🧹 가비지 타임(양 팀 퇴근 모드)에는 전술·능력치 조건을 넘어 벤치 백업으로 주전을 쉬게 한다 */
 function liveMaybePinchHit(st, side) {
     const inning = st.inning;
     const margin = liveRunsOf(st, side) - liveRunsOf(st, side === 'a' ? 'b' : 'a');
@@ -28975,6 +29046,30 @@ function liveMaybePinchHit(st, side) {
     const idx = st.batIdx[side] % st.order[side].length;
     const cur = st.order[side][idx];
     if (!cur || !cur.pid) return null;
+    const bench = (st.bench[side] || []).filter(x => x.pid);
+    if (!bench.length) return null;
+    /* 🧹 가비지 타임 — 이기는 팀·지는 팀 모두, 벤치 백업(유망주·저연차 우선)으로 주전을 쉬게 한다.
+       주전보다 능력치가 낮아도 투입하고, 이미 퇴근 모드로 들어간 백업은 다시 빼지 않는다 */
+    if (liveGarbageTime(st)) {
+        const gv = liveGarbageState(st);
+        if (gv.ph >= LIVE_GARBAGE_MAX_SUB) return null;
+        if (cur.garbage) return null;
+        const cand = bench.slice().sort((x, y) =>
+            ((Number(x.age) <= 25 ? 0 : 1) - (Number(y.age) <= 25 ? 0 : 1))
+            || ((Number(y.eff) || 0) - (Number(x.eff) || 0)))[0] || null;
+        if (!cand) return null;
+        st.order[side][idx] = {
+            pid: cand.pid, name: cand.name, age: cand.age, eff: cand.eff,
+            pos: cur.pos || cand.pos, posLabel: cur.posLabel || POS_LABEL[cur.pos] || cand.posLabel, power: cand.power,
+            sb: cand.sb === true || cand.style === '리드오프형' || cand.style === '호타준족',
+            style: cand.style || '', isForeign: !!cand.isForeign,
+            hand: cand.hand || cur.hand || '우투우타',
+            garbage: true
+        };
+        st.bench[side] = st.bench[side].filter(x => x.pid !== cand.pid);
+        gv.ph++;
+        return livePushCall(st, side, `[가비지 타임] 주전 ${cur.name} 휴식 → 백업 ${cand.name}(${cand.posLabel} · OVR ${cand.ovr}) 대타 투입! (양 팀 퇴근 모드)`);
+    }
     const close = Math.abs(margin) <= 2;
     const blowout = Math.abs(margin) >= 5;
     let want = false, why = '';
@@ -28983,8 +29078,6 @@ function liveMaybePinchHit(st, side) {
     else if (tac === 'BIG_BALL' && inning >= 8 && blowout) { want = true; why = '거포 대타'; }
     else if (tac === 'REBUILD_DEV' && inning >= 8) { want = true; why = '유망주 기회'; }
     if (!want) return null;
-    const bench = (st.bench[side] || []).filter(x => x.pid);
-    if (!bench.length) return null;
     let cand = null;
     if (tac === 'REBUILD_DEV') {
         cand = bench.filter(x => Number(x.age) <= 25).sort((x, y) => (Number(y.eff) || 0) - (Number(x.eff) || 0))[0] || null;
@@ -29007,12 +29100,57 @@ function liveMaybePinchHit(st, side) {
     return call;
 }
 
-/* 수비 교체 — 8회 이후 1~3점 리드에서 수비 약점 자리를 벤치 야수로 강화 */
+/* 수비 교체 — 8회 이후 1~3점 리드에서 수비 약점 자리를 벤치 야수로 강화.
+   🧹 가비지 타임(양 팀 퇴근 모드)에는 이기는 팀·지는 팀 모두 남은 벤치 야수로 주전을 대수비 교체한다 */
 function liveMaybeDefSub(st, side) {
     const inning = st.inning;
     const margin = liveRunsOf(st, side) - liveRunsOf(st, side === 'a' ? 'b' : 'a');
-    if (inning < 8 || !(margin > 0 && margin <= 3)) return null;
     const field = st.field[side] || {};
+    /* 같은 포지션을 볼 수 있는 벤치 선수인지 — 포수를 유격수에 넣는 식의 어긋난 교체 방지 */
+    const posMatchOf = (x, pos) => {
+        if (x.pos === pos || x.posLabel === (POS_LABEL[pos] || pos)) return 1;
+        if (Array.isArray(x.subPositions) && x.subPositions.indexOf(pos) >= 0) return 1;
+        return 0;
+    };
+    if (liveGarbageTime(st)) {
+        const gv = liveGarbageState(st);
+        if (gv.def >= LIVE_GARBAGE_MAX_SUB) return null;
+        const gbench = (st.bench[side] || []).filter(x => x.pid && x.pos !== 'DH');
+        if (!gbench.length) return null;
+        /* 퇴근시킬 주전 — 아직 퇴근 모드 교체가 아닌 야수 중 연장자 우선(없으면 수비력 낮은 자리).
+           포수 자리는 포수를 볼 수 있는 벤치 선수가 있을 때만 교체한다 */
+        let pickPos = '', pickIdx = -1, pickAge = -1, pickEff = 999;
+        ['1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'C'].forEach(pos => {
+            const i = field[pos];
+            if (i == null) return;
+            const pl = st.order[side][i];
+            if (!pl || !pl.pid || pl.garbage) return;
+            if (pos === 'C' && !gbench.some(x => posMatchOf(x, 'C'))) return;
+            const age = Number(pl.age) || 25;
+            const eff = Number(pl.eff) || 60;
+            if (age > pickAge || (age === pickAge && eff < pickEff)) { pickPos = pos; pickIdx = i; pickAge = age; pickEff = eff; }
+        });
+        if (pickIdx < 0) return null;
+        const gcand = gbench.filter(x => pickPos !== 'C' || posMatchOf(x, 'C'))
+            .sort((x, y) => (posMatchOf(y, pickPos) - posMatchOf(x, pickPos))
+                || ((Number(x.age) <= 25 ? 0 : 1) - (Number(y.age) <= 25 ? 0 : 1))
+                || ((Number(y.eff) || 0) - (Number(x.eff) || 0)))[0];
+        if (!gcand) return null;
+        const gout = st.order[side][pickIdx];
+        st.order[side][pickIdx] = {
+            pid: gcand.pid, name: gcand.name, age: gcand.age, eff: gcand.eff,
+            pos: pickPos, posLabel: POS_LABEL[pickPos] || pickPos, power: gcand.power,
+            sb: gcand.sb === true || gcand.style === '리드오프형' || gcand.style === '호타준족',
+            style: gcand.style || '', isForeign: !!gcand.isForeign,
+            hand: gcand.hand || gout.hand || '우투우타',
+            garbage: true
+        };
+        st.field[side][pickPos] = pickIdx;
+        st.bench[side] = st.bench[side].filter(x => x.pid !== gcand.pid);
+        gv.def++;
+        return livePushCall(st, side, `[가비지 타임] 주전 ${gout.name} 휴식 → 백업 ${gcand.name}(${gcand.posLabel} · OVR ${gcand.ovr}) 대수비 투입! (양 팀 퇴근 모드)`);
+    }
+    if (inning < 8 || !(margin > 0 && margin <= 3)) return null;
     let worstPos = '', worstEff = 999, worstIdx = -1;
     ['1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'C'].forEach(pos => {
         const i = field[pos];
@@ -29024,12 +29162,7 @@ function liveMaybeDefSub(st, side) {
     if (worstIdx < 0) return null;
     const bench = (st.bench[side] || []).filter(x => x.pid && x.pos !== 'DH');
     if (!bench.length) return null;
-    /* 같은 포지션을 볼 수 있는 벤치 선수를 우선한다 — 포수를 유격수에 넣는 식의 어긋난 교체 방지 */
-    const posMatch = (x) => {
-        if (x.pos === worstPos || x.posLabel === (POS_LABEL[worstPos] || worstPos)) return 1;
-        if (Array.isArray(x.subPositions) && x.subPositions.indexOf(worstPos) >= 0) return 1;
-        return 0;
-    };
+    const posMatch = (x) => posMatchOf(x, worstPos);
     const cand = bench.filter(x => (Number(x.eff) || 0) > worstEff + 2)
         .sort((x, y) => (posMatch(y) - posMatch(x)) || ((Number(y.eff) || 0) - (Number(x.eff) || 0)))[0];
     if (!cand) return null;
@@ -29931,6 +30064,31 @@ const LIVE_BATTER_BOX_XY = { R: [148, 246], L: [192, 246] };
 const LIVE_PITCH_RELEASE_XY = { R: [163, 168], L: [177, 168], U: [156, 170] };
 const LIVE_THROW_XY = { '1': [230, 194], '2': [170, 134], '3': [108, 196], H: [170, 252], X: [288, 166] };
 
+/* ⚾ 외야 펜스(담장) — 홈 [170,258] 중심 · 반지름 208 원호 225°~315°(= 좌·우 파울 라인 45°).
+   워닝트랙은 펜스 안쪽으로 폭 24(r 196~208), 관중석은 펜스 바깥(r 213~)이다.
+   야수 토큰(liveTokenSvg 기본 반지름 9.5)이 펜스 · 파울 라인을 넘지 않도록 목표 좌표를 클램프한다 */
+const LIVE_FENCE_R = 208;
+const LIVE_WARN_R = LIVE_FENCE_R - 12;               /* 196 — 워닝트랙 안쪽 경계 */
+const LIVE_TOKEN_R = 9.5;                            /* 야수 토큰 반지름 */
+const LIVE_FIELD_MAX_R = LIVE_FENCE_R - LIVE_TOKEN_R;   /* 198.5 — 토큰 원이 펜스 라인을 넘지 않는 최대 반지름 (공 처리·추격) */
+const LIVE_OF_BACKUP_R = LIVE_WARN_R - LIVE_TOKEN_R;    /* 186.5 — 외야 백업 토큰 중심 한계 (워닝트랙 내측 + 토큰 반지름 여유) */
+
+/* 홈 [170,258] 기준 페어 외야(좌·우 파울 라인 225°~315° 안쪽) · 반지름 maxR 안쪽으로 점을 클램프.
+   파울 라인 밖이면 라인 안쪽으로 당기고, 반지름이 넘으면 홈 쪽으로 같은 방향만큼 당긴다
+   (홈 쪽으로 당기는 것은 45° 파울 라인 안쪽 성질을 그대로 지킨다) */
+function liveClampFairOf(x, y, maxR, margin) {
+    const HX = 170, HY = 258;
+    const fm = Math.max(0, Number(margin) || 0);
+    let dx = Number(x) - HX;
+    let dy = Math.min(-0.001, Number(y) - HY);       /* 외야는 홈보다 위(y < 258) */
+    const half = Math.max(0, -dy - fm);
+    if (Math.abs(dx) > half) dx = (dx >= 0 ? 1 : -1) * half;
+    const r = Math.hypot(dx, dy);
+    const lim = Math.max(1, Number(maxR) || LIVE_FENCE_R);
+    if (r > lim) { const k = lim / r; dx *= k; dy *= k; }
+    return [Math.round((HX + dx) * 10) / 10, Math.round((HY + dy) * 10) / 10];
+}
+
 /* ⚾ 좌·우타자 · 좌·우투수 · 잠수함(언더) — 손 방향에 따라 타석·릴리스·타구 방향이 달라진다.
    hand 문자열은 20_data.js 의 HANDS_BAT / HANDS_PIT 형식: '우투우타' · '좌투좌타' · '우투좌타' · '우투양타' · '우언우타' */
 function livePitcherHand(pitcher) {
@@ -30715,22 +30873,32 @@ function liveActionModelPlay(st) {
     /* 📺 비디오 판독 결과 — 이 타석에 판독이 걸렸는지 */
     const vrInfo = (lp.vrInfo && lp.vrInfo.requested) ? lp.vrInfo : null;
     const vrOver = !!(vrInfo && vrInfo.overturned);
-    /* 📺 판독 배너 — 요청 → 판독 중… → 결과 (판독이 걸린 타석은 OUT! 배너가 결과 배너로 대신된다) */
+    /* 📺 판독 배너 — 심판 최초 판정 → 판독 요청 → 판독 중… → 최종 결과 4단계.
+       단계마다 겹치지 않게 앞 배너가 끝난 뒤 다음 배너가 뜬다 (1x 기준 초 → T() 로 배속 반영) */
+    const VR_SEQ = (() => {
+        const d0 = T(0.95), g01 = T(0.02), d1 = T(0.86), g12 = T(0.02), d2 = T(0.90), g23 = T(0.06), d3 = T(1.2);
+        const o1 = d0 + g01, o2 = o1 + d1 + g12, o3 = o2 + d2 + g23;
+        return { d0: d0, d1: d1, d2: d2, d3: d3, o1: o1, o2: o2, o3: o3, end: o3 + d3 };
+    })();
+    const vrR3 = v => Math.round(Number(v) * 1000) / 1000;
+    /* 📺 판독 배너 — 심판 최초 판정 → 요청 → 판독 중… → 결과 (판독이 걸린 타석은 OUT! 배너가 이 시퀀스로 대신된다) */
     const pushVrBanners = (baseAt) => {
         if (!vrInfo) return;
         const bAt = Math.round(Number(baseAt || 0) * 1000) / 1000;
-        m.banners.push({ text: '📺 비디오 판독 요청!', tone: 'sky', at: Math.round((bAt + T(0.08)) * 1000) / 1000, dur: T(0.86) });
-        m.banners.push({ text: '📺 판독 중…', tone: 'slate', plain: true, at: Math.round((bAt + T(0.96)) * 1000) / 1000, dur: T(0.90) });
         const resTxt = vrOver
             ? (vrInfo.type === 'POLE' ? '🔁 판정 번복 · 홈런!' : '🔁 판정 번복 · SAFE!')
             : (vrInfo.type === 'POLE' ? '원심 유지 · 2루타' : (vrInfo.type === 'DP' ? '원심 유지 · 병살 OUT' : '원심 유지 · OUT'));
-        m.banners.push({ text: resTxt, tone: vrOver ? 'green' : 'gold', at: Math.round((bAt + T(1.92)) * 1000) / 1000, dur: T(1.2) });
-        m.vr = { at: Math.round((bAt + T(0.08)) * 1000) / 1000, overturned: vrOver, type: vrInfo.type || '' };
+        m.banners.push({ text: liveVrFirstText(vrInfo.type), tone: 'rose', at: vrR3(bAt), dur: VR_SEQ.d0 });
+        m.banners.push({ text: '📺 비디오 판독 요청!', tone: 'sky', at: vrR3(bAt + VR_SEQ.o1), dur: VR_SEQ.d1 });
+        m.banners.push({ text: '📺 판독 중…', tone: 'slate', plain: true, at: vrR3(bAt + VR_SEQ.o2), dur: VR_SEQ.d2 });
+        m.banners.push({ text: resTxt, tone: vrOver ? 'green' : 'gold', at: vrR3(bAt + VR_SEQ.o3), dur: VR_SEQ.d3 });
+        m.vr = { at: vrR3(bAt + VR_SEQ.o1), overturned: vrOver, type: vrInfo.type || '' };
+        m.vrSeqEnd = vrR3(bAt + VR_SEQ.end);
     };
     /* 판독 결과 배너가 끝난 뒤에 워크가 출발하도록 워크 시각을 계산한다 (판독이 없으면 null → 기본 outT+0.16) */
     const vrWalkAt = (outT) => {
         if (!vrInfo || outT == null) return null;
-        return Math.round((outT + T(0.08) + T(0.86) + T(0.98) + T(0.90) + T(1.2) + T(0.08)) * 1000) / 1000;
+        return vrR3(outT + VR_SEQ.end + T(0.08));
     };
     /* 🏃 H1 — 아웃 주자: 베이스/태그 순간(outT)까지 페이드 없이 전력 질주한 뒤,
        그 자리에서 더그아웃으로 걸어 나가 까끔하게 사라진다 (질주 토큰은 walk.begin 시점에 종료) */
@@ -30851,7 +31019,10 @@ function liveActionModelPlay(st) {
         m.covers.push(mv);
         return mv;
     };
-    /* 🌿 외야 백업 — 공을 처리하는 외야수의 뒤쪽(담장 쪽)으로 인접 외야수(LF↔CF↔RF)가 달려가 받친다 */
+    /* 🌿 외야 백업 — 공을 처리하는 외야수의 뒤쪽(담장 쪽)으로 인접 외야수(LF↔CF↔RF)가 달려가 받친다.
+       목표 지점은 홈 [170,258] 기준 페어 외야 · 외야 펜스 안쪽(워닝트랙 내측 + 토큰 반지름 여유)으로 클램프한다 —
+       깊은 타구에서도 백업 야수가 담장을 뚫고 관중석으로 들어가지 않게.
+       담장에 막혀 뒤로 24 를 다 못 주면 모자란 만큼 담장을 따라 옆으로 비켜 선다(공 처리 야수와 토큰 겹침 방지) */
     const addOFBackup = (primary, pickPt, arriveAt) => {
         if (!primary || !fposXY[primary] || !LIVE_OF_POS[primary] || !pickPt) return;
         let helper = '';
@@ -30860,13 +31031,18 @@ function liveActionModelPlay(st) {
         if (!helper || !fposXY[helper]) return;
         /* 이미 경합(converge)으로 같은 지점에 달려드는 야수는 백업에서 뺀다 */
         if (dr.converge && (dr.converge.second === helper || dr.converge.third === helper)) return;
-        const base = fposXY[primary];
-        const dx = base[0] - 170, dy = base[1] - 258;
-        const dl = Math.hypot(dx, dy) || 1;
-        const bx = Math.round((pickPt[0] + (dx / dl) * 24) * 10) / 10;
-        const by = Math.round((pickPt[1] + (dy / dl) * 24) * 10) / 10;
-        if (bx < 14 || bx > 326 || by < 20 || by > 300) return;
-        const mv = mkChase(helper, fposXY[helper], [[bx, by]], arriveAt, contact);
+        const bxH = 170, byH = 258;
+        const pr = Math.hypot(pickPt[0] - bxH, pickPt[1] - byH);
+        const pang = Math.atan2(pickPt[1] - byH, pickPt[0] - bxH);
+        /* 담장 쪽(바깥 반지름)으로 24 — 백업 토큰이 워닝트랙 안쪽 경계를 넘지 않는 반지름에서 멈춘다 */
+        const rr = Math.min(pr + 24, LIVE_OF_BACKUP_R);
+        /* 반지름 여유가 24 보다 작으면(깊은 타구) 모자란 만큼 원호를 따라 옆으로 — 백업 야수가 원래 서 있는 쪽으로 */
+        const along = Math.sqrt(Math.max(0, 24 * 24 - (rr - pr) * (rr - pr)));
+        const hang = Math.atan2(fposXY[helper][1] - byH, fposXY[helper][0] - bxH);
+        const side = (hang < pang) ? -1 : 1;
+        const ang = pang + side * (along / Math.max(1, pr));
+        const spot = liveClampFairOf(bxH + Math.cos(ang) * rr, byH + Math.sin(ang) * rr, LIVE_OF_BACKUP_R, 4);
+        const mv = mkChase(helper, fposXY[helper], [[spot[0], spot[1]]], arriveAt, contact);
         if (!mv) return;
         mv.role = 'backup';
         m.backups.push(mv);
@@ -30913,6 +31089,9 @@ function liveActionModelPlay(st) {
             return Math.abs(x - 170) > half ? 170 + (x >= 170 ? 1 : -1) * half : x;
         };
         lx = fairClamp(lx, ly, 4);
+        /* 외야 펜스(담장) 안쪽으로도 클램프 — 깊은 2·3루타가 담장을 넘어 관중석에 떨어지지 않게 */
+        const landC = liveClampFairOf(lx, ly, LIVE_FIELD_MAX_R, 4);
+        lx = landC[0]; ly = landC[1];
         let rx = lx - P1[0], ry = ly - P1[1];
         const rl = Math.hypot(rx, ry) || 1;
         rx /= rl; ry /= rl;
@@ -30924,6 +31103,8 @@ function liveActionModelPlay(st) {
         px = Math.max(30, Math.min(310, px));
         py = Math.max(84, Math.min(214, py));
         px = fairClamp(px, py, 4);
+        const pickC = liveClampFairOf(px, py, LIVE_FIELD_MAX_R, 4);
+        px = pickC[0]; py = pickC[1];
         /* 굴러 멈춘 자리가 베이스 위라면 옆으로 비켜 세운다 */
         for (let i = 0; i < LIVE_BAG_NUDGE.length; i++) {
             const bx = LIVE_BAG_NUDGE[i][0], by = LIVE_BAG_NUDGE[i][1];
@@ -30936,6 +31117,8 @@ function liveActionModelPlay(st) {
             }
         }
         px = fairClamp(px, py, 4);
+        const pickC2 = liveClampFairOf(px, py, LIVE_FIELD_MAX_R, 4);
+        px = pickC2[0]; py = pickC2[1];
         return { land: [r1(lx), r1(ly)], pick: [r1(px), r1(py)] };
     };
     /* 땅볼 궤적 — 땅에 여러 번 낮게 튀며 굴러간다 (튄 높이는 갈수록 줄어든다) */
@@ -31217,7 +31400,9 @@ function liveActionModelPlay(st) {
         m.ball = liveBallParts(parts, P0, T, pre);
         m.ball.fade = true;
         if (fpos) {
-            const c = mkChase(fpos, fposXY[fpos], [[spot[0], spot[1]]], contact + fly, contact);
+            /* 담장을 향해 물러난다 — 파울폴 판독 번복처럼 타구 지점이 펜스 밖이면 펜스 안쪽으로 당겨 달린다 */
+            const chSpot = liveClampFairOf(spot[0], spot[1], LIVE_FIELD_MAX_R, 0);
+            const c = mkChase(fpos, fposXY[fpos], [[chSpot[0], chSpot[1]]], contact + fly, contact);
             if (c) { c.begin = T(pre + contact); c.dur = T(fly); m.chase = c; }
         }
         const hrLineTxt = lp.hrInfo ? liveHrLine(lp.hrInfo) : '';
@@ -31627,7 +31812,8 @@ function liveActionModelPlay(st) {
             m.vrBase = vBase;
             pushVrBanners(vBase);
             if (vrInfo.type === 'POLE' && vrOver && kind === 'HR') {
-                m.banners.push({ text: lp.hrInfo ? liveHrLine(lp.hrInfo) : '🎇 와아아아!! 홈런!!', tone: 'gold', at: Math.round((vBase + T(1.92) + T(1.2) + 0.06) * 1000) / 1000, dur: T(2.0) });
+                /* 판독 시퀀스(최초 판정 → 요청 → 판독 중… → 번복)가 끝난 뒤에 홈런 배너 */
+                m.banners.push({ text: lp.hrInfo ? liveHrLine(lp.hrInfo) : '🎇 와아아아!! 홈런!!', tone: 'gold', at: vrR3(vBase + VR_SEQ.end + T(0.06)), dur: T(2.0) });
             }
         }
     }
