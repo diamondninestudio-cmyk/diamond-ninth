@@ -5297,8 +5297,8 @@ const STAR_PARODY_PLAYERS = [
     { teamId: 'DINOS',   name: '이우셩', pos: '1B', age: 32, ovr: 77, pot: 78, depth: true, hand: '우투우타', style: '거포형' },
     { teamId: 'DINOS',   name: '김재률', pos: 'C',  age: 29, ovr: 68, pot: 73, depth: true, style: '수비의달인' },
     /* 고척 영웅단 — 리빌딩 육성형 (2026-12 함덕준 영입 · 김하엉·김혜승 MLB 이탈 → 안우짐·송성민·이주혁 코어 승격 · 2026-12-20 조상욱 호랭이 이동 → 하흔승 코어 승격 · 마무리 함덕준 · 2026-12-21 김호령 FA 영입 → 중견수 김호룡 · 고종욱 FA 복귀 → 지명타자 고종옥) */
-    /* 2026-12-22 승진님 확정 등급 조정 — 안우짐 88/91 → 90/93 (S+) */
-    { teamId: 'HEROES',  name: '안우짐', pos: 'SP', age: 27, ovr: 90, pot: 93, militaryDone: true, hand: '우투우타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '강속구' },
+    /* 2026-12-26 승진님 확정 — 곽빙과 동일하게 90/98 + isGenerational, 도용킴처럼 포텐 100 → 90/100 (S+ 특급) */
+    { teamId: 'HEROES',  name: '안우짐', pos: 'SP', age: 27, ovr: 90, pot: 100, militaryDone: true, isGenerational: true, hand: '우투우타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '강속구' },
     /* 뎁스 — 실제 키움 투수 조영건(27세 우완 150km/h · 2026 마무리 47G 4.50 · 군필) 패러디 조영겉 (2026-12-20 조상욱 HEROES→TIGERS 빈자리) */
     { teamId: 'HEROES',  name: '조영겉', pos: 'RP', age: 28, ovr: 77, pot: 80, militaryDone: true, depth: true, hand: '우투우타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '강속구' },
     { teamId: 'HEROES',  name: '함덕준', pos: 'RP', age: 32, ovr: 81, pot: 83, militaryExempt: true, closer: true, hand: '좌투좌타', armSlot: 'OVER', groundBallType: '땅볼형', pitchStyle: '제구형' },
@@ -11822,6 +11822,8 @@ function startNewGame(teamId) {
         /* ⚾🏥 2026-12-26 부상·복귀·불펜 최신화 — DINOS 임지민·HEROES 김동욱 교체 + 개막 IL/LIGHT (신민현·박한겷·김동욱·김영귝·안우짐) */
         rosterInjuryAdd20261226: '2026-12-26',
         openingRehab2027Dec26Applied: '2026-12-26',
+        /* 👑 2026-12-26 HEROES 안우짐 S+ 특급 상향 (90/100 · isGenerational: true) — 새 게임은 STAR_PARODY_PLAYERS 가 이미 반영 */
+        anwoojimGen20261226Applied: '2026-12-26',
         usedNames: {},
         nameReserve: {},
         compDeferred: 0,
@@ -13387,7 +13389,7 @@ const STAR_GRADE_REVISION_20261222 = [
     ['문상천', 77, 78, [80, 80]],
     ['김주헝', 84, 90, [80, 87]],
     ['김휘짚', 79, 86, [79, 86]],
-    ['안우짐', 90, 93, [88, 91]]
+    ['안우짐', 90, 100, [88, 91]]
 ];
 function applyStarGradeRevision20261222Migration(g) {
     if (!g) return 0;
@@ -13469,6 +13471,38 @@ function applyStarGradeRevision20261222Migration(g) {
             autoAssignLineupAndRotation(t.roster);
             if (typeof ensurePositionCoverage === 'function') ensurePositionCoverage(t);
         }
+    });
+    return changed;
+}
+
+/* ============================ 👑 2026-12-26 HEROES 안우짐(안우진) S+ 특급 상향 (구세이브 호환) ============================
+   승진님 확정 — 곽빙(90/98 · isGenerational)과 동일 등급 + 도용킴처럼 포텐 100 → OVR 90 / POT 100 / isGenerational: true.
+   · 새 게임은 STAR_PARODY_PLAYERS 스펙이 바로 반영 · 구세이브는 이 마이그레이션이 세이브당 1회(anwoojimGen20261226Applied)
+   · pot < 100 또는 isGenerational 이 아니면 pot 100 · isGenerational true · scoutTag(S+ 특급) 보정
+   · 아직 12-22 등급표 조정 전 초기값(88/91)이면 ovr 90까지 올리고, 이미 육성·노화된 OVR 은 유지  · 2028+ 시즌 스킵 */
+function applyAnwoojimGen20261226Migration(g) {
+    if (!g) return 0;
+    g.anwoojimGen20261226Applied = '2026-12-26';
+    if ((Number(g.year) || 2027) > 2027) return 0;
+    const tag = (typeof SPLUS_RULES !== 'undefined' && SPLUS_RULES && SPLUS_RULES.tag) ? SPLUS_RULES.tag : 'S+ 특급';
+    const pools = [];
+    (g.teams || []).forEach(t => { if (t && Array.isArray(t.roster)) t.roster.forEach(p => { if (p) pools.push(p); }); });
+    const mk = g.markets || {};
+    ['fa', 'secondDraft', 'released', 'devPlayers', 'foreign'].forEach(k => {
+        if (Array.isArray(mk[k])) mk[k].forEach(p => { if (p) pools.push(p); });
+    });
+    let changed = 0;
+    pools.forEach(p => {
+        if (!p || p.name !== '안우짐') return;
+        const ovr = Number(p.ovr) || 0, pot = Number(p.pot) || 0;
+        if (pot >= 100 && p.isGenerational === true && p.scoutTag) return;
+        if (pot < 100) {
+            if (ovr === 88 && (pot === 91 || pot === 93)) p.ovr = 90;
+            p.pot = 100;
+        }
+        if (p.isGenerational !== true) p.isGenerational = true;
+        if (!p.scoutTag) p.scoutTag = tag;
+        changed += 1;
     });
     return changed;
 }
@@ -14901,6 +14935,10 @@ function normalizeGame(g) {
     /* ⚾ 2026-12-22 10구단 패러디 등급 확정 조정 + 정우즈 추가 (구세이브) — 세이브당 1회 */
     if (g.starGradeRevision20261222 !== '2026-12-22') {
         g.starGradeRevision20261222Count = applyStarGradeRevision20261222Migration(g);
+    }
+    /* 👑 2026-12-26 HEROES 안우짐 S+ 특급 상향 — 곽빙(90/98)·도용킴(포텐 100) 기준 90/100 + isGenerational (구세이브 1회) */
+    if (g.anwoojimGen20261226Applied !== '2026-12-26') {
+        g.anwoojimGen20261226Count = applyAnwoojimGen20261226Migration(g);
     }
     /* ⚾ 2026-12-21 KT 좌완 박성웅(개명 전 박주홍 · 울산 웨일즈 → KT) 영입 (구세이브) — 세이브당 1회 */
     if (g.parkSungwoongAdded !== '2026-12-22') {
