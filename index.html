@@ -4124,7 +4124,7 @@ const FOREIGN_TENURE_2027 = (function () {
      (원상현 152 · 최하늘 146 은 언론·나무위키 최고 구속 보도).
    · 그래도 끝까지 미확인으로 폴백하는 선수: 2026 1군 기록이 없는 박성웅(KT·울산 웨일즈 퓨처스)·한서구(한화·상무/2025 퓨처스 최고 146 보도만)·
      하현승(키움 2027 1순위 신인·고교 최고 150km+ 보도만)과 가상 뎁스·신인·드래프트 선수
-     (권도륜·김형쥬·박성욱·노승열·권태민·문승건·윤호쏠·박재찬·권재윤·이민철·박주혼·정우욱·문재율·장승찬).
+     (권도륜·김형쥬·박성욱·권태민·문승건·박재찬·권재윤·박주혼·정우욱).
    ===================================================================== */
 const PARODY_FASTBALL_KMH_2027 = {
     /* ── 잠실 제미니즈 (LG) ── */
@@ -4181,12 +4181,10 @@ const PARODY_FASTBALL_KMH_2027 = {
     '김재융': { real: '김재윤', avg: 141.3, max: 149.0, baseAge: 36 },
     '이승헌': { real: '이승현(좌완)', avg: 138.6, max: 148.0, baseAge: 24 },
     '이승밍': { real: '이승민', avg: 139.7, max: 147.0, baseAge: 26 },
-    '임기용': { real: '임기영', avg: 135.2, max: 147.0, baseAge: 33 },
     '최원택': { real: '최원태', avg: 146.7, max: 152.0, baseAge: 30 },
     '양창셥': { real: '양창섭', avg: 146.3, max: 151.0, baseAge: 27 },
     '배찬슥': { real: '배찬승', avg: 151.4, max: 157.0, baseAge: 21 },
     '김백상': { real: '김백산', avg: 145.5, max: 149.0, baseAge: 23 },
-    '이승횬': { real: '이승현(우완)', avg: 142.6, max: 149.0, baseAge: 35 },
     '장찬히': { real: '장찬희', avg: 140.9, max: 149.0, baseAge: 19 },
     '아리엘 호라도': { real: '아리엘 후라도', avg: 146.3, max: 151.0, baseAge: 29 },
     '브라이언 모토': { real: '브라이언 마타', avg: 153.0, max: 163.0, baseAge: 28 },
@@ -4279,7 +4277,7 @@ const PARODY_FASTBALL_KMH_2027 = {
     '후쿠타니 코즈': { real: '후쿠타니 코지', avg: 149.3, max: 153.0, baseAge: 36 },
 };
 /* 2027 시즌 개막 기준 나이 빠른 조회 — 앵커 없는 선수의 baseAge 기본값 보조 */
-const PARODY_FASTBALL_ANCHOR_COUNT = 140;
+const PARODY_FASTBALL_ANCHOR_COUNT = 138;   /* 2026-12-26 로스터 복원·정리로 임기용·이승횬 앵커 제거 (140 → 138) */
 
 /* =====================================================================
    ⚖️ 구단별 KBO 현실 프로필 — 뎁스 밴드 위에 얹는 구단 고유 등급 배치
@@ -4998,7 +4996,8 @@ const STAR_PARODY_PLAYERS = [
     { teamId: 'LANDERS', name: '홍대잉', pos: '2B', age: 25, ovr: 72, pot: 77, depth: true, hand: '우투좌타', style: '호타준족' },
     { teamId: 'LANDERS', name: '한유심', pos: 'LF', age: 37, ovr: 74, pot: 75, depth: true, style: '거포형' },
     { teamId: 'LANDERS', name: '정준제', pos: '2B', age: 24, ovr: 78, pot: 80, militaryExempt: true, depth: true, style: '리드오프형' },
-    { teamId: 'LANDERS', name: '하재홍', pos: 'RF', age: 36, ovr: 77, pot: 79, depth: true, style: '거포형' },
+    /* 2026-12-26 승진님 승인 — 방출자 정리: 하재훈(하재홍)은 2026-06-30 SSG 방출 → 울산 웨일스 이적(2026 KBO 등록도 울산) → 실제 SSG 외야수 채현우(1995.11.21 · 31세 · #15 · 우투우타 · LF/RF · 2019 SK 입단 · 2026 80G 71PA .215 1HR 7RBI 8SB) 패러디 '채현웅' 으로 교체 */
+    { teamId: 'LANDERS', name: '채현웅', pos: 'RF', age: 31, ovr: 68, pot: 71, depth: true, hand: '우투우타', style: '호타준족' },
     { teamId: 'LANDERS', name: '오태공', pos: 'DH', age: 35, ovr: 78, pot: 78, depth: true, style: '호타준족' },
     /* 2026-12-20 보충 — 박시휴 이탈로 빈 5선발 자리에 SSG 우완 김민준(20세 우완·2026 1선발) 패러디 김민쥰 */
     { teamId: 'LANDERS', name: '김민쥰', pos: 'SP', age: 20, ovr: 74, pot: 85, depth: true, hand: '우투우타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '강속구' },
@@ -5006,7 +5005,7 @@ const STAR_PARODY_PLAYERS = [
     { teamId: 'LANDERS', name: '박성욱', pos: 'RP', age: 24, ovr: 74, pot: 84, depth: true, groundBallType: '중립형', pitchStyle: '제구형' },
     /* 2026-12-21 SSG 우완 김민(27세 · 우투우타 · 71G 64⅓IP 6-4 1SV 21홀드 ERA 3.36 · 홀드 3위) 패러디 김밈 — 기존 가상 RP 최민횬 자리 */
     { teamId: 'LANDERS', name: '김밈', pos: 'RP', age: 27, ovr: 74, pot: 76, depth: true, hand: '우투우타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '제구형' },
-    { teamId: 'LANDERS', name: '노승열', pos: 'RP', age: 33, ovr: 72, pot: 75, depth: true, groundBallType: '땅볼형', pitchStyle: '제구형' },
+    /* 2026-12-26 승진님 승인 — LANDERS 29→28명 정리: 김명싱(김명신) 합류로 9명이던 RP 중 가상 RP '노승열'(33세 72/75)을 정리해 5 SP · 8 RP · 15 BAT(28명) 복구 */
     /* 2026-12-21 SSG 포수 조형우(2002.4.4 · 24세 · 우투우타 · 107G 379PA .268 8홈런 40타점 · 2026 아시안게임 금메달 병역특례 · 5G .417 1홈런 6타점) 패러디 조형욱 — 기존 가상 C 장태욱 자리 */
     { teamId: 'LANDERS', name: '조형욱', pos: 'C',  age: 24, ovr: 74, pot: 84, militaryExempt: true, depth: true, hand: '우투우타', style: '교타자' },
     { teamId: 'LANDERS', name: '임재혁', pos: 'C',  age: 30, ovr: 66, pot: 70, depth: true, style: '수비의달인' },
@@ -5033,7 +5032,8 @@ const STAR_PARODY_PLAYERS = [
     { teamId: 'LIONS',   name: '이승헌', pos: 'SP', age: 24, ovr: 76, pot: 82, depth: true, hand: '좌투좌타', militaryType: '상무', militaryMonths: 15, armSlot: 'OVER', groundBallType: '땅볼형', pitchStyle: '제구형' },
     /* 2026-12-21 승진님 요청 — 삼성 좌완 불펜 이승민(26세 · 좌투좌타 · 2026 74G 68IP 6-2 2SV 23홀드(2위) ERA 2.65 · PO 5G ERA 1.69 · KS 3G 1홀드 ERA 0.00 · 삼성 우승 주역) 패러디 이승밍 — B급 77/82 → A급 81/85 상향 */
     { teamId: 'LIONS',   name: '이승밍', pos: 'RP', age: 26, ovr: 81, pot: 85, militaryDone: true, depth: true, hand: '좌투좌타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '제구형' },
-    { teamId: 'LIONS',   name: '임기용', pos: 'RP', age: 33, ovr: 76, pot: 77, depth: true, hand: '우언우타', armSlot: 'SUB', groundBallType: '중립형', pitchStyle: '제구형' },
+    /* 2026-12-26 승진님 승인 — 삼성 우완 최지광(1998.3.13 · 28세 · #11 · 우투우타 · 2024-09 TJ → 2026 복귀 25G 22IP 4승 8홀드 1SV ERA 2.45 · 2026-07-08 오른팔꿈치 굴곡근·회내근 손상(grade 1) → 시즌 아웃 · 2027 필승조) 신규 패러디 등록 — 고령 RP '임기용'(33세 76/77) 슬롯 교체 (두산 최지강 패러디 '최지갼'과 다른 선수) */
+    { teamId: 'LIONS',   name: '최지광', pos: 'RP', age: 28, ovr: 77, pot: 80, depth: true, hand: '우투우타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '제구형' },
     /* 2026-12-21 승진님 요청 — 최원택(최원태) 실제 삼성 4년 최대 70억 FA(2025~2028 · 계약금 24억 · 연봉 합계 34억 · 인센티브 12억 · 2026 연봉 16억) → 연봉 총액÷4년 = 8.5억 · 잔여 2027~2028 2년 */
     { teamId: 'LIONS',   name: '최원택', pos: 'SP', age: 30, ovr: 78, pot: 82, militaryExempt: true, depth: true, hand: '우투우타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '강속구',
       contractYears: 2, salary: 8.5, faNote: '2025 FA · 4년 최대 70억(계약금 24억 · 연봉 합계 34억 · 인센티브 12억) · 2027~2028 잔여 2년' },
@@ -5049,13 +5049,15 @@ const STAR_PARODY_PLAYERS = [
     { teamId: 'LIONS',   name: '최형웅', pos: 'DH', age: 43, ovr: 86, pot: 87, style: '거포형' },
     { teamId: 'LIONS',   name: '박승귁', pos: 'LF', age: 26, ovr: 80, pot: 83, militaryDone: true, depth: true, style: '호타준족' },
     /* 2군·백업 뎁스 (2026-12-18 확장 · 2026-12-20 정리) — RP 3명(박시휴 = 구자욱 보상선수 · 실제 불펜 44G) · 2루수 백업/유망주(주전 2B 류지헤 B급 76 승격) · 백업·2군 야수 3명 */
-    /* 2026-12-24 나이 전수 점검 — 삼성 우완 이승현(1991.11.20생) → 2027-03-20 만 35세 (기존 22세) · fa2 보존 */
-    { teamId: 'LIONS',   name: '이승횬', pos: 'RP', age: 35, ovr: 74, pot: 84, militaryDone: true, depth: true, hand: '우투우타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '제구형' },
+    /* 2026-12-26 승진님 승인 — 삼성 우완 이호성(2004.8.14 · 22세 · #1 · 우투우타 · 2025 58G 7승4패 9SV ERA 6.34 · 2026-03-12 팔꿈치 인대접합(토미존) 수술 → 2026 아웃 · 2027 전반기 막판~후반기 복귀 목표) 패러디 이호셩 복원
+       — 2026-12-21 배찬슥 추가 때 덮어써진 자리를 35세 '이승횬'(1991년생 우완 RP) 슬롯 교체로 되살린다 (배찬슥은 그대로 유지) */
+    { teamId: 'LIONS',   name: '이호셩', pos: 'RP', age: 22, ovr: 77, pot: 85, depth: true, hand: '우투우타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '강속구' },
     /* 2026-12-21 삼성 우완 장찬희(2007.10.5 · 19세 · 우투우타 · 41G 76IP 4-5 3홀드 ERA 4.50 57K · 신인상 후보) 패러디 장찬히 — 기존 가상 RP 배도율 자리 */
     { teamId: 'LIONS',   name: '장찬히', pos: 'RP', age: 19, ovr: 72, pot: 84, depth: true, hand: '우투우타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '제구형' },
     /* 2026-12-23 정합성 — 삼성 내야수 심재훈(2006.3.3 · 21세 · 180cm/80kg · 2025 신인 · 우투우타) 패러디 심재후 · 2026-12-07 상무 입대(2028-06-06 전역 예정) → 2027 개막(3/20) 기준 잔여 15개월 · 1군 제외 */
     { teamId: 'LIONS',   name: '심재후', pos: '2B', age: 21, ovr: 67, pot: 83, depth: true, militaryType: '상무', militaryMonths: 15, style: '교타자' },
-    { teamId: 'LIONS',   name: '손태오', pos: '2B', age: 31, ovr: 66, pot: 70, depth: true, style: '수비의달인' },
+    /* 2026-12-26 승진님 승인 — 삼성 외야수 김헌곤(1988.11.9 · 2027 개막 만 38세 · #32 · 우투우타 · 2026 85G .294 2HR OPS .743 · LF/RF · 1년) 패러디 김헌군 복원 — 가상 2B 손태오(66/70) 슬롯 교체 (12-18 280명 확장 때 삭제됐던 실선수) */
+    { teamId: 'LIONS',   name: '김헌군', pos: 'RF', age: 38, ovr: 74, pot: 76, depth: true, hand: '우투우타', style: '교타자' },
     { teamId: 'LIONS',   name: '박승률', pos: '1B', age: 23, ovr: 74, pot: 81, depth: true, style: '거포형' },
     { teamId: 'LIONS',   name: '오현도', pos: '1B', age: 29, ovr: 71, pot: 73, depth: true, style: '거포형' },
     { teamId: 'LIONS',   name: '정우철', pos: 'DH', age: 32, ovr: 74, pot: 76, depth: true, style: '거포형' },
@@ -5109,7 +5111,8 @@ const STAR_PARODY_PLAYERS = [
     /* 2026-12-21 오배치 정정 — EAGLES 에 있던 장진햑(실제 KT 외야수 장진혁 · 32세 · 우투우타 · RF · 2026 KT 70G 56타수 .286 3홈런)을 WIZ 로 이동 (기존 가상 1B 김민율 자리) */
     { teamId: 'WIZ',     name: '장진햑', pos: 'RF', age: 33, ovr: 75, pot: 77, depth: true, hand: '우투우타', style: '호타준족' },
     /* KT 외야 백업 안치영 패러디 — 앞서 안재석 패러디가 잘못 들어와 있던 자리를 바로잡는다 */
-    { teamId: 'WIZ',     name: '안치옝', pos: 'LF', age: 28, ovr: 70, pot: 73, depth: true, style: '수비의달인' },
+    /* 2026-12-26 승진님 승인 — KT 외야수 유준규(2002.8.16 · 24세 · #67 · 우투좌타 · 2026 54G .288/.373/.385 OPS .758 wRC+ 103.8 · LF/CF/RF) 패러디 유준귝 복원 — 12-21 한승탹 교체로 사라졌던 자리를 백업 LF 안치옝(70/73) 슬롯 대체로 되살린다 (천현제 CF 유지) */
+    { teamId: 'WIZ',     name: '유준귝', pos: 'LF', age: 24, ovr: 74, pot: 80, depth: true, hand: '우투좌타', style: '교타자' },
     /* 2026-12-21 두산→KT 트레이드 — 실제 두산 외야수 천현재(1999.7.5 · 27세 · 우투좌타 · 성균관대 출신 · 2026 퓨처스 67G 타율 .372 17타점 20득점 11도루) 패러디 천현제 (기존 가상 뎁스 DH 최태진 자리) */
     { teamId: 'WIZ',     name: '천현제', pos: 'CF', age: 27, ovr: 70, pot: 76, depth: true, hand: '우투좌타', style: '호타준족' },
     /* 잠실 곰돌이 — 짠물 가성비형 (김재홴 랜딩스 이적 → 류승믠 보충 · 허경밍 마법사 이적 → 보상선수 김영횬 · 안죄석·박쥰순 코어 내야 · 2026-12-21 박동원 FA 영입 → 박동헌 · 배정대 사트 영입 → 배정도 · 김기연·천현재 KT 이적 · 최민석 패러디 최민셕 합류 → 김동쥬 정리 · 이영한 마무리 RP 전환 → 윤태승 자리 박신쥐 SP 보강) */
@@ -5160,8 +5163,11 @@ const STAR_PARODY_PLAYERS = [
     { teamId: 'BEARS',   name: '김영횬', pos: 'RP', age: 24, ovr: 71, pot: 80, militaryDone: true, depth: true, hand: '우투우타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '강속구' },
     /* 2026-12-21 이영한 마무리 RP 전환으로 5 SP / 8 RP 정원을 맞추기 위해 가상 RP 윤태승(33세 72/74) 자리를 교체 — 실제 두산 우완 박신지(1999.7.16 · 27세 · 우투우타 · 185cm/75kg · 경기고 · 2018 2차 1R · 상무 군필 · 2026 21G 35⅓IP 0-2 ERA 6.37 · 9월 곽빈·최민석 AG 차출 공백 대체선발 2경기 · 통산 146G 215⅔IP 4-15 5홀드 ERA 5.13) 패러디 박신쥐 (2군 대체선발 자원) */
     { teamId: 'BEARS',   name: '박신쥐', pos: 'SP', age: 27, ovr: 68, pot: 75, militaryDone: true, depth: true, hand: '우투우타', armSlot: 'OVER', groundBallType: '땅볼형', pitchStyle: '제구형' },
+    /* 2026-12-26 승진님 승인 — BEARS 27→28명 복구(5 SP · 8 RP · 15 BAT): 12-22 김명싱 LANDERS 이적으로 빈 RP 한 자리를 실제 두산 좌완 최주형(2006.8.19 · 20세 · #15 · 좌투좌타 · 2026 신인 2R 17순위 · 2026 8G 7IP ERA 0.00 8K) 패러디 '최주횽' 으로 채운다 */
+    { teamId: 'BEARS',   name: '최주횽', pos: 'RP', age: 20, ovr: 69, pot: 82, depth: true, hand: '좌투좌타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '강속구' },
     { teamId: 'BEARS',   name: '류승믠', pos: 'LF', age: 22, ovr: 68, pot: 80, militaryDone: true, depth: true, style: '호타준족' },
-    { teamId: 'BEARS',   name: '조승연', pos: '2B', age: 31, ovr: 64, pot: 70, depth: true, style: '수비의달인' },
+    /* 2026-12-26 승진님 승인 — 두산 내야수 이유찬(1998.8.5 · 28세 · #13 · 우투우타 · 상무 군필 · 2026 104G .200 1HR 16RBI 4SB · 2B/유틸) 패러디 이유창 복원 — 가상 2B 조승연(64/70) 슬롯 교체 (12-18 280명 확장 때 삭제됐던 실선수) */
+    { teamId: 'BEARS',   name: '이유창', pos: '2B', age: 28, ovr: 69, pot: 72, militaryDone: true, depth: true, hand: '우투우타', style: '교타자' },
     { teamId: 'BEARS',   name: '한도엽', pos: 'DH', age: 33, ovr: 65, pot: 72, depth: true, style: '거포형' },
     /* 2026-12-21 두산 외야수 김민석(2004.5.9 · 22세 · 우투좌타 · 135G 519PA .310/.391/.404 5홈런 57타점 · 타율 8위 · APBC 준우승 · 좌익수) 패러디 김민섴 — 기존 가상 1B 김하욱 자리 (DH 한도엽 유지) */
     { teamId: 'BEARS',   name: '김민섴', pos: 'LF', age: 22, ovr: 79, pot: 89, depth: true, hand: '우투좌타', style: '교타자' },
@@ -5184,7 +5190,8 @@ const STAR_PARODY_PLAYERS = [
     { teamId: 'EAGLES',  name: '한서귝', pos: 'SP', age: 23, ovr: 70, pot: 79, militaryDone: true, depth: true, hand: '좌투좌타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '기교파' },
     { teamId: 'EAGLES',  name: '박상웡', pos: 'RP', age: 32, ovr: 74, pot: 80, militaryDone: true, depth: true, hand: '우투우타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '강속구' },
     { teamId: 'EAGLES',  name: '강재밍', pos: 'RP', age: 29, ovr: 73, pot: 78, militaryDone: true, depth: true, hand: '우언우타', armSlot: 'SUB', groundBallType: '땅볼형', pitchStyle: '제구형' },
-    { teamId: 'EAGLES',  name: '윤호쏠', pos: 'RP', age: 27, ovr: 69, pot: 73, militaryDone: true, depth: true, groundBallType: '중립형', pitchStyle: '제구형' },
+    /* 2026-12-26 승진님 승인 — 한화 우완 김민우(1995.7.25 · 31세 · #53 · 우투우타 · 2021 14승 · 2024-04 팔꿈치 수술 후 장기 재활 · 2026-12 기준 복귀일 기약 없음) 패러디 김민무 복원 — 가상 RP 윤호쏠(69/73) 슬롯 교체 (실제 주포지션은 선발이나 2027 시즌 장기 재활 · 5 SP · 8 RP 정원 유지로 RP 슬롯 등록) */
+    { teamId: 'EAGLES',  name: '김민무', pos: 'RP', age: 31, ovr: 70, pot: 73, depth: true, hand: '우투우타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '제구형' },
     { teamId: 'EAGLES',  name: '황영목', pos: '2B', age: 27, ovr: 74, pot: 80, militaryDone: true, depth: true, style: '교타자' },
     { teamId: 'EAGLES',  name: '채은셩', pos: 'DH', age: 37, ovr: 80, pot: 82, depth: true, style: '거포형' },
     { teamId: 'EAGLES',  name: '이진윙', pos: 'LF', age: 29, ovr: 78, pot: 80, militaryDone: true, depth: true, style: '거포형' },
@@ -5193,7 +5200,8 @@ const STAR_PARODY_PLAYERS = [
     { teamId: 'EAGLES',  name: '이도율', pos: 'SS', age: 30, ovr: 74, pot: 74, depth: true, hand: '우투좌타', style: '교타자' },
     /* 2026-12-23 나이 정정 — 심우준(심우전) 1994년생(2027 개막 33세 · 기존 26세는 오기) */
     { teamId: 'EAGLES',  name: '심우전', pos: 'SS', age: 31, ovr: 75, pot: 79, militaryDone: true, depth: true, style: '수비의달인' },
-    { teamId: 'EAGLES',  name: '김태욘', pos: '2B', age: 29, ovr: 76, pot: 79, militaryDone: true, depth: true, style: '교타자' },
+    /* 2026-12-26 승진님 승인 — 한화 김태연(김태욘 · 1997.6.10 · #25) 실제 2026 1루/외야수( .269 13홈런) → 포지션 2B → 1B 정정 */
+    { teamId: 'EAGLES',  name: '김태욘', pos: '1B', age: 29, ovr: 76, pot: 79, militaryDone: true, depth: true, style: '교타자' },
     /* 2군·백업 뎁스 (2026-12-18 확장) — RP 3명 · 약점 포지션(CF) 주전/백업 · 백업·2군 야수 3명 */
     /* 2026-12-22 승진님 확정 추가 — 실제 한화 우완 강속구 신인 정우주(2006.11.7 · 2027시즌 20세 · 우투우타 · 156km 강속구 · 2025 신인 1라운드 2순위) 패러디 '정우즈'
        기존 가상 RP 정태률(24세 74/84) 자리 대체 → RP · 20세 · 80/92 · 우투우타 · 중립형 · 강속구 */
@@ -5278,7 +5286,8 @@ const STAR_PARODY_PLAYERS = [
     { teamId: 'DINOS',   name: '김태횬', pos: 'RP', age: 28, ovr: 71, pot: 81, militaryDone: true, depth: true, hand: '좌투좌타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '제구형' },
     /* 2026-12-21 NC 우완 이준혁(2003 · 23세 · 우투우타 · 34G 35⅔IP 1홀드 ERA 2.78 · APBC) 패러디 이준협 — 기존 가상 RP 박승윤 자리 */
     { teamId: 'DINOS',   name: '이준협', pos: 'RP', age: 23, ovr: 74, pot: 80, depth: true, hand: '우투우타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '강속구' },
-    { teamId: 'DINOS',   name: '이민철', pos: 'RP', age: 32, ovr: 67, pot: 70, depth: true, groundBallType: '땅볼형', pitchStyle: '제구형' },
+    /* 2026-12-26 부상·복귀·불펜 최신화 — 실제 NC 임지민(2003.10.11 · 23세 · #19 · 우투우타 · 185cm/82kg · 2026 49G 46⅔IP 4-5 6SV 9HLD ERA 5.40 · 08-14 안면 골절 수술 → 스포츠동아 12-21 "100%·스프링캠프 정상 참가" · 육군 병장 만기 전역 2025-01-30 · 오버핸드 강속구 152km/h대) 패러디 '임지민' — 가상 RP 이민철 자리 */
+    { teamId: 'DINOS',   name: '임지민', pos: 'RP', age: 23, ovr: 78, pot: 84, militaryDone: true, depth: true, hand: '우투우타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '강속구' },
     /* 2026-12-21 NC 중견수 천재환(1994.4.1 · 32세 · 우투우타 · 111G 333PA .300 8홈런 38타점 8도루 OPS .807) 패러디 천재횬 — 기존 가상 CF 윤도률 자리 */
     { teamId: 'DINOS',   name: '천재횬', pos: 'CF', age: 32, ovr: 74, pot: 74, depth: true, hand: '우투우타', style: '교타자' },
     { teamId: 'DINOS',   name: '조하윤', pos: 'CF', age: 31, ovr: 64, pot: 70, depth: true, style: '수비의달인' },
@@ -5321,7 +5330,8 @@ const STAR_PARODY_PLAYERS = [
     { teamId: 'HEROES',  name: '고종옥', pos: 'DH', age: 38, ovr: 76, pot: 76, depth: true, style: '교타자', contractYears: 1, salary: 1.0,
       faNote: '2026-27 FA · 1년 총액 1억(2027 시즌 연봉 1.0억) · 8년 만에 친정 히어로즈 복귀' },
     { teamId: 'HEROES',  name: '최주황', pos: '1B', age: 39, ovr: 70, pot: 75, depth: true, style: '거포형' },
-    { teamId: 'HEROES',  name: '예진웡', pos: 'LF', age: 28, ovr: 68, pot: 78, militaryDone: true, depth: true, style: '교타자' },
+    /* 2026-12-26 승진님 승인 — 방출자 정리: 예진원(예진웡)은 KIA 방출 → 2026 울산 웨일스(1군 기록 없음) → 실제 키움 외야수 박찬혁(2003.4.25 · 23세 · #43 · 우투우타 · 상무 군필 · 2026 100G .237 12HR 45RBI OPS .712) 패러디 '박찬횩' 으로 좌익수 슬롯 교체 */
+    { teamId: 'HEROES',  name: '박찬횩', pos: 'LF', age: 23, ovr: 69, pot: 82, militaryDone: true, depth: true, hand: '우투우타', style: '거포형' },
     { teamId: 'HEROES',  name: '여동윽', pos: '3B', age: 21, ovr: 71, pot: 82, depth: true, style: '거포형' },
     { teamId: 'HEROES',  name: '주성웡', pos: 'DH', age: 26, ovr: 67, pot: 76, militaryDone: true, depth: true, style: '거포형' },
     /* 뎁스 — 내야 백업 (서건찬 복귀 · 이재샹 유망주) */
@@ -5332,8 +5342,10 @@ const STAR_PARODY_PLAYERS = [
     { teamId: 'HEROES',  name: '이재샹', pos: 'SS', age: 21, ovr: 73, pot: 83, depth: true, style: '호타준족', militaryType: '현역', militaryMonths: 12 },
     /* 2군·백업 뎁스 (2026-12-18 확장) — RP 3명 · 약점 포지션(CF) 주전/백업 · 백업·2군 야수 3명 */
     { teamId: 'HEROES',  name: '정우욱', pos: 'RP', age: 22, ovr: 70, pot: 80, depth: true, groundBallType: '중립형', pitchStyle: '제구형' },
-    { teamId: 'HEROES',  name: '문재율', pos: 'RP', age: 28, ovr: 69, pot: 73, depth: true, groundBallType: '중립형', pitchStyle: '기교파' },
-    { teamId: 'HEROES',  name: '장승찬', pos: 'RP', age: 33, ovr: 68, pot: 71, depth: true, groundBallType: '땅볼형', pitchStyle: '제구형' },
+    /* 2026-12-26 부상·복귀·불펜 최신화 — 실제 키움 김동욱(1997.5.16 · 29세 · #65 · 우투우타 · 178cm/83kg · 2024 37G 36IP 2-1 3HLD ERA 5.00 · 2026 토미존 수술 → 스타뉴스 12-04 "빨라야 2027 시즌 중반 복귀" · 육군 12사단 만기 전역 2026-04-27) 패러디 '김동욱' — 가상 RP 문재율 자리 */
+    { teamId: 'HEROES',  name: '김동욱', pos: 'RP', age: 29, ovr: 74, pot: 78, militaryDone: true, depth: true, hand: '우투우타', armSlot: 'OVER', groundBallType: '땅볼형', pitchStyle: '제구형' },
+    /* 2026-12-26 승진님 승인 — 키움 우완 오석주(1998.4.14 · 28세 · #31 · 우투우타 · 전시근로역 · LG 2017~2023 → 키움 2024~ · 2025 53G ERA 3.70 7홀드 · 2026 14G 24⅔IP ERA 5.47 · 커브 피네스) 패러디 오석쥬 복원 — 가상 RP 장승찬(68/71) 슬롯 교체 (12-21 전준포 교체로 삭제됐던 실선수 · 중간 계투 RP) */
+    { teamId: 'HEROES',  name: '오석쥬', pos: 'RP', age: 28, ovr: 72, pot: 75, militaryExempt: true, depth: true, hand: '우투우타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '기교파' },
     /* 2026-12-23 승진님 요청 — 키움 유격수 유망주 보강: 실제 키움 내야수 어준서(2006.11.27 · 20세 · 183cm/87kg · 우투좌타 · 유격수/3루수
        · 2025 키움 3R 21순위(계약금 1.1억) · 2025 116G .238 6홈런 27타점(18세 신인 주전 유격수) · 2026 38G .230 0홈런 3타점 · 퓨처스 19G .232 · 2026 U-23 야구 월드컵 대표) 패러디 '어준섣' — 기존 가상 CF 박도원 자리 */
     { teamId: 'HEROES',  name: '어준섣', pos: 'SS', age: 20, ovr: 72, pot: 85, depth: true, hand: '우투좌타', style: '교타자' },
@@ -5495,10 +5507,8 @@ const STAR_PARODY_CONTRACT_2027 = {
     '김재선': { contractYears: 2, faYears: 4 },   /* 김재성 나이 보정 전 계약·FA 보존 (24세 기준 cy2/fa4) */
     '김셩윤': { contractYears: 2, faYears: 7 },   /* 김성윤 나이 보정 전 계약·FA 보존 (27세 기준 cy2/fa7) */
     '이승헌': { contractYears: 2, faYears: 5 },   /* 이승현2002 나이 보정 전 계약·FA 보존 (25세 기준 cy2/fa5) */
-    '임기용': { contractYears: 1, faYears: 8 },   /* 임기영 나이 보정 전 계약·FA 보존 (34세 기준 cy1/fa8) */
     '김백상': { contractYears: 2, faYears: 4 },   /* 김백산 나이 보정 전 계약·FA 보존 (24세 기준 cy2/fa4) */
     '이성귝': { contractYears: 1, faYears: 8 },   /* 이성규 나이 보정 전 계약·FA 보존 (32세 기준 cy1/fa8) */
-    '이승횬': { contractYears: 2, faYears: 2 },   /* 이승현1991 나이 보정 전 계약·FA 보존 (22세 기준 cy2/fa2) */
     '박시휴': { contractYears: 2, faYears: 2 },   /* 박시후 나이 보정 전 계약·FA 보존 (22세 기준 cy2/fa2) */
     '오원셕': { contractYears: 2, faYears: 6 },   /* 오원석 나이 보정 전 계약·FA 보존 (26세 기준 cy2/fa6) */
     '손동헌': { contractYears: 2, faYears: 5 },   /* 손동현 나이 보정 전 계약·FA 보존 (25세 기준 cy2/fa5) */
@@ -5540,7 +5550,6 @@ const STAR_PARODY_CONTRACT_2027 = {
     '조영겉': { contractYears: 2, faYears: 7 },   /* 조영건 나이 보정 전 계약·FA 보존 (27세 기준 cy2/fa7) */
     '김성징': { contractYears: 2, faYears: 6 },   /* 김성진 나이 보정 전 계약·FA 보존 (26세 기준 cy2/fa6) */
     '김건히': { contractYears: 1, faYears: 8 },   /* 김건희 나이 보정 전 계약·FA 보존 (28세 기준 cy1/fa8) */
-    '예진웡': { contractYears: 2, faYears: 6 },   /* 예진원 나이 보정 전 계약·FA 보존 (26세 기준 cy2/fa6) */
     '주성웡': { contractYears: 2, faYears: 7 },   /* 주성원 나이 보정 전 계약·FA 보존 (27세 기준 cy2/fa7) */
     '김웅븐': { contractYears: 1, faYears: 8 },   /* 김웅빈 나이 보정 전 계약·FA 보존 (30세 기준 cy1/fa8) */
 };
@@ -5615,7 +5624,6 @@ const PARODY_TRANSFER_ORIGINS = {
     '구자윽': 'LIONS',    /* LANDERS ← LIONS */
     '홍창길': 'TWINS',    /* TIGERS ← TWINS */
     '최원택': 'WIZ',      /* LIONS ← WIZ */
-    '임기용': 'LANDERS',  /* LIONS ← LANDERS */
     '최형웅': 'TIGERS',   /* LIONS ← TIGERS */
     '오원셕': 'LANDERS',  /* WIZ ← LANDERS (랜딩스 '오원셕 수원 이적') */
     '김현쑤': 'TWINS',    /* WIZ ← TWINS */
@@ -5643,7 +5651,23 @@ const PARODY_TRANSFER_ORIGINS = {
     '이우셩': 'TIGERS',   /* DINOS ← TIGERS (오배치 정정 — 실제 이우성 2025-07 KIA→NC 트레이드) */
     '장진햑': 'EAGLES',   /* WIZ ← EAGLES (오배치 정정 — 실제 장진혁 2026 KT 소속) */
     '천성헌': 'WIZ',      /* TWINS ← WIZ (오배치 정정 — 실제 천성호 2025-06 KT→LG 이적) */
+    '오석쥬': 'TWINS',    /* HEROES ← TWINS (실제 오석주 LG 2017~2023 → 키움 2024~ — 2026-12-26 복원 · 원클럽맨 아님) */
     '김명싱': 'BEARS'     /* LANDERS ← BEARS (2026-12-01 김명신 두산 방출 → SSG 랜더스 영입 — 원클럽맨 아님) */
+};
+
+/* =====================================================================
+   🌎 2027 외국인·아시아쿼터 '원클럽맨' 고증 — 타 KBO 구단 이적 경력이 있는 외국인 3명
+   ---------------------------------------------------------------
+   · 2026-12-26 '외국인 통산·영구결번 자격' 패치와 연동: 타 구단을 거친 외국인은 원클럽맨이 아니다(영구결번 제외 · KBO 명예의 전당 자격은 유지)
+   · buildInitialRoster(새 게임)는 외국인 originTeamId 를 현재 구단으로 박으므로, 이 맵의 이름은 원소속(이전 구단)으로 덮어쓰고 hasTransferred = true 로 표시한다
+   · 구세이브는 1회성 마이그레이션(foreignTransferOrigins20261226)이 같은 값을 채운다
+   · 여기 없는 외국인(레윈 대아즈 등 한 구단에서만 뛴 원클럽맨 · 신규 1년차)은 그대로 원클럽맨(true)
+   · 구단 ID는 현재 10구단 ID(TIGERS=KIA · BEARS=두산 · DINOS=NC)
+   ===================================================================== */
+const FOREIGN_TRANSFER_ORIGINS_2027 = {
+    '아리엘 호라도': 'TIGERS',   /* 실제 아리엘 후라도(KIA 2023~2024 → 삼성 2025~) — LIONS */
+    '라울 알칸': 'BEARS',       /* 실제 라울 알칸타라(두산 2020·2023~2024 → 키움 2025~) — HEROES */
+    '맷 데이비': 'DINOS'         /* 실제 맷 데이비슨(2022~2023 NC → 키움 2024~) — HEROES */
 };
 
 const MANAGER_TYPES = [
@@ -6000,14 +6024,16 @@ function clubRetiredNumberList(teamId) {
 }
 
 /* =====================================================================
-   🔢 PARODY_JERSEY_NO_2027 — 2026~2027 시즌 실제 KBO 공식 등번호 오버레이 (257명)
+   🔢 PARODY_JERSEY_NO_2027 — 2026~2027 시즌 실제 KBO 공식 등번호 오버레이 (263명 · 2026-12-26 로스터 복원·부상 최신화 반영)
    조사: 2026-12-24 · 상세 근거는 tests/PARODY_JERSEY_NO_RESEARCH_2026-12-24.md
    · 키 = 게임 표기 이름 (STAR_PARODY_PLAYERS.name · 외국인·아시아쿼터는 INITIAL_* 의 게임 표기명)
    · 값 = 등번호 정수 (0 허용 · 99 = 류현긴 실제 한화 99번) · null = 미확인/가상/이적생 번호 미정 → 기존 자동 배정(nextNum) 유지
-   · 반영: 국내 236명(류현긴 99 포함) + 외국인 15명 + 아시아쿼터 6명 = 257명
-   · null 처리(국내 44명): 가상 뎁스 35명 · 번호 미확인 4명(최지맨·박성웅·김태횬·이재샹)
+   · 반영: 국내 242명(류현긴 99 포함) + 외국인 15명 + 아시아쿼터 6명 = 263명
+   · 2026-12-26 로스터 복원·정리 — 추가 10명(이호셩 1 · 최지광 11 · 김헌군 32 · 이유창 13 · 최주횽 15 · 김민무 53 · 유준귝 67 · 박찬횩 43 · 오석쥬 31 · 채현웅 15) · 정리 5명(이승횬·임기용·하재홍·안치옝·예진웡) 및 가상 5명 null 제거
+   · 2026-12-26 부상·복귀·불펜 최신화 — DINOS 가상 이민철(null) → 임지민 19 · HEROES 가상 문재율(null) → 김동욱(null · 정철웡 65 와 충돌)
+   · null 처리(국내 38명): 가상 뎁스 29명 · 번호 미확인 4명(최지맨·박성웅·김태횬·이재샹)
      · 2027 이적 후 새 번호 미정 5명(박밍·박시휴·김기욘·박동헌·배정도 — 같은 팀 기존 선수와 충돌)
-   · 영구결번(CLUB_RETIRED_NUMBERS) 충돌 0건 · 같은 팀 중복 0건 (2026-12-24 검증)
+   · 영구결번(CLUB_RETIRED_NUMBERS) 충돌 0건 · 같은 팀 중복 0건 (2026-12-26 검증)
    · 적용: buildInitialRoster() 새 게임 초기 생성 시에만 2-패스(오버레이 번호 선예약 → 나머지 nextNum 빈 번호)로 반영한다.
      구세이브·정규화(normalizeGame / enforceClubRetiredJerseys)에서는 절대 덮어쓰지 않으며,
      유저가 직접 바꾼 등번호(changeJerseyNumber / openJerseyPicker)는 그대로 유지한다.
@@ -6100,12 +6126,12 @@ const PARODY_JERSEY_NO_2027 = {
     '홍대잉': 97,
     '한유심': 35,
     '정준제': 3,
-    '하재홍': 24,   /* 하재훈 · KBO 선수조회 2026 (SSG 아님) */
+    /* 2026-12-26 — 하재홍(하재훈 · 울산 24) 정리 → 실제 SSG 외야수 채현우 #15 · 노승열(가상) 정리 */
+    '채현웅': 15,
     '오태공': 37,
     '김민쥰': 40,   /* 김민준 · KBO 선수조회 2026 */
     '박성욱': null,   /* 가상 */
     '김밈': 1,
-    '노승열': null,   /* 가상 */
     '조형욱': 20,
     '임재혁': null,   /* 가상 */
     '고명쥰': 18,
@@ -6127,7 +6153,6 @@ const PARODY_JERSEY_NO_2027 = {
     '김셩윤': 39,
     '이승헌': 57,   /* 이승현(좌완) · 삼성 57 (박시휴는 2027 새 번호 미정 → null) */
     '이승밍': 28,   /* 이승민 · KBO 선수조회 2026 */
-    '임기용': 38,
     '최원택': 20,
     '양창셥': 42,
     '배찬슥': 55,
@@ -6137,10 +6162,12 @@ const PARODY_JERSEY_NO_2027 = {
     '이성귝': 13,
     '최형웅': 34,
     '박승귁': 66,
-    '이승횬': 26,   /* 이승현(우완) · KBO 선수조회 2026 */
     '장찬히': 60,
     '심재후': 6,
-    '손태오': null,   /* 가상 */
+    /* 2026-12-26 로스터 복원 — 이호성 #1 · 최지광 #11 · 김헌곤 #32 (임기용 38 · 이승횬 26 · 손태오 가상 정리) */
+    '이호셩': 1,   /* 이호성 · 삼성 2025~ #1 · KBO 선수조회 2026 */
+    '최지광': 11,   /* 최지광 · 삼성 #11 · KBO 선수조회 2026 */
+    '김헌군': 32,   /* 김헌곤 · 삼성 2024~ #32 · KBO 선수조회 2026 */
     '박승률': null,   /* 가상 */
     '오현도': null,   /* 가상 */
     '정우철': null,   /* 가상 */
@@ -6177,7 +6204,8 @@ const PARODY_JERSEY_NO_2027 = {
     '박성웅': null,   /* 박성웅 · 번호 미확인 */
     '권동짐': 52,
     '장진햑': 51,
-    '안치옝': 8,   /* 안치영 · KBO 선수조회 2026 */
+    /* 2026-12-26 복원 — 유준규 #67 (백업 LF 안치영 패러디 안치옝 8 정리) */
+    '유준귝': 67,   /* 유준규 · KT 2025~ #67 · KBO 선수조회 2026 */
     '천현제': 58,   /* 천현재 · KBO 선수조회 2026 */
     '샘 힐리': 34,   /* 외국인/아시아쿼터 · 2026 KT 34(힐리어드) */
     '데이비스 대니': 36,   /* 외국인/아시아쿼터 · 2026 KT 36(2026.8~) */
@@ -6208,7 +6236,9 @@ const PARODY_JERSEY_NO_2027 = {
     '김영횬': 20,
     '박신쥐': 49,
     '류승믠': 14,
-    '조승연': null,   /* 가상 */
+    /* 2026-12-26 — 이유찬 #13 · 최주형 #15 (조승연 가상 정리 · 27→28명 복구) */
+    '이유창': 13,   /* 이유찬 · 두산 #13 · KBO 선수조회 2026 */
+    '최주횽': 15,   /* 최주형 · 두산 #15 · KBO 선수조회 2026 */
     '한도엽': null,   /* 가상 */
     '김민섴': 2,
     '조수핵': 51,
@@ -6229,7 +6259,8 @@ const PARODY_JERSEY_NO_2027 = {
     '한서귝': 67,
     '박상웡': 58,
     '강재밍': 55,
-    '윤호쏠': null,   /* 가상 */
+    /* 2026-12-26 복원 — 김민우 #53 (가상 윤호쏠 정리) */
+    '김민무': 53,   /* 김민우 · 한화 #53 · KBO 선수조회 2026 */
     '황영목': 95,
     '채은셩': 22,
     '이진윙': 10,   /* 이진영 · KBO 선수조회 2026 */
@@ -6306,7 +6337,7 @@ const PARODY_JERSEY_NO_2027 = {
     '박시웡': 53,
     '김태횬': null,   /* 김태현 · 번호 미확인 */
     '이준협': 40,
-    '이민철': null,   /* 가상 */
+    '임지민': 19,   /* 임지민 · NC #19 (KBO 선수조회 2026 · 2026-12-25 NC 2027 배번 19) */
     '천재횬': 23,
     '조하윤': null,   /* 가상 */
     '김휘짚': 44,
@@ -6333,14 +6364,15 @@ const PARODY_JERSEY_NO_2027 = {
     '김건히': 12,
     '고종옥': 57,   /* 고종욱 · KBO 선수조회 2026 */
     '최주황': 53,
-    '예진웡': 23,   /* 예진원 · KBO 선수조회 2026 */
+    /* 2026-12-26 — 예진원(울산 23) 정리 → 박찬혁 #43 · 가상 장승찬 정리 → 오석주 #31 */
+    '박찬횩': 43,   /* 박찬혁 · 키움 2022~ #43 · KBO 선수조회 2026 */
+    '오석쥬': 31,   /* 오석주 · 키움 2024~ #31 · KBO 선수조회 2026 */
     '여동윽': 93,
     '주성웡': 25,
     '서건찬': 14,
     '이재샹': null,   /* 이재상 · 번호 미확인 */
     '정우욱': null,   /* 가상 */
-    '문재율': null,   /* 가상 */
-    '장승찬': null,   /* 가상 */
+    '김동욱': null,   /* 김동욱 · 키움 #65 는 팀 내 정철웡 #65 와 충돌 → 2027 번호 확정 전까지 null(자동 배정) */
     '어준섣': 92,
     '박한겷': 4,
     '김웅븐': 10,
@@ -9189,24 +9221,14 @@ function createEmptyStats() {
     return { gp: 0, ab: 0, h: 0, hr: 0, rbi: 0, bb: 0, so: 0, sb: 0, w: 0, l: 0, sv: 0, hld: 0, ip: 0, er: 0, k: 0, pbb: 0, phr: 0, ph: 0 };
 }
 
-/* 2027 이전 프로 경력 시드 — 30대 베테랑이 통산 0안타·0승으로 시작하면
-   영구결번(130승 · 2,000안타 · 300홈런) 같은 통산 마일스톤에 영영 닿을 수 없다.
-   나이(경력 연수)와 현재 OVR 로 현실적인 통산 기록을 만들어 준다.
-   · 21~23세(도용킴·문동쥬·김택윤 같은 젊은 스타)도 1~3시즌의 프로 기록을 갖고 시작한다
-     (18~20세 신인·아마추어는 0경기 유지 → 신인왕 자격 보존)
-   · 24세 이상은 기존 경력 연수(나이 − 21)를 그대로 유지한다
-   · 통산 무결성 불변식: h <= ab · hr <= h · w + l <= gp */
-function seedCareerStats(p) {
-    if (!p || p.isAmateur || p.isForeign) return p;
-    const age = Number(p.age) || 21;
-    if (age < 21) return p;
-    const years = age <= 23
-        ? Math.max(1, Math.min(18, age - 20))
-        : Math.max(1, Math.min(17, age - 21));
+/* 경력 시드 한 덩어리 — years 시즌치. 현재 OVR·포지션·스타일로 현실적인 통산 기록을 만든다.
+   · 통산 무결성 불변식: h <= ab · hr <= h · w + l <= gp
+   · rndFn 을 넘기면 난수원을 바꿀 수 있다 (국내 선수는 Math.random · 외국인은 결정적 해시) */
+function seededCareerBlock(years, p, rndFn) {
     const ovr = Number(p.ovr) || 70;
     const quality = clamp((ovr - 66) / 26, 0, 1.15);      /* 66 → 0 · 92 → 1 */
-    const rnd = (lo, hi) => lo + Math.random() * (hi - lo);
-    const c = p.careerStats || createEmptyStats();
+    const rnd = rndFn || ((lo, hi) => lo + Math.random() * (hi - lo));
+    const block = createEmptyStats();
     if (isPitcherPos(p.pos)) {
         const isStarter = p.pos === 'SP';
         const perSeason = isStarter ? rnd(22, 30) * (0.72 + quality * 0.5) : rnd(34, 52) * (0.7 + quality * 0.5);
@@ -9218,7 +9240,7 @@ function seedCareerStats(p) {
         if (w + l > gp) { l = Math.max(0, gp - w); }
         const sv = (!isStarter && (p.isCloser || ovr >= 85)) ? Math.round(gp * (0.16 + quality * 0.22)) : Math.round(gp * 0.02);
         const hld = !isStarter ? Math.round(gp * (0.12 + quality * 0.18)) : 0;
-        Object.assign(c, {
+        Object.assign(block, {
             gp: gp, w: w, l: l, sv: sv, hld: hld,
             ip: r1(innings), er: Math.round(innings * (4.4 - quality * 1.8) / 9), k: Math.round(innings * (6.6 + quality * 3.4) / 9)
         });
@@ -9230,12 +9252,66 @@ function seedCareerStats(p) {
         const h = Math.min(ab, Math.round(ab * avg));
         const powerStyle = p.style === '거포형' ? 0.045 : (p.style === '호타준족' ? 0.012 : 0);
         const hr = Math.min(h, Math.round(h * (0.014 + quality * 0.085 + powerStyle)));
-        Object.assign(c, {
+        Object.assign(block, {
             gp: gp, ab: ab, h: h, hr: hr,
             rbi: Math.round(h * 0.45 + hr * 0.9), bb: Math.round(ab * (0.07 + quality * 0.03)),
             so: Math.round(ab * 0.19), sb: Math.round(ab * (0.012 + quality * 0.022) * (p.style === '리드오프형' || p.style === '호타준족' ? 2.2 : 1))
         });
     }
+    return block;
+}
+/* 통산 기록 합산 — 시드한 이전 시즌 기록에 올 시즌 기록(seasonStats)을 더할 때 쓴다 */
+function addStatsInto(target, src) {
+    if (!target || !src) return target;
+    Object.keys(src).forEach(k => {
+        const v = Number(src[k]);
+        if (!v) return;
+        target[k] = r1((Number(target[k]) || 0) + v);
+    });
+    return target;
+}
+/* 외국인 시드는 난수를 더 쓰지 않고 선수 id+이름 해시로 결정적으로 만든다 —
+   새 게임·구세이브 보정의 Math.random 흐름을 흔들지 않고, 같은 선수는 언제나 같은 과거 기록을 갖는다 */
+function foreignSeedRndFn(p, salt) {
+    return (lo, hi) => {
+        const h = stableHash32(String(p.id || '') + '|' + String(p.name || '') + '|' + salt);
+        return lo + ((h % 100003) / 100003) * (hi - lo);
+    };
+}
+/* 2027 이전 프로 경력 시드 — 30대 베테랑이 통산 0안타·0승으로 시작하면
+   영구결번(130승 · 2,000안타 · 300홈런) 같은 통산 마일스톤에 영영 닿을 수 없다.
+   나이(경력 연수)와 현재 OVR 로 현실적인 통산 기록을 만들어 준다.
+   · 21~23세(도용킴·문동쥬·김택윤 같은 젊은 스타)도 1~3시즌의 프로 기록을 갖고 시작한다
+     (18~20세 신인·아마추어는 0경기 유지 → 신인왕 자격 보존)
+   · 24세 이상은 기존 경력 연수(나이 − 21)를 그대로 유지한다
+   · 🌎 2026-12-26 외국인·아시아쿼터 — foreignTenure(KBO 리그 연차) 기준으로 이전 시즌(tenure − 1) 기록을 시드한다.
+     1년차 외인은 0경기로 시작하고, 2년차 이상은 꾸준히 남은 만큼 통산 기록을 갖고 시작한다
+     (영구결번·KBO 명예의 전당 자격도 내국인과 같은 기준).
+     careerStats 에 이미 이전 시즌 통산이 있으면(careerStats.gp > seasonStats.gp) 건드리지 않는다.
+   · 통산 무결성 불변식: h <= ab · hr <= h · w + l <= gp */
+function seedCareerStats(p) {
+    if (!p || p.isAmateur) return p;
+    if (p.isForeign) {
+        const tenure = Math.max(1, Number(p.foreignTenure) || 1);
+        if (tenure <= 1) return p;                                  /* 신규 1년차 외인·아시아쿼터는 통산 0으로 시작 */
+        const c0 = p.careerStats || createEmptyStats();
+        const s0 = p.seasonStats || createEmptyStats();
+        const cGp = Number(c0.gp) || 0, sGp = Number(s0.gp) || 0;
+        if (cGp > sGp) return p;                                    /* 이미 이전 시즌 통산이 있으면 중복 가산하지 않는다 */
+        const prior = seededCareerBlock(tenure - 1, p, foreignSeedRndFn(p, 'foreignCareer|' + tenure));
+        /* 올 시즌 기록 보존 — careerStats 가 비어 있거나 올 시즌 기록(seasonStats)과 같으면
+           '시드한 이전 시즌 기록 + 현재 올 시즌 기록'으로 합친다 */
+        const cur = (sGp > 0 && sGp >= cGp) ? s0 : (cGp > 0 ? c0 : null);
+        p.careerStats = addStatsInto(prior, cur);
+        return p;
+    }
+    const age = Number(p.age) || 21;
+    if (age < 21) return p;
+    const years = age <= 23
+        ? Math.max(1, Math.min(18, age - 20))
+        : Math.max(1, Math.min(17, age - 21));
+    const c = p.careerStats || createEmptyStats();
+    Object.assign(c, seededCareerBlock(years, p, null));
     p.careerStats = c;
     /* 시드한 경력만큼 프로 연차도 채워 둔다 (신인왕 자격에 쓰인다) */
     p.yearsPro = Math.max(Number(p.yearsPro) || 0, years);
@@ -9918,6 +9994,10 @@ function bullpenRoleLabel(p, withIcon) {
 function assignBullpenRoles(rps) {
     const list = (rps || []).filter(Boolean);
     if (!list.length) return list;
+    /* 2026-12-26 보직 결원 우선 — 이미 보직이 잡힌 불펜에 새 선수 1명이 들어올 때(예: EAGLES 김민무 개막 IL → 2군 RP 콜업)
+       기본 순서 큐를 다시 훑으면 세 번째 셋업·중간이 먼저 차서 추격조(MP) 자리가 비어 버린다.
+       기존 보직이 하나도 없는 새 불펜 편성(hadRoles=false)은 예전 순서를 그대로 쓴다. */
+    const hadRoles = list.some(p => BULLPEN_ROLES[p.bullpenRole]);
     list.forEach(p => {
         if (!BULLPEN_ROLES[p.bullpenRole]) p.bullpenRole = '';
         /* 구세이브의 isCloser 는 마무리 보직으로 승계 */
@@ -9934,6 +10014,10 @@ function assignBullpenRoles(rps) {
     /* 기본 배치 순서(CL·SU·SU·MR·MR·SPCL·LR·MP)를 큐처럼 소모 — 정원이 찬 보직은 건너뛴다 */
     let qi = 0;
     list.filter(p => !p.bullpenRole).sort((a, b) => (Number(b.ovr) || 0) - (Number(a.ovr) || 0)).forEach(p => {
+        if (hadRoles) {
+            const emptyRole = BULLPEN_ROLE_DEFAULTS.find(r => !(counts[r] || 0));
+            if (emptyRole) { p.bullpenRole = emptyRole; counts[emptyRole] = 1; return; }
+        }
         while (qi < BULLPEN_ROLE_DEFAULTS.length
             && (counts[BULLPEN_ROLE_DEFAULTS[qi]] || 0) >= (BULLPEN_ROLE_CAP[BULLPEN_ROLE_DEFAULTS[qi]] || 1)) qi++;
         if (qi >= BULLPEN_ROLE_DEFAULTS.length) { p.bullpenRole = 'MR'; return; }
@@ -10491,16 +10575,20 @@ function buildInitialRoster(teamMeta) {
     const jerseyFor = (name) => (name && Object.prototype.hasOwnProperty.call(overlayJersey, name)) ? overlayJersey[name] : nextNum();
     const fsp0 = createPlayer({ pos: 'SP', age: (Number(fSpAge[0]) || 29), ovr: (Number(fSpOvr[0]) || (84 + Math.floor(Math.random() * 4))), pot: 88, isForeign: true, number: jerseyFor(fSpNames[0] || null), name: fSpNames[0] || null, hand: fSpHand[0] || null });
     fsp0.foreignTenure = Math.max(1, Number(fSpTenure[0]) || 1);
+    /* 🌎 2026-12-26 연차 확정 뒤 통산 기록 시드 — createPlayer 시점엔 foreignTenure 1이라 건너뛰었으므로 여기서 시드한다 */
+    seedCareerStats(fsp0);
     if (Number(fSpSalary[0]) > 0) fsp0.salary = r1(Number(fSpSalary[0]));
     applyParodyPitcherProfile(pinFixed(fsp0, fSpProfile[0]), fSpProfile[0] || {});
     markName(roster[roster.push(fsp0) - 1]);
     const fsp1 = createPlayer({ pos: 'SP', age: (Number(fSpAge[1]) || 28), ovr: (Number(fSpOvr[1]) || (83 + Math.floor(Math.random() * 3))), pot: 87, isForeign: true, number: jerseyFor(fSpNames[1] || null), name: fSpNames[1] || null, hand: fSpHand[1] || null });
     fsp1.foreignTenure = Math.max(1, Number(fSpTenure[1]) || 1);
+    seedCareerStats(fsp1);
     if (Number(fSpSalary[1]) > 0) fsp1.salary = r1(Number(fSpSalary[1]));
     applyParodyPitcherProfile(pinFixed(fsp1, fSpProfile[1]), fSpProfile[1] || {});
     markName(roster[roster.push(fsp1) - 1]);
     const fBat = createPlayer({ pos: foreignBatPos, age: 30, ovr: 83 + Math.floor(Math.random() * 4), pot: 87, isForeign: true, number: jerseyFor(fBatName), name: fBatName, style: foreignBatStyle, hand: fBatHand });
     fBat.foreignTenure = fBatTenure;
+    seedCareerStats(fBat);
     markName(roster[roster.push(fBat) - 1]);
 
     /* 🀄 2027 아시아쿼터 1명 — 외국인 3명과 별도 슬롯(총액 한도 밖) · isForeign + asianQuota · 연봉 3.5억 고정 */
@@ -10517,6 +10605,7 @@ function buildInitialRoster(teamMeta) {
         ap.salary = FOREIGN_RULES.asianCap;
         ap.contractYears = 1;
         ap.foreignTenure = Math.max(1, Number(asianSpec.tenure) || 1);
+        seedCareerStats(ap);
         markName(ap);
         roster.push(ap);
     }
@@ -10656,6 +10745,14 @@ function buildInitialRoster(teamMeta) {
     }
     /* 🏠 원클럽맨 판정 — 나머지 생성 선수의 원소속은 이 구단으로 기록 (패러디 이적생의 원소속은 위에서 이미 지정) */
     roster.forEach(p => { if (!p.originTeamId) p.originTeamId = teamId; });
+    /* 🌎 2026-12-26 외국인·아시아쿼터 원클럽맨 고증 — 타 KBO 구단을 거친 외국인(호라도·알칸·데이비)은 원소속을 이전 구단으로 남기고 이적생으로 표시한다 */
+    if (typeof FOREIGN_TRANSFER_ORIGINS_2027 !== 'undefined') {
+        roster.forEach(p => {
+            if (!p || !p.isForeign) return;
+            const prior = FOREIGN_TRANSFER_ORIGINS_2027[p.name];
+            if (prior && prior !== teamId) { p.originTeamId = prior; p.hasTransferred = true; }
+        });
+    }
     syncClubHistoryForTeam({ id: teamId, roster: roster });
     return roster;
 }
@@ -10909,10 +11006,12 @@ function syncAllClubHistory(g) {
 /* 프랜차이즈 레전드 후보 — 은퇴·영구결번 헌액 대상이자 로스터 정리에서 보호
    기준(유저·AI 공통): 투수 통산 130승 · 야수 통산 2,000안타 또는 300홈런
    🏠 단, 영구결번은 원클럽맨만 — 타 구단으로 이적한 경력이 있으면 헌액 후보에서 제외한다
-   (예전에는 유저 구단만 헌액할 수 있어 AI 9개 구단은 30년 동안 영구결번 0건이었다) */
+   (예전에는 유저 구단만 헌액할 수 있어 AI 9개 구단은 30년 동안 영구결번 0건이었다)
+   🌎 2026-12-26 승진님 — 외국인·아시아쿼터도 내국인과 똑같은 기준을 적용한다.
+     꾸준히 한 구단에 남은 외국인(원클럽맨)은 영구결번, 이적 경력이 있는 외국인은 KBO 명예의 전당으로 간다. */
 function isFranchiseLegendCandidate(team, p) {
-    if (!team || !p || p.isForeign) return false;
-    /* 🏠 원클럽맨만 영구결번 — 타 구단 이적(트레이드/FA 등) 후 은퇴한 레전드는 제외 */
+    if (!team || !p) return false;
+    /* 🏠 원클럽맨만 영구결번 — 타 구단 이적(트레이드/FA 등) 후 은퇴한 레전드는 제외 (외국인도 동일) */
     if (!playerIsOneClubMan(team, p)) return false;
     const c = p.careerStats || {};
     if (isPitcherPos(p.pos)) return (Number(c.w) || 0) >= LEGEND_RULES.pitcherWins;
@@ -10932,9 +11031,10 @@ function legendSummaryOf(p) {
    · 🏆 KBO 명예의 전당(game.hallOfFame) = 우리 팀·타 팀 구분 없이 영구결번급 대기록
      (투수 통산 130승+ · 야수 2,000안타 또는 300홈런+)을 달성하고 은퇴한 선수 전원.
      타 구단 이적 경력이 있어 영구결번은 못 된 대기록 선수도 여기에는 오른다.
+     🌎 외국인·아시아쿼터도 예외 없이 같은 기준으로 오른다 (2026-12-26).
      원클럽맨 영구결번은 retiredLegends 와 hallOfFame 두 곳에 함께 등록된다. */
 function isHallOfFameCandidate(p) {
-    if (!p || p.isForeign) return false;
+    if (!p) return false;
     const c = p.careerStats || {};
     if (isPitcherPos(p.pos)) return (Number(c.w) || 0) >= LEGEND_RULES.pitcherWins;
     return (Number(c.h) || 0) >= LEGEND_RULES.batterHits || (Number(c.hr) || 0) >= LEGEND_RULES.batterHomers;
@@ -11713,6 +11813,15 @@ function startNewGame(teamId) {
         eaglesFairchild20261224: '2026-12-24',
         /* 🎂 2027 초기 선수 전성기 최고 OVR(pot 상한) 시드 완료 */
         peakOvrSeed2027: '2026-12-24',
+        /* 🌎 2026-12-26 외국인·아시아쿼터 통산 기록 시드 완료 — 새 게임 첫 재로드 때 구세이브 마이그레이션이 중복 실행되지 않게 한다 */
+        foreignCareerSeeded20261226: '2026-12-26',
+        /* ⚾🌎🏥 2026-12-26 로스터 복원·개막 재활 보정·외국인 원클럽맨 모순 수정 — 새 게임은 buildInitialRoster·applyOpeningRehabPlan 이 이미 반영한다 */
+        rosterRestore20261226: '2026-12-26',
+        openingRehab2027Restore20261226: '2026-12-26',
+        foreignTransferOrigins20261226: '2026-12-26',
+        /* ⚾🏥 2026-12-26 부상·복귀·불펜 최신화 — DINOS 임지민·HEROES 김동욱 교체 + 개막 IL/LIGHT (신민현·박한겷·김동욱·김영귝·안우짐) */
+        rosterInjuryAdd20261226: '2026-12-26',
+        openingRehab2027Dec26Applied: '2026-12-26',
         usedNames: {},
         nameReserve: {},
         compDeferred: 0,
@@ -11762,7 +11871,7 @@ function startNewGame(teamId) {
     };
 
     game.teams.forEach(t => { t.roster = buildInitialRoster(t); });
-    /* 🏥 2027 개막 수술·재활 명단 — 개막 IL 5명(문동쥬·엄상배·이지갼·송승긔·김진셩) + 초기 리햅 시즌 4명(윤영쳘·안우짐·김광헌·최죵) */
+    /* 🏥 2027 개막 수술·재활 명단 — 개막 IL 11명(문동쥬·엄상배·이지갼·송승긔·김진셩·김도헌·이호셩·김민무·신민현·박한겷·김동욱) + 초기 리햅 시즌 4명(윤영쳘·김광헌·최죵·김영귝) */
     if (typeof applyOpeningRehabPlan === 'function') applyOpeningRehabPlan(game);
     /* 스타 패러디·영구결번 이름을 nameReserve 에 예약한다 (무작위 생성이 그 이름을 쓰지 않도록) */
     sweepUsedNames();
@@ -13178,6 +13287,34 @@ function applyForeignTenure2027Migration(g) {
     return fixed;
 }
 
+/* 🌎 2026-12-26 외국인·아시아쿼터 KBO 통산 기록 시드 (구세이브) — 세이브당 1회
+   · 예전 버그: seedCareerStats 가 외국인을 통째로 건너뛰어 KBO 4~5년차 외인도 통산이
+     올 시즌 기록(seasonStats)과 같았다 (호라도 5년차 통산 1경기 · 대아즈 4년차 통산 4경기)
+   · foreignTenure >= 2 이고 careerStats.gp <= seasonStats.gp (이전 시즌 통산이 전혀 없음) 인
+     외국인에게 (foreignTenure - 1)년치 이전 시즌 기록 + 올 시즌 기록을 합쳐 넣는다
+   · 이미 통산이 쌓인 선수(careerStats.gp > seasonStats.gp)와 1년차 외인은 건드리지 않는다
+   · seedCareerStats 안의 가드도 한 번 더 막아 두어 재실행·중복 가산을 방지한다 */
+function applyForeignCareerSeedMigration(g) {
+    if (!g) return 0;
+    g.foreignCareerSeeded20261226 = '2026-12-26';
+    let seeded = 0;
+    (g.teams || []).forEach(t => {
+        if (!t || !Array.isArray(t.roster)) return;
+        t.roster.forEach(p => {
+            if (!p || !p.isForeign) return;
+            const tenure = Math.max(1, Number(p.foreignTenure) || 1);
+            if (tenure < 2) return;
+            const c = p.careerStats || createEmptyStats();
+            const s = p.seasonStats || createEmptyStats();
+            if ((Number(c.gp) || 0) > (Number(s.gp) || 0)) return;   /* 이미 이전 시즌 통산이 있음 */
+            const before = Number(c.gp) || 0;
+            seedCareerStats(p);
+            if (p.careerStats && (Number(p.careerStats.gp) || 0) > before) seeded += 1;
+        });
+    });
+    return seeded;
+}
+
 /* 🔒 2026-12-21 10개 구단 실제 KBO 영구결번 번호 잠금 — 구세이브·구로스터 정리
    · 로스터에 공식/헌액 영구결번 번호나 중복 번호가 있으면 0~99 사이 빈 번호로 자동 재배정한다
    · 충돌이 없으면 난수를 전혀 쓰지 않는다 (새 게임 로드는 변동 0) */
@@ -13387,11 +13524,16 @@ function applyParkSungwoongAdditionMigration(g) {
 }
 
 /* ============================ 🏥 2027 개막 수술·재활 명단 ============================
-   · 개막 IL(수술 확정) — EAGLES 문동쥬(4월 복귀 목표) · EAGLES 엄상배(4월 복귀 목표) · TWINS 이지갼(중반 복귀 목표)
+   · 개막 IL(수술 확정) — EAGLES 문동쥬(4월 복귀 목표) · EAGLES 엄상배(4월 복귀 목표) · TWINS 이지갼(2027 후반기 복귀 목표 · 18주)
      · 2026-12-22 추가(extra) — TWINS 송승긔(실제 송승기 · 왼쪽 팔꿈치 내측측부인대 손상 → 인대접합 수술 · 2027 시즌 전체 재활·2028년 복귀 목표 · 36주)
      · 2026-12-22 추가(extra) — TWINS 김진셩(실제 김진성 · 오른쪽 어깨 견갑하근 미세 손상 · 회복 더뎜 → 개막 IL 6주·5월 복귀 목표)
-     (LIONS 이호성은 패러디가 로스터에 없어 — 2026-12-21 배찬슥으로 대체된 이호셩 자리 — 적용하지 않는다)
-   · 초경 관리 리햅 시즌 — 실제 2026 수술·재활 후 2027 정상 개막 복귀 예정: TIGERS 윤영쳘 · HEROES 안우짐 · LANDERS 김광헌 · LANDERS 최죵
+     · 2026-12-26 로스터 복원 추가 — LIONS 이호셩(실제 이호성 · 2026-03-12 팔꿈치 인대접합(토미존) 수술 → 2027 전반기 막판~후반기 복귀 목표 · 16주)
+     · 2026-12-26 로스터 복원 추가 — EAGLES 김민무(실제 김민우 · 2024-04 팔꿈치 수술 후 장기 재활 · 복귀일 기약 없음 → 2027 시즌 복귀 불투명 · 36주)
+     · 2026-12-26 부상·복귀·불펜 최신화 추가 — DINOS 신민현(실제 신민혁 · 2026-07-02 팔꿈치 인대접합(토미존)+뼛조각 제거 수술 → 2027년 하반기 복귀 목표 · 18주)
+       · HEROES 박한겷(실제 박한결 · 2026-04-17 오른쪽 어깨 후방 관절와순 손상+상완골두 골멍 → 2027년 4월 복귀 예상 · 4주)
+       · HEROES 김동욱(실제 키움 김동욱 · 2026 토미존 수술 → 2027년 중반 복귀 목표 · 14주)
+   · 초경 관리 리햅 시즌 — 실제 2026 수술·재활 후 2027 정상 개막 복귀 예정: TIGERS 윤영쳘 · LANDERS 김광헌 · LANDERS 최죵 · DINOS 김영귝(김영규 · 2026-07-01 좌 어깨 후방 골극 제거술 → 통상 6~12개월)
+     · 2026-12-26 최신화 — HEROES 안우짐(안우진)은 2026-12-15 "100% 건강한 몸으로 개막" 보도로 초기 리햅 시즌에서 해제
    · IL 로 시작한 선수는 부상 주수(4주·12주 이상)를 모두 흘려 복귀하는 순간 rehabSeason 이 자동으로 붙는다
    · extra: true 행은 2026-12-22 뒤 추가된 TWINS 2명 — 이미 openingRehab2027Applied 가 적용된 구세이브에도
      openingRehab2027TwinsExtraApplied 1회성 플래그로 기존 3명은 다시 건드리지 않고 추가분만 반영한다 */
@@ -13399,13 +13541,23 @@ const OPENING_IL_2027 = [
     /* 2026-12-22 수술 내용 교정 — 실제 문동주=오른쪽 어깨 관절와순(관절순) 수술 / 엄상백=오른쪽 팔꿈치 인대접합(토미존) 수술 */
     { teamId: 'EAGLES', name: '문동쥬', weeks: 4, reason: '오른쪽 어깨 관절와순 수술 재활 (2027년 4월 복귀 목표)' },
     { teamId: 'EAGLES', name: '엄상배', weeks: 4, reason: '오른쪽 팔꿈치 인대접합(토미존) 수술 재활 (2027년 4월 복귀 목표)' },
-    { teamId: 'TWINS',  name: '이지갼', weeks: 12, reason: '팔꿈치 수술 재활 (2027년 중반 복귀 목표)' },
+    { teamId: 'TWINS',  name: '이지갼', weeks: 18, reason: '팔꿈치 인대접합(토미존) 수술 재활 (2027년 후반기 복귀 목표)' },   /* 2026-12-26 12주→18주: 2026-04-01 TJ · 재활 기간상 2027 후반기 복귀가 현실적 */
     { teamId: 'TWINS',  name: '송승긔', weeks: 36, reason: '팔꿈치 인대접합 수술 재활 (2027 시즌 아웃 · 2028년 복귀 목표)', extra: true },
     { teamId: 'TWINS',  name: '김진셩', weeks: 6, reason: '어깨 견갑하근 미세 손상 재활 (2027년 5월 복귀 목표)', extra: true },
     /* 2026-12-22 추가 — 실제 KIA 김도현(2002년생 우완) 2026-06-30 팔꿈치 미세골절·인대접합(토미존) 수술 → 2027년 후반기 복귀 목표 (IL 22주 → 복귀 후 리햅 시즌) */
-    { teamId: 'TIGERS', name: '김도헌', weeks: 22, reason: '팔꿈치 미세골절·인대접합 수술 재활 (2027년 후반기 복귀 목표)', kiaAdd: true }
+    { teamId: 'TIGERS', name: '김도헌', weeks: 22, reason: '팔꿈치 미세골절·인대접합 수술 재활 (2027년 후반기 복귀 목표)', kiaAdd: true },
+    /* 2026-12-26 로스터 복원 — LIONS 이호셩(이호성) 2026-03-12 TJ → 2027 전반기 막판~후반기 복귀 목표 (개막 +16주 = 7월 초) */
+    { teamId: 'LIONS',  name: '이호셩', weeks: 16, reason: '팔꿈치 인대접합(토미존) 수술 재활 (2027년 전반기 막판~후반기 복귀 목표)', restoreAdd: true },
+    /* 2026-12-26 로스터 복원 — EAGLES 김민무(김민우) 2024-04 팔꿈치 수술 후 장기 재활 · 복귀일 기약 없음 → 2027 시즌 복귀 불투명 (36주 · 시즌 아웃) */
+    { teamId: 'EAGLES', name: '김민무', weeks: 36, reason: '팔꿈치 수술 후 장기 재활 (복귀일 기약 없음 · 2027 시즌 복귀 불투명)', restoreAdd: true },
+    /* 2026-12-26 부상·복귀·불펜 최신화 — DINOS 신민현(신민혁) 2026-07-02 토미존+뼛조각 제거 수술 → 2027년 하반기 복귀 목표 (OSEN 07-03 · 마이데일리 11-22) */
+    { teamId: 'DINOS',  name: '신민현', weeks: 18, reason: '팔꿈치 인대접합(토미존)·뼛조각 제거 수술 재활 (2027년 하반기 복귀 목표)', dec26Add: true },
+    /* 2026-12-26 부상·복귀·불펜 최신화 — HEROES 박한겷(박한결) 2026-04-17 오른쪽 어깨 후방 관절와순 손상+상완골두 골멍 → 메디컬 리포트 2027년 4월 복귀 예상 */
+    { teamId: 'HEROES', name: '박한겷', weeks: 4, reason: '오른쪽 어깨 후방 관절와순 손상·상완골두 골멍 재활 (2027년 4월 복귀 예상)', dec26Add: true },
+    /* 2026-12-26 부상·복귀·불펜 최신화 — HEROES 김동욱(키움 김동욱) 2026 토미존 수술 → 스타뉴스 12-04 "빨라야 2027 시즌 중반 복귀" */
+    { teamId: 'HEROES', name: '김동욱', weeks: 14, reason: '팔꿈치 인대접합(토미존) 수술 재활 (2027년 중반 복귀 목표)', dec26Add: true }
 ];
-const OPENING_LIGHT_REHAB_2027 = [['TIGERS', '윤영쳘'], ['HEROES', '안우짐'], ['LANDERS', '김광헌'], ['LANDERS', '최죵']];
+const OPENING_LIGHT_REHAB_2027 = [['TIGERS', '윤영쳘'], ['LANDERS', '김광헌'], ['LANDERS', '최죵'], ['DINOS', '김영귝']];
 
 function applyOpeningRehabPlan(g, opts) {
     if (!g || !Array.isArray(g.teams)) return 0;
@@ -13523,6 +13675,313 @@ function applyOpeningRehabReasonSwapMigration(g) {
             n += 1;
         }
     });
+    return n;
+}
+
+/* ============================ ⚾ 2026-12-26 10구단 로스터 복원 · 오류 일괄 정리 (구세이브 호환) ============================
+   승진님이 2026-12-26 '🔎 10구단 로스터 개막 부상 누락 전수 점검' 보고서를 보고 "1"(싹 다 복원·정리)을 승인했다.
+   · LIONS: 이호셩(이호성) 복원 ← 이승횬 / 최지광 신규 ← 임기용 / 김헌군(김헌곤) 복원 ← 손태오(가상) — 배찬슥은 그대로 유지
+   · BEARS: 이유창(이유찬) 복원 ← 조승연(가상) / 최주횽(최주형) 신규 ← 비패러디 가상 RP 1명 (27→28명 복구 · 5 SP·8 RP·15 BAT)
+   · EAGLES: 김민무(김민우) 복원 ← 윤호쏠(가상) · 김태욘 포지션 2B → 1B
+   · WIZ: 유준귝(유준규) 복원 ← 안치옝
+   · HEROES: 박찬횩(박찬혁) ← 방출자 예진웡(예진원) / 오석쥬(오석주) 복원 ← 장승찬(가상)
+   · LANDERS: 채현웅(채현우) ← 방출자 하재홍(하재훈) / 가상 RP 노승열 정리 (29→28명)
+   · 구세이브는 1회성(rosterRestore20261226) · 2028+ 시즌은 손대지 않는다 · 이미 새 선수가 있으면 건드리지 않는다(멱등) */
+const ROSTER_RESTORE_20261226 = [
+    ['LIONS',   '이호셩', '이승횬'],
+    ['LIONS',   '최지광', '임기용'],
+    ['LIONS',   '김헌군', '손태오'],
+    ['BEARS',   '이유창', '조승연'],
+    ['BEARS',   '최주횽', null],
+    ['EAGLES',  '김민무', '윤호쏠'],
+    ['WIZ',     '유준귝', '안치옝'],
+    ['HEROES',  '박찬횩', '예진웡'],
+    ['HEROES',  '오석쥬', '장승찬'],
+    ['LANDERS', '채현웅', '하재홍']
+];
+const ROSTER_RESTORE_REMOVED_20261226 = [['LANDERS', '노승열']];   /* LANDERS 가상 RP — 29→28명 정리 (스펙에서 이미 삭제해서 이름만 지정) */
+
+function applyRosterRestore20261226Migration(g) {
+    if (!g || typeof STAR_PARODY_PLAYERS === 'undefined') { if (g) g.rosterRestore20261226 = '2026-12-26'; return 0; }
+    g.rosterRestore20261226 = '2026-12-26';
+    if ((Number(g.year) || 2027) > 2027) return 0;
+    if (!g.usedNames) g.usedNames = {};
+    const teams = g.teams || [];
+    const teamById = id => teams.find(t => t && t.id === id) || null;
+    const specByName = {};
+    STAR_PARODY_PLAYERS.forEach(s => { if (s && s.name) specByName[s.name] = s; });
+    const parodySet = new Set((typeof STAR_PARODY_NAMES !== 'undefined') ? STAR_PARODY_NAMES : []);
+    const nameOnTeam = (team, nm) => (team && Array.isArray(team.roster)) ? (team.roster.find(p => p && p.name === nm) || null) : null;
+    const nameAnywhere = nm => teams.some(t => (t.roster || []).some(x => x && x.name === nm));
+    const nameStillUsed = (nm, except) => {
+        if (teams.some(t => (t.roster || []).some(x => x && x !== except && x.name === nm))) return true;
+        const mk = g.markets || {};
+        for (const k of ['fa', 'secondDraft', 'released', 'devPlayers', 'foreign']) if ((mk[k] || []).some(x => x && x.name === nm)) return true;
+        if (Array.isArray(g.draftPool) && g.draftPool.some(x => x && x.name === nm)) return true;
+        if (g.draft && Array.isArray(g.draft.pool) && g.draft.pool.some(x => x && x.name === nm)) return true;
+        return false;
+    };
+    let changed = 0;
+    const touched = [];
+    const mark = t => { if (t && touched.indexOf(t) < 0) touched.push(t); };
+    const swapSlot = (team, oldName, spec) => {
+        if (!team || !spec || !Array.isArray(team.roster)) return 0;
+        if (nameOnTeam(team, spec.name)) return 0;
+        if (nameAnywhere(spec.name)) return 0;
+        let p = oldName ? nameOnTeam(team, oldName) : null;
+        if (!p) {
+            const wantPitcher = isPitcherPos(spec.pos);
+            const pool = team.roster.filter(x => x && !x.isForeign && !x.asianQuota && !x.isAmateur
+                && (isPitcherPos(x.pos) === wantPitcher) && !parodySet.has(x.name));
+            if (pool.length) {
+                pool.sort((a, b) => (Number(a.ovr) || 0) - (Number(b.ovr) || 0) || (Number(b.age) || 0) - (Number(a.age) || 0));
+                p = pool[0];
+            }
+        }
+        if (!p) {
+            if (team.roster.length >= 40) return 0;
+            p = createPlayer({ pos: spec.pos, age: spec.age, ovr: spec.ovr, pot: spec.pot || spec.ovr + 4, name: spec.name, hand: spec.hand || null });
+            team.roster.push(p);
+        }
+        const oldActual = p.name;
+        p.name = spec.name;
+        p.pos = spec.pos; p.role = isPitcherPos(spec.pos) ? spec.pos : 'BAT';
+        p.lineupPos = spec.pos; p.playPos = spec.pos; p.playPosManual = false;
+        if (spec.playPos) { p.playPos = spec.playPos; p.playPosManual = true; }
+        p.subPositions = []; p.posExp = {};
+        p.rotationSlot = 0; p.bullpenRole = ''; p.isCloser = !!spec.closer;
+        p.age = spec.age; p.ovr = spec.ovr; p.pot = spec.pot || spec.ovr + 4;
+        if (spec.hand) p.hand = spec.hand;
+        if (spec.style) p.style = spec.style;
+        p.isGenerational = !!spec.isGenerational;
+        if (isPitcherPos(spec.pos)) {
+            p.armSlot = ''; p.groundBallType = ''; p.pitchStyle = '';
+            applyParodyPitcherProfile(p, spec);
+        } else {
+            p.armSlot = ''; p.groundBallType = ''; p.pitchStyle = '';
+        }
+        p.militaryMonths = 0; p.militaryType = '';
+        p.militaryExempt = false;
+        delete p.militaryAgeRuleSkip;
+        p.militaryDone = (!spec.militaryAgeRuleSkip && Number(spec.age) >= 28);
+        applyParodyMilitaryFlags(p, spec, true);
+        p.originTeamId = team.id; p.hasTransferred = false; p.oneClubMan = true;
+        if (typeof PARODY_TRANSFER_ORIGINS !== 'undefined' && PARODY_TRANSFER_ORIGINS[spec.name] && PARODY_TRANSFER_ORIGINS[spec.name] !== team.id) {
+            p.originTeamId = PARODY_TRANSFER_ORIGINS[spec.name];
+            p.hasTransferred = true; p.oneClubMan = false;
+        }
+        delete p.faAutoProtectYear;
+        if (spec.faNote) p.faNote = spec.faNote; else delete p.faNote;
+        if (!hasNonFaMultiYearExtension(p)) {
+            p.contractYears = parodySpecContractYears(spec, parodyContractYears(spec));
+            p.faYears = parodySpecFaYears(spec, clamp(Number(spec.age) - 20, 0, 8));
+            if (typeof spec.salary === 'number' && isFinite(spec.salary)) {
+                p.salary = r1(clamp(spec.salary, 0.3, 30));
+            } else if (typeof marketSalary === 'function') {
+                p.salary = r1(clamp(marketSalary(p.ovr, p.faYears), 0.3, 30));
+            }
+        }
+        p.squad = 2; p.squadLock = null; p.lineupOrder = 0; p.rejectedMultiYear = false;
+        p.fatigue = 0; p.injuryWeeks = 0; p.suspendWeeks = 0; p.retirementPending = false; p.rookieAwarded = false;
+        g.usedNames[spec.name] = true;
+        if (oldActual && oldActual !== spec.name && !nameStillUsed(oldActual, p)) delete g.usedNames[oldActual];
+        mark(team);
+        return 1;
+    };
+    /* 1) 10건 슬롯 교체 — 각 구단의 옛 이름(또는 비패러디 가상 선수) 자리를 새 실선수 패러디로 덮어쓴다 */
+    ROSTER_RESTORE_20261226.forEach(r => {
+        changed += swapSlot(teamById(r[0]), r[2], specByName[r[1]]);
+    });
+    /* 2) LANDERS 가상 RP 정리 (29→28명) — 40명이던 로스터에서 뺀 자리는 무작위 뎁스 RP 1명으로 다시 채워 정원을 유지 */
+    ROSTER_RESTORE_REMOVED_20261226.forEach(r => {
+        const t = teamById(r[0]);
+        const nm = r[1];
+        if (!t || !Array.isArray(t.roster)) return;
+        const idx = t.roster.findIndex(p => p && p.name === nm);
+        if (idx < 0) return;
+        const wasFull = t.roster.length >= 40;
+        const victim = t.roster.splice(idx, 1)[0];
+        if (!nameStillUsed(nm, victim)) delete g.usedNames[nm];
+        if (wasFull) {
+            const fp = createPlayer({ pos: 'RP', age: 21 + Math.floor(Math.random() * 5), ovr: 63 + Math.floor(Math.random() * 6), pot: 74 + Math.floor(Math.random() * 9) });
+            fp.squad = 2;
+            t.roster.push(fp);
+            if (typeof assignUniqueJerseyNumber === 'function') assignUniqueJerseyNumber(t, fp);
+        }
+        changed += 1;
+        mark(t);
+    });
+    /* 3) 김태욘(한화 김태연) 포지션 2B → 1B 정정 */
+    teams.forEach(t => {
+        (t.roster || []).forEach(p => {
+            if (p && p.name === '김태욘' && p.pos !== '1B') {
+                p.pos = '1B'; p.lineupPos = '1B'; p.playPos = '1B'; p.playPosManual = false;
+                p.subPositions = []; p.posExp = {};
+                changed += 1; mark(t);
+            }
+        });
+    });
+    touched.forEach(t => {
+        if (!t || !Array.isArray(t.roster) || !t.roster.length) return;
+        autoAssignLineupAndRotation(t.roster);
+        if (typeof ensurePositionCoverage === 'function') ensurePositionCoverage(t);
+    });
+    return changed;
+}
+
+/* 🏥 2026-12-26 개막 재활 명단 보정 — ① 이호셩(LIONS 16주) · 김민무(EAGLES 36주) 추가 ② 이지갼 12주 → 18주
+   · 2027 · STOVE · 경기 0 세이브에만 1회 적용(openingRehab2027Restore20261226) · 2028+ · 진행 중 시즌 스킵 */
+function applyOpeningRehab2027RestoreMigration(g) {
+    if (!g) return 0;
+    g.openingRehab2027Restore20261226 = '2026-12-26';
+    const year = Number(g.year) || 2027;
+    if (year !== 2027) return 0;
+    const phase = g.phase || 'STOVE';
+    if (phase !== 'STOVE') return 0;
+    const gp = (g.teams || []).reduce((s, t) => s + ((Number(t.wins) || 0) + (Number(t.losses) || 0) + (Number(t.draws) || 0)), 0);
+    if (gp > 0) return 0;
+    let n = applyOpeningRehabPlan(g, { onlyNames: ['이호셩', '김민무'] });
+    const tw = (g.teams || []).find(t => t && t.id === 'TWINS');
+    const ji = tw && Array.isArray(tw.roster) ? tw.roster.find(p => p && p.name === '이지갼') : null;
+    if (ji && Number(ji.injuryWeeks) === 12 && Number(ji.injuryOriginalWeeks) === 12) {
+        ji.injuryWeeks = 18; ji.injuryOriginalWeeks = 18;
+        ji.injuryReason = '팔꿈치 인대접합(토미존) 수술 재활 (2027년 후반기 복귀 목표)';
+        ji.injuryTier = 'CRITICAL';
+        n += 1;
+    }
+    return n;
+}
+
+/* ⚾ 2026-12-26 부상·복귀·불펜 최신화 — 가상 슬롯 1:1 교체 2건 (구세이브 1회성 · 2028+ 스킵 · 멱등)
+   · DINOS: 가상 RP 이민철 → 실제 NC 임지민(RP · 23세 · 우투우타 · 78/84 · #19)
+   · HEROES: 가상 RP 문재율 → 실제 키움 김동욱(RP · 29세 · 우투우타 · 74/78 · 번호 null=자동 배정)
+   새 게임은 STAR_PARODY_PLAYERS 스펙에서 이미 임지민·김동욱으로 생성된다. */
+const ROSTER_INJURY_SWAP_20261226 = [
+    ['DINOS',  '이민철', '임지민'],
+    ['HEROES', '문재율', '김동욱']
+];
+function applyRosterInjuryAdd20261226Migration(g) {
+    if (!g) return 0;
+    g.rosterInjuryAdd20261226 = '2026-12-26';
+    if (typeof STAR_PARODY_PLAYERS === 'undefined') return 0;
+    if ((Number(g.year) || 2027) > 2027) return 0;
+    if (!g.usedNames) g.usedNames = {};
+    const teams = g.teams || [];
+    const specByName = {};
+    STAR_PARODY_PLAYERS.forEach(s => { if (s && s.name) specByName[s.name] = s; });
+    const nameStillUsed = (nm, except) => teams.some(t => (t.roster || []).some(x => x && x !== except && x.name === nm));
+    let changed = 0;
+    const touched = [];
+    ROSTER_INJURY_SWAP_20261226.forEach(r => {
+        const team = teams.find(t => t && t.id === r[0]);
+        if (!team || !Array.isArray(team.roster)) return;
+        const spec = specByName[r[2]];
+        if (!spec) return;
+        /* 이미 새 이름이 있으면 건드리지 않는다(멱등) */
+        if (team.roster.some(p => p && p.name === spec.name)) return;
+        const p = team.roster.find(x => x && x.name === r[1]);
+        if (!p) return;
+        const oldActual = p.name;
+        p.name = spec.name;
+        p.pos = spec.pos; p.role = isPitcherPos(spec.pos) ? spec.pos : 'BAT';
+        p.lineupPos = spec.pos; p.playPos = spec.pos; p.playPosManual = false;
+        p.subPositions = []; p.posExp = {};
+        p.rotationSlot = 0; p.bullpenRole = ''; p.isCloser = !!spec.closer;
+        p.age = spec.age; p.ovr = spec.ovr; p.pot = spec.pot || spec.ovr + 4;
+        if (spec.hand) p.hand = spec.hand;
+        if (spec.style) p.style = spec.style;
+        p.isGenerational = !!spec.isGenerational;
+        if (isPitcherPos(spec.pos)) {
+            p.armSlot = ''; p.groundBallType = ''; p.pitchStyle = '';
+            applyParodyPitcherProfile(p, spec);
+        } else {
+            p.armSlot = ''; p.groundBallType = ''; p.pitchStyle = '';
+        }
+        p.militaryMonths = 0; p.militaryType = '';
+        p.militaryExempt = false;
+        delete p.militaryAgeRuleSkip;
+        p.militaryDone = (!spec.militaryAgeRuleSkip && Number(spec.age) >= 28);
+        applyParodyMilitaryFlags(p, spec, true);
+        p.originTeamId = team.id; p.hasTransferred = false; p.oneClubMan = true;
+        if (typeof PARODY_TRANSFER_ORIGINS !== 'undefined' && PARODY_TRANSFER_ORIGINS[spec.name] && PARODY_TRANSFER_ORIGINS[spec.name] !== team.id) {
+            p.originTeamId = PARODY_TRANSFER_ORIGINS[spec.name];
+            p.hasTransferred = true; p.oneClubMan = false;
+        }
+        delete p.faAutoProtectYear;
+        if (spec.faNote) p.faNote = spec.faNote; else delete p.faNote;
+        if (!hasNonFaMultiYearExtension(p)) {
+            p.contractYears = parodySpecContractYears(spec, parodyContractYears(spec));
+            p.faYears = parodySpecFaYears(spec, clamp(Number(spec.age) - 20, 0, 8));
+            if (typeof spec.salary === 'number' && isFinite(spec.salary)) {
+                p.salary = r1(clamp(spec.salary, 0.3, 30));
+            } else if (typeof marketSalary === 'function') {
+                p.salary = r1(clamp(marketSalary(p.ovr, p.faYears), 0.3, 30));
+            }
+        }
+        p.squad = 2; p.squadLock = null; p.lineupOrder = 0; p.rejectedMultiYear = false;
+        p.fatigue = 0; p.injuryWeeks = 0; p.suspendWeeks = 0; p.retirementPending = false; p.rookieAwarded = false;
+        g.usedNames[spec.name] = true;
+        if (oldActual && oldActual !== spec.name && !nameStillUsed(oldActual, p)) delete g.usedNames[oldActual];
+        changed += 1;
+        if (touched.indexOf(team) < 0) touched.push(team);
+    });
+    touched.forEach(t => {
+        if (!t || !Array.isArray(t.roster) || !t.roster.length) return;
+        autoAssignLineupAndRotation(t.roster);
+        if (typeof ensurePositionCoverage === 'function') ensurePositionCoverage(t);
+    });
+    return changed;
+}
+
+/* 🏥 2026-12-26 개막 IL·초기 리햅 최신화 (구세이브 1회성 · 2027 · STOVE · 경기 0 · 2028+ 스킵)
+   ① OPENING_IL_2027 추가 — DINOS 신민현(신민혁) 18주 · HEROES 박한겷(박한결) 4주 · HEROES 김동욱 14주 (applyOpeningRehabPlan onlyNames)
+   ② OPENING_LIGHT_REHAB_2027 — DINOS 김영귝(김영규) 초기 리햅 추가 · HEROES 안우짐(안우진) 초기 리햅 해제 */
+function applyOpeningRehab2027Dec26Migration(g) {
+    if (!g) return 0;
+    g.openingRehab2027Dec26Applied = '2026-12-26';
+    const year = Number(g.year) || 2027;
+    if (year !== 2027) return 0;
+    const phase = g.phase || 'STOVE';
+    if (phase !== 'STOVE') return 0;
+    const gp = (g.teams || []).reduce((s, t) => s + ((Number(t.wins) || 0) + (Number(t.losses) || 0) + (Number(t.draws) || 0)), 0);
+    if (gp > 0) return 0;
+    let n = applyOpeningRehabPlan(g, { onlyNames: ['신민현', '박한겷', '김동욱'] });
+    const dinos = (g.teams || []).find(t => t && t.id === 'DINOS');
+    const ky = dinos && Array.isArray(dinos.roster) ? dinos.roster.find(p => p && p.name === '김영귝') : null;
+    if (ky && !ky.rehabSeason && !(Number(ky.injuryWeeks) > 0) && typeof startRehabSeason === 'function') {
+        startRehabSeason(ky, { light: true, source: 'LIGHT', silent: true });
+        n += 1;
+    }
+    const heroes = (g.teams || []).find(t => t && t.id === 'HEROES');
+    const awj = heroes && Array.isArray(heroes.roster) ? heroes.roster.find(p => p && p.name === '안우짐') : null;
+    if (awj && awj.rehabSeason && awj.rehabSeason.light === true && awj.rehabSeason.source === 'LIGHT') {
+        awj.rehabSeason = null;
+        n += 1;
+    }
+    [dinos, heroes].forEach(t => {
+        if (t && Array.isArray(t.roster) && t.roster.length) {
+            autoAssignLineupAndRotation(t.roster);
+            if (typeof ensurePositionCoverage === 'function') ensurePositionCoverage(t);
+        }
+    });
+    return n;
+}
+
+/* 🌎 2026-12-26 외국인 원클럽맨 모순 수정 — 타 KBO 구단 이적 경력이 있는 호라도(TIGERS → LIONS) · 알칸(BEARS → HEROES) · 데이비(DINOS → HEROES)는
+   originTeamId = 이전 구단 · hasTransferred = true · oneClubMan = false (영구결번 제외 · KBO 명예의 전당 자격은 유지). 구세이브 1회(foreignTransferOrigins20261226) */
+function applyForeignTransferOrigins20261226Migration(g) {
+    if (!g) return 0;
+    g.foreignTransferOrigins20261226 = '2026-12-26';
+    if (typeof FOREIGN_TRANSFER_ORIGINS_2027 === 'undefined') return 0;
+    let n = 0;
+    (g.teams || []).forEach(t => (t.roster || []).forEach(p => {
+        if (!p || !p.name) return;
+        const prior = FOREIGN_TRANSFER_ORIGINS_2027[p.name];
+        if (!prior) return;
+        if (p.originTeamId !== prior) { p.originTeamId = prior; n += 1; }
+        if (p.hasTransferred !== true) { p.hasTransferred = true; n += 1; }
+        if (p.oneClubMan !== false) { p.oneClubMan = false; n += 1; }
+    }));
     return n;
 }
 
@@ -13906,15 +14365,15 @@ function applyHeroesInfield20261223Migration(g) {
 /* 2026-12-24 나이 전수 점검 — 나이를 보정한 뎁스 선수 중 12-23 오버레이 미등록자 78명 (기존 계약·FA 시점 보존) */
 const PARODY_AGE_AUDIT_FA_LOCK_2027 = [
     '신민제', '문성제', '이주현', '김영욱', '이지갼', '김진셩', '이정룡', '구본벽', '송찬희', '최승밍', '천성헌', '황동해', '김도헌', '곽도귤', '한준슈', '이창징', '김규셩', '박정욱', '하주섴', '전의삼',
-    '김건웅', '송영질', '최민쥰', '한두쏠', '정준제', '안상햔', '최하눌', '김재선', '김셩윤', '이승헌', '임기용', '김백상', '이성귝', '이승횬', '박시휴', '오원셕', '손동헌', '전용쥬', '한승쥬', '김만혁',
+    '김건웅', '송영질', '최민쥰', '한두쏠', '정준제', '안상햔', '최하눌', '김재선', '김셩윤', '이승헌', '김백상', '이성귝', '박시휴', '오원셕', '손동헌', '전용쥬', '한승쥬', '김만혁',
     '장진햑', '최승룡', '이병허', '양찬녈', '최재홍', '강재밍', '채은셩', '이진윙', '김태욘', '최인후', '황승빈', '정보권', '정현슈', '이민셕', '전미릐', '한현히', '현도헌', '고승밍', '손호윙', '나승협',
-    '한태얌', '손성븐', '손아성', '송명귀', '최우셕', '최정윈', '한석헌', '서호쳘', '도태헌', '박시웡', '김태횬', '김휘짚', '조영겉', '김성징', '김건히', '예진웡', '주성웡', '김웅븐'
+    '한태얌', '손성븐', '손아성', '송명귀', '최우셕', '최정윈', '한석헌', '서호쳘', '도태헌', '박시웡', '김태횬', '김휘짚', '조영겉', '김성징', '김건히', '주성웡', '김웅븐'
 ];
 
 /* ============================ 🎂 2026-12-24 10구단 패러디 나이 전수 점검 (2027-03-20 개막 기준 만 나이) ============================
    · STAR_PARODY_PLAYERS 실제 KBO 생년월일 기준 2027-03-20 만 나이로 141명 age 보정 (구세이브 호환 · 2027 시즌 1회)
    · 나이가 바뀐 뎁스 선수 중 12-23 오버레이 미등록 78명은 STAR_PARODY_CONTRACT_2027 에 나이 보정 전 계약·FA 시점을 명시 고정
-     → 나이 상승으로 faYears 가 튀어 2028 스토브 FA 풀이 바뀌지 않게 한다 (PARODY_AGE_AUDIT_FA_LOCK_2027)
+     → 나이 상승으로 faYears 가 튀어 2028 스토브 FA 풀이 바뀌지 않게 한다 (PARODY_AGE_AUDIT_FA_LOCK_2027 · 2026-12-26 정리 3명(임기용·이승횬·예진웡) 제거로 75명)
    · 아시아쿼터 10명 · KT 마이클 로렌(1992.1.4생)도 2027-03-20 만 나이로 맞춘다 (잭 오러클 27 · 왕옌쳥 26 · 후쿠타니 코즈 36 · 마이클 로렌 35)
    · 2028+ 세이브는 계약·FA·육성 진행을 존중해 건드리지 않는다 (세이브당 1회 · parodyAgeAudit20261224) */
 function applyParodyAgeAudit20261224Migration(g) {
@@ -14435,6 +14894,10 @@ function normalizeGame(g) {
     if (g.foreignTenure2027Fixed !== '2026-12-21') {
         g.foreignTenure2027FixCount = applyForeignTenure2027Migration(g);
     }
+    /* 🌎 2026-12-26 외국인·아시아쿼터 KBO 통산 기록 시드 (구세이브 — 연차 보정 뒤에 실행) — 세이브당 1회 */
+    if (g.foreignCareerSeeded20261226 !== '2026-12-26') {
+        g.foreignCareerSeedCount = applyForeignCareerSeedMigration(g);
+    }
     /* ⚾ 2026-12-22 10구단 패러디 등급 확정 조정 + 정우즈 추가 (구세이브) — 세이브당 1회 */
     if (g.starGradeRevision20261222 !== '2026-12-22') {
         g.starGradeRevision20261222Count = applyStarGradeRevision20261222Migration(g);
@@ -14443,7 +14906,7 @@ function normalizeGame(g) {
     if (g.parkSungwoongAdded !== '2026-12-22') {
         g.parkSungwoongAddCount = applyParkSungwoongAdditionMigration(g);
     }
-    /* 🏥 2027 개막 수술·재활 명단 (문동쥬·엄상배·이지갼·송승긔·김진셩 개막 IL + 윤영쳘·안우짐·김광헌·최죵 초기 리햅 시즌) (구세이브) — 세이브당 1회 */
+    /* 🏥 2027 개막 수술·재활 명단 (문동쥬·엄상배·이지갼·송승긔·김진셩·김도헌·이호셩·김민무·신민현·박한겷·김동욱 개막 IL + 윤영쳘·김광헌·최죵·김영귝 초기 리햅 시즌) (구세이브) — 세이브당 1회 */
     if (g.openingRehab2027Applied !== '2026-12-22') {
         g.openingRehab2027Count = applyOpeningRehab2027Migration(g);
     }
@@ -14494,6 +14957,26 @@ function normalizeGame(g) {
     /* ✈️ 2026-12-24 한화 새 외국인 타자 스튜어트 페어차일드 — 요나단 페라 → 스튜어트 페어 (구세이브 2027 시즌 1회) */
     if (g.eaglesFairchild20261224 !== '2026-12-24') {
         g.eaglesFairchild20261224Count = applyEaglesFairchild20261224Migration(g);
+    }
+    /* ⚾ 2026-12-26 10구단 로스터 복원·오류 일괄 정리 (이호셩·최지광·김헌군·이유창·최주횽·김민무·유준귝·박찬횩·오석쥬·채현웅 / 하재홍·예진웡·노승열 정리 / 김태욘 1B) — 2027 시즌 1회 */
+    if (g.rosterRestore20261226 !== '2026-12-26') {
+        g.rosterRestore20261226Count = applyRosterRestore20261226Migration(g);
+    }
+    /* 🏥 2026-12-26 개막 재활 명단 보정 — 이호셩 16주 · 김민무 36주 추가 · 이지갼 12주→18주 (구세이브 2027 STOVE 1회) */
+    if (g.openingRehab2027Restore20261226 !== '2026-12-26') {
+        g.openingRehab2027RestoreCount = applyOpeningRehab2027RestoreMigration(g);
+    }
+    /* ⚾ 2026-12-26 부상·복귀·불펜 최신화 — DINOS 임지민 ← 이민철 · HEROES 김동욱 ← 문재율 (구세이브 1회성 · 2028+ 스킵) */
+    if (g.rosterInjuryAdd20261226 !== '2026-12-26') {
+        g.rosterInjuryAdd20261226Count = applyRosterInjuryAdd20261226Migration(g);
+    }
+    /* 🏥 2026-12-26 개막 IL·초기 리햅 최신화 — 신민현 18주 · 박한겷 4주 · 김동욱 14주 · 김영귝 LIGHT 추가 · 안우짐 LIGHT 해제 (2027 STOVE 1회) */
+    if (g.openingRehab2027Dec26Applied !== '2026-12-26') {
+        g.openingRehab2027Dec26Count = applyOpeningRehab2027Dec26Migration(g);
+    }
+    /* 🌎 2026-12-26 외국인 원클럽맨 모순 수정 — 호라도(TIGERS)·알칸(BEARS)·데이비(DINOS) (구세이브 1회) */
+    if (g.foreignTransferOrigins20261226 !== '2026-12-26') {
+        g.foreignTransferOriginsCount = applyForeignTransferOrigins20261226Migration(g);
     }
     /* 🔒 10개 구단 실제 KBO 영구결번 번호 잠금 — 구세이브에 해당 번호가 있으면 빈 번호로 재배정 */
     g.clubRetiredJerseyFixCount = enforceClubRetiredJerseys(g);
@@ -22817,6 +23300,8 @@ function recordMatchPlayerStats(team, runsScored, runsAllowed, isWin, opts) {
         else if (!isWin && Math.random() < 0.68) { spS.l++; if (spC) spC.l++; }
         const spRehabFat = (typeof rehabFatigueMult === 'function') ? rehabFatigueMult(sp, team) : 1;
         sp.fatigue = Math.min(95, sp.fatigue + Math.round(16 * domeFatigueMult * spRehabFat));
+        /* 🔥 선발 등판일 기록 — 가을야구 '휴식 충분한 선발의 불펜 대기' 판정에 쓴다 */
+        if (typeof notePitcherOuting === 'function') notePitcherOuting(sp, (typeof seasonAbsGameDay === 'function') ? seasonAbsGameDay() : 0);
         /* 🏥 리햅 시즌 — 건강하게 소화한 이닝만큼 회복 진행 */
         if (typeof addRehabWork === 'function') addRehabWork(sp, ip, team);
     }
@@ -22830,6 +23315,10 @@ function recordMatchPlayerStats(team, runsScored, runsAllowed, isWin, opts) {
         const margin = Math.abs(runsScored - runsAllowed);
         const closeGame = margin <= 3;
         const blowout = margin >= 5;
+        /* 🔥 연투 카운트 · 감독 성향별 기용 (BULLPEN_WAR 강행 / ROTATION·REBUILD_DEV 휴식 우선 / 가을야구 총력전) */
+        const bullDayIdx = (typeof seasonAbsGameDay === 'function') ? seasonAbsGameDay() : 0;
+        const bullTacId = tac ? tac.id : '';
+        const streakOf = r => (typeof pitcherConsecStreakOf === 'function') ? pitcherConsecStreakOf(r, bullDayIdx) : 0;
         /* 🔥 보직별 등판 확률 — 승부처엔 마무리, 점수차가 크면 롱릴리프·패전조가 이닝을 먹는다 */
         const appearChanceOf = r => {
             const role = roleOf(r);
@@ -22843,16 +23332,47 @@ function recordMatchPlayerStats(team, runsScored, runsAllowed, isWin, opts) {
         };
         /* 실제 등판한 불펜만 경기·이닝·자책·탈삼진을 기록한다 */
         const appeared = [];
-        /* 🥵 매우 지친 불펜(피로 85+)은 등판 확률을 낮춘다 — 마무리는 총력전으로 덜 쉬고(0.85), 일반 불펜은 더 쉬게 한다(0.5) */
+        /* 🥵 매우 지친 불펜(피로 85+)은 등판 확률을 낮춘다 — 마무리는 총력전으로 덜 쉬고(0.85), 일반 불펜은 더 쉬게 한다(0.5).
+           🔥 BULLPEN_WAR·가을야구 총력전은 피로가 높아도 강행한다 */
         const TIRED_RP_REST = 85;
+        const bullHardMode = (bullTacId === 'BULLPEN_WAR') || postseasonMode;
         bull.forEach(r => {
-            const tiredMult = ((Number(r.fatigue) || 0) >= TIRED_RP_REST) ? (roleOf(r) === 'CL' ? 0.85 : 0.5) : 1;
-            if (Math.random() < appearChanceOf(r) * tiredMult) appeared.push(r);
+            const streak = streakOf(r);
+            const hardMult = (typeof bullpenStreakAppearMult === 'function') ? bullpenStreakAppearMult(streak, bullTacId, postseasonMode, closeGame) : 1;
+            let tiredMult = ((Number(r.fatigue) || 0) >= TIRED_RP_REST) ? (roleOf(r) === 'CL' ? 0.85 : 0.5) : 1;
+            if (bullHardMode) tiredMult = 1;
+            if (Math.random() < Math.min(0.98, appearChanceOf(r) * tiredMult * hardMult)) appeared.push(r);
         });
+        /* 🛡️ 관리형(ROTATION · REBUILD_DEV) — 2연투부터 휴식 우선: 오늘 안 나온 휴식 불펜이 있으면 연투 투수를 쉬게 한다 */
+        if (!postseasonMode && bullTacId && typeof bullpenProtectsStreak === 'function' && bullpenProtectsStreak(bullTacId, postseasonMode)) {
+            for (let i = appeared.length - 1; i >= 0; i--) {
+                const arm = appeared[i];
+                if (streakOf(arm) === 0) continue;
+                const alt = bull.filter(x => appeared.indexOf(x) < 0 && streakOf(x) === 0)
+                    .sort((x, y) => (appearChanceOf(y) - appearChanceOf(x)) || ((Number(y.ovr) || 0) - (Number(x.ovr) || 0)))[0];
+                if (!alt) break;   /* 가용한 다른 불펜이 없으면 그대로 투입 */
+                appeared[i] = alt;
+                break;
+            }
+        }
+        /* 🏆 가을야구 총력전 — 선발 불펜 대기: 미등판·휴식 충분한 로테이션 선수를 긴급 구원으로 쓸 수 있다 */
+        if (postseasonMode && typeof pitcherRestDaysOf === 'function') {
+            const psDay = (typeof seasonAbsGameDay === 'function') ? seasonAbsGameDay() : 0;
+            const todaySp = sps.length ? sps[(Number(game.rotationIndex) || 0) % sps.length] : null;
+            const emg = team.roster.filter(p => p && p.squad === 1 && p.role === 'SP' && healthy(p) && psEligible(p)
+                && p !== todaySp && !(Number(p.restTurn) > 0) && pitcherRestDaysOf(p, psDay) >= 4
+                && !appeared.some(x => x.id === p.id))
+                .sort((x, y) => (Number(y.ovr) || 0) - (Number(x.ovr) || 0))[0];
+            if (emg && Math.random() < (closeGame ? 0.16 : 0.05)) appeared.push(emg);
+        }
         appeared.forEach(r => {
             const role = roleOf(r);
-            /* ⏱️ 롱릴리프는 선발 조기 강판을 받아 이닝을 조금 더 먹는다 (0.7~1.3 이닝 규격 유지) */
-            const ip = role === 'LR' ? r1(1.0 + Math.random() * 0.3) : r1(0.7 + Math.random() * 0.6);
+            /* ⏱️ 롱릴리프는 선발 조기 강판을 받아 이닝을 조금 더 먹는다 (0.7~1.3 이닝 규격 유지)
+               🏆 가을야구 총력전 — 마무리 멀티이닝 허용 */
+            const psMulti = postseasonMode && (role === 'CL' || role === 'SU');
+            const ip = (role === 'LR' || (r.role === 'SP' && !bullpenRoleOf(r)))
+                ? r1(1.0 + Math.random() * (r.role === 'SP' ? 0.8 : 0.3))
+                : (psMulti ? r1(1.1 + Math.random() * 0.7) : r1(0.7 + Math.random() * 0.6));
             /* 🔥 불펜 기대 ERA — 보직 유무가 아니라 등판하는 투수 본인의 실효 OVR 을 따른다
                · OVR 85+ 마무리·셋업 2점대 초중반 / 78~83 3점대 / 72 이하 4점대 후반~5점대
                · 롱릴리프·패전조는 점수차가 큰 경기에 나와 소폭 불리한 보정 · 투수 성향(타구·투구 스타일) 반영 */
@@ -22881,15 +23401,18 @@ function recordMatchPlayerStats(team, runsScored, runsAllowed, isWin, opts) {
             /* ⚡ 스페셜리스트는 원포인트라 피로가 적게 쌓인다 (+ 돔구장 피로 경감) */
             const rpFat = (BULLPEN_ROLE_FX.fatigue[role] != null) ? BULLPEN_ROLE_FX.fatigue[role] : 5;
             const rRehabFat = (typeof rehabFatigueMult === 'function') ? rehabFatigueMult(r, team) : 1;
-            /* 🔥 연투(전날 등판)·장기 등판(1이닝 이상)에는 피로가 더 쌓인다 — 50시즌 감사 후 불펜 부하 현실화 */
+            /* 🔥 연투(전날 등판)·3연투·장기 등판(1이닝 이상)에는 피로가 더 쌓인다 — 50시즌 감사 후 불펜 부하 현실화 */
             const dayNow = currentWeekGamesPlayed();
             const curYear = (typeof game !== 'undefined' && game && Number(game.year)) || 0;
             const curWeek = (typeof game !== 'undefined' && game && Number(game.seasonWeek)) || 0;
-            const b2b = (Number(r.lastOutYear) === curYear && Number(r.lastOutWeek) === curWeek && (dayNow - (Number(r.lastOutDay) || 0)) === 1);
+            const streakBefore = (typeof pitcherConsecStreakOf === 'function') ? pitcherConsecStreakOf(r, bullDayIdx) : 0;
+            const b2b = streakBefore >= 1;
+            const threeInRow = streakBefore >= 2;   /* 오늘까지 3일 연속 등판 */
             const heavyOuting = (ip >= 1.0);
-            const rpLoad = rpFat + (b2b ? 2 : 0) + (heavyOuting ? 1 : 0);
+            const rpLoad = rpFat + (b2b ? 2 : 0) + (threeInRow ? 2 : 0) + (heavyOuting ? 1 : 0);
             r.fatigue = Math.min(95, (Number(r.fatigue) || 0) + Math.max(1, Math.round(rpLoad * domeFatigueMult * rRehabFat)));
-            r.lastOutYear = curYear; r.lastOutWeek = curWeek; r.lastOutDay = dayNow;
+            if (typeof notePitcherOuting === 'function') notePitcherOuting(r, bullDayIdx);
+            else { r.lastOutYear = curYear; r.lastOutWeek = curWeek; r.lastOutDay = dayNow; }
             /* 🏥 리햅 시즌 — 불펜도 소화한 이닝만큼 회복 진행 */
             if (typeof addRehabWork === 'function') addRehabWork(r, ip, team);
         });
@@ -23719,6 +24242,94 @@ function currentWeekGamesPlayed() {
     const n = Number(game && game.weekGamesPlayed);
     if (!isFinite(n)) return 0;
     return clamp(Math.round(n), 0, SEASON_WEEK_GAMES);
+}
+
+/* 📅 경기일 절대 인덱스 — 3월 1주 1일 = 0 · 하루에 한 경기일씩(주 경계 6경기) 이어진다.
+   주가 바뀌어도 '어제 등판'을 이어 세기 위해 주 경계를 넘는 연속 인덱스로 잰다.
+   가을야구는 주간 카운터가 0으로 고정되므로 정규시즌 마지막 날(143) 뒤 차전 수로 이어 센다. */
+function seasonAbsGameDay() {
+    if (typeof game === 'undefined' || !game) return 0;
+    if (game.phase === 'POSTSEASON' && game.postseason) {
+        let n = 0;
+        const ps = game.postseason;
+        (ps.history || []).forEach(h => { n += (h && h.scores) ? h.scores.length : 0; });
+        const sst = ps.seriesState;
+        if (sst && sst.gameNo != null) n += Number(sst.gameNo) || 0;
+        return SEASON_TOTAL_GAMES + n;
+    }
+    const m = Math.max(3, Number(game.seasonMonth) || 3);
+    const w = Math.max(1, Number(game.seasonWeek) || 1);
+    return ((m - 3) * 4 + (w - 1)) * SEASON_WEEK_GAMES + currentWeekGamesPlayed();
+}
+
+/* 🔥 연투 카운트 — 투수별 연속 등판(consecOutings) · 마지막 등판 경기일(lastOutAbsDay) 추적.
+   · pitcherConsecStreakOf(p, dayIdx) = 오늘 경기 전까지며칠 연속 등판했는지 (0 = 충분히 쉼)
+   · notePitcherOuting(p, dayIdx) = 오늘 등판을 기록하고 연속 등판 수를 갱신
+   · 기록이 없는 구세이브(consecOutings/lastOutAbsDay 없음)는 기존 lastOutWeek/Day b2b 규칙으로 안전하게 추정한다 */
+function pitcherConsecStreakOf(p, dayIdx) {
+    if (!p) return 0;
+    const curYear = (typeof game !== 'undefined' && game) ? (Number(game.year) || 0) : 0;
+    const prev = Math.max(0, Number(p.consecOutings) || 0);
+    const prevAbs = Number(p.lastOutAbsDay);
+    if (isFinite(prevAbs) && prevAbs >= 0 && Number(p.lastOutYear) === curYear) {
+        const gap = (Number(dayIdx) || 0) - prevAbs;
+        if (gap === 1) return Math.max(1, prev || 1);
+        return 0;   /* 같은 경기일(중복 기록) 또는 하루 이상 휴식 → 연투 아님 */
+    }
+    /* 구세이브 호환 — 같은 주에 어제 등판했으면 하루 연속으로 본다 */
+    const ly = Number(p.lastOutYear), lw = Number(p.lastOutWeek), ld = Number(p.lastOutDay);
+    if (ly === curYear && lw === (Number(game.seasonWeek) || 0) && ld >= 0) {
+        const gap = currentWeekGamesPlayed() - ld;
+        if (gap === 1) return Math.max(1, prev || 1);
+    }
+    return 0;
+}
+function pitcherConsecIfPitchToday(p, dayIdx) {
+    return pitcherConsecStreakOf(p, dayIdx) + 1;
+}
+function notePitcherOuting(p, dayIdx) {
+    if (!p) return 0;
+    const d = Number(dayIdx) || 0;
+    const curYear = (typeof game !== 'undefined' && game) ? (Number(game.year) || 0) : 0;
+    const prevAbs = Number(p.lastOutAbsDay);
+    /* 같은 경기일 중복 기록은 연투를 두 번 세지 않는다 */
+    if (isFinite(prevAbs) && prevAbs === d && Number(p.lastOutYear) === curYear) {
+        return Math.max(1, Number(p.consecOutings) || 1);
+    }
+    const streak = pitcherConsecStreakOf(p, d);
+    p.consecOutings = Math.min(9, streak + 1);
+    p.lastOutAbsDay = d;
+    p.lastOutYear = curYear;
+    p.lastOutWeek = (typeof game !== 'undefined' && game) ? (Number(game.seasonWeek) || 0) : 0;
+    p.lastOutDay = (typeof currentWeekGamesPlayed === 'function') ? currentWeekGamesPlayed() : 0;
+    return p.consecOutings;
+}
+/* 마지막 등판 이후 며칠 쉬었는지 — 기록이 없으면 99(충분히 휴식) */
+function pitcherRestDaysOf(p, dayIdx) {
+    if (!p) return 99;
+    const curYear = (typeof game !== 'undefined' && game) ? (Number(game.year) || 0) : 0;
+    const prevAbs = Number(p.lastOutAbsDay);
+    if (isFinite(prevAbs) && prevAbs >= 0 && Number(p.lastOutYear) === curYear) {
+        return Math.max(0, (Number(dayIdx) || 0) - prevAbs);
+    }
+    return 99;
+}
+
+/* 👔 불펜 연투 기용 성향 — 감독 전술/가을야구별 연투·3연투 등판 확률 배율
+   · BULLPEN_WAR(불펜총력): 2연투·3연투 강행 허용
+   · ROTATION(관리) · REBUILD_DEV(육성): 2연투부터 휴식 우선 (가용 다른 불펜 우선)
+   · 일반 감독: 2연투는 상황에 따라, 3연투는 접전 외 자제
+   · 가을야구(postseason)는 모든 게 결승전 — 연투 강행 */
+function bullpenStreakAppearMult(streak, tacId, postseasonMode, closeGame) {
+    const s = Math.max(0, Number(streak) || 0);
+    if (postseasonMode) return s >= 2 ? 1.15 : 1;
+    if (tacId === 'BULLPEN_WAR') return s >= 2 ? 1.35 : (s === 1 ? 1.12 : 1);
+    if (tacId === 'ROTATION' || tacId === 'REBUILD_DEV') return s >= 2 ? 0.05 : (s === 1 ? 0.22 : 1);
+    return s >= 2 ? (closeGame ? 0.45 : 0.10) : (s === 1 ? 0.72 : 1);
+}
+function bullpenProtectsStreak(tacId, postseasonMode) {
+    if (postseasonMode) return false;
+    return tacId === 'ROTATION' || tacId === 'REBUILD_DEV';
 }
 
 /* 경기일 하나 — 10개 구단 5경기. 우리 구단 경기는 문자중계 로그로 남긴다. */
@@ -25775,6 +26386,22 @@ function aiMaybeEarlyEnlistSeason(team) {
     return res;
 }
 
+/* ============================ 🏥 복귀일 미정·시즌 아웃 장기 IL — 새 시즌 개막 4주 빌드업 전환 (2026-12-26) ============================
+   승진님 확정(2026-12-26): 복귀일 미정 / 36주 장기 IL(시즌 아웃) 선수(예: 송승긔 36주 · 김민무 36주)는
+   다음 시즌을 injWeeks 0으로 완전히 비우지 않고 '개막 한 달 뒤(4주) 복귀' IL + 빌드업 사유로 넘긴다.
+   · 범용 판정: injuryOriginalWeeks 또는 남은 injuryWeeks 가 36주 이상(시즌 아웃급 장기 IL) — 일반 부상(최대 16주)은 해당 없음
+   · 4주가 지나면 기존 4주 이상 장기 부상 복귀 로직이 통합 리햅 시즌(startRehabSeason)을 자동으로 붙인다
+   · 일반 부상·단기 부상은 기존처럼 비시즌 6주 차감 후 0이면 깔끔하게 초기화한다 */
+const SEASON_OUT_LONG_IL_MIN_WEEKS = 36;
+const SEASON_OUT_BUILDUP_WEEKS = 4;
+const SEASON_OUT_BUILDUP_REASON = '장기 재활 빌드업 (개막 한 달 뒤 복귀 목표)';
+function isSeasonOutLongTermIL(p) {
+    if (!p) return false;
+    const orig = Number(p.injuryOriginalWeeks) || 0;
+    const wk = Number(p.injuryWeeks) || 0;
+    return Math.max(orig, wk) >= SEASON_OUT_LONG_IL_MIN_WEEKS;
+}
+
 function finalizeSeasonAndNextYear(championId, ksMvpLabel) {
     const team = getUserTeam();
     const standings = getSortedStandings();
@@ -25796,6 +26423,7 @@ function finalizeSeasonAndNextYear(championId, ksMvpLabel) {
     let rehabCarried = 0;
     const userCarryInjury = [];
     const userOffseasonRehab = [];
+    const userBuildUpInjury = [];
     const nextSeasonYear = (Number(game.year) || 2027) + 1;
     let aiEarlyEnlistTotal = 0;
     let aiEarlySangmuTotal = 0;
@@ -25936,27 +26564,38 @@ function finalizeSeasonAndNextYear(championId, ksMvpLabel) {
                리햅 시즌(복귀 관리)을 붙여 새 시즌을 복귀 관리로 시작한다. */
             if (p.injuryWeeks > 0) {
                 const beforeWeeks = Number(p.injuryWeeks) || 0;
-                const wasLongInj = (p.injuryTier === 'SEVERE' || p.injuryTier === 'CRITICAL' || Math.max(Number(p.injuryOriginalWeeks) || 0, beforeWeeks) >= REHAB_RULES.longInjuryWeeks);
-                p.injuryWeeks = Math.max(0, beforeWeeks - offseasonWeeks);
-                if (p.injuryWeeks <= 0) {
-                    p.injuryWeeks = 0;
-                    p.injuryReason = '';
-                    p.injuryTier = '';
-                    p.injuryOriginalWeeks = 0;
-                    if (t.id === game.userTeamId) offseasonRecovered += 1;
-                    if (wasLongInj) {
-                        const rs = startRehabSeason(p, { source: 'INJURY', team: t, silent: true });
-                        if (rs) {
-                            rs.year = nextSeasonYear;
-                            rehabOverWinter += 1;
-                            if (t.id === game.userTeamId) userOffseasonRehab.push(p);
-                        }
-                    }
-                } else {
-                    /* 남은 주수는 새 시즌 개막 IL 로 이어 간다 (2군 재활군에서 출발) */
+                if (isSeasonOutLongTermIL(p)) {
+                    /* 🏥 복귀일 미정·시즌 아웃 장기 IL(36주 이상) → 새 시즌 개막 한 달(4주) 빌드업 IL로 전환 (2026-12-26) */
+                    p.injuryWeeks = SEASON_OUT_BUILDUP_WEEKS;
+                    p.injuryOriginalWeeks = SEASON_OUT_BUILDUP_WEEKS;
+                    p.injuryTier = 'MID';
+                    p.injuryReason = SEASON_OUT_BUILDUP_REASON;
                     p.squad = 2; p.lineupOrder = 0; p.rotationSlot = 0; p.manualCallup = false;
                     p.rustWeeks = 0; p.rustHold = false;
-                    if (t.id === game.userTeamId) userCarryInjury.push(p);
+                    if (t.id === game.userTeamId) userBuildUpInjury.push(p);
+                } else {
+                    const wasLongInj = (p.injuryTier === 'SEVERE' || p.injuryTier === 'CRITICAL' || Math.max(Number(p.injuryOriginalWeeks) || 0, beforeWeeks) >= REHAB_RULES.longInjuryWeeks);
+                    p.injuryWeeks = Math.max(0, beforeWeeks - offseasonWeeks);
+                    if (p.injuryWeeks <= 0) {
+                        p.injuryWeeks = 0;
+                        p.injuryReason = '';
+                        p.injuryTier = '';
+                        p.injuryOriginalWeeks = 0;
+                        if (t.id === game.userTeamId) offseasonRecovered += 1;
+                        if (wasLongInj) {
+                            const rs = startRehabSeason(p, { source: 'INJURY', team: t, silent: true });
+                            if (rs) {
+                                rs.year = nextSeasonYear;
+                                rehabOverWinter += 1;
+                                if (t.id === game.userTeamId) userOffseasonRehab.push(p);
+                            }
+                        }
+                    } else {
+                        /* 남은 주수는 새 시즌 개막 IL 로 이어 간다 (2군 재활군에서 출발) */
+                        p.squad = 2; p.lineupOrder = 0; p.rotationSlot = 0; p.manualCallup = false;
+                        p.rustWeeks = 0; p.rustHold = false;
+                        if (t.id === game.userTeamId) userCarryInjury.push(p);
+                    }
                 }
             }
             /* 🩹 비시즌에는 실전감각 저하와 자동 2군 고정도 함께 초기화된다 (새 시즌 새 몸) */
@@ -26251,6 +26890,8 @@ function finalizeSeasonAndNextYear(championId, ksMvpLabel) {
 
     game.year += 1;
     game.phase = 'STOVE';
+    /* 🔥 연투 카운트 새 시즌 초기화 */
+    game.teams.forEach(t => { (t.roster || []).forEach(p => { if (p) { p.consecOutings = 0; p.lastOutAbsDay = -1; } }); });
     /* 📩 비시즌(스토브리그)에는 미응답 선제 트레이드 오퍼가 남지 않는다 — 자동 정리 */
     if (typeof expireStaleIncomingTradeOffers === 'function') expireStaleIncomingTradeOffers();
     /* 📋 비시즌 진입 — 9월 확대 엔트리(33명)를 정규 1군 엔트리 상한(28명)으로 되돌린다 */
@@ -26299,6 +26940,9 @@ function finalizeSeasonAndNextYear(championId, ksMvpLabel) {
     }
     if (userCarryInjury.length) {
         addLog(`🏥 [장기 부상 개막 IL 이월] ${userCarryInjury.map(p => `${p.name}(${p.injuryWeeks}주)`).join(', ')} — 비시즌 재활로도 주수가 남아 새 시즌을 재활군에서 시작합니다.`, 'WARN');
+    }
+    if (userBuildUpInjury.length) {
+        addLog(`🏥 [장기 재활 빌드업] ${userBuildUpInjury.map(p => `${p.name}(${p.injuryWeeks}주)`).join(', ')} — 지난 시즌 아웃 장기 재활에서 돌아와 개막 한 달 뒤(4주 IL) 합류를 목표로 새 시즌을 시작합니다.`, 'INFO');
     }
     if (userOffseasonRehab.length) {
         addLog(`🏥 [비시즌 재활 완료 · 복귀 관리] ${userOffseasonRehab.map(p => p.name).join(', ')} — 장기 부상을 이겨내고 새 시즌을 복귀 관리(리햅 시즌)로 시작합니다.`, 'INFO');
@@ -26371,11 +27015,36 @@ const LIVE_RULES = {
     paGuard: 700              /* 한 경기 타석 상한 (무한 루프 방지) */
 };
 
-/* 구단 유니폼(주색/보조색) — TEAMS_DB.uniform */
-function liveUniformOf(teamId) {
+/* 구단 유니폼 — 홈(화이트 베이스 + 구단 주색 포인트) / 원정(구단 주색 베이스 + 보조색 포인트).
+   TEAMS_DB.uniform { p, a } 1벌 구조는 그대로 두고(하위 호환) isHome 으로 파생만 한다.
+   · p = 토큰 몸통(베이스) · a = 테두리/링 · cap = 모자(챙) 포인트 · text = 토큰 글자색 */
+const LIVE_UNI_HOME_BASE = '#f8fafc';
+function liveHexLuminanceOf(hex) {
+    const m = /^#?([0-9a-fA-F]{6})$/.exec(String(hex || ''));
+    if (!m) return 0.2;
+    const h = m[1];
+    const ch = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+    const lin = (v) => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
+    return 0.2126 * lin(ch[0]) + 0.7152 * lin(ch[1]) + 0.0722 * lin(ch[2]);
+}
+function liveUniformOf(teamId, isHome) {
     const meta = TEAMS_DB.find(t => t.id === teamId) || {};
     const u = meta.uniform || {};
-    return { p: u.p || meta.color || '#64748b', a: u.a || '#f8fafc' };
+    const primary = u.p || meta.color || '#64748b';
+    const secondary = u.a || '#f8fafc';
+    if (isHome) {
+        /* 홈 유니폼 — 화이트/밝은 베이스 · 구단 주색 테두리·모자·포인트 */
+        return {
+            p: LIVE_UNI_HOME_BASE, a: primary, cap: primary, text: '#0f172a',
+            primary: primary, secondary: secondary, home: true, away: false
+        };
+    }
+    /* 원정 유니폼 — 구단 주색 베이스 · 보조색 테두리·포인트 */
+    return {
+        p: primary, a: secondary, cap: secondary,
+        text: liveHexLuminanceOf(primary) > 0.45 ? '#0f172a' : '#f8fafc',
+        primary: primary, secondary: secondary, home: false, away: true
+    };
 }
 
 /* 감독 지휘 정보 — 유저는 game.manager, AI 는 team.manager */
@@ -26450,6 +27119,8 @@ function liveCreateMatch(teamA, teamB, opts) {
     const stage = o.stage || '';
     /* 🏟️ 가을야구 보정 — 홈 어드밴티지 · 누적 소모/휴식을 실효 OVR 에 실어 굴린다 */
     const psCtx = o.ctx || null;
+    /* 📅 오늘 경기일 — 연투(연속 등판) 추적 기준일 (시즌 엔진과 같은 절대 인덱스) */
+    const dayIdx = (typeof seasonAbsGameDay === 'function') ? seasonAbsGameDay() : 0;
     const adjOf = side => {
         if (!psCtx) return 0;
         const raw = Number(side === 'a' ? psCtx.ovrA : psCtx.ovrB) || 0;
@@ -26523,6 +27194,9 @@ function liveCreateMatch(teamA, teamB, opts) {
                 role: p.bullpenRole || 'MR', fat: Number(p.fatigue) || 0,
                 hand: p.hand || '우투우타',
                 rust: (typeof rustWeeksOf === 'function') ? rustWeeksOf(p) : 0,
+                /* 🔥 연투 상태 — 0=쉼 · 1=어제 등판(오늘 2연투) · 2+=2일 연속(오늘 3연투) */
+                consec: (typeof pitcherConsecStreakOf === 'function') ? pitcherConsecStreakOf(p, dayIdx) : 0,
+                rest: (typeof pitcherRestDaysOf === 'function') ? pitcherRestDaysOf(p, dayIdx) : 99,
                 rehab: !!(typeof rehabActive === 'function' && rehabActive(p)),
                 rehabProtected: !!(typeof rehabActive === 'function' && rehabActive(p) && rehabProtectionOn(p, team))
             }, livePitcherFields(p)));
@@ -26532,9 +27206,21 @@ function liveCreateMatch(teamA, teamB, opts) {
                 eff: effOf(p), pos: p.pos, posLabel: POS_LABEL[p.pos] || String(p.pos || ''),
                 power: p.style === '거포형', sb: p.style === '리드오프형' || p.style === '호타준족',
                 style: p.style || '', isForeign: !!p.isForeign,
+                subPositions: Array.isArray(p.subPositions) ? p.subPositions.slice() : [],
                 hand: p.hand || '우투우타', rust: (typeof rustWeeksOf === 'function') ? rustWeeksOf(p) : 0
             }));
-        return { order: order, field: field, starter: mkPit(starter), pen: pen, bench: bench };
+        /* 🏆 가을야구 총력전 — 오늘 선발 아닌 로테이션 선발 중 4일 이상 쉰 투수는 불펜 긴급 대기 */
+        const spBull = team.roster.filter(p => act(p) && p.role === 'SP' && p !== starter && !(Number(p.restTurn) > 0)
+                && ((typeof pitcherRestDaysOf === 'function') ? pitcherRestDaysOf(p, dayIdx) : 99) >= 4)
+            .sort((x, y) => (Number(y.ovr) || 0) - (Number(x.ovr) || 0))
+            .map(p => Object.assign({
+                pid: p.id, name: p.name, ovr: Number(p.ovr) || 60, eff: effOf(p),
+                role: 'LR', fat: Number(p.fatigue) || 0, hand: p.hand || '우투우타',
+                consec: 0, bullpenStart: true,
+                rest: (typeof pitcherRestDaysOf === 'function') ? pitcherRestDaysOf(p, dayIdx) : 99,
+                rust: (typeof rustWeeksOf === 'function') ? rustWeeksOf(p) : 0
+            }, livePitcherFields(p)));
+        return { order: order, field: field, starter: mkPit(starter), pen: pen, bench: bench, spBull: spBull };
     };
 
     const A = buildSide(teamA, 'a');
@@ -26550,7 +27236,8 @@ function liveCreateMatch(teamA, teamB, opts) {
         aId: teamA.id, bId: teamB.id,
         aName: teamA.name, bName: teamB.name,
         aAlias: teamA.alias, bAlias: teamB.alias,
-        uni: { a: liveUniformOf(teamA.id), b: liveUniformOf(teamB.id) },
+        /* ⚾ a = 원정(구단 컬러 베이스) · b = 홈(화이트 베이스) — 홈 팀은 homeSide = 'b' */
+        uni: { a: liveUniformOf(teamA.id, false), b: liveUniformOf(teamB.id, true) },
         mgr: { a: liveManagerOfTeam(teamA), b: liveManagerOfTeam(teamB) },
         tac: {
             a: (() => { const t = teamTacticOf(teamA) || managerTacticOf('BIG_BALL'); return { id: t.id, hrMult: t.hrMult, soMult: t.soMult, sbMult: t.sbMult, tag: t.tag, icon: t.icon }; })(),
@@ -26578,6 +27265,11 @@ function liveCreateMatch(teamA, teamB, opts) {
         pitcher: { a: A.starter, b: B.starter },
         pen: { a: A.pen, b: B.pen },
         bench: { a: A.bench, b: B.bench },
+        /* 🏆 가을야구 총력전 — 불펜 긴급 대기 로테이션 선발 · 연투/가비지 타임 동적 상태 */
+        spBull: { a: A.spBull, b: B.spBull },
+        spBullWait: { a: false, b: false },
+        garbageOn: false,
+        garbageReleaseKey: '',
         used: { a: [], b: [] },
         appeared: { a: [A.starter.pid], b: [B.starter.pid] },
         box: { a: {}, b: {} },
@@ -26744,6 +27436,8 @@ function liveAddRun(st, batSide, n) {
     while (line.length <= idx) line.push(0);
     line[idx] += n;
     liveUpdateLead(st);
+    /* 🚨 득점으로 점수차가 가비지 타임 기준 아래로 내려갔으면 즉시 해제 안내 */
+    if (typeof liveGarbageSync === 'function') liveGarbageSync(st);
 }
 
 /* 주자 1명 득점 — 현재 마운드 투수의 실점(runs)과 책임 투수의 자책(er)을 함께 올린다 */
@@ -27451,7 +28145,9 @@ function liveClubNewsDrama(kind, st, info) {
 /* 🏥 경기 중 부상 — 아주 드물게(타석당 0.25%), 투수 피로가 높으면 조금 더 자주 */
 function liveMaybeInjury(st, batSide, fldSide, batter, pitcher) {
     const fat = Math.min(100, (Number(pitcher.fat) || 0) + (Number(pitcher.pitches) || 0) / 6);
-    const p = 0.0025 * (1 + fat / 120);
+    /* 🔥 3연투·2연투 강행 투수는 부상 위험이 더 높다 */
+    const streakRisk = (Number(pitcher.consec) >= 2) ? 2.0 : ((Number(pitcher.consec) === 1) ? 1.25 : 1);
+    const p = 0.0025 * (1 + fat / 120) * streakRisk;
     if (Math.random() >= p) return null;
     const pick = Math.random();
     const runners = (st.bases || []).filter(Boolean);
@@ -28800,22 +29496,66 @@ function liveFinalize(st) {
 }
 
 /* ---------------------------- 🧠 감독 자동 지휘 ---------------------------- */
-/* 🧹 가비지 타임(양 팀 퇴근 모드) — 7회 이후 7점 차 이상, 또는 8회 이후 5점 차 이상.
-   이기는 팀·지는 팀 구분 없이 점수차 절댓값으로 판정한다 */
+/* 🧹 가비지 타임(양 팀 퇴근 모드 + 불문율) — 승진님 확정 KBO 기준:
+   7회 9점 차↑ · 8회 8점 차↑ · 9회 이후 7점 차↑ (양 팀·점수차 절댓값).
+   고정 플래그가 아니라 매 순간 '현재 점수 차'로 실시간 판정한다 — 추격당하면 즉시 해제된다 */
+function liveGarbageMarginOf(inning) {
+    const inn = Number(inning) || 1;
+    if (inn === 7) return 9;
+    if (inn === 8) return 8;
+    if (inn >= 9) return 7;
+    return 99;
+}
 function liveGarbageTime(st) {
     if (!st) return false;
     const inning = Number(st.inning) || 1;
     const margin = Math.abs((Number(st.runsA) || 0) - (Number(st.runsB) || 0));
-    return (inning >= 7 && margin >= 7) || (inning >= 8 && margin >= 5);
+    return margin >= liveGarbageMarginOf(inning);
 }
 
-/* ⚾ 야구계 불문율 — 크게 앞선 팀(7회 이후 7점↑ · 8회 이후 5점↑): 도루·번트 사인 금지 · 필승조 보호 */
+/* ⚾ 야구계 불문율 — 크게 앞선 팀(가비지 타임과 같은 기준): 도루·번트 사인 금지 · 필승조 보호.
+   고정 플래그가 아니라 매 순간 점수차로 판정 → 추격당해 기준 아래로 내려오면 즉시 해제된다 */
 function liveBigLeadOf(st, side) {
     if (!st || (side !== 'a' && side !== 'b')) return false;
     const inning = Number(st.inning) || 1;
     const margin = (side === 'a' ? Number(st.runsA) || 0 : Number(st.runsB) || 0)
         - (side === 'a' ? Number(st.runsB) || 0 : Number(st.runsA) || 0);
-    return (inning >= 7 && margin >= 7) || (inning >= 8 && margin >= 5);
+    return margin >= liveGarbageMarginOf(inning);
+}
+
+/* 🧤 8회 이후 5~7점 차 리드(가비지 타임 전 단계) — 수비 강화용 대수비만 조용히 허용.
+   중심타선(타순 3~5번)은 절대 빼지 않는다 */
+function liveLateDefenseLead(st, side) {
+    if (!st || (side !== 'a' && side !== 'b')) return false;
+    const inning = Number(st.inning) || 1;
+    const margin = (side === 'a' ? Number(st.runsA) || 0 : Number(st.runsB) || 0)
+        - (side === 'a' ? Number(st.runsB) || 0 : Number(st.runsA) || 0);
+    return inning >= 8 && margin >= 5 && !liveGarbageTime(st);
+}
+/* 8회 이후 5점차 이상이면서 아직 가비지 타임이 아닌 구간 (양 팀 공통 판정) */
+function liveLateCushionPhase(st) {
+    if (!st) return false;
+    const inning = Number(st.inning) || 1;
+    const margin = Math.abs((Number(st.runsA) || 0) - (Number(st.runsB) || 0));
+    return inning >= 8 && margin >= 5 && !liveGarbageTime(st);
+}
+
+/* 🚨 동적 해제 — 가비지 타임에 들어갔다가 추격으로 점수차가 기준 아래로 내려오면 즉시 해제.
+   · 이미 교체돼 나간 주전은 야구 규칙상 재출전 불가 (st.order / st.bench 그대로 둔다)
+   · 추가 백업 교체 중단 · 필승조 보호 해제 · 불문율 해제는 모두 liveGarbageTime / liveBigLeadOf 가 매번 실시간 판정
+   · 안내 멘트는 한 반이닝당 1회만 (도배 방지) */
+const LIVE_GARBAGE_RELEASE_MSG = '🚨 추격 허용 — 가비지 타임 해제! 양 팀 다시 총력전 모드';
+function liveGarbageSync(st) {
+    if (!st) return false;
+    if (liveGarbageTime(st)) { st.garbageOn = true; return false; }
+    if (!st.garbageOn) return false;
+    st.garbageOn = false;
+    const key = (Number(st.inning) || 1) + String(st.half || 'TOP');
+    if (st.garbageReleaseKey === key) return false;
+    st.garbageReleaseKey = key;
+    st.garbageReleased = (Number(st.garbageReleased) || 0) + 1;
+    livePushDrama(st, liveBattingSide(st), LIVE_GARBAGE_RELEASE_MSG, 'drama');
+    return true;
 }
 
 /* 가비지 타임 교체 카운터 — 반이닝(공격·수비) 마다 초기화 (한 반이닝에 대타·대수비를 도배하지 않게) */
@@ -28858,23 +29598,47 @@ function livePenAvailable(st, side) {
     return (st.pen[side] || []).filter(x => x.pid && st.used[side].indexOf(x.pid) < 0 && st.appeared[side].indexOf(x.pid) < 0);
 }
 
+/* 🔥 투수 연투 상태 — 0=쉼 · 1=어제 등판(오늘 나오면 2연투) · 2+=2일 연속(오늘 나오면 3연투) */
+function liveStreakOfPitcher(x) {
+    return Math.max(0, Number(x && x.consec) || 0);
+}
+function liveIsPostseasonSt(st) {
+    return !!(st && st.mode === 'postseason');
+}
+
+/* 🏆 가을야구 총력전 — 미등판·휴식 충분한 로테이션 선수를 불펜 긴급 투입 (당일 선발 제외 · spBull 에서만) */
+function livePickEmergencyStarter(st, side) {
+    if (!liveIsPostseasonSt(st)) return null;
+    const list = (st.spBull && st.spBull[side]) || [];
+    const avail = list.filter(x => x && x.pid && st.used[side].indexOf(x.pid) < 0 && st.appeared[side].indexOf(x.pid) < 0);
+    if (!avail.length) return null;
+    const pick = avail.slice().sort((x, y) => (Number(y.eff) || 0) - (Number(x.eff) || 0))[0];
+    if (st.spBullWait) st.spBullWait[side] = true;
+    livePushCall(st, side, `🏆 가을야구 총력전 — 선발 ${pick.name} 불펜 긴급 대기 투입!`);
+    return Object.assign({}, pick, { role: 'LR', bullpenStart: true, consec: 0 });
+}
+
 function livePickReliever(st, side, reason) {
     const avail = livePenAvailable(st, side);
+    const isPost = liveIsPostseasonSt(st);
+    const must = /한계|부상|퇴장|헤드샷/.test(String(reason || ''));
     if (!avail.length) {
-        /* 불펜이 빈 경우 — 투구 수 한계·부상·퇴장처럼 반드시 교체해야 할 때만 야수 등판 */
-        const must = /한계|부상|퇴장|헤드샷/.test(String(reason || ''));
+        /* 🏆 가을야구 총력전 — 불펜이 비면 미등판 휴식 선발을 긴급 투입, 그래도 없으면(정규시즌 포함) 야수 등판 */
+        const spPick = livePickEmergencyStarter(st, side);
+        if (spPick) return spPick;
         return must ? livePickPositionPitcher(st, side, reason) : null;
     }
     const margin = liveRunsOf(st, side) - liveRunsOf(st, side === 'a' ? 'b' : 'a');
     const inning = st.inning;
     const tacId = (st.tac[side] && st.tac[side].id) || '';
-    /* 🌱 육성형 — 큰 점수차에서는 유망주에게 이닝을 맡긴다 */
-    if (tacId === 'REBUILD_DEV' && Math.abs(margin) >= 4) {
+    const streakOf = liveStreakOfPitcher;
+    /* 🌱 육성형 — 큰 점수차에서는 유망주에게 이닝을 맡긴다 (가을야구 총력전 제외) */
+    if (!isPost && tacId === 'REBUILD_DEV' && Math.abs(margin) >= 4) {
         const team = game && game.teams.find(t => t.id === (side === 'a' ? st.aId : st.bId));
         if (team) {
             const young = avail.filter(x => {
                 const p = team.roster.find(r => r.id === x.pid);
-                return p && Number(p.age) <= 25 && (Number(x.fat) || 0) < 85;
+                return p && Number(p.age) <= 25 && (Number(x.fat) || 0) < 85 && streakOf(x) === 0;
             }).sort((x, y) => (Number(y.eff) || 0) - (Number(x.eff) || 0))[0];
             if (young) {
                 livePushSign(st, side, `🌱 유망주 ${young.name}에게 이닝을 맡긴다 (${reason})`);
@@ -28883,21 +29647,84 @@ function livePickReliever(st, side, reason) {
         }
     }
     let order;
-    /* ⚾ 야구계 불문율 — 5점 이상 크게 앞선 7회 이후에는 필승조를 아끼고 여유 투수를 먼저 기용한다.
-       단 중요 경기(가을야구·막판 순위 경쟁)의 5~6점 차는 필승조를 남겨 두고, 8점 차 이상 압도적일 때만 여유 투수 */
-    const mopUpLead = (inning >= 7 && margin >= 5) && (!liveHighStakesMatch(st) || margin >= 8);
+    /* ⚾ 야구계 불문율 — 가비지 타임(7회 9점↑·8회 8점↑·9회 7점↑)에는 필승조를 아끼고 여유 투수를 먼저 기용한다.
+       단 중요 경기(가을야구·막판 순위 경쟁)의 8점 차 미만은 필승조를 남겨 두고, 8점 차 이상 압도적일 때만 여유 투수 */
+    const bigLeadNow = liveBigLeadOf(st, side);
+    const mopUpLead = bigLeadNow && (!liveHighStakesMatch(st) || margin >= 8);
     if (inning >= 9 && margin > 0 && margin <= 3) order = ['CL', 'SU', 'MR', 'SPCL', 'LR', 'MP'];
     else if (inning >= 7 && margin > 0 && margin <= 3) order = ['SU', 'CL', 'MR', 'SPCL', 'LR', 'MP'];
     else if (mopUpLead) order = ['MP', 'LR', 'MR', 'SPCL', 'SU', 'CL'];
     else if (margin <= -4) order = ['MP', 'LR', 'MR', 'SPCL', 'SU', 'CL'];
     else if (reason === 'long') order = ['LR', 'MR', 'MP', 'SPCL', 'SU', 'CL'];
     else order = ['MR', 'SPCL', 'LR', 'SU', 'CL', 'MP'];
-    for (let i = 0; i < order.length; i++) {
-        const found = avail.filter(x => x.role === order[i] && (Number(x.fat) || 0) < 85)
-            .sort((x, y) => (Number(y.eff) || 0) - (Number(x.eff) || 0))[0];
-        if (found) return found;
+    const pickByOrder = (pool, ignoreFat) => {
+        for (let i = 0; i < order.length; i++) {
+            const found = pool.filter(x => x.role === order[i] && (ignoreFat || (Number(x.fat) || 0) < 85))
+                .sort((x, y) => (Number(y.eff) || 0) - (Number(x.eff) || 0))[0];
+            if (found) return found;
+        }
+        return pool.slice().sort((x, y) => (Number(y.eff) || 0) - (Number(x.eff) || 0))[0] || null;
+    };
+
+    /* 🔥 3연투 강행 허용 — 불펜총력(BULLPEN_WAR) 감독 · 가을야구 총력전 */
+    const hardMode = isPost || tacId === 'BULLPEN_WAR';
+    /* 🛡️ 연투 보호 — 관리형(ROTATION) · 육성형(REBUILD_DEV) 감독은 2연투부터 휴식 우선 */
+    const protectMode = !isPost && (tacId === 'ROTATION' || tacId === 'REBUILD_DEV');
+    const restedPool = avail.filter(x => streakOf(x) === 0);
+    const streakPool = avail.filter(x => streakOf(x) >= 1);
+    const leverage = (inning >= 7 && Math.abs(margin) <= 3) || isPost || liveHighStakesMatch(st);
+
+    /* 🏆 가을야구 총력전 — 쓸 수 있는 불펜이 모두 3연투·지친 투수뿐이면 미등판 휴식 선발을 긴급 투입 */
+    if (isPost) {
+        const fresh = avail.filter(x => (Number(x.fat) || 0) < 85 && streakOf(x) < 2);
+        if (!fresh.length) {
+            const spPick = livePickEmergencyStarter(st, side);
+            if (spPick) return spPick;
+        }
     }
-    return avail.slice().sort((x, y) => (Number(y.eff) || 0) - (Number(x.eff) || 0))[0];
+
+    const announceStreakPick = (pick) => {
+        if (!pick) return;
+        const stk = streakOf(pick);
+        if (stk >= 2) {
+            livePushCall(st, side, `🔥 3연투 강행! — ${pick.name} 3일 연속 마운드 ${isPost ? '(가을야구 총력전)' : '(불펜총력)'} · ${reason}`);
+        }
+    };
+
+    let pick = null;
+    if (protectMode) {
+        /* 2연투부터 휴식 우선 — 가용한 휴식 불펜을 먼저, 없을 때만 연투 투수 */
+        if (restedPool.length) {
+            pick = pickByOrder(restedPool);
+            const wouldBe = pickByOrder(avail);
+            if (wouldBe && streakOf(wouldBe) >= 1 && pick && wouldBe.pid !== pick.pid) {
+                livePushCall(st, side, `🛡️ 연투 보호 휴식 — ${wouldBe.name}(${streakOf(wouldBe) + 1}연투) 휴식, ${pick.name} 투입! (${reason})`);
+            }
+        } else {
+            pick = pickByOrder(avail);
+            if (pick && streakOf(pick) >= 1) {
+                livePushCall(st, side, `🛡️ 연투 보호 휴식 — 가용한 다른 불펜이 없어 ${pick.name}(${streakOf(pick) + 1}연투) 어쩔 수 없이 투입! (${reason})`);
+            }
+        }
+    } else if (hardMode) {
+        /* BULLPEN_WAR · 가을야구 — 피로가 높아도 2연투·3연투 강행 허용 */
+        pick = pickByOrder(avail, isPost || tacId === 'BULLPEN_WAR') || pickByOrder(avail);
+        announceStreakPick(pick);
+    } else {
+        /* 일반 감독 — 2연투는 접전·중요 경기에서 허용, 3연투는 접전·중요 경기일 때만 (그 외엔 휴식) */
+        const wantAny = pickByOrder(avail);
+        if (wantAny && streakOf(wantAny) === 0) pick = wantAny;
+        else if (wantAny && streakOf(wantAny) === 1) pick = leverage ? wantAny : (restedPool.length ? pickByOrder(restedPool) : wantAny);
+        else if (wantAny && streakOf(wantAny) >= 2) {
+            if (leverage) pick = wantAny;
+            else pick = restedPool.length ? pickByOrder(restedPool)
+                : (streakPool.filter(x => streakOf(x) === 1).length ? pickByOrder(streakPool.filter(x => streakOf(x) === 1)) : wantAny);
+        }
+        if (!pick) pick = restedPool.length ? pickByOrder(restedPool) : pickByOrder(avail);
+        announceStreakPick(pick);
+    }
+    if (!pick) pick = avail.slice().sort((x, y) => (Number(y.eff) || 0) - (Number(x.eff) || 0))[0];
+    return pick;
 }
 
 /* ⚾ 야수 등판 — 불펜이 모두 소진됐을 때 벤치 야수가 마운드에 오른다 (eff 42~50) */
@@ -28936,12 +29763,18 @@ function livePickPositionPitcher(st, side, reason) {
 function liveChangePitcher(st, side, next, reason) {
     if (!next) return null;
     const before = st.pitcher[side];
+    const consecNow = Math.max(0, Number(next.consec) || 0);
+    /* 🔥 연투 구위 저하 — 2연투 -1.5 · 3연투 -3.0 (BULLPEN_WAR 3연투 강행·가을야구 총력전의 대가) */
+    let effNow = Number(next.eff) || 60;
+    if (consecNow >= 2) effNow = Math.round((effNow - 3) * 10) / 10;
+    else if (consecNow === 1) effNow = Math.round((effNow - 1.5) * 10) / 10;
     st.pitcher[side] = Object.assign({
-        pid: next.pid, name: next.name, ovr: next.ovr, eff: next.eff,
+        pid: next.pid, name: next.name, ovr: next.ovr, eff: effNow,
         role: next.role, fat: next.fat, pitches: 0, runs: 0,
         posPitcher: !!next.posPitcher,
         hand: next.hand || '우투우타', rust: Number(next.rust) || 0,
-        rehab: !!next.rehab, rehabProtected: !!next.rehabProtected
+        rehab: !!next.rehab, rehabProtected: !!next.rehabProtected,
+        consec: consecNow, bullpenStart: !!next.bullpenStart
     }, {
         armSlot: next.armSlot || 'OVER', gb: next.gb || '중립형',
         pitchStyle: next.pitchStyle || '기교파', isForeign: !!next.isForeign
@@ -28954,7 +29787,8 @@ function liveChangePitcher(st, side, next, reason) {
     line.g = 1;
     /* 🥎 세이브·홀드 판정용 — 등판 시점의 점수차(자기 팀 기준)를 기록해 둔다 */
     line.entryMargin = liveRunsOf(st, side) - liveRunsOf(st, side === 'a' ? 'b' : 'a');
-    const roleLabel = (BULLPEN_ROLES[next.role] && BULLPEN_ROLES[next.role].label) || (next.posPitcher ? '야수' : '구원');
+    const roleLabel = next.bullpenStart ? '선발 긴급 구원'
+        : ((BULLPEN_ROLES[next.role] && BULLPEN_ROLES[next.role].label) || (next.posPitcher ? '야수' : '구원'));
     const zone = (Number(before.pitches) || 0) >= 80 ? '투구 수' : '위기';
     const call = livePushCall(st, side, `${roleLabel} ${next.name} 투입! (${reason} · ${zone} ${before.pitches}구)`);
     if (next.posPitcher) {
@@ -29004,8 +29838,10 @@ function liveShouldPull(st, side) {
             if (pitch >= 22 || runs >= 3) return '불펜 투구 수';
             return '';
         }
-        /* MR · SU · CL — 필승조·중간계투는 1이닝 안팎(32구) */
-        if (pitch >= 32 || runs >= 3) return '불펜 투구 수';
+        /* MR · SU · CL — 필승조·중간계투는 1이닝 안팎(32구).
+           🏆 가을야구 총력전 — 마무리·셋업 멀티이닝 허용 (48구까지 끌고 간다) */
+        const postMulti = (st.mode === 'postseason' && (p.role === 'CL' || p.role === 'SU'));
+        if (pitch >= (postMulti ? 48 : 32) || runs >= 3) return '불펜 투구 수';
         return '';
     }
     /* 🚨 대량 실점 조기 강판 — 이닝·전술과 무관하게 5실점 이상이면 마운드를 내린다 (10~11실점까지 방치되지 않게).
@@ -29070,6 +29906,11 @@ function liveMaybePinchHit(st, side) {
         gv.ph++;
         return livePushCall(st, side, `[가비지 타임] 주전 ${cur.name} 휴식 → 백업 ${cand.name}(${cand.posLabel} · OVR ${cand.ovr}) 대타 투입! (양 팀 퇴근 모드)`);
     }
+    /* 🧤 8회 이후 5~7점 차(가비지 타임 전 단계) — 이기는 팀은 대타 없이 수비 강화 대수비만, 중심타선(타순 3~5번)은 절대 빼지 않는다 */
+    if (liveLateCushionPhase(st)) {
+        if (liveLateDefenseLead(st, side)) return null;
+        if (idx >= 2 && idx <= 4) return null;
+    }
     const close = Math.abs(margin) <= 2;
     const blowout = Math.abs(margin) >= 5;
     let want = false, why = '';
@@ -29098,6 +29939,16 @@ function liveMaybePinchHit(st, side) {
     st.bench[side] = st.bench[side].filter(x => x.pid !== cand.pid);
     const call = livePushCall(st, side, `대타 ${cand.name}(${cand.posLabel} · OVR ${cand.ovr}) 투입! (${cur.name} 대신 · ${why})`);
     return call;
+}
+
+/* 🛡️ 야수의 수비력 점수 — 실력(eff) + 수비 스타일 + 포지션 적합도 */
+function liveDefenseScoreOf(x, pos) {
+    if (!x) return -1;
+    let s = Number(x.eff) || 0;
+    if (x.style === '수비의달인') s += 10;
+    if (x.pos === pos || x.posLabel === (POS_LABEL[pos] || pos)) s += 6;
+    if (Array.isArray(x.subPositions) && x.subPositions.indexOf(pos) >= 0) s += 4;
+    return s;
 }
 
 /* 수비 교체 — 8회 이후 1~3점 리드에서 수비 약점 자리를 벤치 야수로 강화.
@@ -29149,6 +30000,38 @@ function liveMaybeDefSub(st, side) {
         st.bench[side] = st.bench[side].filter(x => x.pid !== gcand.pid);
         gv.def++;
         return livePushCall(st, side, `[가비지 타임] 주전 ${gout.name} 휴식 → 백업 ${gcand.name}(${gcand.posLabel} · OVR ${gcand.ovr}) 대수비 투입! (양 팀 퇴근 모드)`);
+    }
+    /* 🧤 8회 이후 5~7점 차 리드 — 중심타선(타순 3~5번)은 절대 빼지 않고,
+       기존 수비수보다 수비력이 더 높은 벤치 야수만 조용히 대수비 투입 (가비지 타임 콜아웃 없음) */
+    if (liveLateDefenseLead(st, side)) {
+        let bestPos = '', bestIdx = -1, bestGain = 0, bestCand = null;
+        ['SS', '2B', '3B', '1B', 'CF', 'LF', 'RF', 'C'].forEach(pos => {
+            const i = field[pos];
+            if (i == null) return;
+            if (i >= 2 && i <= 4) return;                 /* 중심타선(3~5번) 보호 — 절대 교체하지 않는다 */
+            const pl = st.order[side][i];
+            if (!pl || !pl.pid) return;
+            const curScore = liveDefenseScoreOf(pl, pos);
+            const cand = (st.bench[side] || []).filter(x => x.pid && x.pos !== 'DH' && posMatchOf(x, pos)
+                && liveDefenseScoreOf(x, pos) > curScore + 2)
+                .sort((a, b) => liveDefenseScoreOf(b, pos) - liveDefenseScoreOf(a, pos) || ((Number(b.eff) || 0) - (Number(a.eff) || 0)))[0];
+            if (!cand) return;
+            const gain = liveDefenseScoreOf(cand, pos) - curScore;
+            if (gain > bestGain) { bestGain = gain; bestPos = pos; bestIdx = i; bestCand = cand; }
+        });
+        if (bestIdx < 0 || !bestCand) return null;
+        const outPl = st.order[side][bestIdx];
+        st.order[side][bestIdx] = {
+            pid: bestCand.pid, name: bestCand.name, age: bestCand.age, eff: bestCand.eff,
+            pos: bestPos, posLabel: POS_LABEL[bestPos] || bestPos, power: bestCand.power,
+            sb: bestCand.sb === true || bestCand.style === '리드오프형' || bestCand.style === '호타준족',
+            style: bestCand.style || '', isForeign: !!bestCand.isForeign,
+            subPositions: Array.isArray(bestCand.subPositions) ? bestCand.subPositions.slice() : [],
+            hand: bestCand.hand || outPl.hand || '우투우타'
+        };
+        st.field[side][bestPos] = bestIdx;
+        st.bench[side] = st.bench[side].filter(x => x.pid !== bestCand.pid);
+        return '';   /* 조용한 수비 강화 — 콜아웃을 띄우지 않는다 */
     }
     if (inning < 8 || !(margin > 0 && margin <= 3)) return null;
     let worstPos = '', worstEff = 999, worstIdx = -1;
@@ -29219,8 +30102,23 @@ function liveMaybePinchRun(st, side) {
 /* 감독 지휘 판단 — 등급이 낮으면 1~2타자 늦게 반응한다 */
 function liveManagerTick(st) {
     const out = [];
+    /* 🚨 동적 해제 확인 — 가비지 타임에 들어갔던 경기가 추격으로 기준 아래가 되면 즉시 총력전 모드로 */
+    if (typeof liveGarbageSync === 'function') liveGarbageSync(st);
     const fld = liveFieldingSide(st);
     const bat = liveBattingSide(st);
+    /* 🏆 가을야구 총력전 — 6회 이후 미등판 휴식 선발이 불펜에서 대기한다 (회당 1회 안내) */
+    if (liveIsPostseasonSt(st) && (Number(st.inning) || 1) >= 6 && st.spBull) {
+        [fld, bat].forEach(sb => {
+            if (!st.spBull[sb] || !st.spBull[sb].length) return;
+            if (!st.spBullWait) st.spBullWait = { a: false, b: false };
+            if (st.spBullWait[sb]) return;
+            const waiting = st.spBull[sb].filter(x => x && x.pid && st.used[sb].indexOf(x.pid) < 0 && st.appeared[sb].indexOf(x.pid) < 0);
+            if (!waiting.length) return;
+            st.spBullWait[sb] = true;
+            const top = waiting.slice().sort((x, y) => (Number(y.eff) || 0) - (Number(x.eff) || 0))[0];
+            livePushDrama(st, sb, `🏆 가을야구 총력전 — 선발 ${top.name} 불펜 대기!`, 'drama');
+        });
+    }
     /* 1) 타격측 대타 — 벤치 방망이가 더 강할 때만 */
     if (liveMaybePinchHit(st, bat)) out.push('PH');
     /* 2) 수비측 투수 교체 — 감독 등급이 낮으면 1~2타자 늦게 반응 */
@@ -29746,6 +30644,8 @@ function liveApplyBox(st, team, side) {
         const domeMultP = (st.park && st.park.trait === 'DOME') ? 0.70 : 1.0;
         const pitRehabFat = (typeof rehabFatigueMult === 'function') ? rehabFatigueMult(p, team) : 1;
         p.fatigue = Math.min(95, (Number(p.fatigue) || 0) + Math.max(1, Math.round(((Number(l.pitches) || 0) / 6) * domeMultP * pitRehabFat)));
+        /* 🔥 연투 카운트 — 라이브 중계로 등판한 투수도 시즌 엔진과 같은 연투 추적으로 기록 */
+        if (typeof notePitcherOuting === 'function') notePitcherOuting(p, (typeof seasonAbsGameDay === 'function') ? seasonAbsGameDay() : 0);
         if (typeof addRehabWork === 'function') addRehabWork(p, ip, team);
     });
 }
@@ -30378,8 +31278,12 @@ function liveTokenSvg(x, y, label, uni, opts) {
     const ring = o.runner
         ? `<circle cx="${x}" cy="${y}" r="${r + 4.5}" fill="none" stroke="${o.out ? '#f87171' : '#fbbf24'}" stroke-width="2" opacity="0.85"><animate attributeName="opacity" values="0.2;0.95;0.2" dur="1.5s" repeatCount="indefinite"/></circle>`
         : '';
+    /* 홈 유니폼(화이트 베이스)은 어두운 글자 + 밝은 테두리, 원정 유니폼은 밝은 글자 + 어두운 테두리 */
+    const txtFill = o.textColor || (uni && uni.text) || '#f8fafc';
+    const txtStroke = (uni && uni.home) ? 'rgba(248,250,252,0.9)' : 'rgba(2,6,23,0.72)';
+    const capFill = (uni && uni.cap) || uni.a;
     const txt = label
-        ? `<text x="${x}" y="${y + r * 0.36}" text-anchor="middle" font-size="${fs}" font-weight="900" fill="${o.textColor || '#f8fafc'}" stroke="rgba(2,6,23,0.72)" stroke-width="1.1" paint-order="stroke">${label}</text>`
+        ? `<text x="${x}" y="${y + r * 0.36}" text-anchor="middle" font-size="${fs}" font-weight="900" fill="${txtFill}" stroke="${txtStroke}" stroke-width="1.1" paint-order="stroke">${label}</text>`
         : '';
     /* 토큰 입체감 — 바닥 접지 그림자(살짝 아래) + 외곽 어두운 테두리.
        맨 앞의 주 원(cx·cy·r)은 좌표 검증 프로브가 그대로 찾도록 순서를 유지한다.
@@ -30393,7 +31297,7 @@ function liveTokenSvg(x, y, label, uni, opts) {
             <circle cx="${x}" cy="${y}" r="${r}" fill="${uni.p}" stroke="${uni.a}" stroke-width="2"/>
             <ellipse cx="${x}" cy="${Math.round((y + r * 0.95) * 10) / 10}" rx="${Math.round(r * 0.82 * 10) / 10}" ry="${Math.round(r * 0.32 * 10) / 10}" fill="rgba(2,6,23,0.32)"/>
             <circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="rgba(2,6,23,0.5)" stroke-width="1.1"/>
-            <path d="M${x - r * 0.65} ${y - r * 0.38} A ${r * 0.65} ${r * 0.65} 0 0 1 ${x + r * 0.65} ${y - r * 0.38} Z" fill="${uni.a}" opacity="0.95"/>
+            <path d="M${x - r * 0.65} ${y - r * 0.38} A ${r * 0.65} ${r * 0.65} 0 0 1 ${x + r * 0.65} ${y - r * 0.38} Z" fill="${capFill}" opacity="0.95"/>
             ${txt}
         </g>`;
 }
