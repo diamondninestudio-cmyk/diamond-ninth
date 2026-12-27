@@ -312,6 +312,7 @@ textarea{resize:vertical}
 .opacity-60{opacity:0.6}
 .opacity-80{opacity:0.8}
 .opacity-85{opacity:0.85}
+.order{order:}
 .overflow-hidden{overflow:hidden}
 .overflow-x-auto{overflow-x:auto}
 .overflow-x-hidden{overflow-x:hidden}
@@ -2505,6 +2506,36 @@ option {
 .lb-park.cold { border-color: rgba(56, 189, 248, 0.45); }
 .lb-park.cold .lb-park-txt { color: #7dd3fc; }
 .lb-park.mid .lb-park-txt { color: #cbd5e1; }
+/* 👔 감독 데일리 라인업 바 — 오늘의 휴식·타순 조정·플래툰 한 줄(줄바꿈 허용) */
+.lb-lineupbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 3px 6px;
+    padding: 3px 8px;
+    border-radius: 10px;
+    background: linear-gradient(90deg, rgba(30, 27, 75, 0.72) 0%, rgba(15, 23, 42, 0.78) 100%);
+    border: 1px solid rgba(129, 140, 248, 0.45);
+    font-size: 8.5px;
+    font-weight: 800;
+    line-height: 1.35;
+    color: #c7d2fe;
+}
+.lb-lineupbar .lb-lineup-k { color: #a5b4fc; font-weight: 900; white-space: nowrap; }
+.lb-lineupbar .lb-lineup-team {
+    color: #fcd34d; font-weight: 900; white-space: nowrap;
+    padding: 0 5px; border-radius: 999px; background: rgba(251, 191, 36, 0.14);
+    border: 1px solid rgba(251, 191, 36, 0.35);
+}
+.lb-lineupbar .lb-lineup-note { color: #e0e7ff; white-space: normal; }
+.lb-lineupbar .lb-lineup-note + .lb-lineup-note::before { content: '· '; color: #6366f1; }
+.lb-feed-row.lineup {
+    background: rgba(49, 46, 129, 0.42);
+    border: 1px solid rgba(129, 140, 248, 0.32);
+    color: #c7d2fe;
+    font-weight: 800;
+}
 /* 🛡️ 상황별 수비 시프트 배지 — 한 줄, 눈에 거슬리지 않게 */
 .lb-shift {
     display: flex;
@@ -9953,6 +9984,9 @@ function createPlayer({ pos, age, ovr, pot, isForeign = false, number = null, is
         brokenPromises: 0,
         exiledFromRotationGp: null,
         formBoostWeeks: 0,
+        /* 🏏 최근 타격감 — 최근 5경기 [안타, 타석] 링 버퍼 (감독 데일리 라인업 타순 조정용 · 2026-12-27) */
+        recentForm: [],
+        weekAppear: 0,   /* 이번 주 실제 출전 경기 수 (주간 피로 회복 판정용) */
         hasChampionAura: false,
         flawInfo: null,
         /* 🛌 선발 1턴 휴식 잔여 턴 · ⚾ 금주 대체 선발 표시 — 신규 생성 선수도 0 으로 초기화한다 */
@@ -14684,6 +14718,9 @@ function normalizeGame(g) {
         if (typeof p.slumpPenalty !== 'number') p.slumpPenalty = p.slumpWeeks > 0 ? SLUMP_RULES.penalty : 0;
         if (typeof p.slumpReason !== 'string') p.slumpReason = '';
         if (typeof p.formBoostWeeks !== 'number') p.formBoostWeeks = 0;
+        /* 🏏 최근 타격감 — 예전 세이브에는 recentForm 이 없다 (2026-12-27) */
+        if (!Array.isArray(p.recentForm)) p.recentForm = [];
+        if (typeof p.weekAppear !== 'number' || !isFinite(p.weekAppear) || p.weekAppear < 0) p.weekAppear = 0;
         /* 🤝 FA 에이전트 성향 — 예전 세이브에도 성향을 배정 */
         if (!p.faPersonality || !FA_PERSONALITIES[p.faPersonality]) {
             p.faPersonality = pickOne(['MONEY', 'MONEY', 'MONEY', 'WIN', 'WIN', 'WIN', 'LOYAL', 'LOYAL']);
@@ -23082,7 +23119,7 @@ function benchDefenseScore(p) {
    144경기 기준 교타자 60~80 · 25홈런급 95~115 · 40홈런 S+급 115~135타점 페이스.
    홈런당 평균을 1.64→1.58 로 낮춰 KBO 통산 기록(144)을 넘던 이상치를 잡았다.
    (타격·득점·승패 밸런스는 건드리지 않고 rbi 집계만 바꾼다) */
-function batterRbiOfGame(b, hits, hr) {
+function batterRbiOfGame(b, hits, hr, spotOverride) {
     let rbi = 0;
     if (hr > 0) {
         /* 솔로 56% · 투런 32% · 스리런 10% · 만루 2% → 홈런당 평균 1.58타점 */
@@ -23090,11 +23127,446 @@ function batterRbiOfGame(b, hits, hr) {
         rbi += r < 0.56 ? 1 : (r < 0.88 ? 2 : (r < 0.98 ? 3 : 4));
     }
     const nonHrHits = Math.max(0, (Number(hits) || 0) - (Number(hr) || 0));
-    const spot = Number(b && b.lineupOrder) || 0;
+    /* 그날 데일리 타순(spotOverride) 우선 — 없으면 영구 타순(lineupOrder) */
+    const spot = Number(spotOverride) || Number(b && b.lineupOrder) || 0;
     const clutch = (spot >= 3 && spot <= 5) ? 0.04 : 0;
     const hitRbiProb = clamp(0.40 + clutch, 0.36, 0.44);
     for (let i = 0; i < nonHrHits; i++) { if (Math.random() < hitRbiProb) rbi += 1; }
     return rbi;
+}
+
+/* =====================================================================
+   👔 감독 데일리 라인업 (2026-12-27)
+   ---------------------------------------------------------------------
+   감독이 매 경기 시작 시점에 그날의 선발 9명·수비 위치·타순 1~9번을 새로 짠다.
+   · 기존 영구 lineupOrder / playPosManual / squad 는 건드리지 않는다 (로스터 화면·세이브 호환).
+   · ① 피로도가 높은 주전은 백업에게 자리를 내주고 그 경기는 쉬게 한다 (경기 미출장 → 피로 회복).
+   · ② 슬럼프·폼 상승·최근 5경기 타격감에 따라 타순을 조정한다.
+   · ③ 상대 선발 좌우/언더 성향에 맞춰 근소한 벤치 백업과 플래툰을 쓴다.
+   · ④ 감독 전술 성향(SMALL_BALL·BIG_BALL·REBUILD_DEV·ROTATION …)을 반영한다.
+   · ⑤ 가을야구·순위경쟁전(100경기 이후 3게임 차 이내)·유저 수동 포지션(playPosManual)은
+        휴식 로테이션을 최소화해 최정예로 나간다.
+   결정적 계산만 쓴다 (Math.random 미소비 — 고정 시드 테스트·감사 보존).
+   ===================================================================== */
+const DAILY_LINEUP_RULES = {
+    fielderFatigue: 62, catcherFatigue: 46, dhFatigue: 70,
+    importantFielderFatigue: 86, importantCatcherFatigue: 78, importantDhFatigue: 90,
+    /* 🎂 나이별 체력 관리 (2026-12-27 추가) — 같은 피로도라도 나이에 따라 휴식 시점을 다르게 잡는다
+       · 37세+ 노장 -20 (일반 야수 62→42 · 포수 46→26) · 34~36세 -12 (→50)
+       · 25세 이하 젊은 야수 +13 (→75 · 젊은 포수 59) → 풀타임. 단 극심한 피로(78↑)는 보호 구간으로 쉬게 한다
+       · 34세+ 베테랑은 완전 휴식 전에 DH 로테이션(수비 휴식)을 먼저 돌린다 (휴식 임계치보다 10 낮은 시점) */
+    ageAdjust37: 20, ageAdjust34: 12, ageAdjustYoung: 13,
+    ageYoungMax: 25, youngHardCapFatigue: 78,
+    dhSwitchAge: 34, dhSwitchLead: 8, dhRotateChance: 0.3,
+    tacticFatigueAdj: { ROTATION: -8, REBUILD_DEV: -4, BIG_BALL: 8, BULLPEN_WAR: 6, SMALL_BALL: 0, SPEED: 0 },
+    restSkillGap: 14, restGapFatigueStep: 1.2,
+    /* 베테랑은 백업과 기량 차가 조금 나도 관리를 위해 쉬게 한다 (37세+ 20 · 34~36세 18) */
+    restSkillGapVet34: 18, restSkillGapVet37: 20,
+    importantSkillGap: 5,
+    restRecoverPerGame: 5,
+    pennantRaceFromGame: 100, pennantRaceGamesBehind: 3,
+    recentWindow: 5, recentMinGames: 3, recentMinAb: 9,
+    recentHotDelta: 0.11, recentColdDelta: -0.11, recentHotAvg: 0.37, recentColdAvg: 0.13,
+    hotOrderPts: 4.2, coldOrderPts: -4.2, slumpOrderPts: -6.5, formBoostOrderPts: 3.2,
+    tiredOrderPts: -1.2, orderStepPts: 1.5,
+    starOvr: 86, maxStarDropIdx: 5, maxCleanupDropIdx: 6,
+    platoonMinGain: 1.5, platoonMaxPerGame: 2,
+    youthMaxAge: 24, youthMaxGap: 9, youthChance: 0.35,
+    maxRestNotes: 3, maxOrderNotes: 2, maxPlatoonNotes: 2
+};
+const DAILY_FIELD_SLOTS = ['C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'DH'];
+const DAILY_BATTING_POS_BONUS = { CF: 6, '2B': 4, SS: 3, LF: 2, RF: 1, '3B': 0.5, '1B': 0, DH: 0, C: -4 };
+
+/* 그날 라인업에 쓰는 수비 포지션 — 수동 지정(playPos) → lineupPos → 주포지션 순 */
+function dailySlotOf(p) {
+    if (!p) return '';
+    const pp = p.playPos;
+    if (pp && pp !== 'SP' && pp !== 'RP') return pp;
+    const lp = p.lineupPos;
+    if (lp && lp !== 'SP' && lp !== 'RP') return lp;
+    return p.pos || '';
+}
+
+/* 해당 수비 위치에 설 수 있는지 — 2 = 포지션 일치·서브포지션, 1 = 멀티포지션 경험(약한 페널티), 0 = 불가 */
+function dailyFieldFit(p, slot) {
+    if (!p) return 0;
+    if (slot === 'DH') return 2;
+    if (p.pos === slot) return 2;
+    if (Array.isArray(p.subPositions) && p.subPositions.indexOf(slot) >= 0) return 2;
+    const lightFrom = (typeof POS_PENALTY_LIGHT_FROM !== 'undefined') ? POS_PENALTY_LIGHT_FROM : 6;
+    if (p.posExp && Number(p.posExp[slot]) >= lightFrom) return 1;
+    return 0;
+}
+
+/* 결정적 해시 0~1 (난수 미소비) */
+function dailyLineupHash(str) {
+    let h = 2166136261 >>> 0;
+    const s = String(str || '');
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    return h / 4294967296;
+}
+
+/* 최근 타격감 — 경기마다 [안타, 타석] 을 최근 5경기 링 버퍼에 쌓는다 (타석 0인 경기는 넣지 않는다) */
+function noteBatterRecentForm(p, h, ab) {
+    if (!p || !(Number(ab) > 0)) return;
+    if (!Array.isArray(p.recentForm)) p.recentForm = [];
+    p.recentForm.push([Number(h) || 0, Number(ab) || 0]);
+    const w = DAILY_LINEUP_RULES.recentWindow;
+    while (p.recentForm.length > w) p.recentForm.shift();
+}
+
+/* 최근 타격감 신호 — 'hot' / 'cold' / '' (최소 3경기·9타석 이상 표본에서만 판정) */
+function dailyRecentFormSignal(p) {
+    const R = DAILY_LINEUP_RULES;
+    const rf = (p && Array.isArray(p.recentForm)) ? p.recentForm : null;
+    if (!rf || rf.length < R.recentMinGames) return '';
+    let h = 0, ab = 0;
+    for (let i = 0; i < rf.length; i++) { h += Number(rf[i][0]) || 0; ab += Number(rf[i][1]) || 0; }
+    if (ab < R.recentMinAb) return '';
+    const recent = h / ab;
+    const ss = p.seasonStats || {};
+    const seasonAb = Number(ss.ab) || 0;
+    const baseline = seasonAb >= 60 ? (Number(ss.h) || 0) / seasonAb : 0.25;
+    const delta = recent - baseline;
+    if (delta >= R.recentHotDelta || (recent >= R.recentHotAvg && delta >= 0.05)) return 'hot';
+    if (delta <= R.recentColdDelta || (recent <= R.recentColdAvg && delta <= -0.05)) return 'cold';
+    return '';
+}
+
+/* 타순 조정용 폼 점수 — 슬럼프·폼 상승·최근 타격감을 '타순 한 칸 = 1.5점' 기준으로 환산 */
+function dailyLineupFormOf(p) {
+    const R = DAILY_LINEUP_RULES;
+    let pts = 0;
+    const whys = [];
+    let tag = '';
+    if (typeof slumpActive === 'function' && slumpActive(p)) { pts += R.slumpOrderPts; tag = 'cold'; whys.push('슬럼프'); }
+    if (Number(p.formBoostWeeks) > 0) { pts += R.formBoostOrderPts; if (!tag) tag = 'hot'; whys.push('폼 상승'); }
+    const rf = dailyRecentFormSignal(p);
+    if (rf === 'hot') { pts += R.hotOrderPts; if (!tag) tag = 'hot'; whys.push('최근 타격감 상승'); }
+    else if (rf === 'cold') { pts += R.coldOrderPts; if (!tag) tag = 'cold'; whys.push('최근 타격 부진'); }
+    if (pts < 0 && Number(p.fatigue) >= 48) pts += R.tiredOrderPts;
+    pts = clamp(pts, -8, 6);
+    return { pts: pts, tag: tag, why: whys.join(' · ') };
+}
+
+/* 중요 경기 — 가을야구 또는 100경기 이후 순위싸움(1위·5위 경계와 3게임 차 이내) */
+function dailyLineupIsImportant(team, postseason) {
+    if (postseason) return true;
+    if (typeof game === 'undefined' || !game || game.phase === 'POSTSEASON') return !!postseason;
+    const R = DAILY_LINEUP_RULES;
+    const gp = (Number(team && team.wins) || 0) + (Number(team && team.losses) || 0) + (Number(team && team.draws) || 0);
+    if (gp < R.pennantRaceFromGame) return false;
+    try {
+        const st = (typeof getSortedStandings === 'function') ? getSortedStandings() : null;
+        if (!Array.isArray(st) || !st.length) return false;
+        const myIdx = st.findIndex(t => t && t.id === team.id);
+        if (myIdx < 0) return false;
+        const gb = (a, b) => ((Number(a.wins) || 0) - (Number(b.wins) || 0)
+            + ((Number(b.losses) || 0) - (Number(a.losses) || 0))) / 2;
+        const gapTo = other => Math.abs(gb(team, other));
+        if (myIdx === 0) {
+            /* 1위 — 2위와 3게임 차 이내면 선두 경쟁 중 */
+            return !!(st[1] && gapTo(st[1]) <= R.pennantRaceGamesBehind);
+        }
+        if (myIdx <= 4) {
+            if (gapTo(st[0]) <= R.pennantRaceGamesBehind) return true;                 /* 1위와 3게임 차 이내 */
+            if (myIdx >= 2 && st[4] && gapTo(st[4]) <= R.pennantRaceGamesBehind) return true;   /* 5위 경계 */
+            if (myIdx === 4 && st[5] && gapTo(st[5]) <= R.pennantRaceGamesBehind) return true;
+        } else if (st[4] && gapTo(st[4]) <= R.pennantRaceGamesBehind) {
+            return true;                                                            /* 5위권과 3게임 차 이내 */
+        }
+    } catch (e) { return false; }
+    return false;
+}
+
+/* 나이·전술을 반영한 그날의 피로 휴식 임계치 (2026-12-27) */
+function dailyFatigueThresholdOf(p, slot, tacId, important) {
+    const R = DAILY_LINEUP_RULES;
+    if (important) return slot === 'C' ? R.importantCatcherFatigue : (slot === 'DH' ? R.importantDhFatigue : R.importantFielderFatigue);
+    let thr = slot === 'C' ? R.catcherFatigue : (slot === 'DH' ? R.dhFatigue : R.fielderFatigue);
+    const age = Number(p && p.age) || 0;
+    const young = age > 0 && age <= R.ageYoungMax;
+    if (age >= 37) thr -= R.ageAdjust37;
+    else if (age >= 34) thr -= R.ageAdjust34;
+    else if (young) thr += R.ageAdjustYoung;
+    thr += (R.tacticFatigueAdj[tacId] || 0);
+    if (young) thr = Math.min(thr, R.youngHardCapFatigue);
+    return thr;
+}
+
+/* 나이에 따른 휴식 대체 허용 기량 차 — 베테랑은 관리 우선으로 조금 더 넓게 */
+function dailyRestSkillGapOf(p) {
+    const R = DAILY_LINEUP_RULES;
+    const age = Number(p && p.age) || 0;
+    if (age >= 37) return R.restSkillGapVet37;
+    if (age >= 34) return R.restSkillGapVet34;
+    return R.restSkillGap;
+}
+
+/* ============================ 👔 buildDailyLineup ============================
+   team · oppTeam · opts { stage, postseason, oppStarter }
+   반환 { starters, slots, orderNo, bench, restedIds, notes, important, tactic } */
+function buildDailyLineup(team, oppTeam, opts) {
+    const R = DAILY_LINEUP_RULES;
+    const o = opts || {};
+    const stage = o.stage || '';
+    const postseason = !!o.postseason || (typeof isPostseasonStage === 'function' && isPostseasonStage(stage));
+    const tac = (typeof teamTacticOf === 'function') ? teamTacticOf(team) : null;
+    const tacId = (tac && tac.id) ? tac.id : '';
+    const oppStarter = (o.oppStarter !== undefined) ? o.oppStarter
+        : ((oppTeam && typeof rotationStarterOf === 'function') ? rotationStarterOf(oppTeam, stage) : null);
+    const oppHand = oppStarter ? (typeof pitcherHandOf === 'function' ? pitcherHandOf(oppStarter) : 'R') : '';
+    const oppSlot = oppStarter ? (typeof pitcherArmSlotOf === 'function' ? pitcherArmSlotOf(oppStarter) : 'OVER') : 'OVER';
+    const oppIsSub = (oppSlot === 'SIDE' || oppSlot === 'SUB');
+    const oppLabel = oppStarter ? (oppHand === 'L' ? '좌완' : (oppIsSub ? '언더' : '우완')) : '';
+    const dayIdx = (typeof seasonAbsGameDay === 'function') ? seasonAbsGameDay() : 0;
+    const year = (typeof game !== 'undefined' && game && Number(game.year)) || 2027;
+    const result = { starters: [], slots: {}, orderNo: {}, bench: [], restedIds: {}, notes: [], important: false, tactic: tacId, oppHand: oppLabel };
+    if (!team || !Array.isArray(team.roster)) return result;
+
+    const pool = team.roster.filter(p => p && p.squad === 1 && p.pos !== 'SP' && p.pos !== 'RP' && healthy(p)
+        && (typeof postseasonEligible !== 'function' || postseasonEligible(p, stage)));
+    if (!pool.length) return result;
+
+    const important = dailyLineupIsImportant(team, postseason);
+    result.important = important;
+    const chosen = [];       /* { p, slot } — 그날 선발 9명 */
+    const takenIds = {};
+    const takenSlots = {};
+    const restedIds = {};
+    const notes = [];
+    const posBonus = DAILY_BATTING_POS_BONUS;
+    const slotScoreOf = (p, slot) => (Number(p.ovr) || 60) + (posBonus[slot] != null ? posBonus[slot] : 0);
+    const freeSlotFor = p => {
+        const want = dailySlotOf(p);
+        if (want && DAILY_FIELD_SLOTS.indexOf(want) >= 0 && !takenSlots[want] && dailyFieldFit(p, want) > 0) return want;
+        const fitSlots = DAILY_FIELD_SLOTS.filter(s => !takenSlots[s] && dailyFieldFit(p, s) > 0)
+            .sort((a, b) => dailyFieldFit(p, b) - dailyFieldFit(p, a) || slotScoreOf(p, b) - slotScoreOf(p, a));
+        return fitSlots[0] || '';
+    };
+    const addStarter = (p, slot) => { chosen.push({ p: p, slot: slot }); takenIds[p.id] = true; takenSlots[slot] = true; };
+    const replaceStarter = (outId, slot, inP) => {
+        const i = chosen.findIndex(x => x.p.id === outId && x.slot === slot);
+        if (i < 0) return false;
+        delete takenIds[outId];
+        chosen[i] = { p: inP, slot: slot };
+        takenIds[inP.id] = true;
+        return true;
+    };
+
+    /* ① 영구 타순 1~9번을 뼈대로 — 수동 지정 포지션(playPosManual)은 그대로 존중 */
+    const permNine = pool.filter(p => Number(p.lineupOrder) > 0)
+        .sort((a, b) => Number(a.lineupOrder) - Number(b.lineupOrder)).slice(0, 9);
+    permNine.forEach(p => {
+        let slot = dailySlotOf(p);
+        if (!slot || DAILY_FIELD_SLOTS.indexOf(slot) < 0 || takenSlots[slot]) slot = freeSlotFor(p);
+        if (slot) addStarter(p, slot);
+    });
+    /* 부상·결원으로 9명이 안 되면 벤치에서 포지션 적합도 → OVR 순으로 채운다 */
+    const remainingOf = () => pool.filter(p => !takenIds[p.id]);
+    DAILY_FIELD_SLOTS.forEach(slot => {
+        if (takenSlots[slot]) return;
+        const cands = remainingOf().filter(p => dailyFieldFit(p, slot) > 0)
+            .sort((a, b) => dailyFieldFit(b, slot) - dailyFieldFit(a, slot)
+                || slotScoreOf(b, slot) - slotScoreOf(a, slot)
+                || (Number(b.ovr) || 0) - (Number(a.ovr) || 0));
+        if (cands.length) addStarter(cands[0], slot);
+    });
+    if (chosen.length < 9) {
+        remainingOf().sort((a, b) => (Number(b.ovr) || 0) - (Number(a.ovr) || 0)).forEach(p => {
+            if (chosen.length >= 9) return;
+            const slot = DAILY_FIELD_SLOTS.find(s => !takenSlots[s] && dailyFieldFit(p, s) > 0)
+                || DAILY_FIELD_SLOTS.find(s => !takenSlots[s]);
+            if (slot) addStarter(p, slot);
+        });
+    }
+
+    /* ② 피로도 자동 휴식 + 베테랑 DH 로테이션 — 나이에 따라 휴식 시점이 다르다 (2026-12-27)
+       · 34세+ 베테랑: 임계치가 낮아 한 박자 먼저 쉬고, 완전 휴식 전에 DH 로테이션(수비 휴식)을 먼저 돌린다
+       · 25세 이하 젊은 야수: 임계치가 높아 거의 풀타임 (극심한 피로 78↑만 보호) */
+    const thrownDh = {};   /* DH 로테이션으로 지명타자로 옮긴 베테랑 — 플래툰·추가 교체에서 보호 */
+    const tryDhRotation = (p, slot) => {
+        if (slot === 'DH' || slot === 'C') return false;
+        if (!(Number(p.age) >= R.dhSwitchAge)) return false;
+        const pIdx = chosen.findIndex(c => c.p.id === p.id && c.slot === slot);
+        const dhIdx = chosen.findIndex(c => c.slot === 'DH');
+        if (pIdx < 0 || dhIdx < 0) return false;
+        const dhP = chosen[dhIdx].p;
+        if (!dhP || dhP.id === p.id) return false;
+        /* (a) 현재 DH 타자가 그 수비 위치를 볼 수 있으면 자리 맞바꿈 */
+        if (!dhP.playPosManual && !restedIds[dhP.id] && dailyFieldFit(dhP, slot) > 0) {
+            chosen[dhIdx] = { p: p, slot: 'DH' };
+            chosen[pIdx] = { p: dhP, slot: slot };
+            thrownDh[p.id] = true;
+            notes.push({ type: 'dh', text: `베테랑 DH 로테이션: ${p.name}(${p.age}세) 지명타자 · ${dhP.name} ${POS_LABEL[slot] || slot}` });
+            return true;
+        }
+        /* (b) 벤치 백업이 그 자리를 메우고 기존 DH 타자는 벤치로 — 지명타자 자리를 노장에게 양보 */
+        const dhGapLimit = important ? R.importantSkillGap : dailyRestSkillGapOf(p);
+        const cands = pool.filter(b => !takenIds[b.id] && !restedIds[b.id] && dailyFieldFit(b, slot) > 0)
+            .map(b => ({ b: b, gap: (Number(p.ovr) || 60) - (Number(b.ovr) || 60) }))
+            .filter(x => x.gap <= dhGapLimit)
+            .sort((a, b) => a.gap - b.gap);
+        if (!cands.length) return false;
+        if (important && cands[0].gap > R.importantSkillGap) return false;
+        const best = cands[0];
+        delete takenIds[dhP.id];
+        chosen[dhIdx] = { p: p, slot: 'DH' };
+        chosen[pIdx] = { p: best.b, slot: slot };
+        takenIds[best.b.id] = true;
+        thrownDh[p.id] = true;
+        notes.push({ type: 'dh', text: `베테랑 DH 로테이션: ${p.name}(${p.age}세) 지명타자 · ${best.b.name} ${POS_LABEL[slot] || slot} 선발` });
+        return true;
+    };
+    const initialStarters = chosen.slice();
+    initialStarters.forEach(c => {
+        const p = c.p, slot = c.slot;
+        if (p.playPosManual) return;                        /* 유저 수동 지정 포지션은 최정예로 */
+        if (restedIds[p.id] || thrownDh[p.id]) return;
+        if (!takenIds[p.id]) return;
+        const thr = dailyFatigueThresholdOf(p, slot, tacId, important);
+        const fat = Number(p.fatigue) || 0;
+        /* ㉠ 완전 휴식 — 임계치 이상이고 포티션 백업이 있을 때 */
+        const gapLimit = important ? R.importantSkillGap : dailyRestSkillGapOf(p);
+        const cands = pool.filter(b => !takenIds[b.id] && !restedIds[b.id] && dailyFieldFit(b, slot) > 0)
+            .map(b => ({ b: b, gap: (Number(p.ovr) || 60) - (Number(b.ovr) || 60), fit: dailyFieldFit(b, slot) }))
+            .filter(x => x.gap <= gapLimit)
+            .sort((a, b) => a.gap - b.gap || b.fit - a.fit);
+        if (cands.length) {
+            const best = cands[0];
+            const gapOk = !important || best.gap <= R.importantSkillGap;
+            const need = thr + (important ? 0 : Math.max(0, best.gap - 8) * R.restGapFatigueStep);
+            if (gapOk && fat >= need) {
+                if (replaceStarter(p.id, slot, best.b)) {
+                    restedIds[p.id] = true;
+                    notes.push({ type: 'rest', text: (Number(p.age) >= R.dhSwitchAge)
+                        ? `베테랑 관리: ${p.name}(${p.age}세) 휴식 → ${best.b.name} ${POS_LABEL[slot] || slot} 선발`
+                        : `휴식: ${p.name} → ${best.b.name} (${POS_LABEL[slot] || slot})` });
+                }
+                return;
+            }
+        }
+        /* ㉡ 베테랑 DH 로테이션 — 완전 휴식 임계치보다 한 박자 이른 시점(또는 백업이 마땅찮을 때)
+           · 34세+ 노장은 피로가 차오르면 사흘에 한 번꼴로 지명타자로 돌려 수비를 쉰다 (결정적 해시 · 날마다 매번은 아니다) */
+        if (!important && Number(p.age) >= R.dhSwitchAge && fat >= thr - R.dhSwitchLead) {
+            if (dailyLineupHash(`${year}:${dayIdx}:${team.id}:${p.id}:dhrot`) < R.dhRotateChance) tryDhRotation(p, slot);
+        }
+    });
+
+    /* ③ 육성형(REBUILD_DEV) — 평시 젊은 유망주에게 선발 기회 (중요 경기 제외 · 경기당 최대 1명) */
+    if (!important && tacId === 'REBUILD_DEV') {
+        const pairs = [];
+        chosen.forEach(c => {
+            const p = c.p, slot = c.slot;
+            if (p.playPosManual || restedIds[p.id] || thrownDh[p.id]) return;
+            if (Number(p.age) <= R.youthMaxAge) return;
+            pool.filter(b => !takenIds[b.id] && !restedIds[b.id] && dailyFieldFit(b, slot) > 0
+                    && Number(b.age) <= R.youthMaxAge
+                    && (Number(p.ovr) || 60) - (Number(b.ovr) || 60) <= R.youthMaxGap)
+                .forEach(b => pairs.push({ cur: p, slot: slot, y: b, gap: (Number(p.ovr) || 60) - (Number(b.ovr) || 60), fit: dailyFieldFit(b, slot) }));
+        });
+        if (pairs.length) {
+            pairs.sort((a, b) => a.gap - b.gap || b.fit - a.fit || (Number(b.y.pot) || 0) - (Number(a.y.pot) || 0));
+            const pick = pairs[0];
+            if (dailyLineupHash(`${year}:${dayIdx}:${team.id}:youth`) < R.youthChance
+                && replaceStarter(pick.cur.id, pick.slot, pick.y)) {
+                restedIds[pick.cur.id] = true;
+                notes.push({ type: 'youth', text: `육성 기용: ${pick.y.name}(${pick.y.age}세) ${POS_LABEL[pick.slot] || pick.slot} 선발 — ${pick.cur.name} 휴식` });
+            }
+        }
+    }
+
+    /* ④ 상대 선발 좌우·언더 플래툰 — 동급~근소한 벤치 백업일 때만 상성 이득을 본다 */
+    if (oppStarter && typeof matchupOvrAdjustment === 'function') {
+        const w = tacId === 'SMALL_BALL' ? 1.0 : (tacId === 'SPEED' ? 0.7 : (tacId === 'BIG_BALL' ? 0.4 : 0.6));
+        let swaps = 0;
+        chosen.slice().forEach(c => {
+            if (swaps >= R.platoonMaxPerGame) return;
+            const p = c.p, slot = c.slot;
+            if (p.playPosManual || restedIds[p.id] || thrownDh[p.id]) return;
+            if (!takenIds[p.id]) return;
+            const curAdj = matchupOvrAdjustment(p, oppStarter);
+            const curScore = (Number(p.ovr) || 60) + curAdj * w;
+            const cands = pool.filter(b => !takenIds[b.id] && !restedIds[b.id] && dailyFieldFit(b, slot) > 0)
+                .map(b => { const adj = matchupOvrAdjustment(b, oppStarter); return { b: b, adj: adj, gain: ((Number(b.ovr) || 60) + adj * w) - curScore }; })
+                /* 플래툰은 상성 이득(좌우·언더)이 실제로 있는 백업만 — 단순히 OVR 이 높은 벤치를 끌어오지 않는다 */
+                .filter(x => (x.adj - curAdj) >= 2.2 && x.gain >= R.platoonMinGain + (important ? 2 : 0))
+                .sort((a, b) => b.gain - a.gain);
+            if (!cands.length) return;
+            const best = cands[0];
+            if (!replaceStarter(p.id, slot, best.b)) return;
+            swaps += 1;
+            notes.push({ type: 'platoon', text: `플래툰: ${oppLabel} 상대 ${best.b.name} 선발 (${p.name} 대신)` });
+        });
+    }
+
+    /* ⑤ 타순 1~9번 — 영구 타순이 뼈대(유저 수동 변경 존중), 새로 들어온 선수는 실력 위치에 끼워 넣는다 */
+    const permList = chosen.filter(c => Number(c.p.lineupOrder) > 0)
+        .sort((a, b) => Number(a.p.lineupOrder) - Number(b.p.lineupOrder));
+    const newcomers = chosen.filter(c => !(Number(c.p.lineupOrder) > 0))
+        .sort((a, b) => slotScoreOf(b.p, b.slot) - slotScoreOf(a.p, a.slot));
+    const baseOrder = permList.slice();
+    newcomers.forEach(nc => {
+        const sc = slotScoreOf(nc.p, nc.slot);
+        let idx = baseOrder.findIndex(c => slotScoreOf(c.p, c.slot) < sc);
+        if (idx < 0) idx = baseOrder.length;
+        baseOrder.splice(idx, 0, nc);
+    });
+    const formInfo = {};
+    chosen.forEach(c => { formInfo[c.p.id] = dailyLineupFormOf(c.p); });
+    const damp = important ? 0.7 : 1;
+    let finalOrder = baseOrder.map((c, i) => ({
+        c: c, baseIdx: i,
+        key: ((9 - i) * R.orderStepPts) + ((formInfo[c.p.id] ? formInfo[c.p.id].pts : 0) * damp)
+    })).sort((a, b) => (b.key - a.key) || (a.baseIdx - b.baseIdx));
+    /* 간판(S/S+)·4번 타자는 6~7번 아래로 추락하지 않게 완충 */
+    for (let pass = 0; pass < 3; pass++) {
+        let moved = false;
+        for (let i = 0; i < finalOrder.length; i++) {
+            const item = finalOrder[i];
+            const p = item.c.p;
+            const isStar = (Number(p.ovr) || 0) >= R.starOvr || !!p.isGenerational;
+            const isCleanup = item.baseIdx === 3 || Number(p.lineupOrder) === 4;
+            let cap = 8;
+            if (isStar) cap = item.baseIdx <= 3 ? R.maxStarDropIdx : R.maxCleanupDropIdx;
+            if (isCleanup) cap = Math.max(cap === 8 ? R.maxCleanupDropIdx : cap, R.maxCleanupDropIdx);
+            if (i > cap) {
+                finalOrder.splice(i, 1);
+                finalOrder.splice(Math.min(cap, finalOrder.length), 0, item);
+                moved = true;
+                break;
+            }
+        }
+        if (!moved) break;
+    }
+    /* 타순 조정 코멘트 — 폼이 원인으로 실제로 자리가 바뀐 선수만 */
+    const orderNotes = [];
+    finalOrder.forEach((item, idx) => {
+        const p = item.c.p;
+        const fi = formInfo[p.id];
+        if (!fi || !fi.pts) return;
+        const oldNo = item.baseIdx + 1, newNo = idx + 1;
+        if (newNo === oldNo) return;
+        orderNotes.push({ d: Math.abs(newNo - oldNo), text: `타순 조정: ${p.name} ${oldNo}번→${newNo}번 (${fi.why || (fi.tag === 'hot' ? '타격감 상승' : '부진')})` });
+    });
+    orderNotes.sort((a, b) => b.d - a.d);
+    orderNotes.slice(0, R.maxOrderNotes).forEach(x => notes.push({ type: 'order', text: x.text }));
+
+    /* 결과 조립 */
+    let restN = 0, platN = 0;
+    const keptNotes = [];
+    notes.forEach(n => {
+        if (n.type === 'rest' || n.type === 'dh') { if (restN >= R.maxRestNotes) return; restN += 1; }
+        else if (n.type === 'platoon') { if (platN >= R.maxPlatoonNotes) return; platN += 1; }
+        keptNotes.push(n);
+    });
+    result.notes = keptNotes;
+    result.starters = finalOrder.map(x => x.c.p);
+    finalOrder.forEach((x, i) => { result.orderNo[x.c.p.id] = i + 1; });
+    chosen.forEach(c => { result.slots[c.p.id] = c.slot; });
+    result.bench = pool.filter(p => !takenIds[p.id]);
+    result.restedIds = restedIds;
+    return result;
 }
 
 function recordMatchPlayerStats(team, runsScored, runsAllowed, isWin, opts) {
@@ -23124,7 +23596,17 @@ function recordMatchPlayerStats(team, runsScored, runsAllowed, isWin, opts) {
     const soTac = tac ? (tac.soMult || 1) : 1;
     const sbTac = tac ? (tac.sbMult || 1) : 1;
     const psEligible = p => !isSameYearDraftRookie(p) && (!postseasonMode || postseasonEligible(p));
-    const batters = team.roster.filter(p => p.squad === 1 && p.pos !== 'SP' && p.pos !== 'RP' && p.lineupOrder > 0 && healthy(p) && psEligible(p));
+    /* ⚾ 2026-12-19 · 상대 그날 선발(매치업) — opts.opp 로 넘어온 상대 구단의 로테이션 선발을 본다.
+       일반 시뮬(박스 기록·점수 모델)과 라이브가 같은 matchupOvrAdjustment · 투수 성향 표를 쓴다 */
+    const oppTeam = (opts && opts.opp) ? opts.opp : null;
+    const oppStage = postseasonMode ? ((opts && opts.stage) || (game && game.postseason && game.postseason.stage) || '') : '';
+    const oppStarter = (oppTeam && typeof rotationStarterOf === 'function') ? rotationStarterOf(oppTeam, oppStage) : null;
+    /* 👔 감독 데일리 라인업 (2026-12-27) — 그날의 선발 9명(휴식·플래툰·육성 반영). 영구 lineupOrder 는 그대로 둔다 */
+    const dailyLineup = buildDailyLineup(team, oppTeam, { stage: oppStage, postseason: postseasonMode, oppStarter: oppStarter });
+    const dailyStarterIds = {};
+    (dailyLineup.starters || []).forEach(p => { dailyStarterIds[p.id] = true; });
+    /* 로스터 배열 순서를 유지 — 라인업이 그대로인 날은 예전과 같은 순서로 난수를 소비한다 */
+    const batters = team.roster.filter(p => p.squad === 1 && p.pos !== 'SP' && p.pos !== 'RP' && dailyStarterIds[p.id] && healthy(p) && psEligible(p));
     /* 선발: 1~로테이션 규모(5인·6인) 슬롯(role SP) 중 건강한 선수만, 슬롯 오름차순. 1턴 휴식 선수는 제외 */
     const rotN = (typeof rotationSizeOf === 'function') ? rotationSizeOf() : 5;
     let sps = team.roster.filter(p => p.squad === 1 && p.role === 'SP' && p.rotationSlot >= 1 && p.rotationSlot <= rotN && healthy(p) && psEligible(p) && !(Number(p.restTurn) > 0))
@@ -23137,11 +23619,6 @@ function recordMatchPlayerStats(team, runsScored, runsAllowed, isWin, opts) {
     }
     /* 불펜: 1군 role RP 중 건강한 선수만 — 부상자는 기록·피로가 쌓이지 않는다 */
     const rps = team.roster.filter(p => p.squad === 1 && p.role === 'RP' && healthy(p) && psEligible(p));
-    /* ⚾ 2026-12-19 · 상대 그날 선발(매치업) — opts.opp 로 넘어온 상대 구단의 로테이션 선발을 본다.
-       일반 시뮬(박스 기록·점수 모델)과 라이브가 같은 matchupOvrAdjustment · 투수 성향 표를 쓴다 */
-    const oppTeam = (opts && opts.opp) ? opts.opp : null;
-    const oppStage = postseasonMode ? ((opts && opts.stage) || (game && game.postseason && game.postseason.stage) || '') : '';
-    const oppStarter = (oppTeam && typeof rotationStarterOf === 'function') ? rotationStarterOf(oppTeam, oppStage) : null;
     /* 상대 선발이 없으면(목업·직접 호출) 성향 배율 1 — 예전과 같은 기본 확률 */
     const oppGb = oppStarter ? pitcherGroundBallTypeOf(oppStarter) : '';
     const oppPs = oppStarter ? pitcherPitchStyleOf(oppStarter) : '';
@@ -23185,7 +23662,7 @@ function recordMatchPlayerStats(team, runsScored, runsAllowed, isWin, opts) {
         let hrProb = hrStyleRate * hrTac * parkHr * handHrAdj * oppGbHr * oppPsHr * (1 + mAdj * 0.012);
         if (hrIsGenHotazun) hrProb = Math.min(hrProb, 0.39);
         const hr = hits > 0 && Math.random() < hrProb ? 1 : 0;
-        const rbi = batterRbiOfGame(b, hits, hr);
+        const rbi = batterRbiOfGame(b, hits, hr, dailyLineup.orderNo && dailyLineup.orderNo[b.id]);
         const bb = Math.random() < clamp(bfx.bbRate * oppPsBb * (1 + mAdj * 0.015), 0.02, 0.60) ? 1 : 0;
         const so = Math.random() < clamp(bfx.so * 0.45 * soTac * oppPsSo * oppGbSo * (1 - mAdj * 0.012), 0.02, 0.95) ? 1 : 0;
         const sb = bfx.sbNet > 0 && Math.random() < clamp(bfx.sbNet * sbTac, 0, 0.9) ? 1 : 0;
@@ -23198,21 +23675,26 @@ function recordMatchPlayerStats(team, runsScored, runsAllowed, isWin, opts) {
         if (typeof addRehabWork === 'function') addRehabWork(b, 1, team);
         /* 🎯 멀티포지션 — 주포지션이 아닌 수비 포지션 경기 수 누적 (정규시즌 12경기 → 서브 포지션 습득) */
         if (!postseasonMode) trackBatterPosExp(b);
+        /* 🏏 최근 타격감 — 최근 5경기 링 버퍼 (다음 경기 데일리 타순 조정에 쓰인다) */
+        if (!postseasonMode) noteBatterRecentForm(b, hits, ab);
+        b.weekAppear = (Number(b.weekAppear) || 0) + 1;   /* 이번 주 실제 출전 경기 수 (주간 피로 회복 판정용) */
     });
 
-    /* 🪑 1군 벤치 야수 투입 — 선발 9명(lineupOrder 1~9)뿐 아니라 1군 벤치(lineupOrder 0)도 경기 후반 상황에 맞춰 교체 출전한다.
+    /* 🪑 1군 벤치 야수 투입 — 그날 선발 9명을 제외한 1군 야수(벤치)가 경기 후반 상황에 맞춰 교체 출전한다.
+       · 휴식 로테이션으로 쉬는 주전(restedIds)은 불러내지 않는다 — 쉬는 날은 끝까지 쉬게 한다
        · 박빙(8~9회 추정 접전): 하위타선 타석에 교타·거포·고OVR 벤치 타자 대타
        · 출루·접전 후반: 발 빠른 벤치 자원 대주자 (gp++ · sb 기회)
        · 큰 점수 차 리드(8회 이후 대승 흐름): 수비 좋은 벤치 자원 대수비 (gp++ · trackBatterPosExp · 교체된 주전 야수 피로 경감) */
-    const benchPool = team.roster.filter(p => p.squad === 1 && p.pos !== 'SP' && p.pos !== 'RP'
-        && p.lineupOrder === 0 && healthy(p) && psEligible(p));
+    const restPool = team.roster.filter(p => p.squad === 1 && p.pos !== 'SP' && p.pos !== 'RP'
+        && !dailyStarterIds[p.id] && healthy(p) && psEligible(p));
+    const benchPool = restPool.filter(p => !(dailyLineup.restedIds && dailyLineup.restedIds[p.id]));
+    const usedBench = [];
     if (benchPool.length) {
         const benchMargin = runsScored - runsAllowed;
         const benchAbsMargin = Math.abs(benchMargin);
         const closeGame = benchAbsMargin <= 2;
         const lateClose = benchAbsMargin <= 3;
         const bigLead = benchMargin >= 4;
-        const usedBench = [];
 
         /* ① 대타 — 박빙 승부의 후반 하위타선 타석 */
         if (closeGame && Math.random() < 0.60) {
@@ -23242,6 +23724,7 @@ function recordMatchPlayerStats(team, runsScored, runsAllowed, isWin, opts) {
                 s.gp++; s.ab += ab; s.h += hits; s.hr += hr; s.rbi += rbi; s.bb += bb; s.so += so;
                 if (c) { c.gp++; c.ab += ab; c.h += hits; c.hr += hr; c.rbi += rbi; c.bb += bb; c.so += so; }
                 ph.fatigue = Math.max(0, Math.min(95, ph.fatigue + Math.max(1, Math.round(2 * domeFatigueMult)) - rainRest));
+                ph.weekAppear = (Number(ph.weekAppear) || 0) + 1;
             }
         }
 
@@ -23258,6 +23741,7 @@ function recordMatchPlayerStats(team, runsScored, runsAllowed, isWin, opts) {
                 s.gp++; s.sb += sb;
                 if (c) { c.gp++; c.sb += sb; }
                 pr.fatigue = Math.max(0, Math.min(95, pr.fatigue + 1));
+                pr.weekAppear = (Number(pr.weekAppear) || 0) + 1;
             }
         }
 
@@ -23270,16 +23754,24 @@ function recordMatchPlayerStats(team, runsScored, runsAllowed, isWin, opts) {
                 const s = boxOf(dr), c = careerOf(dr);
                 s.gp++; if (c) c.gp++;
                 const replaced = batters.filter(b => (b.playPos || b.lineupPos || b.pos) !== 'DH')
-                    .sort((a, b) => b.lineupOrder - a.lineupOrder)[0] || batters[batters.length - 1] || null;
+                    .sort((a, b) => (dailyLineup.orderNo[b.id] || b.lineupOrder || 0) - (dailyLineup.orderNo[a.id] || a.lineupOrder || 0))[0] || batters[batters.length - 1] || null;
                 if (replaced) {
                     const targetPos = replaced.playPos || replaced.lineupPos || replaced.pos;
                     if (!postseasonMode) trackBatterPosExp(dr, targetPos);
                     replaced.fatigue = Math.max(0, replaced.fatigue - (4 + Math.floor(Math.random() * 3)));
                 }
                 dr.fatigue = Math.max(0, Math.min(95, dr.fatigue + 1));
+                dr.weekAppear = (Number(dr.weekAppear) || 0) + 1;
             }
         }
     }
+
+    /* 🛌 그 경기 선발·교체로 나오지 않은 1군 벤치 야수(휴식 로테이션 주전 포함) — 경기당 피로 회복 */
+    restPool.forEach(p => {
+        if (usedBench.indexOf(p) >= 0) return;
+        const f = Number(p.fatigue) || 0;
+        if (f > 0) p.fatigue = Math.max(0, f - DAILY_LINEUP_RULES.restRecoverPerGame);
+    });
 
     if (sps.length) {
         const sp = sps[(Number(game.rotationIndex) || 0) % sps.length];
@@ -24002,7 +24494,9 @@ function autoRecoverFatigue(p) {
     else if (!healthy(p)) cut = 8;
     else if (p.pos === 'SP') cut = 6;
     else if (p.pos === 'RP') cut = 2;
-    else if (p.lineupOrder === 0) cut = 10;
+    /* 🏏 야수 — 영구 벤치(lineupOrder 0)라도 이번 주에 데일리 라인업으로 실제 출전(weekAppear > 0)했으면 주전 회복(-6).
+       실제로 뛴 선수가 벤치 회복(-10)을 받아 피로가 0으로 고착되던 구멍을 막는다 (2026-12-27) */
+    else if (p.lineupOrder === 0 && !(Number(p.weekAppear) > 0)) cut = 10;
     else cut = 6;
     p.fatigue = Math.max(0, p.fatigue - cut);
 }
@@ -24101,6 +24595,7 @@ function processWeeklyEvents() {
 
     team.roster.forEach(p => {
         autoRecoverFatigue(p);
+        p.weekAppear = 0;   /* 주간 회복을 마쳤으면 이번 주 출전 카운터 초기화 (2026-12-27) */
         /* 🛌 주전 타자 강행군 주 피로 가산 (결정적 해시 · 약 12%) */
         applyWeeklyBatterFatigueLoad(p);
         /* 👔 전술 피로 관리 — ⚖️ 로테이션 +3 · 🔥 불펜총력 -2 (투수만) */
@@ -24269,6 +24764,7 @@ function processWeeklyEvents() {
                 }
             }
             autoRecoverFatigue(p);
+            p.weekAppear = 0;   /* 주간 회복을 마쳤으면 이번 주 출전 카운터 초기화 (2026-12-27) */
             /* 🛌 주전 타자 강행군 주 피로 가산 (결정적 해시 · 약 12%) */
             applyWeeklyBatterFatigueLoad(p);
             /* 👔 AI 전술 피로 관리 — ⚖️ 로테이션 +3 · 🔥 불펜총력 -2 (투수만) */
@@ -26649,6 +27145,7 @@ function finalizeSeasonAndNextYear(championId, ksMvpLabel) {
             /* 📉 비시즌에는 슬럼프·폼 보정이 완전히 초기화된다 (새 시즌 새 몸) */
             clearSlump(p);
             p.formBoostWeeks = 0;
+            p.recentForm = [];   /* 🏏 최근 타격감 링 버퍼도 새 시즌에 초기화 */
             /* 🏥 비시즌 재활 — 비시즌 5개월(6주) 동안 부상 시계가 흐른다.
                2026-12-22 50시즌 감사: 예전에는 시즌 말 남은 부상 주수를 무조건 0으로 지워, 송승긔(개막 36주)처럼
                큰 수술을 받은 선수가 리햅 없이 다음 시즌 개막에 건강하게 돌아오는 구멍이 있었다.
@@ -27218,26 +27715,58 @@ function liveCreateMatch(teamA, teamB, opts) {
         const raw = Number(side === 'a' ? psCtx.ovrA : psCtx.ovrB) || 0;
         return Math.round(raw * PS_ADV.LIVE_SCALE * 10) / 10;
     };
+    /* 🚫 가을야구 출전 불가(9월 이후 합류 외국인·아쿼)는 포스트시즌 라이브 라인업·로테이션·불펜·벤치에서 제외 */
+    const liveAct = p => p.squad === 1 && healthy(p) && ((typeof postseasonEligible === 'function') ? postseasonEligible(p, stage) : true);
+    /* 선발 투수 — 1~로테이션 규모(5인·6인) 슬롯을 로테이션 순서대로. 1턴 휴식 선수는 제외
+       (양 팀 선발을 먼저 정해야 상대 선발 좌우 플래툰 데일리 라인업을 양쪽에서 함께 짤 수 있다) */
+    const pickLiveStarterOf = (team) => {
+        const liveRotN = (typeof rotationSizeOf === 'function') ? rotationSizeOf() : 5;
+        let sps = team.roster.filter(p => liveAct(p) && p.role === 'SP' && p.rotationSlot >= 1 && p.rotationSlot <= liveRotN && !(Number(p.restTurn) > 0))
+            .sort((x, y) => x.rotationSlot - y.rotationSlot);
+        /* 1턴 휴식 등으로 선발이 모자라면 스포트 선발(대체 선발 추천) → 1군 불펜 → 선발 순으로 보충 */
+        if (sps.length < liveRotN) {
+            const exSps = team.roster.filter(p => liveAct(p) && (p.role === 'SP' || p.role === 'RP') && !(Number(p.restTurn) > 0) && sps.indexOf(p) < 0)
+                .sort((x, y) => (y.spotStarter ? 1 : 0) - (x.spotStarter ? 1 : 0) || (x.role === 'SP' ? 0 : 1) - (y.role === 'SP' ? 0 : 1) || (Number(y.ovr) || 0) - (Number(x.ovr) || 0));
+            while (sps.length < liveRotN && exSps.length) sps.push(exSps.shift());
+        }
+        let starter = sps.length ? sps[(Number(game.rotationIndex) || 0) % sps.length] : null;
+        if (!starter) starter = team.roster.filter(p => liveAct(p) && isPitcherPos(p.pos) && !(Number(p.restTurn) > 0)).sort((x, y) => (y.ovr || 0) - (x.ovr || 0))[0];
+        return starter;
+    };
+    const starterPick = { a: pickLiveStarterOf(teamA), b: pickLiveStarterOf(teamB) };
+    const postseasonModeLive = (o.mode === 'postseason') || (typeof isPostseasonStage === 'function' && isPostseasonStage(stage));
     const buildSide = (team, side) => {
         const adj = adjOf(side);
         const effOf = p => Math.round((liveEffOf(p, stage) + adj) * 10) / 10;
-        /* 🚫 가을야구 출전 불가(9월 이후 합류 외국인·아쿼)는 포스트시즌 라이브 라인업·로테이션·불펜·벤치에서 제외 */
-        const act = p => p.squad === 1 && healthy(p) && ((typeof postseasonEligible === 'function') ? postseasonEligible(p, stage) : true);
-        let line = team.roster.filter(p => act(p) && p.pos !== 'SP' && p.pos !== 'RP' && p.lineupOrder > 0)
-            .sort((x, y) => x.lineupOrder - y.lineupOrder).slice(0, 9);
+        const act = liveAct;
+        /* 👔 감독 데일리 라인업 (2026-12-27) — 그날의 선발 9명·타순·플래툰·휴식 로테이션 */
+        const oppTeam = side === 'a' ? teamB : teamA;
+        const oppStarter = side === 'a' ? starterPick.b : starterPick.a;
+        const daily = (typeof buildDailyLineup === 'function')
+            ? buildDailyLineup(team, oppTeam, { stage: stage, postseason: postseasonModeLive, oppStarter: oppStarter })
+            : null;
+        let line = (daily && daily.starters && daily.starters.length) ? daily.starters.slice() : [];
+        if (!line.length) {
+            line = team.roster.filter(p => act(p) && p.pos !== 'SP' && p.pos !== 'RP' && p.lineupOrder > 0)
+                .sort((x, y) => x.lineupOrder - y.lineupOrder).slice(0, 9);
+        }
         if (line.length < 9) {
             const extra = team.roster.filter(p => act(p) && p.pos !== 'SP' && p.pos !== 'RP' && line.indexOf(p) < 0)
                 .sort((x, y) => (Number(y.ovr) || 0) - (Number(x.ovr) || 0));
             while (line.length < 9 && extra.length) line.push(extra.shift());
         }
-        const order = line.map(p => ({
-            pid: p.id, name: p.name, age: Number(p.age) || 25,
-            eff: effOf(p), pos: p.playPos || p.lineupPos || p.pos,
-            posLabel: POS_LABEL[p.playPos || p.lineupPos || p.pos] || String(p.pos || ''),
-            power: p.style === '거포형', sb: p.style === '리드오프형' || p.style === '호타준족',
-            style: p.style || '', isForeign: !!p.isForeign,
-            hand: p.hand || '우투우타', rust: (typeof rustWeeksOf === 'function') ? rustWeeksOf(p) : 0
-        }));
+        const order = line.map(p => {
+            /* 수비 위치는 그날 감독이 맡긴 자리(데일리 슬롯) — 벤치에서 올라온 선수도 제자리에 선다 */
+            const slot = (daily && daily.slots && daily.slots[p.id]) || p.playPos || p.lineupPos || p.pos;
+            return {
+                pid: p.id, name: p.name, age: Number(p.age) || 25,
+                eff: effOf(p), pos: slot,
+                posLabel: POS_LABEL[slot] || POS_LABEL[p.pos] || String(p.pos || ''),
+                power: p.style === '거포형', sb: p.style === '리드오프형' || p.style === '호타준족',
+                style: p.style || '', isForeign: !!p.isForeign,
+                hand: p.hand || '우투우타', rust: (typeof rustWeeksOf === 'function') ? rustWeeksOf(p) : 0
+            };
+        });
         while (order.length < 9) {
             order.push({ pid: '', name: '결원', age: 25, eff: 58, pos: 'DH', posLabel: '지명타자', power: false, sb: false, style: '', isForeign: false, hand: '우투우타', rust: 0 });
         }
@@ -27254,18 +27783,7 @@ function liveCreateMatch(teamA, teamB, opts) {
                 if (i >= 0) field[pos] = i;
             }
         });
-        /* 선발 투수 — 1~로테이션 규모(5인·6인) 슬롯을 로테이션 순서대로. 1턴 휴식 선수는 제외 */
-        const liveRotN = (typeof rotationSizeOf === 'function') ? rotationSizeOf() : 5;
-        let sps = team.roster.filter(p => act(p) && p.role === 'SP' && p.rotationSlot >= 1 && p.rotationSlot <= liveRotN && !(Number(p.restTurn) > 0))
-            .sort((x, y) => x.rotationSlot - y.rotationSlot);
-        /* 1턴 휴식 등으로 선발이 모자라면 스포트 선발(대체 선발 추천) → 1군 불펜 → 선발 순으로 보충 */
-        if (sps.length < liveRotN) {
-            const exSps = team.roster.filter(p => act(p) && (p.role === 'SP' || p.role === 'RP') && !(Number(p.restTurn) > 0) && sps.indexOf(p) < 0)
-                .sort((x, y) => (y.spotStarter ? 1 : 0) - (x.spotStarter ? 1 : 0) || (x.role === 'SP' ? 0 : 1) - (y.role === 'SP' ? 0 : 1) || (Number(y.ovr) || 0) - (Number(x.ovr) || 0));
-            while (sps.length < liveRotN && exSps.length) sps.push(exSps.shift());
-        }
-        let starter = sps.length ? sps[(Number(game.rotationIndex) || 0) % sps.length] : null;
-        if (!starter) starter = team.roster.filter(p => act(p) && isPitcherPos(p.pos) && !(Number(p.restTurn) > 0)).sort((x, y) => (y.ovr || 0) - (x.ovr || 0))[0];
+        const starter = starterPick[side];
         const mkPit = (p) => Object.assign({
             pid: p ? p.id : '', name: p ? p.name : '투수', ovr: p ? (Number(p.ovr) || 60) : 60,
             eff: p ? effOf(p) : 60, role: p ? (p.bullpenRole || (p.role === 'SP' ? 'SP' : 'MR')) : 'MR',
@@ -27292,14 +27810,16 @@ function liveCreateMatch(teamA, teamB, opts) {
                 rehab: !!(typeof rehabActive === 'function' && rehabActive(p)),
                 rehabProtected: !!(typeof rehabActive === 'function' && rehabActive(p) && rehabProtectionOn(p, team))
             }, livePitcherFields(p)));
-        const bench = team.roster.filter(p => act(p) && p.pos !== 'SP' && p.pos !== 'RP' && p.lineupOrder === 0)
+        const bench = (daily ? daily.bench : team.roster.filter(p => act(p) && p.pos !== 'SP' && p.pos !== 'RP' && p.lineupOrder === 0))
             .map(p => ({
                 pid: p.id, name: p.name, age: Number(p.age) || 25, ovr: Number(p.ovr) || 60,
                 eff: effOf(p), pos: p.pos, posLabel: POS_LABEL[p.pos] || String(p.pos || ''),
                 power: p.style === '거포형', sb: p.style === '리드오프형' || p.style === '호타준족',
                 style: p.style || '', isForeign: !!p.isForeign,
                 subPositions: Array.isArray(p.subPositions) ? p.subPositions.slice() : [],
-                hand: p.hand || '우투우타', rust: (typeof rustWeeksOf === 'function') ? rustWeeksOf(p) : 0
+                hand: p.hand || '우투우타', rust: (typeof rustWeeksOf === 'function') ? rustWeeksOf(p) : 0,
+                /* 🛌 휴식 로테이션으로 오늘 쉬는 주전 — 대타·대주자·대수비 후보에서 제외한다 */
+                rested: !!(daily && daily.restedIds && daily.restedIds[p.id])
             }));
         /* 🏆 가을야구 총력전 — 오늘 선발 아닌 로테이션 선발 중 4일 이상 쉰 투수는 불펜 긴급 대기 */
         const spBull = team.roster.filter(p => act(p) && p.role === 'SP' && p !== starter && !(Number(p.restTurn) > 0)
@@ -27312,11 +27832,13 @@ function liveCreateMatch(teamA, teamB, opts) {
                 rest: (typeof pitcherRestDaysOf === 'function') ? pitcherRestDaysOf(p, dayIdx) : 99,
                 rust: (typeof rustWeeksOf === 'function') ? rustWeeksOf(p) : 0
             }, livePitcherFields(p)));
-        return { order: order, field: field, starter: mkPit(starter), pen: pen, bench: bench, spBull: spBull };
+        return { order: order, field: field, starter: mkPit(starter), pen: pen, bench: bench, spBull: spBull, notes: (daily && daily.notes) ? daily.notes.slice() : [] };
     };
 
     const A = buildSide(teamA, 'a');
     const B = buildSide(teamB, 'b');
+    const lineupNotes = ((A.notes && A.notes.length) || (B.notes && B.notes.length))
+        ? { a: (A.notes || []).map(n => n.text), b: (B.notes || []).map(n => n.text) } : null;
     const st = {
         v: 1,
         mode: o.mode || 'season',
@@ -27357,6 +27879,8 @@ function liveCreateMatch(teamA, teamB, opts) {
         pitcher: { a: A.starter, b: B.starter },
         pen: { a: A.pen, b: B.pen },
         bench: { a: A.bench, b: B.bench },
+        /* 👔 감독 데일리 라인업 코멘트 — { a: [...], b: [...] } · 변경이 없으면 null */
+        lineupNotes: lineupNotes,
         /* 🏆 가을야구 총력전 — 불펜 긴급 대기 로테이션 선발 · 연투/가비지 타임 동적 상태 */
         spBull: { a: A.spBull, b: B.spBull },
         spBullWait: { a: false, b: false },
@@ -27411,6 +27935,22 @@ function liveCreateMatch(teamA, teamB, opts) {
     }
     /* 📜 경기 시작 — 선발 투수의 승리 기록 도전 멘트 (시즌 10·15·20승 / 통산 100·150승) */
     liveMilestoneMatchStart(st);
+    /* 👔 감독 데일리 라인업 코멘트 — 경기 시작 피드 맨 위에 (유저 팀이 가장 위로 오게) */
+    if (lineupNotes) {
+        const userSide = (game && teamA.id === game.userTeamId) ? 'a' : ((game && teamB.id === game.userTeamId) ? 'b' : 'a');
+        const pushLineup = (sd) => {
+            const arr = lineupNotes[sd] || [];
+            if (!arr.length) return;
+            const alias = sd === 'a' ? teamA.alias : teamB.alias;
+            const mgrName = (st.mgr[sd] && st.mgr[sd].name) || '감독';
+            livePushEvent(st, {
+                inn: 1, half: 'TOP', kind: 'lineup', side: sd,
+                text: `👔 [${alias} ${mgrName} 감독 라인업] ${arr.join(' · ')}`
+            });
+        };
+        pushLineup(userSide === 'a' ? 'b' : 'a');
+        pushLineup(userSide);
+    }
     return st;
 }
 
@@ -29983,7 +30523,8 @@ function liveMaybePinchHit(st, side) {
     const idx = st.batIdx[side] % st.order[side].length;
     const cur = st.order[side][idx];
     if (!cur || !cur.pid) return null;
-    const bench = (st.bench[side] || []).filter(x => x.pid);
+    /* 🛌 오늘 휴식 로테이션으로 쉬는 주전(rested)은 불러내지 않는다 */
+    const bench = (st.bench[side] || []).filter(x => x.pid && !x.rested);
     if (!bench.length) return null;
     /* 🧹 가비지 타임 — 이기는 팀·지는 팀 모두, 벤치 백업(유망주·저연차 우선)으로 주전을 쉬게 한다.
        주전보다 능력치가 낮아도 투입하고, 이미 퇴근 모드로 들어간 백업은 다시 빼지 않는다 */
@@ -30067,7 +30608,7 @@ function liveMaybeDefSub(st, side) {
     if (liveGarbageTime(st)) {
         const gv = liveGarbageState(st);
         if (gv.def >= LIVE_GARBAGE_MAX_SUB) return null;
-        const gbench = (st.bench[side] || []).filter(x => x.pid && x.pos !== 'DH');
+        const gbench = (st.bench[side] || []).filter(x => x.pid && x.pos !== 'DH' && !x.rested);
         if (!gbench.length) return null;
         /* 퇴근시킬 주전 — 아직 퇴근 모드 교체가 아닌 야수 중 연장자 우선(없으면 수비력 낮은 자리).
            포수 자리는 포수를 볼 수 있는 벤치 선수가 있을 때만 교체한다 */
@@ -30113,7 +30654,7 @@ function liveMaybeDefSub(st, side) {
             const pl = st.order[side][i];
             if (!pl || !pl.pid) return;
             const curScore = liveDefenseScoreOf(pl, pos);
-            const cand = (st.bench[side] || []).filter(x => x.pid && x.pos !== 'DH' && posMatchOf(x, pos)
+            const cand = (st.bench[side] || []).filter(x => x.pid && x.pos !== 'DH' && !x.rested && posMatchOf(x, pos)
                 && liveDefenseScoreOf(x, pos) > curScore + 2)
                 .sort((a, b) => liveDefenseScoreOf(b, pos) - liveDefenseScoreOf(a, pos) || ((Number(b.eff) || 0) - (Number(a.eff) || 0)))[0];
             if (!cand) return;
@@ -30144,7 +30685,7 @@ function liveMaybeDefSub(st, side) {
         if (Number(pl.eff) < worstEff) { worstEff = Number(pl.eff); worstPos = pos; worstIdx = i; }
     });
     if (worstIdx < 0) return null;
-    const bench = (st.bench[side] || []).filter(x => x.pid && x.pos !== 'DH');
+    const bench = (st.bench[side] || []).filter(x => x.pid && x.pos !== 'DH' && !x.rested);
     if (!bench.length) return null;
     const posMatch = (x) => posMatchOf(x, worstPos);
     const cand = bench.filter(x => (Number(x.eff) || 0) > worstEff + 2)
@@ -30174,7 +30715,7 @@ function liveMaybePinchRun(st, side) {
     if (idx < 0) return null;
     const runner = st.bases[idx];
     if (!runner || !runner.pid || runner.pinched) return null;
-    const bench = (st.bench[side] || []).filter(x => x.pid);
+    const bench = (st.bench[side] || []).filter(x => x.pid && !x.rested);
     if (!bench.length) return null;
     if (Math.random() >= 0.55) return null;
     /* M5 — 순수 실력(eff)이 아니라 주력·주루 특성(sb · 리드오프형 · 호타준족)이 받뛴 벤치 선수를 고른다 */
@@ -30991,6 +31532,9 @@ function liveApplyBox(st, team, side) {
         if (typeof addRehabWork === 'function') addRehabWork(p, 1, team);
         /* 🎯 멀티포지션 — 라이브 중계로 치른 정규시즌 경기도 서브 포지션 경기 수에 반영 */
         if (!postseasonMode && typeof trackBatterPosExp === 'function') trackBatterPosExp(p);
+        /* 🏏 최근 타격감 — 라이브 경기 타석 결과를 최근 5경기 링 버퍼에도 쌓는다 */
+        if (!postseasonMode && typeof noteBatterRecentForm === 'function' && Number(b.ab) > 0) noteBatterRecentForm(p, b.h, b.ab);
+        p.weekAppear = (Number(p.weekAppear) || 0) + 1;   /* 이번 주 실제 출전 경기 수 (주간 피로 회복 판정용) */
     });
     Object.keys(st.pit[side] || {}).forEach(pid => {
         const p = find(pid);
@@ -31019,6 +31563,18 @@ function liveApplyBox(st, team, side) {
         /* 🔥 연투 카운트 — 라이브 중계로 등판한 투수도 시즌 엔진과 같은 연투 추적으로 기록 */
         if (typeof notePitcherOuting === 'function') notePitcherOuting(p, (typeof seasonAbsGameDay === 'function') ? seasonAbsGameDay() : 0);
         if (typeof addRehabWork === 'function') addRehabWork(p, ip, team);
+    });
+    /* 🛌 이 경기에 나오지 않은 1군 벤치 야수(휴식 로테이션으로 쉬는 주전 포함) — 경기당 피로 회복 */
+    const benchLeft = (st.bench && st.bench[side]) || [];
+    const seenBench = {};
+    benchLeft.forEach(x => {
+        if (!x || !x.pid || seenBench[x.pid]) return;
+        seenBench[x.pid] = true;
+        const p = find(x.pid);
+        if (!p || p.squad !== 1 || isPitcherPos(p.pos) || !healthy(p)) return;
+        if (st.box[side] && st.box[side][p.id]) return;    /* 대타 등으로 출전한 경우 제외 */
+        const f = Number(p.fatigue) || 0;
+        if (f > 0 && typeof DAILY_LINEUP_RULES !== 'undefined') p.fatigue = Math.max(0, f - DAILY_LINEUP_RULES.restRecoverPerGame);
     });
 }
 
@@ -35018,6 +35574,25 @@ function liveAdvBarHtml(st) {
     </div>`;
 }
 
+/* 👔 감독 데일리 라인업 바 — 오늘의 휴식·타순·플래툰 코멘트 (유저 팀 우선 · 변경이 없으면 생략) */
+function liveLineupBarHtml(st) {
+    const notes = st && st.lineupNotes;
+    if (!notes) return '';
+    const userSide = (typeof game !== 'undefined' && game)
+        ? (st.aId === game.userTeamId ? 'a' : (st.bId === game.userTeamId ? 'b' : '')) : '';
+    const partOf = (sd) => {
+        const arr = (notes[sd] || []).filter(Boolean);
+        if (!arr.length) return '';
+        const alias = liveSideAlias(st, sd);
+        return `<span class="lb-lineup-team">${alias}</span>`
+            + arr.slice(0, 4).map(t => `<span class="lb-lineup-note">${t}</span>`).join('');
+    };
+    const inner = userSide ? partOf(userSide) : (partOf('a') + partOf('b'));
+    if (!inner) return '';
+    return `<div class="lb-lineupbar" title="감독이 오늘 경기에 맞춰 짠 데일리 라인업 — 휴식·타순 조정·플래툰">
+        <span class="lb-lineup-k">👔 오늘의 라인업</span>${inner}</div>`;
+}
+
 function liveMgrBarHtml(st) {
     const one = side => {
         const m = st.mgr[side], t = st.tac[side];
@@ -35083,10 +35658,10 @@ function liveCardsHtml(st) {
 
 function liveFeedHtml(st) {
     const rows = (st.events || []).slice(0, 7).map(e => {
-        const cls = e.kind === 'mgr' ? 'mgr' : (e.kind === 'sign' ? 'sign' : (e.kind === 'cs' ? 'cs' : (e.kind === 'vr' ? 'vr'
-            : (e.kind === 'milestone' ? 'milestone' : (e.kind === 'injury' ? 'injury' : (e.kind === 'eject' || e.kind === 'argue' || e.kind === 'drama' ? 'drama'
-            : (e.kind === 'HR' ? 'hr' : (e.kind === 'end' ? 'end' : (e.kind === 'champ' ? 'champ' : (e.kind === 'cheer' ? 'cheer' : ''))))))))));
-        const tag = (e.kind === 'mgr' || e.kind === 'drama' || e.kind === 'vr' || e.kind === 'cs' || e.kind === 'champ') ? '' : `<span class="lb-feed-inn">${e.inn}회${e.half === 'TOP' ? '초' : '말'}</span>`;
+        const FEED_CLS = { mgr: 'mgr', lineup: 'lineup', sign: 'sign', cs: 'cs', vr: 'vr', milestone: 'milestone', injury: 'injury',
+            eject: 'drama', argue: 'drama', drama: 'drama', HR: 'hr', end: 'end', champ: 'champ', cheer: 'cheer' };
+        const cls = FEED_CLS[e.kind] || '';
+        const tag = (e.kind === 'mgr' || e.kind === 'lineup' || e.kind === 'drama' || e.kind === 'vr' || e.kind === 'cs' || e.kind === 'champ') ? '' : `<span class="lb-feed-inn">${e.inn}회${e.half === 'TOP' ? '초' : '말'}</span>`;
         return `<div class="lb-feed-row ${cls}">${tag}<span class="lb-feed-txt">${e.text}</span></div>`;
     }).join('');
     return `<div class="lb-feed">${rows}</div>`;
@@ -35200,7 +35775,7 @@ function liveBroadcastSlots(st) {
         score: liveScoreboardHtml(viewSt),
         cheer: liveCheerBannerHtml(viewSt),
         kcall: liveKsChampionBannerHtml(viewSt),
-        meta: `${liveAdvBarHtml(viewSt)}${liveParkBarHtml(viewSt)}${liveAbsHtml(viewSt)}${liveMgrBarHtml(viewSt)}${liveShiftBadgeHtml(fieldSt)}`,
+        meta: `${liveAdvBarHtml(viewSt)}${liveParkBarHtml(viewSt)}${liveLineupBarHtml(viewSt)}${liveAbsHtml(viewSt)}${liveMgrBarHtml(viewSt)}${liveShiftBadgeHtml(fieldSt)}`,
         field: liveFieldSvg(fieldSt),
         replay: liveReplayBarHtml(st),
         callout: call ? `<div class="lb-callout">${call}</div>` : '',
