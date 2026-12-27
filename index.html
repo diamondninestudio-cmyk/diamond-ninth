@@ -2264,56 +2264,7 @@ option {
 .lb-snd.off { background: #1c1220; border-color: #4c1d3d; }
 .lb-snd:hover { filter: brightness(1.25); }
 
-/* ---- 🎺 구단 응원 구호 전광판 배너 ---- */
-.lb-cheer {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 9px;
-    border-radius: 12px;
-    background: linear-gradient(90deg, rgba(245, 158, 11, 0.22) 0%, rgba(15, 23, 42, 0.94) 70%);
-    border: 1px solid var(--lb-cheer-c, #f59e0b);
-    box-shadow: 0 0 18px -8px var(--lb-cheer-c, #f59e0b);
-    color: #fef3c7;
-    font-size: 10.5px;
-    font-weight: 900;
-    animation: lbCheerIn 0.28s ease-out;
-}
-.lb-cheer-ic { font-size: 14px; line-height: 1; flex: 0 0 auto; }
-.lb-cheer-tag {
-    flex: 0 0 auto;
-    padding: 1px 6px;
-    border-radius: 999px;
-    background: rgba(2, 6, 23, 0.7);
-    color: #fcd34d;
-    font-size: 8.5px;
-    letter-spacing: 0.02em;
-    white-space: nowrap;
-}
-.lb-cheer-slogan {
-    flex: 1;
-    min-width: 0;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    color: #fef3c7;
-}
-.lb-cheer-snd {
-    flex: 0 0 auto;
-    width: 24px;
-    height: 24px;
-    border-radius: 8px;
-    background: rgba(2, 6, 23, 0.6);
-    border: 1px solid #334155;
-    color: #e2e8f0;
-    font-size: 11px;
-    line-height: 1;
-    cursor: pointer;
-}
-.lb-cheer-snd:hover { filter: brightness(1.25); }
-/* 🧱 응원 배너 고정 슬롯 — 배너가 없는 타석에도 같은 높이를 차지하는 투명 placeholder */
-.lb-cheer-ghost { height: 54px; min-height: 54px; box-sizing: border-box; visibility: hidden; pointer-events: none; animation: none; box-shadow: none; }
-@keyframes lbCheerIn { from { opacity: 0; transform: translateY(-4px) scale(0.97); } to { opacity: 1; transform: none; } }
+/* 🧹 2026-12-27 — 스코어판 아래 응원 구호 배너(lb-cheer · lb-cheer-ghost) 제거: 54px 빈칸 없이 라인스코어 바로 아래 구장 바 · 응원가 소리는 상단 🔊 버튼(lb-snd)으로 유지 */
 .lb-feed-row.cheer .lb-feed-txt { color: #fde68a; font-weight: 800; }
 
 /* ---- 🤖 ABS 존 표시 ---- */
@@ -27969,10 +27920,9 @@ function liveCreateMatch(teamA, teamB, opts) {
         auto: false,
         speed: 1,
         snd: true,
-        /* 🎺 구단 응원 브라스 리프 · 전광판 구호 — 타석 수 쿨다운과 배너 표시 상태 */
+        /* 🎺 구단 응원 브라스 리프(소리) — 타석 수 쿨다운과 이번 타석 응원 큐 (🧹 2026-12-27 스코어판 아래 전광판 구호 배너는 제거) */
         cheer: { lastPa: -99, lastType: '' },
         cheerCue: null,
-        cheerBanner: null,
         cueCheerPa: null,
         paNo: 0,
         vr: { a: 2, b: 2 },
@@ -29939,7 +29889,6 @@ function liveCapturePlaySnap(st) {
         events: (st.events || []).slice(),
         calls: (st.calls || []).slice(),
         highlights: (st.highlights || []).slice(),
-        cheerBanner: st.cheerBanner || null,
         ejected: st.ejected ? Object.assign({}, st.ejected) : null,
         vr: st.vr ? Object.assign({}, st.vr) : null,
         vrCs: st.vrCs ? Object.assign({}, st.vrCs) : null,
@@ -29988,7 +29937,6 @@ function livePlayViewState(st) {
     } else {
         d.highlights = [];
     }
-    d.cheerBanner = ps.cheerBanner;
     d.ejected = ps.ejected;
     d.vr = ps.vr;
     d.vrCs = ps.vrCs;
@@ -30884,7 +30832,7 @@ function liveCheerTeamIdOfSide(st, side) {
    · 우리 팀 공격일 때만 — 상대 팀 공격에는 울리지 않는다.
    · 타석 수 쿨다운: 홈런 ≥1 · 장타 ≥2 · 안타/득점권 찬스 ≥4 타석 간격.
    · 소리(응원가/효과음)는 liveCuePlay → playTeamCheerRiff 가 SFX.muted · st.snd 를 확인해 무음 처리.
-   · 전광판 구호 배너는 응원 순간에 맞춰 TEAM_CHEER_RULES.bannerMs 동안 표시된다. */
+   · 🧹 2026-12-27 — 스코어판 아래 구호 배너(lb-cheer/.lb-cheer-ghost)는 제거. 응원가 소리와 중계 피드만 남긴다. */
 function livePrepareTeamCheer(st, before, play, outsAfter) {
     if (!st || !play || !game) return null;
     const mySide = (game.userTeamId === st.aId) ? 'a' : ((game.userTeamId === st.bId) ? 'b' : '');
@@ -30901,7 +30849,7 @@ function livePrepareTeamCheer(st, before, play, outsAfter) {
     else if (kind === '1B') type = 'hit';
     else if (risp && (Number(outsAfter) || 0) < 3) type = 'chance';
     if (!type) { st.cheerCue = null; return null; }
-    const rules = (typeof TEAM_CHEER_RULES !== 'undefined') ? TEAM_CHEER_RULES : { cooldownPAs: 4, longCooldownPAs: 2, hrCooldownPAs: 1, bannerMs: 3600 };
+    const rules = (typeof TEAM_CHEER_RULES !== 'undefined') ? TEAM_CHEER_RULES : { cooldownPAs: 4, longCooldownPAs: 2, hrCooldownPAs: 1 };
     const needGap = (type === 'hr') ? (rules.hrCooldownPAs || 1) : ((type === 'long') ? (rules.longCooldownPAs || 2) : (rules.cooldownPAs || 4));
     if (gap < needGap) { st.cheerCue = null; return null; }
     const teamId = liveCheerTeamIdOfSide(st, mySide);
@@ -30909,43 +30857,17 @@ function livePrepareTeamCheer(st, before, play, outsAfter) {
     if (!data) { st.cheerCue = null; return null; }
     const label = (typeof TEAM_CHEER_TYPE_LABEL !== 'undefined' && TEAM_CHEER_TYPE_LABEL[type]) || '';
     const alias = liveSideAlias(st, mySide) || '';
-    const meta = (typeof TEAMS_DB !== 'undefined') ? (TEAMS_DB.find(function (t) { return t.id === teamId; }) || {}) : {};
     const key = paNo + ':' + type;
     st.cheer.lastPa = paNo;
     st.cheer.lastType = type;
     st.cheerCue = { paNo: paNo, teamId: teamId, side: mySide, type: type, slogan: data.slogan, label: label, key: key };
-    st.cheerBanner = { key: key, type: type, teamId: teamId, slogan: data.slogan, label: label, alias: alias, color: meta.color || '#f59e0b' };
     livePushEvent(st, {
         inn: (before && before.inning) || st.inning,
         half: (before && before.half) || st.half,
         kind: 'cheer', side: mySide,
         text: `📣 [${alias} 응원] ${data.slogan}`
     });
-    /* 전광판 구호는 잠시만 — bannerMs 뒤 자동으로 내린다 */
-    try {
-        setTimeout(function () {
-            try {
-                const cur = game && game.liveMatch;
-                if (cur === st && st.cheerBanner && st.cheerBanner.key === key) {
-                    st.cheerBanner = null;
-                    if (typeof renderLiveBroadcast === 'function') renderLiveBroadcast();
-                }
-            } catch (e) {}
-        }, rules.bannerMs || 3600);
-    } catch (e) {}
     return st.cheerCue;
-}
-
-function liveCheerBannerHtml(st) {
-    const b = st && st.cheerBanner;
-    if (!b) return '';
-    const sndOn = liveSoundOn(st);
-    return `<div class="lb-cheer" data-team="${encodeText(b.teamId || '')}" style="--lb-cheer-c:${encodeText(b.color || '#f59e0b')}">
-        <span class="lb-cheer-ic">🎺</span>
-        <span class="lb-cheer-tag">${encodeText(b.alias || '')} 응원${b.label ? ' · ' + encodeText(b.label) : ''}</span>
-        <span class="lb-cheer-slogan">📣 ${encodeText(b.slogan || '')}</span>
-        <button onclick="liveToggleSound()" class="lb-cheer-snd" title="${sndOn ? '응원가·효과음 끄기' : '응원가·효과음 켜기'}" aria-label="응원가·효과음 켜기/끄기">${sndOn ? '🔊' : '🔇'}</button>
-    </div>`;
 }
 
 /* ---------------------------- 타석 · 반이닝 · 자동 재생 ---------------------------- */
@@ -30966,7 +30888,7 @@ function livePlayOne(st) {
     /* ⏳ 타석 전 스냅샷 — 이 타석 애니메이션이 결과에 닿기 전까지 전광판·피드·콜아웃·ABS·카드·베이스 점유를 타석 전 상태로 붙잡아 둔다 */
     const preSnap = liveCapturePlaySnap(st);
     const play = liveResolveAtBat(st);
-    /* 🎺 구단 응원 리프/전광판 구호 판정 — 반이닝 종료 처리 전의 타석 전 주자·아웃 상태를 본다 */
+    /* 🎺 구단 응원 리프 판정 — 반이닝 종료 처리 전의 타석 전 주자·아웃 상태를 본다 */
     livePrepareTeamCheer(st, before, play, st.outs);
     if (st.outs >= 3) liveEndHalf(st);
     if (st.status === 'RUNNING' && st.half === 'BOT' && st.inning >= 9 && st.runsB > st.runsA) {
@@ -35951,7 +35873,6 @@ function liveBroadcastSlots(st) {
             <button onclick="liveToggleSound()" class="lb-snd ${sndOn ? 'on' : 'off'}" aria-label="응원가·효과음 소리" title="${sndOn ? '응원가·효과음 끄기' : '응원가·효과음 켜기'}">${sndOn ? '🔊' : '🔇'}</button>
             <button onclick="sfx('click'); closeLiveBroadcast()" class="lb-x" aria-label="닫기">✕</button>`,
         score: liveScoreboardHtml(viewSt),
-        cheer: liveCheerBannerHtml(viewSt) || `<div class="lb-cheer lb-cheer-ghost" aria-hidden="true"></div>`,
         kcall: liveKsChampionBannerHtml(viewSt),
         meta: `${liveAdvBarHtml(viewSt)}${liveParkBarHtml(viewSt)}${liveLineupBarHtml(viewSt)}${liveAbsHtml(viewSt)}${liveMgrBarHtml(viewSt)}${liveShiftBadgeHtml(fieldSt)}`,
         field: liveFieldSvg(fieldSt),
@@ -35973,7 +35894,6 @@ function liveBroadcastHtml(st) {
     <div class="lb-shell">
         <div id="lbSlotBar" class="lb-bar">${sl.bar}</div>
         <div id="lbSlotScore" class="lb-slot">${sl.score}</div>
-        <div id="lbSlotCheer" class="lb-slot">${sl.cheer}</div>
         <div id="lbSlotKSCall" class="lb-slot">${sl.kcall}</div>
         <div id="lbSlotMeta" class="lb-slot">${sl.meta}</div>
         <div id="lbSlotField" class="lb-slot">${sl.field}</div>
@@ -36056,7 +35976,6 @@ function renderLiveBroadcast() {
             };
             put('lbSlotBar', slots.bar);
             put('lbSlotScore', slots.score);
-            put('lbSlotCheer', slots.cheer);
             put('lbSlotKSCall', slots.kcall);
             put('lbSlotMeta', slots.meta);
             const fsig = liveFieldSigOf(st);
