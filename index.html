@@ -24,6 +24,7 @@ textarea{resize:vertical}
 .absolute{position:absolute}
 .active\:scale-\[0\.98\]:active{--tw-scale-x:0.98;--tw-scale-y:0.98;transform:translate(var(--tw-translate-x,0), var(--tw-translate-y,0)) rotate(var(--tw-rotate,0)) scale(var(--tw-scale-x,1), var(--tw-scale-y,1))}
 .active\:scale-\[0\.99\]:active{--tw-scale-x:0.99;--tw-scale-y:0.99;transform:translate(var(--tw-translate-x,0), var(--tw-translate-y,0)) rotate(var(--tw-rotate,0)) scale(var(--tw-scale-x,1), var(--tw-scale-y,1))}
+.align-middle{vertical-align:middle}
 .animate-fade{animation:fadeIn 0.25s ease-out forwards}
 .animate-pop{animation:popIn 0.28s cubic-bezier(0.34,1.56,0.64,1) forwards}
 .backdrop-blur{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
@@ -39,6 +40,7 @@ textarea{resize:vertical}
 .bg-\[\#0b1220\]\/95{background-color:rgb(11 18 32 / 0.95)}
 .bg-\[\#0e1524\]{background-color:rgb(14 21 36)}
 .bg-amber-400{background-color:rgb(251 191 36)}
+.bg-amber-400\/15{background-color:rgb(251 191 36 / 0.15)}
 .bg-amber-500{background-color:rgb(245 158 11)}
 .bg-amber-500\/10{background-color:rgb(245 158 11 / 0.1)}
 .bg-amber-500\/15{background-color:rgb(245 158 11 / 0.15)}
@@ -75,6 +77,7 @@ textarea{resize:vertical}
 .bg-pink-600{background-color:rgb(219 39 119)}
 .bg-purple-500\/20{background-color:rgb(168 85 247 / 0.2)}
 .bg-rose-500{background-color:rgb(244 63 94)}
+.bg-rose-500\/10{background-color:rgb(244 63 94 / 0.1)}
 .bg-rose-500\/15{background-color:rgb(244 63 94 / 0.15)}
 .bg-rose-500\/20{background-color:rgb(244 63 94 / 0.2)}
 .bg-rose-500\/5{background-color:rgb(244 63 94 / 0.05)}
@@ -89,6 +92,7 @@ textarea{resize:vertical}
 .bg-rose-950\/50{background-color:rgb(76 5 25 / 0.5)}
 .bg-rose-950\/70{background-color:rgb(76 5 25 / 0.7)}
 .bg-sky-500{background-color:rgb(14 165 233)}
+.bg-sky-500\/10{background-color:rgb(14 165 233 / 0.1)}
 .bg-sky-500\/15{background-color:rgb(14 165 233 / 0.15)}
 .bg-sky-500\/20{background-color:rgb(14 165 233 / 0.2)}
 .bg-sky-600{background-color:rgb(2 132 199)}
@@ -101,6 +105,7 @@ textarea{resize:vertical}
 .bg-slate-700{background-color:rgb(51 65 85)}
 .bg-slate-800{background-color:rgb(30 41 59)}
 .bg-slate-800\/70{background-color:rgb(30 41 59 / 0.7)}
+.bg-slate-800\/80{background-color:rgb(30 41 59 / 0.8)}
 .bg-slate-900{background-color:rgb(15 23 42)}
 .bg-slate-900\/80{background-color:rgb(15 23 42 / 0.8)}
 .bg-violet-500\/20{background-color:rgb(139 92 246 / 0.2)}
@@ -23725,6 +23730,8 @@ function makeGameLog(tA, tB, detail, extra) {
         highlights: detail.highlights,
         spA: detail.spA, spB: detail.spB
     };
+    /* 📺 라이브 경기의 승·패·세·홀·결승타 — 빠른 시뮬 로그에는 없으므로 있을 때만 싣는다 */
+    if (detail.decisions) log.decisions = detail.decisions;
     if (extra) Object.assign(log, extra);
     return log;
 }
@@ -23734,6 +23741,44 @@ function scoreRow(inn, total, isHome) {
     for (let i = 0; i < 9; i++) s += `<td class="led text-center px-0.5 py-1 ${inn[i] > 0 ? 'text-amber-200' : 'text-slate-600'}">${i === 8 && isHome ? '' : inn[i]}</td>`;
     s += `<td class="led text-center px-1 py-1 font-black text-white border-l border-slate-700">${total}</td>`;
     return s;
+}
+
+/* 📺 문자중계 경기 기록 칩(승·패·세·홀·결승타) — decisions 가 없는 빠른 시뮬·구로그면 빈 문자열 */
+function gamecastDecisionsHtml(log) {
+    const d = log && log.decisions;
+    if (!d) return '';
+    const nm = x => x ? (typeof x === 'string' ? x : String(x.name || '')) : '';
+    const chip = (kCls, k, body, extraCls) => `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[#0b1220] border ${extraCls || 'border-slate-800'} text-[10px] leading-tight text-slate-200"><b class="font-black ${kCls}">${k}</b><span>${body}</span></span>`;
+    const chips = [];
+    if (nm(d.win)) chips.push(chip('text-emerald-300', '승', encodeText(nm(d.win))));
+    if (nm(d.loss)) chips.push(chip('text-rose-300', '패', encodeText(nm(d.loss))));
+    if (nm(d.save)) chips.push(chip('text-sky-300', '세', encodeText(nm(d.save))));
+    (Array.isArray(d.holds) ? d.holds : []).forEach(h => { const n = nm(h); if (n) chips.push(chip('text-amber-300', '홀', encodeText(n))); });
+    if (d.gwrbi) {
+        const g = d.gwrbi;
+        if (g.noRbi) {
+            /* 실책·폭투·포일 등 타점 없이 리드가 바뀐 결승점 — 타자 이름을 억지로 붙이지 않는다 */
+            chips.push(chip('text-rose-300', '결승점', encodeText(`${g.how || '실책'} (${g.label || ''})`), 'border-rose-500/30'));
+        } else if (g.name) {
+            const when = `${g.label || ''} ${g.text || ''}`.trim();
+            chips.push(chip('text-amber-300', '결승타', encodeText(`${g.name}${when ? ` (${when})` : ''}`), 'border-amber-500/30'));
+        }
+    }
+    if (!chips.length) return '';
+    return `<div class="rounded-xl bg-[#070b14] border border-slate-800 px-2 py-2 flex flex-wrap items-center gap-1">${chips.join('')}</div>`;
+}
+
+/* 하이라이트 종류별 색·아이콘 — 홈런(호박) · 결승(금) · 역전/리드(하늘) · 실책(장미) · 삼진(흐림) */
+function gamecastHlStyle(h) {
+    const k = h && h.kind;
+    if (k === 'hr') return { box: 'bg-amber-500/10 border border-amber-500/30', lab: 'text-amber-300', txt: 'text-amber-100 font-bold', pre: '💥 ' };
+    if (k === 'decisive') return { box: 'bg-amber-400/15 border border-amber-400/50', lab: 'text-amber-200', txt: 'text-amber-50 font-bold', pre: '🏆 ' };
+    if (k === 'clutch') return { box: 'bg-sky-500/10 border border-sky-500/30', lab: 'text-sky-300', txt: 'text-sky-100', pre: '🔥 ' };
+    if (k === 'error') return { box: 'bg-rose-500/10 border border-rose-500/30', lab: 'text-rose-300', txt: 'text-rose-100', pre: '⚠️ ' };
+    if (k === 'k') return { box: 'bg-[#070b14] border border-slate-800', lab: 'text-slate-500', txt: 'text-slate-400', pre: '' };
+    if (k === 'defense') return { box: 'bg-[#070b14] border border-slate-800', lab: 'text-slate-400', txt: 'text-slate-300', pre: '' };
+    if (k === 'score') return { box: 'bg-[#070b14] border border-slate-800', lab: 'text-slate-400', txt: 'text-slate-200', pre: '' };
+    return { box: 'bg-[#070b14] border border-slate-800', lab: 'text-slate-400', txt: 'text-slate-300', pre: '' };
 }
 
 function openGamecast(log, titleOverride) {
@@ -23760,13 +23805,21 @@ function openGamecast(log, titleOverride) {
             </tbody>
         </table>`;
 
-    const plays = (log.highlights || []).map((h, i) => `
-        <div class="flex gap-2 items-start p-2 rounded-lg ${h.kind === 'hr' ? 'bg-amber-500/10 border border-amber-500/30' : 'bg-[#070b14] border border-slate-800'}">
-            <span class="led text-[10px] font-black ${h.kind === 'hr' ? 'text-amber-300' : 'text-slate-400'} shrink-0 w-12">${h.label ? h.label : h.inn + '회' + h.half}</span>
-            <span class="text-[11px] leading-relaxed ${h.kind === 'hr' ? 'text-amber-100 font-bold' : 'text-slate-300'}">${h.kind === 'hr' ? '💥 ' : ''}${h.text}</span>
+    const plays = (log.highlights || []).map((h, i) => {
+        const stl = gamecastHlStyle(h);
+        const rawText = String(h.text == null ? '' : h.text);
+        const hasIcon = /^[💥🏆🔥⚠️]/.test(rawText);
+        const pre = (stl.pre && !hasIcon) ? stl.pre : '';
+        const tag = h.tag ? `<span class="inline-block mr-1 px-1 py-0.5 rounded bg-slate-800/80 text-[9px] font-bold text-slate-200 align-middle">${encodeText(h.tag)}</span>` : '';
+        return `
+        <div class="flex gap-2 items-start p-2 rounded-lg ${stl.box}">
+            <span class="led text-[10px] font-black ${stl.lab} shrink-0 w-12">${h.label ? h.label : h.inn + '회' + h.half}</span>
+            <span class="text-[11px] leading-relaxed ${stl.txt}">${tag}${pre}${rawText}</span>
         </div>
-    `).join('');
+    `;
+    }).join('');
 
+    const decHtml = gamecastDecisionsHtml(log);
     openUniversalModal(title, `
         <div class="space-y-3">
             <div class="flex items-center justify-between text-[10px] text-slate-400">
@@ -23776,12 +23829,13 @@ function openGamecast(log, titleOverride) {
             <div class="rounded-xl bg-[#070b14] border border-slate-800 p-2 overflow-x-auto">
                 <div class="min-w-0">${rows}</div>
             </div>
+            ${decHtml}
             <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">PLAY-BY-PLAY 하이라이트</div>
             <div class="space-y-1.5">${plays || '<p class="text-xs text-slate-500">기록된 하이라이트가 없습니다.</p>'}</div>
             ${log.seriesNote ? `<div class="p-2.5 rounded-xl bg-[#0b1220] border border-slate-800 text-[11px] text-slate-300 leading-relaxed">${log.seriesNote}</div>` : ''}
         </div>
     `);
-    if ((log.highlights || []).some(h => h.kind === 'hr')) sfx('homerun');
+    if ((log.highlights || []).some(h => h.kind === 'hr' || h.kind === 'decisive')) sfx('homerun');
     else sfx('crowd');
 }
 
@@ -27444,7 +27498,9 @@ function liveBaseText(st) {
 }
 function livePushEvent(st, ev) {
     st.events.unshift(ev);
-    if (st.events.length > 60) st.events.length = 60;
+    /* 📜 문자중계 피드는 앞 7개만 쓰지만, 경기 뒤 하이라이트·결승타를 1회부터 다시 고르려면
+       초반 득점·실책 이벤트가 잘리면 안 된다 (예전 상한 60 은 난타전에서 1~6회를 통째로 날렸다) */
+    if (st.events.length > 240) st.events.length = 240;
 }
 function livePushCall(st, side, text) {
     const mgr = st.mgr[side];
@@ -28474,7 +28530,7 @@ function liveResolveAtBat(st) {
             const tail = (wAdv.runs > 0 && scored) ? `${scored.name} 홈인!` : '주자 한 베이스 진루! ';
             const wText = `${head} ${tail}`;
             livePushEvent(st, {
-                inn: inn, half: half, kind: wkind, side: batSide,
+                inn: inn, half: half, kind: wkind, side: batSide, runs: wAdv.runs,
                 text: wText + (wAdv.runs > 0 ? ` — ${st.runsA}:${st.runsB}` : '')
             });
             st.balls = Math.min(3, (Number(st.balls) || 0) + 1);
@@ -28982,6 +29038,7 @@ function liveResolveAtBat(st) {
     st.pushAgg = false;
     runs = adv.runs;
     box.rbi += adv.rbi;
+    let rbiGain = adv.rbi;
     /* 🧤 낫아웃 세이프 — 아웃 카운트가 늘지 않고 타자가 1루에 선다.
        2아웃 1루 주자 있음이면 포스로 주자가 한 베이스씩 밀려난다 (3루 주자는 홈인 · 타점 없음) */
     if (drop3rd && drop3rdSafe) {
@@ -29052,7 +29109,7 @@ function liveResolveAtBat(st) {
             if (gRoll < 0.40 && st.bases[2]) {
                 const r3 = st.bases[2];
                 st.bases[2] = null;
-                runs += 1; box.rbi += 1;
+                runs += 1; box.rbi += 1; rbiGain += 1;
                 liveScoreRunner(st, fldSide, r3, batSide);
                 drama.groundAdv = 'R3_HOME';
                 text = `${batter.name} ${outLabel} 아웃 — 땅볼 아웃 사이 3루 주자 ${r3.name} 홈인!`;
@@ -29077,7 +29134,13 @@ function liveResolveAtBat(st) {
     if (runs > 0) {
         text += ` <b class="lm-run">${runs}점</b>`;
     }
-    const ev = { inn: inn, half: half, kind: kind, side: batSide, text: text + (runs > 0 ? ` — ${st.runsA}:${st.runsB}` : '') };
+    /* 📺 하이라이트·결승타 판정 재료 — 득점(runs) · 타점(rbi) · 타자 이름 · 타석 전 주자(br 비트)
+       (예전 저장분에는 없을 수 있어 liveDetailForLog 가 text 에서 되읽는 폴백을 둔다) */
+    const ev = {
+        inn: inn, half: half, kind: kind, side: batSide, runs: runs, rbi: rbiGain,
+        batter: batter.name, br: (basesBefore[0] ? 1 : 0) + (basesBefore[1] ? 2 : 0) + (basesBefore[2] ? 4 : 0),
+        text: text + (runs > 0 ? ` — ${st.runsA}:${st.runsB}` : '')
+    };
     if (pidLine) pidLine.bf = (Number(pidLine.bf) || 0) + 1;   /* 홀드 최소 요건(1타자 이상) 판정용 타자 상대 수 */
     livePushEvent(st, ev);
     /* 📜 대기록 달성 — 이 타석에서 시즌 20·30·40홈런 / 100·150안타 / 30도루를 채웠으면 중계 멘트 */
@@ -30596,25 +30659,98 @@ function liveToEnd() {
 }
 
 /* ---------------------------- 결과 → game 반영 ---------------------------- */
-function liveDetailForLog(st) {
-    const picks = [];
-    const seen = {};
-    (st.events || []).forEach(e => {
-        if (e.kind === 'mgr') return;
-        if (e.kind === 'info' || e.kind === 'end') return;
-        const key = e.kind === 'HR' ? 'hr' + e.inn + e.half : '';
-        if (key && seen[key]) return;
-        if (key) seen[key] = 1;
-        if (e.kind === 'HR' || e.runs > 0 || e.kind === 'K') picks.push(e);
-    });
-    const highlights = picks.slice(0, 6).map(e => ({
-        inn: e.inn, half: e.half, label: `${e.inn}회${e.half === 'TOP' ? '초' : '말'}`,
-        kind: e.kind === 'HR' ? 'hr' : (e.runs > 0 ? 'score' : 'defense'),
-        text: String(e.text || '').replace(/<[^>]*>/g, '')
+/* 📺 문자중계 하이라이트·경기 기록(승·패·세·홀·결승타) 재료 — 2026-12-26 개편
+   · st.events 는 최신순(unshift) → 반드시 시간순(1회초 → 9회말+)으로 되짚어 점수 변화를 계산한다.
+   · 우선순위: ① 결승·역전·동점 리드 / 홈런 / 실점 실책 / 3점↑·장타 득점·빅이닝
+              ② 그 외 득점 플레이 ③ 수비·무실점 실책(병살·도루저지·견제사·VR 번복·보살·호수비·실책)
+              ④ 삼진 — 득점이 적은 투수전·무득점 경기에서만 빈자리 채움
+   · 최대 12개, 중요도로 고른 뒤 다시 시간순으로 정렬한다. */
+function liveEventRunsOf(e) {
+    if (!e) return 0;
+    if (typeof e.runs === 'number' && isFinite(e.runs)) return Math.max(0, e.runs);
+    /* 예전 저장분 폴백 — 이벤트 text 의 '<b class="lm-run">N점</b>' 에서 읽는다 */
+    const t = String(e.text || '');
+    const m = /lm-run[^>]*>(\d+)점/.exec(t) || />(\d+)점</.exec(t);
+    return m ? Math.max(0, Number(m[1]) || 0) : 0;
+}
+
+/* 이벤트의 타자 이름 — 새 이벤트는 e.batter, 예전 저장분은 로스터 이름으로 text 앞머리를 맞춘다 */
+function liveBatterNameOfEvent(st, e) {
+    if (e && e.batter) return String(e.batter);
+    const t = String((e && e.text) || '').replace(/<[^>]*>/g, '').replace(/^[^0-9A-Za-z가-힣]+/, '').trim();
+    if (!t || !game || !Array.isArray(game.teams)) return '';
+    let best = '';
+    game.teams.forEach(tm => (tm.roster || []).forEach(p => {
+        const nm = String((p && p.name) || '');
+        if (nm && t.indexOf(nm) === 0 && nm.length > best.length) best = nm;
     }));
-    if (!highlights.length) {
-        highlights.push({ inn: st.inning, half: 'BOT', label: '종료', kind: 'end', text: `경기 종료 — ${st.runsA}:${st.runsB}` });
+    if (best) return best;
+    game.teams.forEach(tm => (tm.roster || []).forEach(p => {
+        const nm = String((p && p.name) || '');
+        if (nm && t.indexOf(nm) >= 0 && nm.length > best.length) best = nm;
+    }));
+    return best;
+}
+
+function liveHalfLabelOf(inn, half) { return `${inn}회${half === 'TOP' ? '초' : '말'}`; }
+
+/* 예전 저장분(이벤트 kind 없음) 폴백 — 문장으로 플레이 종류를 추정한다 */
+function liveGuessEventKind(t) {
+    const s = String(t || '');
+    if (/홈런/.test(s)) return 'HR';
+    if (/3루타/.test(s)) return '3B';
+    if (/2루타/.test(s)) return '2B';
+    if (/실책/.test(s)) return 'ERR';
+    if (/희생플라이|희생번트/.test(s)) return 'SAC';
+    if (/볼넷/.test(s)) return 'BB';
+    if (/몸에 맞는 공/.test(s)) return 'HBP';
+    if (/안타/.test(s)) return '1B';
+    if (/폭투/.test(s)) return 'WP';
+    if (/포일/.test(s)) return 'PB';
+    if (/삼진/.test(s)) return 'K';
+    return '';
+}
+
+/* 결승타 결과 요약 — 적시 2루타 · 홈런 · 밀어내기 볼넷 … */
+function liveGwrbiWordOf(kind, text) {
+    switch (String(kind || '').toUpperCase()) {
+        case 'HR': return '홈런';
+        case '1B': return '적시타';
+        case '2B': return '적시 2루타';
+        case '3B': return '적시 3루타';
+        case 'SAC': return /번트/.test(String(text || '')) ? '희생번트' : '희생플라이';
+        case 'BB': return '밀어내기 볼넷';
+        case 'HBP': return '밀어내기 사구';
+        case 'OUT': return '땅볼 타점';
+        default: return '적시타';
     }
+}
+
+/* 결승타(gwrbi) — 실제 타점이 있는 플레이만 타자 이름을 붙인다.
+   실책·폭투·포일·낫아웃처럼 타점 없이 리드가 바뀐 경우는 실제 야구 기록처럼 '실책' 등으로 표기한다 */
+function liveGwrbiOf(st, dec) {
+    if (!dec) return null;
+    const kind = String(dec.kind || '').toUpperCase();
+    const txt = String(dec.text || '').replace(/<[^>]*>/g, '');
+    const label = liveHalfLabelOf(dec.inn, dec.half);
+    const errLike = kind === 'ERR' || kind === 'E' || /실책/.test(txt);
+    const rbiKinds = { HR: 1, '1B': 1, '2B': 1, '3B': 1, BB: 1, HBP: 1, SAC: 1, OUT: 1 };
+    const noRbi = errLike || !rbiKinds[kind] || (dec.rbi != null && Number(dec.rbi) === 0);
+    if (noRbi) {
+        const howMap = { ERR: '실책', E: '실책', WP: '폭투', PB: '포일', K: '낫아웃', SB: '도루', CS: '도루', PKO: '견제' };
+        const how = errLike ? '실책' : howMap[kind];
+        if (!how) return null;
+        /* 받침 있는 말에는 '으로', 없는 말에는 '로' — 실책으로 · 폭투로 · 포일로 · 낫아웃으로 */
+        const code = how.charCodeAt(how.length - 1) - 0xAC00;
+        const josa = (code >= 0 && code < 11172 && (code % 28) > 0) ? '으로' : '로';
+        return { name: '', label: label, text: `${how}${josa} 득점`, how: how, inn: dec.inn, half: dec.half, kind: kind, noRbi: true };
+    }
+    const name = String(dec.batter || '');
+    if (!name) return null;
+    return { name: name, label: label, text: liveGwrbiWordOf(kind, txt), inn: dec.inn, half: dec.half, kind: kind, noRbi: false };
+}
+
+function liveDetailForLog(st) {
     const starterA = (st.pit && st.pit.a) ? (Object.keys(st.pit.a).filter(pid => st.pit.a[pid].start)[0] || '') : '';
     const starterB = (st.pit && st.pit.b) ? (Object.keys(st.pit.b).filter(pid => st.pit.b[pid].start)[0] || '') : '';
     const nameOf = pid => {
@@ -30626,10 +30762,208 @@ function liveDetailForLog(st) {
         const f2 = other && other.roster.find(p => p.id === pid);
         return f2 ? f2.name : '-';
     };
+
+    /* 1) 시간순 정렬 — st.events 는 최신순이라 같은 반이닝 안에서는 배열 인덱스가 큰 쪽이 먼저 일어난 일이다.
+          혹시 시간순으로 쌓인 배열(구데이터·테스트)이면 반대로 판정한다. */
+    const evs = (st && st.events) || [];
+    const keyOf = e => (Number(e.inn) || 0) * 2 + (e.half === 'BOT' ? 1 : 0);
+    const valid = evs.filter(e => e && e.inn != null && e.kind);
+    const newestFirst = valid.length < 2 ? true : (keyOf(valid[0]) >= keyOf(valid[valid.length - 1]));
+    const chrono = evs.map((e, i) => ({ e: e, idx: i }))
+        .filter(x => x.e && x.e.inn != null && x.e.kind)
+        .sort((x, y) => {
+            const kx = keyOf(x.e), ky = keyOf(y.e);
+            if (kx !== ky) return kx - ky;
+            return newestFirst ? (y.idx - x.idx) : (x.idx - y.idx);
+        });
+
+    /* 2) 시간순으로 점수 변화를 되짚어 리드 전환(역전·동점→리드)을 판정 */
+    const SKIP = { mgr: 1, sign: 1, info: 1, end: 1, cheer: 1, champ: 1, milestone: 1, cs: 1, IFR: 1, eject: 1, argue: 1, injury: 1 };
+    const items = [];
+    let ra = 0, rb = 0;
+    const halfRuns = {};
+    chrono.forEach((x, ci) => {
+        const e = x.e;
+        const k = String(e.kind || '');
+        const runs = liveEventRunsOf(e);
+        const side = (e.side === 'a' || e.side === 'b') ? e.side : null;
+        let lead = null;
+        if (runs > 0 && side) {
+            const beforeBat = side === 'a' ? ra : rb;
+            const beforeOpp = side === 'a' ? rb : ra;
+            if (side === 'a') ra += runs; else rb += runs;
+            const afterBat = side === 'a' ? ra : rb;
+            const afterOpp = side === 'a' ? rb : ra;
+            lead = {
+                tookLead: beforeBat <= beforeOpp && afterBat > afterOpp,
+                comeback: beforeBat < beforeOpp && afterBat > afterOpp,
+                tied: beforeBat > beforeOpp && afterBat === afterOpp
+            };
+            const hk = e.inn + '|' + e.half + '|' + side;
+            halfRuns[hk] = (halfRuns[hk] || 0) + runs;
+        }
+        if (!SKIP[k]) items.push({ e: e, ci: ci, kind: k, runs: runs, side: side, lead: lead });
+    });
+
+    const finalA = Number(st.runsA) || 0, finalB = Number(st.runsB) || 0;
+    const winner = finalA === finalB ? '' : (finalA > finalB ? 'a' : 'b');
+    const replayComplete = (ra === finalA && rb === finalB);
+    const normTxt = s => String(s || '').replace(/<[^>]*>/g, '').replace(/\s*—\s*\d+:\d+\s*$/, '').replace(/\s+/g, ' ').trim();
+
+    /* 예전 저장분처럼 이벤트가 잘려 점수 되짚기가 안 맞으면 st.goAheadPlays 로 리드 전환을 보완 */
+    if (!replayComplete) {
+        const ga = {};
+        (st.goAheadPlays || []).forEach(h => {
+            if (h) ga[(h.batSide || '') + '|' + h.inn + '|' + h.half + '|' + normTxt(h.text)] = h;
+        });
+        items.forEach(it => {
+            if (!(it.runs > 0 && it.side)) return;
+            const rec = ga[it.side + '|' + it.e.inn + '|' + it.e.half + '|' + normTxt(it.e.text)];
+            if (rec) it.lead = { tookLead: true, comeback: !!rec.comeback, tied: false };
+        });
+    }
+
+    /* 3) 결승 플레이 — 승리 팀이 마지막으로 리드를 잡은 득점 플레이 (무승부면 없음) */
+    let decisive = null;
+    if (winner) {
+        if (replayComplete) {
+            for (let i = items.length - 1; i >= 0; i--) {
+                const it = items[i];
+                if (it.runs > 0 && it.side === winner && it.lead && it.lead.tookLead) { decisive = it; break; }
+            }
+        } else {
+            let rec = null;
+            (st.goAheadPlays || []).forEach(h => { if (h && h.batSide === winner) rec = h; });
+            if (rec) {
+                const lp = (rec.state && rec.state.lastPlay) ? rec.state.lastPlay : null;
+                const ek = rec.isHR ? 'HR' : (lp && lp.kind ? String(lp.kind) : liveGuessEventKind(rec.text));
+                decisive = { e: { inn: rec.inn, half: rec.half, kind: ek, text: rec.text, batter: '' }, ci: -1, kind: ek, runs: 1, side: winner };
+            }
+        }
+    }
+    let decisiveDesc = null;
+    if (decisive) {
+        const de = decisive.e || {};
+        const dk = String(de.kind || '').toUpperCase() || liveGuessEventKind(de.text);
+        decisiveDesc = {
+            inn: de.inn, half: de.half, kind: dk,
+            rbi: (decisive.ci >= 0 && typeof de.rbi === 'number') ? de.rbi : null,
+            batter: liveBatterNameOfEvent(st, de),
+            text: String(de.text || '')
+        };
+    }
+
+    /* 4) 하이라이트 후보 — 계층·가중치 부여 */
+    const MAX_HL = 12;
+    const cands = [];
+    const addCand = (it, tier, weight, kind, tag) => {
+        cands.push({
+            it: it, tier: tier, weight: weight, kind: kind, tag: tag || '',
+            inn: Number(it.e.inn) || 0, half: it.e.half === 'BOT' ? 'BOT' : 'TOP', ci: it.ci
+        });
+    };
+    const isWalk = !!(st.walkOff || (st.result && st.result.walkOff));
+    items.forEach(it => {
+        const e = it.e, k = it.kind, runs = it.runs;
+        const clean = String(e.text || '').replace(/<[^>]*>/g, '');
+        const isError = k === 'ERR' || k === 'E' || !!e.error || /실책/.test(clean);
+        const tookLead = !!(it.lead && it.lead.tookLead);
+        const comeback = !!(it.lead && it.lead.comeback);
+        const isDecisive = !!(decisive && decisive.ci >= 0 && decisive === it);
+        const bigInn = !!(it.side && (halfRuns[e.inn + '|' + e.half + '|' + it.side] || 0) >= 3);
+        if (runs > 0) {
+            if (isError) {
+                /* 실점으로 이어진 실책 — 1순위(역전·동점·결승 허용 실책은 최상위) */
+                if (isDecisive) addCand(it, 1, 1000, 'error', isWalk ? '끝내기 실책' : (comeback ? '역전 실책' : '결승 실책'));
+                else if (tookLead) addCand(it, 1, comeback ? 920 : 880, 'error', comeback ? '역전 실책' : '리드 실책');
+                else addCand(it, 1, 760 + runs * 10, 'error', runs >= 2 ? '실점 실책' : '실책');
+                return;
+            }
+            if (isDecisive) {
+                if (k === 'HR') addCand(it, 1, 1010, 'hr', isWalk ? '끝내기 홈런' : (comeback ? '역전 결승 홈런' : '결승 홈런'));
+                else addCand(it, 1, 1000, 'decisive', isWalk ? '끝내기' : (comeback ? '역전 결승타' : '결승타'));
+                return;
+            }
+            if (k === 'HR') {
+                if (tookLead) addCand(it, 1, comeback ? 920 : 880, 'hr', comeback ? '역전 홈런' : '리드 홈런');
+                else addCand(it, 1, 800 + runs * 10, 'hr', runs >= 3 ? runs + '점 홈런' : '');
+                return;
+            }
+            if (tookLead) {
+                addCand(it, 1, comeback ? 900 : 850, 'clutch', comeback ? '역전' : '리드');
+                return;
+            }
+            if (runs >= 3) { addCand(it, 1, 700 + runs * 10, 'score', runs + '점'); return; }
+            if (k === '2B' || k === '3B') { addCand(it, 1, 620 + runs * 10, 'score', '장타'); return; }
+            if (bigInn) { addCand(it, 1, 560 + runs * 10, 'score', '빅이닝'); return; }
+            addCand(it, 2, 100 + runs * 20, 'score', k === 'WP' ? '폭투' : (k === 'PB' ? '포일' : ''));
+            return;
+        }
+        /* 득점 없음 — 수비·실책·삼진 */
+        if (isError) {
+            const risp = (typeof e.br === 'number') && (e.br & 3);   /* 1·2루 주자 있던 타석의 실책 → 주자 득점권 진루 */
+            addCand(it, 3, risp ? 95 : 74, 'error', risp ? '득점권 실책' : '실책');
+            return;
+        }
+        if (k === 'DP' || k === 'DP1') { addCand(it, 3, 86, 'defense', k === 'DP1' ? '병살 번복' : '병살'); return; }
+        if (k === 'CS') { addCand(it, 3, 76, 'defense', '도루 저지'); return; }
+        if (k === 'PKO') { addCand(it, 3, 70, 'defense', '견제사'); return; }
+        if (k === 'vr' && /번복/.test(clean)) { addCand(it, 3, 90, 'defense', 'VR 번복'); return; }
+        if ((k === 'vr' || k === 'drama') && /보살/.test(clean)) { addCand(it, 3, 84, 'defense', '보살'); return; }
+        if (k === 'OUT' && /다이빙 캐치/.test(clean)) { addCand(it, 3, 78, 'defense', '호수비'); return; }
+        if (k === 'K') { addCand(it, 4, 10, 'k', ''); return; }
+    });
+
+    /* 5) 선정 — 계층→가중치 순으로 최대 12개. 삼진은 득점이 적은 경기에서만 빈자리를 채운다 */
+    const totalRuns = finalA + finalB;
+    const scoringCount = items.filter(it => it.runs > 0).length;
+    const allowK = (totalRuns <= 6 && scoringCount <= 4);
+    const byImportance = (a, b) => (a.tier - b.tier) || (b.weight - a.weight)
+        || (a.inn - b.inn) || (a.half === b.half ? 0 : (a.half === 'TOP' ? -1 : 1)) || (a.ci - b.ci);
+    const byChrono = (a, b) => (a.inn - b.inn) || (a.half === b.half ? 0 : (a.half === 'TOP' ? -1 : 1)) || (a.ci - b.ci);
+    const nonK = cands.filter(c => c.tier < 4).sort(byImportance);
+    const kCands = cands.filter(c => c.tier === 4).sort(byImportance);
+    let chosen = nonK.slice(0, MAX_HL);
+    if (allowK && chosen.length < 8) {
+        const slots = Math.min(4, MAX_HL - chosen.length, 8 - chosen.length);
+        if (slots > 0) chosen = chosen.concat(kCands.slice(0, slots));
+    }
+    chosen.sort(byChrono);
+    const highlights = chosen.map(c => {
+        const h = {
+            inn: c.inn, half: c.half, label: liveHalfLabelOf(c.inn, c.half), kind: c.kind,
+            text: String(c.it.e.text || '').replace(/<[^>]*>/g, '')
+        };
+        if (c.tag) h.tag = c.tag;
+        return h;
+    });
+    if (!highlights.length) {
+        highlights.push({ inn: st.inning, half: 'BOT', label: '종료', kind: 'end', text: `경기 종료 — ${st.runsA}:${st.runsB}` });
+    }
+
+    /* 6) 경기 기록(승·패·세·홀) — liveFinalize 가 st.pit 에 박은 w/l/sv/hld 를 그대로 읽는다(liveApplyBox 와 같은 단일 소스) */
+    let win = null, loss = null, save = null;
+    const holds = [];
+    ['a', 'b'].forEach(sd => {
+        const pit = (st.pit && st.pit[sd]) || {};
+        Object.keys(pit).forEach(pid => {
+            const l = pit[pid];
+            if (!l) return;
+            const nm = nameOf(pid);
+            if (nm === '-') return;
+            if (l.w) win = { pid: pid, name: nm };
+            if (l.l) loss = { pid: pid, name: nm };
+            if (l.sv) save = { pid: pid, name: nm };
+            if (l.hld) holds.push({ pid: pid, name: nm });
+        });
+    });
+    const decisions = { win: win, loss: loss, save: save, holds: holds, gwrbi: winner ? liveGwrbiOf(st, decisiveDesc) : null };
+
     return {
         a: st.runsA, b: st.runsB,
         innA: st.lineA.slice(), innB: st.lineB.slice(),
         highlights: highlights,
+        decisions: decisions,
         spA: nameOf(starterA), spB: nameOf(starterB),
         live: true, stage: st.stage || ''
     };
