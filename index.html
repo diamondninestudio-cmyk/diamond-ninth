@@ -2581,33 +2581,45 @@ option {
 .lb-dot.strike.on { background: #fbbf24; border-color: #fbbf24; }
 .lb-dot.out.on { background: #f87171; border-color: #f87171; }
 
-/* ---- 감독 바 ---- */
+/* ---- 감독 바 ----
+   · 2026-12-27 — 390px 화면에서 감독 이름·등급·전술 태그가 두 줄로 찌그러지지 않도록
+     좌우 한 줄 고정: flex-wrap:nowrap · 각 항목 white-space:nowrap · 넘치는 이름/태그만 말줄임표 */
 .lb-mgrbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 6px;
+    flex-wrap: nowrap;
+    gap: 4px;
     padding: 0 2px;
+    min-width: 0;
 }
+.lb-mgrbar .lb-vs { flex: 0 0 auto; }
 .lb-mgr {
     display: inline-flex;
     align-items: center;
+    flex-wrap: nowrap;
+    flex: 1 1 0;
     gap: 3px;
     min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
     font-size: 9px;
+    line-height: 1.35;
     color: #94a3b8;
-    padding: 2px 6px;
+    padding: 2px 5px;
     border-radius: 8px;
     border: 1px solid transparent;
+    box-sizing: border-box;
 }
+.lb-mgr > * { white-space: nowrap; flex-shrink: 0; }
 .lb-mgr.on {
     border-color: rgba(251, 191, 36, 0.45);
     background: rgba(251, 191, 36, 0.08);
     color: #fcd34d;
 }
-.lb-mgr b { font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lb-mgr-g { color: #7dd3fc; font-weight: 800; }
-.lb-mgr-s { color: #64748b; }
+.lb-mgr b { flex: 0 0 auto; max-width: 52%; min-width: 0; font-weight: 900; overflow: hidden; text-overflow: ellipsis; }
+.lb-mgr-g { flex: 0 0 auto; color: #7dd3fc; font-weight: 800; }
+.lb-mgr-s { flex: 1 1 0; min-width: 0; color: #64748b; overflow: hidden; text-overflow: ellipsis; }
 .lb-mgr-traits {
     display: flex;
     align-items: center;
@@ -4895,6 +4907,10 @@ const TRADE_DEADLINE_MONTH = 8;          /* 7월 31일 마감 → 8월부터 트
    · 2026-12-27 투타(hand) 전수 점검 — 280명 전원에 hand 명시(누락 119명 보충: KBO 공식 선수조회 P_TYPE 교차 확인 92명 +
      가상 뎁스 27명 우투우타 고정) · 기존 오기재 정정: 천성헌·장진햑 우투좌타 · 박정욱 좌투좌타 · 구세이브는
      normalizeGame 1회성 마이그레이션(applyParodyHand20261227Migration · parodyHand20261227Applied)이 같은 스펙값으로 덮어쓴다
+   · 2026-12-27 14:08 승진님 요청 — LG, FA 박동원(→두산) 보상선수로 두산 내야수 박지훈(2000년생 · 26세 · 우투우타 · 현역 군필) 지명 (연합뉴스·뉴스핌·중앙일보)
+     → TWINS 가상 뎁스 2B '한지욱'(21세 67/82) 자리를 실제 내야수 유틸리티 박지훈 패러디 '박지흔'(3B · 26세 · 74/80 · 우투우타 · 군필 · 교타자)으로 교체
+       (2020 2차 5R 49순위 두산 입단 · 2021 시즌 뒤 육군 50사단 현역 복무 · 2021 퓨처스 24도루 도루왕 · 2026 114G .270 67안타 2홈런 26타점 41득점 OPS .700 · 내야 전 포지션+외야 유틸리티)
+       · 구세이브는 normalizeGame 1회성 마이그레이션(applyParkJihoonComp20261227Migration · parkJihoonComp20261227Applied)
    ===================================================================== */
 const STAR_PARODY_PLAYERS = [
     /* 잠실 제미니즈 — 빅마켓 왕조형 */
@@ -4932,7 +4948,8 @@ const STAR_PARODY_PLAYERS = [
     { teamId: 'TWINS',   name: '권도륜', hand: '우투우타', pos: 'RP', age: 27, ovr: 74, pot: 76, depth: true, groundBallType: '중립형', pitchStyle: '기교파' },
     /* 2026-12-21 LG 우완 박시원(2006.4.12 · 20세 · 우투우타 · 29G 9선발 59⅓IP 2-4 ERA 3.79 · APBC) 패러디 박시윈 — 기존 가상 RP 오승훈 자리 (NC 박시원 패러디 박시웡과 다른 선수) */
     { teamId: 'TWINS',   name: '박시윈', pos: 'RP', age: 20, ovr: 72, pot: 82, depth: true, hand: '우투우타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '강속구' },
-    { teamId: 'TWINS',   name: '한지욱', hand: '우투우타', pos: '2B', age: 21, ovr: 67, pot: 82, depth: true, style: '호타준족' },
+    /* 2026-12-27 LG 박동원(→두산) FA 보상선수 — 두산 내야수 박지훈(2000.생 · 26세 · 우투우타 · 현역 군필 · 유틸리티 내야수) 패러디 박지흔 — 기존 가상 뎁스 2B 한지욱 자리 */
+    { teamId: 'TWINS',   name: '박지흔', pos: '3B', age: 26, ovr: 74, pot: 80, militaryDone: true, depth: true, hand: '우투우타', style: '교타자' },
     { teamId: 'TWINS',   name: '박밍', hand: '우투우타', pos: '2B', age: 25, ovr: 72, pot: 81, militaryDone: true, depth: true, style: '교타자' },
     { teamId: 'TWINS',   name: '김우별', hand: '우투우타', pos: 'RF', age: 27, ovr: 74, pot: 76, depth: true, style: '교타자' },
     { teamId: 'TWINS',   name: '박찬욱', hand: '우투우타', pos: '1B', age: 29, ovr: 70, pot: 72, depth: true, style: '거포형' },
@@ -5663,6 +5680,7 @@ const PARODY_TRANSFER_ORIGINS = {
     '이우셩': 'TIGERS',   /* DINOS ← TIGERS (오배치 정정 — 실제 이우성 2025-07 KIA→NC 트레이드) */
     '장진햑': 'EAGLES',   /* WIZ ← EAGLES (오배치 정정 — 실제 장진혁 2026 KT 소속) */
     '천성헌': 'WIZ',      /* TWINS ← WIZ (오배치 정정 — 실제 천성호 2025-06 KT→LG 이적) */
+    '박지흔': 'BEARS',    /* TWINS ← BEARS (2026-12-27 LG 박동원→두산 FA 보상선수 · 실제 박지훈 유틸리티 내야수 — 원클럽맨 아님) */
     '오석쥬': 'TWINS',    /* HEROES ← TWINS (실제 오석주 LG 2017~2023 → 키움 2024~ — 2026-12-26 복원 · 원클럽맨 아님) */
     '김명싱': 'BEARS'     /* LANDERS ← BEARS (2026-12-01 김명신 두산 방출 → SSG 랜더스 영입 — 원클럽맨 아님) */
 };
@@ -6044,7 +6062,7 @@ function clubRetiredNumberList(teamId) {
    · 2026-12-26 로스터 복원·정리 — 추가 10명(이호셩 1 · 최지광 11 · 김헌군 32 · 이유창 13 · 최주횽 15 · 김민무 53 · 유준귝 67 · 박찬횩 43 · 오석쥬 31 · 채현웅 15) · 정리 5명(이승횬·임기용·하재홍·안치옝·예진웡) 및 가상 5명 null 제거
    · 2026-12-26 부상·복귀·불펜 최신화 — DINOS 가상 이민철(null) → 임지민 19 · HEROES 가상 문재율(null) → 김동욱(null · 정철웡 65 와 충돌)
    · null 처리(국내 38명): 가상 뎁스 29명 · 번호 미확인 4명(최지맨·박성웅·김태횬·이재샹)
-     · 2027 이적 후 새 번호 미정 5명(박밍·박시휴·김기욘·박동헌·배정도 — 같은 팀 기존 선수와 충돌)
+     · 2027 이적 후 새 번호 미정 6명(박밍·박시휴·김기욘·박동헌·배정도·박지흔 — 같은 팀 기존 선수와 충돌)
    · 영구결번(CLUB_RETIRED_NUMBERS) 충돌 0건 · 같은 팀 중복 0건 (2026-12-26 검증)
    · 적용: buildInitialRoster() 새 게임 초기 생성 시에만 2-패스(오버레이 번호 선예약 → 나머지 nextNum 빈 번호)로 반영한다.
      구세이브·정규화(normalizeGame / enforceClubRetiredJerseys)에서는 절대 덮어쓰지 않으며,
@@ -6075,7 +6093,7 @@ const PARODY_JERSEY_NO_2027 = {
     '우강혼': 20,
     '권도륜': null,   /* 가상 */
     '박시윈': 58,
-    '한지욱': null,   /* 가상 */
+    '박지흔': null,   /* 박지훈 · 2026-12-27 LG 보상선수 이적(두산→LG) · 새 번호 미정 */
     '박밍': null,   /* 박민 · 2027 LG 보상선수 이적 · 새 번호 미정 (문보겸 2번과 충돌 → null) */
     '김우별': null,   /* 가상 */
     '박찬욱': null,   /* 가상 */
@@ -14585,6 +14603,58 @@ function applyParodyHand20261227Migration(g) {
     return changed;
 }
 
+/* ============================ ⚾ 2026-12-27 박동원 LG→두산 FA 보상선수 — 두산 내야수 박지훈 → LG (구세이브 호환) ============================
+   · 2026-12-27 14:08 LG 트윈스가 두산으로 FA 이적한 포수 박동원의 보상선수로 두산 내야수 박지훈(2000년생 · 26세 · 우투우타)을 지명했다(연합뉴스·뉴스핌·중앙일보).
+   · 박지훈: 경남중-마산고 · 2020 2차 5R 49순위 두산 입단 · 2021 시즌 뒤 육군 50사단 현역 복무 · 유틸리티 내야수(3B 292⅓IP · 1B 218IP · SS 52⅓IP · RF 39IP · LF 27IP) ·
+     2026 114G .270 67안타 2홈런 26타점 41득점 OPS .700 · 2021 퓨처스 24도루 도루왕 · KBO 유틸리티 수비상 2위
+   · 새 게임은 STAR_PARODY_PLAYERS 의 TWINS 가상 뎁스 2B '한지욱' 자리를 실제 내야수 패러디 '박지흔'(3B · 26세 · 74/80 · 우투우타 · 군필 · 교타자)으로 교체해 28명 유지
+   · 구세이브(2027 시즌 이하)는 같은 자리를 1회 교체한다(parkJihoonComp20261227Applied)
+     · 이미 박지흔이 로스터에 있으면 건드리지 않는다(멱등) · 2028+ 시즌은 손대지 않는다 */
+function applyParkJihoonComp20261227Migration(g) {
+    if (!g || typeof STAR_PARODY_PLAYERS === 'undefined') { if (g) g.parkJihoonComp20261227Applied = '2026-12-27'; return 0; }
+    g.parkJihoonComp20261227Applied = '2026-12-27';
+    if ((Number(g.year) || 2027) > 2027) return 0;
+    const spec = STAR_PARODY_PLAYERS.find(s => s.name === '박지흔') || null;
+    if (!spec) return 0;
+    if (!g.usedNames) g.usedNames = {};
+    const teams = g.teams || [];
+    const twins = teams.find(t => t && t.id === 'TWINS');
+    if (!twins || !Array.isArray(twins.roster)) return 0;
+    if (teams.some(t => (t.roster || []).some(x => x && x.name === spec.name))) return 0;
+    const parodySet = new Set((typeof STAR_PARODY_NAMES !== 'undefined') ? STAR_PARODY_NAMES : []);
+    let p = twins.roster.find(x => x && x.name === '한지욱') || null;
+    if (!p) {
+        /* 폴백 — 한지욱이 없는 세이브는 TWINS 의 비패러디 가상 야수 뎁스 중 최저 OVR 1명을 교체 (포수·외국인·아시아쿼터 제외) */
+        const pool = twins.roster.filter(x => x && !x.isForeign && !x.asianQuota && !x.isAmateur
+            && x.pos !== 'SP' && x.pos !== 'RP' && x.pos !== 'C' && !parodySet.has(x.name) && Number(x.ovr) <= 74);
+        pool.sort((a, b) => (Number(a.ovr) || 0) - (Number(b.ovr) || 0) || (Number(b.age) || 0) - (Number(a.age) || 0));
+        p = pool[0] || null;
+    }
+    if (!p) return 0;
+    const oldName = p.name;
+    p.name = spec.name;
+    p.pos = spec.pos; p.role = 'BAT'; p.lineupPos = spec.pos; p.playPos = spec.pos; p.playPosManual = false;
+    p.subPositions = []; p.posExp = {};
+    p.rotationSlot = 0; p.bullpenRole = ''; p.isCloser = false;
+    p.age = spec.age; p.ovr = spec.ovr; p.pot = spec.pot;
+    p.hand = spec.hand || '우투우타';
+    p.style = spec.style || '교타자';
+    p.militaryMonths = 0; p.militaryType = ''; p.militaryExempt = false; delete p.militaryAgeRuleSkip;
+    p.militaryDone = true;
+    if (!hasNonFaMultiYearExtension(p)) {
+        p.contractYears = parodySpecContractYears(spec, parodyContractYears(spec));
+        p.faYears = parodySpecFaYears(spec, clamp(Number(spec.age) - 20, 0, 8));
+        if (typeof marketSalary === 'function') p.salary = r1(clamp(marketSalary(p.ovr, p.faYears), 0.3, 30));
+    }
+    p.originTeamId = 'BEARS'; p.hasTransferred = true; p.oneClubMan = false;
+    p.squad = 2; p.squadLock = null; p.lineupOrder = 0; p.rejectedMultiYear = false;
+    p.fatigue = 0; p.injuryWeeks = 0; p.suspendWeeks = 0; p.retirementPending = false; p.rookieAwarded = false;
+    g.usedNames[spec.name] = true;
+    if (oldName && oldName !== spec.name) delete g.usedNames[oldName];
+    if (typeof autoAssignLineupAndRotation === 'function' && twins.roster.length) autoAssignLineupAndRotation(twins.roster);
+    return 1;
+}
+
 function normalizeGame(g) {
     if (!g) return null;
     if (!g.coaches) g.coaches = { pitch: 'B', bat: 'B', med: 'C', krScout: 'C', forScout: 'C' };
@@ -15075,6 +15145,10 @@ function normalizeGame(g) {
     /* ⚾ 2026-12-27 패러디 280명 투타(hand) 전수 확정 — 구세이브의 랜덤 hand 를 실제 투타로 1회 덮어쓴다 (멱등) */
     if (g.parodyHand20261227Applied !== '2026-12-27') {
         g.parodyHand20261227Count = applyParodyHand20261227Migration(g);
+    }
+    /* ⚾ 2026-12-27 박동원 LG→두산 FA 보상선수 박지훈 — TWINS 가상 뎁스 2B 한지욱 자리를 박지흔으로 1회 교체 (구세이브 2027 시즌 1회) */
+    if (g.parkJihoonComp20261227Applied !== '2026-12-27') {
+        g.parkJihoonComp20261227Count = applyParkJihoonComp20261227Migration(g);
     }
     /* 🔒 10개 구단 실제 KBO 영구결번 번호 잠금 — 구세이브에 해당 번호가 있으면 빈 번호로 재배정 */
     g.clubRetiredJerseyFixCount = enforceClubRetiredJerseys(g);
@@ -28187,8 +28261,9 @@ function liveExtraAdvanceProb(kind, fast, pushAgg) {
     return 0;
 }
 
-/* 베이스 진행 — kind: BB/1B/2B/3B/HR/OUT/SAC/DP/ERR
-   opts: { bunt: true } → 희생번트, { deepFly: true } → 깊은 희생플라이(2루 주자 3루 태그업) */
+/* 베이스 진행 — kind: BB/1B/2B/3B/HR/OUT/SAC/DP/DP1/ERR/FC
+   opts: { bunt: true } → 번트(내야안타는 한 베이스 제한 · 실책만 추가 진루), { deepFly: true } → 깊은 희생플라이(2루 주자 3루 태그업)
+         { buntErrExtra: true } → 번트 1루 송구 실책(주자 한 베이스 더) · { fcOutBase: 'H'|'3'|'2' } → 야수 선택으로 앞선 주자 아웃 */
 function liveAdvanceBases(st, batSide, kind, opts) {
     const opt = opts || {};
     const fldSide = batSide === 'a' ? 'b' : 'a';
@@ -28234,6 +28309,18 @@ function liveAdvanceBases(st, batSide, kind, opts) {
         return { runs: runs, rbi: rbi };
     }
     if (kind === '1B') {
+        if (opt.bunt) {
+            /* 🎯 번트 내야안타 — 주자 전원 '딱 한 베이스'만 진루한다.
+               2루 주자가 번트 안타에 홈까지 들어오는 일은 절대 없다(liveExtraAdvanceProb 미사용).
+               · 3루 주자만 홈인(안타이므로 타점) · 2루 주자 → 3루 · 1루 주자 → 2루 · 타자 → 1루
+               한 베이스 더 가는 것은 아래 '번트 실책(ERR)' 분기에서만 허용한다. */
+            scoreRunner(cur[2], true);
+            if (cur[1]) next[2] = cur[1];
+            if (cur[0]) next[1] = cur[0];
+            next[0] = runner;
+            st.bases = next;
+            return { runs: runs, rbi: rbi };
+        }
         scoreRunner(cur[2], true);
         if (cur[1]) {
             const fast2 = liveRunnerIsFast(st, batSide, cur[1]);
@@ -28299,7 +28386,52 @@ function liveAdvanceBases(st, batSide, kind, opts) {
         st.bases = [null, cur[0] || null, cur[2] || null];
         return { runs: 0, rbi: 0 };
     }
+    if (kind === 'FC') {
+        /* 🎯 번트·스퀴즈 실패 — 수비가 앞선 주자를 잡으러 송구해 포스아웃/태그 아웃, 타자는 1루 세이프(야수 선택).
+           opt.fcOutBase: 'H'=3루 주자 홈 아웃(스퀴즈 실패·만루 홈 포스) · '3'=2루 주자 3루 포스아웃 · '2'=1루 주자 2루 포스아웃 */
+        st.outs = Math.min(3, st.outs + 1);
+        const ob = String(opt.fcOutBase || '2');
+        if (ob === 'H') {
+            if (cur[0]) next[1] = cur[0];
+            if (cur[1]) next[2] = cur[1];
+            next[0] = runner;
+        } else if (ob === '3') {
+            if (cur[1] && !cur[2]) {
+                /* 1·2루 — 2루 주자가 3루에서 포스아웃 · 1루 주자 2루 · 타자 1루 */
+                if (cur[0]) next[1] = cur[0];
+                next[0] = runner;
+            } else {
+                /* 3루 주자 귀루 태그 아웃(포스 아님) — 뒤 주자 한 베이스씩 */
+                if (cur[1]) next[2] = cur[1];
+                if (cur[0]) next[1] = cur[0];
+                next[0] = runner;
+            }
+        } else {
+            /* '2' — 1루 주자 2루 포스아웃 · 3루 주자는 그대로 · 타자 1루 */
+            if (cur[2]) next[2] = cur[2];
+            next[0] = runner;
+        }
+        st.bases = next;
+        return { runs: 0, rbi: 0 };
+    }
     if (kind === 'ERR') {
+        if (opt.bunt) {
+            /* 🎯 번트 실책 — 실책일 때만 한 베이스 더 진루할 수 있다.
+               · 포구 실책(extra 없음): 주자 한 베이스씩 + 타자 1루
+               · 송구 실책(buntErrExtra): 1루 송구가 뒤로 빠져 주자들이 한 베이스씩 더 · 타자 2루 (2루 주자 홈인 가능) */
+            if (opt.buntErrExtra) {
+                scoreRunner(cur[2], false); scoreRunner(cur[1], false);
+                if (cur[0]) next[2] = cur[0];
+                next[1] = runner;
+            } else {
+                scoreRunner(cur[2], false);
+                if (cur[1]) next[2] = cur[1];
+                if (cur[0]) next[1] = cur[0];
+                next[0] = runner;
+            }
+            st.bases = next;
+            return { runs: runs, rbi: rbi };
+        }
         if (cur[2]) scoreRunner(cur[2], false);
         if (cur[1]) next[2] = cur[1];
         if (cur[0]) next[1] = cur[0];
@@ -28567,6 +28699,14 @@ function liveTacticSign(st, batSide, batter) {
     }
 
     if (id === 'SMALL_BALL') {
+        /* 🎯 스퀴즈 번트 — 3루 주자 홈인을 노리는 사인 (0·1사 · 접전 · 작전야구/뛰는 야구)
+           KBO에서도 드물게 나오는 작전이라 번트보다 낮은 확률로만 낸다 */
+        if (outs < 2 && st.bases[2] && mid <= 2) {
+            if (Math.random() < (spot ? 0.14 : 0.06)) {
+                livePushSign(st, batSide, `${head}, 스퀴즈 번트 사인! 3루 주자 홈으로!`);
+                return { kind: 'SQUEEZE' };
+            }
+        }
         if (outs < 2 && st.bases[0] && mid <= 2) {
             if (Math.random() < (spot ? 0.34 : 0.12)) {
                 livePushSign(st, batSide, `${head}, 희생번트 지시! (한 점 승부)`);
@@ -28576,6 +28716,12 @@ function liveTacticSign(st, batSide, batter) {
         return null;
     }
     if (id === 'SPEED') {
+        if (outs < 2 && st.bases[2] && mid <= 2) {
+            if (Math.random() < (spot ? 0.12 : 0.05)) {
+                livePushSign(st, batSide, `${head}, 스퀴즈 번트 사인! 3루 주자 홈으로!`);
+                return { kind: 'SQUEEZE' };
+            }
+        }
         if (outs < 2 && st.bases[0] && mid <= 2) {
             if (Math.random() < (spot ? 0.26 : 0.08)) {
                 livePushSign(st, batSide, `${head}, 희생번트 지시! (발로 흔든다)`);
@@ -28732,7 +28878,7 @@ function liveAbsOf(st, kind, text) {
 }
 
 /* 주자 이동 기록 — 화면에서 실제로 달리게 한다 */
-function liveMovesOf(before, after, batterPid, kind) {
+function liveMovesOf(before, after, batterPid, kind, opts) {
     const moves = [];
     const afterPids = (after || []).map(r => (r ? r.pid : null));
     const isHR = (kind === 'HR');
@@ -28744,6 +28890,12 @@ function liveMovesOf(before, after, batterPid, kind) {
         const j = afterPids.indexOf(r.pid);
         const from = String(i + 1);
         if (j < 0) {
+            /* 야수 선택(FC) — 수비가 앞선 주자를 잡으러 송구한 베이스(홈·3루·2루)에서 아웃(포스/태그) */
+            const fc = opts && opts.fcOut;
+            if (kind === 'FC' && fc && String(fc.pid) === String(r.pid)) {
+                moves.push({ pid: r.pid, from: from, to: String(fc.base || '2'), fade: true, out: true });
+                return;
+            }
             const out = (kind === 'DP' || kind === 'CS');
             const mv = {
                 pid: r.pid, from: from,
@@ -29162,7 +29314,7 @@ function liveResolveAtBat(st) {
     /* ⚾ 체크스윙 — 존 경계·유인구에서 배트를 멈추는 순간 (해시 난수라 기존 시드 흐름을 건드리지 않는다) */
     const cs = liveCheckSwingTry(st, batSide, {
         full: drama.full, batter: batter, batSideHand: batSideHand,
-        bunt: !!(sign && sign.kind === 'BUNT')
+        bunt: !!(sign && (sign.kind === 'BUNT' || sign.kind === 'SQUEEZE'))
     });
     if (cs) { st.balls = cs.counts.balls; st.strikes = cs.counts.strikes; }
 
@@ -29201,7 +29353,7 @@ function liveResolveAtBat(st) {
 
     const roll = Math.random();
     let kind = 'OUT', text = '', runs = 0, ball = null, arc = 40, fpos = '', throwTo = '', bunt = false, outRoll = 0, outLabel = '';
-    let hrInfo = null;
+    let hrInfo = null, fcInfo = null;
     const runnersBefore = st.bases.filter(Boolean).length;
 
     if (cs && cs.decisive === 'K') {
@@ -29217,9 +29369,15 @@ function liveResolveAtBat(st) {
         kind = 'BB';
         st.balls = 4; st.strikes = cs.counts.strikes;
         text = cs.outcomeText;
-    } else if (sign && sign.kind === 'BUNT') {
-        /* 🎯 희생번트 — 홈 앞으로 굴러가는 짧은 타구, 야수가 달려들어 잡는다 */
+    } else if (sign && (sign.kind === 'BUNT' || sign.kind === 'SQUEEZE')) {
+        /* 🎯 희생번트 · 스퀴즈 번트 — KBO 실측 분포로 보정 (2018~2023 희생번트 성공률
+           55.3% / 53.7% / 60.1% / 60.4% / 57.7% · 2024 시즌 중 주자 있을 때 62.9% · 번트안타 비율 11.1~16.1%
+           — 스포츠경향·경향신문 집계 · SBS 스포츠. 스퀴즈 성공률은 60~65% 안팎(예: 2015 한화 4/6=66.7%)이라 55%는 보수적으로 잡음)
+           · 번트 사인   : SAC 58% · 번트 내야안타 12% · 실책 4% · 번트 뜬공 6% · 선행주자 포스아웃(FC) 8% · 번트 삼진 8% · 번트 병살 4%
+           · 스퀴즈 사인 : SAC 55% · 번트 내야안타 8% · 실책 3% · 3루 주자 홈 아웃 18% · 번트 삼진 10% · 번트 뜬공 6% */
+        const isSqz = (sign.kind === 'SQUEEZE');
         bunt = true;
+        const buntPre = st.bases.map(x => (x ? Object.assign({}, x) : null));
         const left = Math.random() < (batSideHand === 'L' ? 0.38 : 0.62);
         const cand = left ? ['3B', 'P', 'C'] : ['1B', 'P', 'C'];
         fpos = cand[Math.floor(Math.random() * cand.length)];
@@ -29231,18 +29389,111 @@ function liveResolveAtBat(st) {
         arc = 7;
         throwTo = '1';
         const r = Math.random();
-        if (r < 0.63) {
+        const posWord = livePosWordOf(fpos);
+        /* 결과 코드 — 위 확률 구간을 그대로 누적 구간으로 읽는다 */
+        const oc = isSqz
+            ? (r < 0.55 ? 'SAC' : r < 0.63 ? '1B' : r < 0.66 ? 'ERR' : r < 0.84 ? 'FC' : r < 0.94 ? 'K' : 'POP')
+            : (r < 0.58 ? 'SAC' : r < 0.70 ? '1B' : r < 0.74 ? 'ERR' : r < 0.80 ? 'POP' : r < 0.88 ? 'FC' : r < 0.96 ? 'K' : 'DP');
+        if (oc === 'SAC') {
+            /* ① 희생번트 성공 (스퀴즈는 3루 주자 홈인) */
             kind = 'SAC';
-            text = `${batter.name} 희생번트 성공 — 주자 한 베이스 진루`;
-        } else if (r < 0.83) {
+            if (isSqz) {
+                drama.squeeze = 'SAC';
+                text = `${batter.name} 스퀴즈 번트 성공! 3루 주자 ${buntPre[2] ? buntPre[2].name : ''} 홈인!`;
+            } else {
+                text = `${batter.name} 희생번트 성공 — 주자 한 베이스 진루`;
+            }
+        } else if (oc === '1B') {
+            /* ② 번트 내야안타 — 주자는 한 베이스씩만 진루 (2루 주자 홈인 없음) */
             kind = '1B';
             box.ab += 1; box.h += 1;
             if (pidLine) pidLine.h += 1;
-            throwTo = '2';
-            text = `${batter.name} 번트 안타! 발로 만든 내야 안타`;
-        } else {
+            throwTo = '';
+            if (isSqz) {
+                drama.squeeze = '1B';
+                text = `${batter.name} 스퀴즈 번트 안타! 3루 주자 ${buntPre[2] ? buntPre[2].name : ''} 홈인!`;
+            } else {
+                text = `${batter.name} 번트 내야안타! 주자는 한 베이스씩만 진루`;
+            }
+        } else if (oc === 'ERR') {
+            /* ③ 번트 실책 — 포구 실책은 한 베이스씩, 1루 송구 실책(60%)만 한 베이스 더 (2루 주자 홈인 가능) */
+            kind = 'ERR';
+            box.ab += 1;
+            if (!st.errors) st.errors = { a: 0, b: 0 };
+            st.errors[fldSide] = (Number(st.errors[fldSide]) || 0) + 1;
+            const throwErr = Math.random() < 0.60;
+            if (isSqz) drama.squeeze = 'ERR';
+            drama.errPos = fpos;
+            drama.errHow = throwErr ? '송구 실책' : '포구 실책';
+            drama.buntErrExtra = throwErr;
+            const scoredB = [];
+            if (buntPre[2]) scoredB.push('3루 주자 ' + buntPre[2].name);
+            if (throwErr && buntPre[1]) scoredB.push('2루 주자 ' + buntPre[1].name);
+            const baseTxt = isSqz ? '스퀴즈 번트' : '번트 타구';
+            if (throwErr) {
+                text = `${batter.name} ${baseTxt} — ${posWord} 1루 송구 실책!`
+                    + (scoredB.length ? ` ${scoredB.join('·')} 홈인! 타자 2루 세이프` : ' 타자 2루까지 세이프');
+            } else {
+                text = `${batter.name} ${baseTxt} — ${posWord} 포구 실책!`
+                    + (scoredB.length ? ` ${scoredB.join('·')} 홈인!` : ' 타자 1루 세이프')
+                    + ((!buntPre[2] && buntPre[1]) ? ' · 2루 주자 3루 진루' : '');
+            }
+        } else if (oc === 'POP') {
+            /* ④ 번트 뜬공 아웃 — 투수·포수·1·3루수 앞에 떠올라 잡히고 주자는 귀루 (진루 없음) */
             kind = 'OUT';
-            text = `${batter.name} 번트 아웃 — 1루에서 잡혔습니다`;
+            box.ab += 1;
+            drama.buntPopup = true;
+            const popCand = ['C', 'P', '1B', '3B'];
+            fpos = popCand[Math.floor(Math.random() * popCand.length)];
+            const popSpots = { C: [172, 240], P: [168, 200], '1B': [236, 204], '3B': [104, 204] };
+            const pxy = popSpots[fpos] || popSpots.P;
+            ball = [Math.round(pxy[0] + (Math.random() - 0.5) * 8), Math.round(pxy[1] + (Math.random() - 0.5) * 6)];
+            arc = 48;
+            throwTo = '';
+            const pWord = livePosWordOf(fpos);
+            text = isSqz
+                ? `${batter.name} 스퀴즈 번트 뜬공 — ${pWord} 포구 아웃! 3루 주자 귀루`
+                : `${batter.name} 번트 뜬공 — ${pWord} 포구 아웃 (주자 귀루)`;
+        } else if (oc === 'FC') {
+            /* ⑤ 선행주자 포스아웃 (스퀴즈는 3루 주자 홈 아웃) — 수비가 앞선 베이스로 송구, 타자 1루 세이프(야수 선택) */
+            kind = 'FC';
+            box.ab += 1;
+            let outBase = '2';
+            if (isSqz) outBase = 'H';
+            else if (buntPre[0] && buntPre[1] && buntPre[2]) outBase = 'H';
+            else if (buntPre[1]) outBase = '3';
+            else outBase = '2';
+            const outRunner = outBase === 'H' ? buntPre[2] : (outBase === '3' ? (buntPre[1] && !buntPre[2] ? buntPre[1] : buntPre[2]) : buntPre[0]);
+            fcInfo = { outBase: outBase, outPid: outRunner ? outRunner.pid : '', outName: outRunner ? outRunner.name : '' };
+            throwTo = outBase;
+            const baseWord = outBase === 'H' ? '홈' : (outBase + '루');
+            const outName = outRunner ? outRunner.name : '앞선 주자';
+            if (isSqz) {
+                drama.squeeze = 'FC';
+                text = `스퀴즈 실패! ${batter.name} 번트를 ${posWord}가 잡아 ${baseWord} 송구 — 3루 주자 ${outName} 홈에서 아웃! 타자 1루 세이프`;
+            } else {
+                text = `${batter.name} 번트 — ${posWord} ${baseWord} 송구, ${outName} 포스아웃! 타자 1루 세이프`;
+            }
+        } else if (oc === 'K') {
+            /* ⑥ 번트 삼진 — 2스트라이크 후 번트 파울(규정상 삼진) 또는 번트 헛스윙 삼진 (주자 그대로) */
+            kind = 'K';
+            box.ab += 1; box.so += 1;
+            if (pidLine) pidLine.k += 1;
+            st.strikes = 3;
+            throwTo = '';
+            const kWord = (Math.random() < 0.5) ? '헛스윙' : '파울';
+            if (isSqz) {
+                drama.squeeze = 'K';
+                text = `스퀴즈 실패 — ${batter.name} 번트 ${kWord} 삼진! 3루 주자 귀루`;
+            } else {
+                text = `${batter.name} 번트 ${kWord} 삼진!` + (kWord === '파울' ? ' (2스트라이크 후 번트 파울)' : '');
+            }
+        } else {
+            /* ⑦ 번트 병살 — 1루(또는 1·2루) 주자가 있어 포스→1루 병살이 성립 */
+            kind = 'DP';
+            box.ab += 1;
+            throwTo = '2';
+            text = `${batter.name} 번트 병살! ${posWord}→2루→1루 — 흐름이 끊깁니다`;
         }
     } else if (roll < pHBP) {
         kind = 'HBP';
@@ -29499,7 +29750,7 @@ function liveResolveAtBat(st) {
         else { st.balls = Math.floor(bRoll * 3); st.strikes = 1 + Math.floor(sRoll * 2); }
     }
     /* 타구가 인플레이로 끝난 타석은 카운트 초기화 */
-    if (kind === '1B' || kind === '2B' || kind === '3B' || kind === 'ERR') { st.balls = 0; st.strikes = 0; }
+    if (kind === '1B' || kind === '2B' || kind === '3B' || kind === 'ERR' || kind === 'FC') { st.balls = 0; st.strikes = 0; }
 
     /* 📺 비디오 판독 — 아슬아슬한 1루 아웃 / 파울폴 홈런 확인, 그리고 병살(DP) 추가 */
     let vr = null;
@@ -29539,7 +29790,7 @@ function liveResolveAtBat(st) {
         vr = liveVideoReviewHash(st, batSide, 'DP', '병살 2루 태그 아웃');
         if (vr && vr.overturn) {
             kind = 'DP1';
-            text = `${batter.name} 땅볼 — 비디오 판독 끝에 2루 세이프! (병살 무효, 타자 1루 아웃)`;
+            text = `${batter.name} ${bunt ? '번트' : '땅볼'} — 비디오 판독 끝에 2루 세이프! (병살 무효, 타자 1루 아웃)`;
         } else if (vr) {
             if (liveArgue(st, batSide, '판독 유지') === 'EJECT') drama.eject = true;
         }
@@ -29549,7 +29800,7 @@ function liveResolveAtBat(st) {
        적격 상황에서 포수가 공을 흘리면(drop3rd) 타자가 1루로 질주하고 포수→1루 송구가 이어진다.
        해시 난수(liveCsHash)로 결정해 기존 시드의 Math.random 흐름은 건드리지 않는다 */
     let drop3rd = false, drop3rdSafe = false;
-    if (kind === 'K' && (!st.bases[0] || st.outs >= 2) && liveCsHash(st, 71) < 0.04) {
+    if (kind === 'K' && !bunt && (!st.bases[0] || st.outs >= 2) && liveCsHash(st, 71) < 0.04) {
         drop3rd = true;
         drop3rdSafe = liveCsHash(st, 72) < 0.25;
         drama.drop3rd = true;
@@ -29611,7 +29862,11 @@ function liveResolveAtBat(st) {
     st.pushAgg = !!(sign && sign.kind === 'HIT_RUN');
     /* 희생플라이(뜬공)의 깊이 — 홈에서 135 이상이면 깊은 뜬공(2루 주자 3루 태그업 가능) */
     const sacDeep = !!(ball && Math.hypot(ball[0] - 170, ball[1] - 258) >= 135);
-    const adv = liveAdvanceBases(st, batSide, kind, { bunt: bunt, deepFly: sacDeep });
+    const adv = liveAdvanceBases(st, batSide, kind, {
+        bunt: bunt, deepFly: sacDeep,
+        buntErrExtra: !!drama.buntErrExtra,
+        fcOutBase: fcInfo ? fcInfo.outBase : ''
+    });
     st.pushAgg = false;
     runs = adv.runs;
     box.rbi += adv.rbi;
@@ -29726,7 +29981,7 @@ function liveResolveAtBat(st) {
     /* 타순 진행 */
     st.batIdx[batSide] = (st.batIdx[batSide] + 1) % st.order[batSide].length;
 
-    let movesOut = liveMovesOf(basesBefore, st.bases, batter.pid, kind);
+    let movesOut = liveMovesOf(basesBefore, st.bases, batter.pid, kind, fcInfo ? { fcOut: { pid: fcInfo.outPid, base: fcInfo.outBase } } : null);
     /* 🧤 낫아웃 — 아웃이면 타자가 1루로 뛰다 송구에 아웃(아웃 주자 질주). 세이프면 liveMovesOf 가 H→1 이동을 이미 넣는다 */
     if (drop3rd && !drop3rdSafe) {
         movesOut.push({ pid: batter.pid, from: 'H', to: '1', batter: true, fade: true, out: true });
@@ -29775,7 +30030,7 @@ function liveResolveAtBat(st) {
     st.lastPlay = {
         kind: kind, side: batSide, ball: ball, arc: arc, runs: runs,
         moves: movesOut, sign: sign ? sign.kind : '',
-        fpos: fpos, throwTo: throwTo, bunt: bunt,
+        fpos: fpos, throwTo: throwTo, bunt: bunt, fc: fcInfo,
         batSide: batSideHand, pitHand: pitHand,
         drama: drama, abs: (cs && cs.decisive) ? liveCheckSwingAbs(st, cs) : liveAbsOf(st, kind, text), preShift: preShift, no: st.paNo,
         vr: vrFinal ? (vrFinal.overturn ? 'overturn' : 'upheld') : '',
@@ -30973,7 +31228,7 @@ function liveCuePlay(st) {
             playCrowdGroan({ delay: at + 0.2, dur: 1.2, gain: 0.11 });
         } else if (kind === 'WP' || kind === 'PB') {
             playCrowdMurmur({ delay: at + 0.25, dur: 0.9, gain: 0.06 });
-        } else if (kind === 'OUT' || kind === 'SAC') {
+        } else if (kind === 'OUT' || kind === 'SAC' || kind === 'FC') {
             playBatCrack({ delay: at });
             playCrowdMurmur({ delay: at + 0.5, dur: 0.8, gain: 0.05 });
         }
@@ -31456,6 +31711,7 @@ function liveDetailForLog(st) {
             return;
         }
         if (k === 'DP' || k === 'DP1') { addCand(it, 3, 86, 'defense', k === 'DP1' ? '병살 번복' : '병살'); return; }
+        if (k === 'FC') { addCand(it, 3, 80, 'defense', /스퀴즈/.test(clean) ? '스퀴즈 실패' : '번트 포스아웃'); return; }
         if (k === 'CS') { addCand(it, 3, 76, 'defense', '도루 저지'); return; }
         if (k === 'PKO') { addCand(it, 3, 70, 'defense', '견제사'); return; }
         if (k === 'vr' && /번복/.test(clean)) { addCand(it, 3, 90, 'defense', 'VR 번복'); return; }
@@ -32169,8 +32425,8 @@ function liveDefenseShiftOf(st) {
     const infieldIn = (!!bases[2] && outs < 2) || (inning >= 9 && half === 'BOT' && diff <= 1);
     /* ② 번트 경계 — 1루(또는 1·2루) 주자, 0·1사에서 하위타선·발 빠른 타자·번트/작전 상황 */
     const oneRunOn = !!bases[0] && !bases[2];
-    const bunt = outs < 2 && oneRunOn
-        && (orderIdx >= 6 || !!batter.sb || signKind === 'BUNT' || signKind === 'HIT_RUN'
+    const bunt = outs < 2 && (oneRunOn || signKind === 'SQUEEZE')
+        && (orderIdx >= 6 || !!batter.sb || signKind === 'BUNT' || signKind === 'SQUEEZE' || signKind === 'HIT_RUN'
             || tacId === 'SMALL_BALL' || tacId === 'SPEED');
     /* ③ 병살 시프트 — 1루(또는 1·2루) 주자, 0·1사 */
     const dp = outs < 2 && oneRunOn;
@@ -32782,7 +33038,7 @@ function liveActionModelPlay(st) {
     const P0 = livePitchStartXY(st), P1 = LIVE_PLATE_XY;
     const pitchSeg = livePitchSeg(st, lp);
     const bunting = !!lp.bunt;
-    const fly = bunting ? 0.55 : ((LIVE_FLY_T[kind] != null) ? LIVE_FLY_T[kind] : 0.42);
+    const fly = bunting ? (dr.buntPopup ? 0.85 : 0.55) : ((LIVE_FLY_T[kind] != null) ? LIVE_FLY_T[kind] : 0.42);
     const contact = LIVE_PITCH_T;
     const csPre = dr.cs ? Math.max(0, Number(dr.csPre) || 0) : 0;
     const pre = (dr.foul ? LIVE_FOUL_PRE_T : 0) + (dr.full ? LIVE_FULL_T : 0) + (dr.breath ? (Number(dr.breathT) || 0.45) : 0) + csPre;
@@ -33446,6 +33702,24 @@ function liveActionModelPlay(st) {
         }
         /* 2루 피벗에 이어 1루 베이스 커버 — 2루로 던진 공이 다시 1루로 날아와 닿기 전에 1B 가 베이스를 밟는다 */
         addCover('1', fpos, contact + fly + LIVE_HOLD_T + LIVE_THROW_T + LIVE_HOLD_T * 0.8 + LIVE_THROW_T);
+    } else if (kind === 'FC') {
+        /* 🎯 번트·스퀴즈 야수 선택 아웃 — 홈 앞 번트를 잡아 앞선 주자(홈·3루·2루)로 송구해 포스/태그 아웃,
+           타자는 1루로 질주해 세이프. 공은 송구 목표 베이스(throwTo)로 날아가 커버 야수가 받는다 */
+        const fcBase = String((lp.fc && lp.fc.outBase) || lp.throwTo || '2');
+        const tgt = LIVE_THROW_XY[fcBase] || LIVE_THROW_XY['2'];
+        const parts = [
+            { t: LIVE_PITCH_T, seg: pitchSeg, sp: '0.32 0 0.86 0.46' },
+            { t: fly, seg: groundSeg(P1, spot, 2, hopH), sp: '0.2 0.5 0.6 0.9' },
+            holdAt(spot),
+            { t: LIVE_THROW_T, seg: throwArc(spot, tgt, 10), sp: '0.35 0 0.9 0.62' }
+        ];
+        m.ball = liveBallParts(parts, P0, T, pre);
+        m.cutoff = fcBase;
+        addCover(fcBase, fpos, contact + fly + LIVE_HOLD_T + LIVE_THROW_T);
+        if (fpos) m.chase = mkChase(fpos, fposXY[fpos], [spot], contact + fly, contact);
+        if (fcBase === 'H') addPHomeBackup(contact + fly + LIVE_HOLD_T + LIVE_THROW_T);
+        hitBatterArrive = T(pre + contact + fly + 0.34);
+        m.fc = { outBase: fcBase, at: T(pre + contact + fly + LIVE_HOLD_T + LIVE_THROW_T) };
     } else if (kind === 'SAC' && bunt) {
         /* 번트 희생 — 홈 앞으로 굴러간 공을 잡아 1루로 송구 */
         const tgt = LIVE_THROW_XY['1'];
@@ -33490,7 +33764,7 @@ function liveActionModelPlay(st) {
         addOFBackup(fpos, spot, contact + fly + LIVE_HOLD_T + 0.2);
         m.catchAt = T(pre + contact + fly);
     } else if (kind === 'OUT') {
-        const of = !bunt && (!!LIVE_OF_POS[fpos] || fpos === 'C' || dr.infieldFly || dr.foulFly);
+        const of = (!bunt || dr.buntPopup) && (!!LIVE_OF_POS[fpos] || fpos === 'C' || dr.infieldFly || dr.foulFly || dr.buntPopup);
         if (of) {
             /* 뜬공·라인드라이브 — 포물선으로 야수에게, 포구로 끝 (불필요한 송구 없음)
                단 깊은 외야 뜬공 2루→3루 태그업(dr.tagUp)이 있으면 포구 뒤 3루로 송구 — 깊은 타구는 컷오프 2단 중계 */
@@ -33616,7 +33890,10 @@ function liveActionModelPlay(st) {
         const word = kind === '2B' ? '2루타' : (kind === '3B' ? '3루타' : '안타');
         /* 파울폴 판독이 걸린 타구는 안타 배너 대신 판독 시퀀스(요청→판독 중→결과)로 안내해 배너 겹침을 막는다 */
         if (!(vrInfo && vrInfo.type === 'POLE')) {
-            m.banners.push({ text: `🙌 와아아! ${word}!`, tone: 'green', at: T(pre + contact + 0.06), dur: T(1.9) });
+            const hitBanner = bunt
+                ? (dr.squeeze === '1B' ? '🎯 스퀴즈 번트 안타! 3루 주자 홈인!' : '🎯 번트 내야안타!')
+                : `🙌 와아아! ${word}!`;
+            m.banners.push({ text: hitBanner, tone: 'green', at: T(pre + contact + 0.06), dur: T(1.9) });
         }
     } else if (kind === 'ERR') {
         /* 내야 악송구 연출에서는 '송구가 뒤로 빠집니다!' 가 끝난 뒤에 '실책!' 배너를 띄운다 */
@@ -33624,9 +33901,17 @@ function liveActionModelPlay(st) {
         const errAt = errWild
             ? Math.round((T(pre + contact + fly + LIVE_HOLD_T + LIVE_THROW_T * 0.95 * 0.85) + T(1.7) + 0.02) * 1000) / 1000
             : T(pre + contact + fly * 0.9);
-        m.banners.push({ text: '⚠️ 실책!', tone: 'rose', at: errAt, dur: T(2.2) });
+        const errBanner = bunt ? (dr.squeeze ? '⚠️ 스퀴즈 번트 실책!' : '⚠️ 번트 실책!') : '⚠️ 실책!';
+        m.banners.push({ text: errBanner, tone: 'rose', at: errAt, dur: T(2.2) });
     } else if (bunt && kind === 'SAC') {
-        m.banners.push({ text: '🎯 번트 성공!', tone: 'sky', at: T(pre + contact + 0.1), dur: T(1.0) });
+        m.banners.push({ text: dr.squeeze === 'SAC' ? '🎯 스퀴즈 번트 성공! 3루 주자 홈인!' : '🎯 번트 성공!', tone: 'sky', at: T(pre + contact + 0.1), dur: T(1.0) });
+    } else if (kind === 'FC') {
+        /* 🎯 번트·스퀴즈 포스아웃/홈 태그 아웃 — 송구가 앞선 베이스에 도달하는 순간 OUT 배너 */
+        const fcAt = (m.fc && m.fc.at != null) ? m.fc.at : T(pre + contact + fly + LIVE_HOLD_T + LIVE_THROW_T);
+        m.outAt = fcAt;
+        const fcTxt = dr.squeeze === 'FC' ? '스퀴즈 실패! 3루 주자 홈 아웃!'
+            : ((m.fc && m.fc.outBase === 'H') ? '홈 포스아웃!' : '포스아웃!');
+        m.banners.push({ text: fcTxt, tone: 'rose', at: fcAt, dur: T(0.95) });
     }
 
     /* ⚾ 아웃 배너 — 실제 포구·송구 도착 순간에 맞춰 'OUT!' 을 명확하게 (파울 플라이는 '파울 아웃!')
@@ -33635,11 +33920,12 @@ function liveActionModelPlay(st) {
     const dpOut2 = T(pre + contact + fly + LIVE_HOLD_T + LIVE_THROW_T);
     if (m.ball) {
         if (kind === 'OUT') {
-            const of = !bunt && (!!LIVE_OF_POS[fpos] || fpos === 'C' || dr.infieldFly || dr.foulFly);
+            const of = (!bunt || dr.buntPopup) && (!!LIVE_OF_POS[fpos] || fpos === 'C' || dr.infieldFly || dr.foulFly || dr.buntPopup);
             m.outAt = of ? T(pre + contact + fly) : ballEndT;
             /* 인필드 플라이 선언 배너가 끝난 뒤에 OUT! 배너를 띄워 겹침을 피한다 */
             const outBat = m.infieldFly ? Math.round((m.outAt + T(2.4) + 0.04) * 1000) / 1000 : m.outAt;
-            if (!vrInfo) m.banners.push({ text: dr.foulFly ? '파울 아웃!' : 'OUT!', tone: 'rose', at: outBat, dur: T(0.95) });
+            const outTxt = dr.buntPopup ? '번트 뜬공 OUT!' : (dr.foulFly ? '파울 아웃!' : 'OUT!');
+            if (!vrInfo) m.banners.push({ text: outTxt, tone: 'rose', at: outBat, dur: T(0.95) });
         } else if (kind === 'DP' || kind === 'DP1') {
             m.outAt = dpOut2;
             if (!vrInfo) m.banners.push({ text: (kind === 'DP' ? '병살 OUT!' : 'OUT!'), tone: 'rose', at: (kind === 'DP' ? dpOut2 : ballEndT), dur: T(0.95) });
@@ -33678,7 +33964,7 @@ function liveActionModelPlay(st) {
     const vrWalk = vrInfo ? vrWalkAt(m.vrBase != null ? m.vrBase : m.outAt) : null;
     if (kind === 'DP1') addOutWalk(ballEndT, vrWalk);
     else if (kind === 'DP') addOutWalk(mv => (mv.batter ? ballEndT : dpOut2), vrWalk);
-    else if (kind === 'OUT' || kind === 'SAC' || (kind === '1B' && dr.assist)) addOutWalk(m.outAt, vrWalk);
+    else if (kind === 'OUT' || kind === 'SAC' || kind === 'FC' || (kind === '1B' && dr.assist)) addOutWalk(m.outAt, vrWalk);
 
     /* ---- 빈볼 항의 · 끝내기 · 감독 항의 ---- */
     liveDramaFx(m, st, lp, dr, T(pre + contact + fly));
@@ -33831,7 +34117,7 @@ function liveDramaFx(m, st, lp, dr, at) {
             if (b.at + b.dur > wantEnd && wantEnd - b.at >= m.T(0.5)) b.dur = rr3(wantEnd - b.at);
         });
         hrBanners.forEach(b => { wkAt = Math.max(wkAt, rr3(b.at + b.dur + 0.05)); });
-        const isOutBanner = (b) => b && b.tone === 'rose' && (b.text === 'OUT!' || b.text === '희생 아웃!' || b.text === '파울 아웃!');
+        const isOutBanner = (b) => b && b.tone === 'rose' && (b.text === 'OUT!' || b.text === '희생 아웃!' || b.text === '파울 아웃!' || b.text === '번트 뜬공 OUT!' || b.text === '포스아웃!' || b.text === '홈 포스아웃!' || b.text === '스퀴즈 실패! 3루 주자 홈 아웃!');
         (m.banners || []).slice().forEach(b => {
             if (isOutBanner(b) && b.at < wkAt + wkDur && b.at + b.dur + 0.03 > wkAt) wkAt = Math.max(wkAt, rr3(b.at + b.dur + 0.03));
         });
