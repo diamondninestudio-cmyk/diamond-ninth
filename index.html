@@ -2311,6 +2311,8 @@ option {
     cursor: pointer;
 }
 .lb-cheer-snd:hover { filter: brightness(1.25); }
+/* 🧱 응원 배너 고정 슬롯 — 배너가 없는 타석에도 같은 높이를 차지하는 투명 placeholder */
+.lb-cheer-ghost { height: 54px; min-height: 54px; box-sizing: border-box; visibility: hidden; pointer-events: none; animation: none; box-shadow: none; }
 @keyframes lbCheerIn { from { opacity: 0; transform: translateY(-4px) scale(0.97); } to { opacity: 1; transform: none; } }
 .lb-feed-row.cheer .lb-feed-txt { color: #fde68a; font-weight: 800; }
 
@@ -2326,6 +2328,9 @@ option {
     font-size: 9.5px;
     font-weight: 800;
     color: #94a3b8;
+    /* 🧱 고정 높이 — 판정 대기(짧은 텍스트)와 판정 표시(존 SVG 포함) 높이를 같게 유지해 타석마다 레이아웃이 출렁이지 않는다 */
+    min-height: 38px;
+    box-sizing: border-box;
 }
 .lb-abs.strike { border-color: rgba(251, 191, 36, 0.5); }
 .lb-abs.ball { border-color: rgba(56, 189, 248, 0.45); }
@@ -2536,18 +2541,22 @@ option {
     color: #c7d2fe;
     font-weight: 800;
 }
-/* 🛡️ 상황별 수비 시프트 배지 — 한 줄, 눈에 거슬리지 않게 */
+/* 🛡️ 상황별 수비 시프트 배지 — 한 줄 고정 슬롯(칩이 없어도 높이 유지 · 빈 슬롯은 투명) */
 .lb-shift {
     display: flex;
     align-items: center;
     justify-content: center;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: 4px;
     padding: 0 4px;
+    height: 17px;
+    min-height: 17px;
+    overflow: hidden;
     font-size: 8.5px;
     font-weight: 800;
     white-space: nowrap;
 }
+.lb-shift-empty { visibility: hidden; pointer-events: none; }
 .lb-shift-chip {
     display: inline-flex;
     align-items: center;
@@ -2687,7 +2696,7 @@ option {
 }
 .lm-tok text { font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; }
 
-/* ---- 감독 콜아웃 ---- */
+/* ---- 감독 콜아웃 — 고정 높이 슬롯(1~2줄 · 빈 슬롯은 투명 placeholder 라 카드·구장이 흔들리지 않는다) ---- */
 .lb-callout {
     font-size: 10px;
     font-weight: 800;
@@ -2698,7 +2707,15 @@ option {
     border-left: 3px solid #f59e0b;
     border-radius: 10px;
     padding: 6px 8px;
+    height: 43px;
+    min-height: 43px;
+    box-sizing: border-box;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
 }
+.lb-callout-empty { visibility: hidden; pointer-events: none; }
 
 /* ---- 투수 · 타자 카드 ---- */
 .lb-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
@@ -2760,6 +2777,8 @@ option {
     flex-direction: column;
     gap: 2px;
     max-height: 150px;
+    height: 150px;
+    min-height: 150px;
     overflow-y: auto;
     padding: 4px;
     border-radius: 11px;
@@ -3037,6 +3056,9 @@ option {
 }
 .lb-hl-btn:hover { background: rgba(120, 53, 15, 0.7); }
 .lb-hl-btn.on { background: #b45309; border-color: #fde047; color: #fffbeb; }
+.lb-hlbtn-ghost, .lb-hlbar-ghost { visibility: hidden; pointer-events: none; }
+/* 🧱 라이브(진행 중) 하이라이트 바 — 한 줄 고정 높이(넘치면 가로 스크롤) · 빈 슬롯도 높이 유지 */
+.lb-hlbar:not(.lb-hlbar-final) { height: 52px; min-height: 52px; box-sizing: border-box; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; align-items: center; }
 .lb-hlbar-final { margin-top: 5px; justify-content: center; }
 .lb-replay-bar {
     display: flex;
@@ -4014,19 +4036,19 @@ const ROSTER_DEPTH_BANDS = {
    · 슬롯별 실사양(선택 필드) — spAge · spHand · spOvr · spSalary (지정 없으면 예전처럼 템플릿 기본값)
    ===================================================================== */
 const INITIAL_FOREIGN_SIGNINGS = {
-    TWINS:   { bat: { name: '오스틴 던',   pos: '1B', style: '거포형', tenure: 5 }, sp: ['앤더스 톨허',  '트리스탄 백'],  spTenure: [3, 1], spProfile: [{ groundBallType: '땅볼형', pitchStyle: '제구형', armSlot: 'OVER' }, { groundBallType: '뜬볼형', pitchStyle: '강속구', armSlot: 'OVER' }],
+    TWINS:   { bat: { name: '오스틴 던',   pos: '1B', style: '거포형', tenure: 5, hand: '우투우타' }, sp: ['앤더스 톨허',  '트리스탄 백'],  spTenure: [3, 1], spProfile: [{ groundBallType: '땅볼형', pitchStyle: '제구형', armSlot: 'OVER' }, { groundBallType: '뜬볼형', pitchStyle: '강속구', armSlot: 'OVER' }],
                /* ⚾ 2026-12-24 투타 고증 — 톨허스트(Anders Tolhurst) 우투우타 · 트리스탄 백(Tristan Beck) 우투우타 */
                spHand: ['우투우타', '우투우타'] },
-    TIGERS:  { bat: { name: '해럴드 카스', pos: 'RF', style: '거포형', tenure: 2 }, sp: ['제임스 네얼',  '아담 올로'],    spTenure: [4, 3], spProfile: [{ groundBallType: '중립형', pitchStyle: '강속구', armSlot: 'OVER' }, { groundBallType: '땅볼형', pitchStyle: '제구형', armSlot: 'OVER' }],
+    TIGERS:  { bat: { name: '해럴드 카스', pos: 'RF', style: '거포형', tenure: 2, hand: '우투좌타' }, sp: ['제임스 네얼',  '아담 올로'],    spTenure: [4, 3], spProfile: [{ groundBallType: '중립형', pitchStyle: '강속구', armSlot: 'OVER' }, { groundBallType: '땅볼형', pitchStyle: '제구형', armSlot: 'OVER' }],
                /* ⚾ 2026-12-24 투타 고증 — 제임스 네일(James Naile) 우투우타 · 아담 올러(Adam Oller) 우투우타 */
                spHand: ['우투우타', '우투우타'] },
-    LANDERS: { bat: { name: '리스 하인즈', pos: 'RF', style: '거포형', tenure: 1 }, sp: ['페드로 아빌',  '라이언 리차'],  spTenure: [2, 1], spProfile: [{ groundBallType: '중립형', pitchStyle: '강속구', armSlot: 'OVER' }, { groundBallType: '뜬볼형', pitchStyle: '강속구', armSlot: 'OVER' }],
+    LANDERS: { bat: { name: '리스 하인즈', pos: 'RF', style: '거포형', tenure: 1, hand: '우투좌타' }, sp: ['페드로 아빌',  '라이언 리차'],  spTenure: [2, 1], spProfile: [{ groundBallType: '중립형', pitchStyle: '강속구', armSlot: 'OVER' }, { groundBallType: '뜬볼형', pitchStyle: '강속구', armSlot: 'OVER' }],
                /* ⚾ 2026-12-24 투타 고증 — 페드로 아빌라(Pedro Avila) 우투우타 · 라이언 리차드슨(Lyon Richardson · 구단 발표 '우투양타') 우투양타 */
                spHand: ['우투우타', '우투양타'] },
-    LIONS:   { bat: { name: '레윈 대아즈', pos: '1B', style: '거포형', tenure: 4 }, sp: ['아리엘 호라도', '브라이언 모토'], spTenure: [5, 1], spProfile: [{ groundBallType: '땅볼형', pitchStyle: '제구형', armSlot: 'OVER' }, { groundBallType: '중립형', pitchStyle: '기교파', armSlot: 'OVER' }],
+    LIONS:   { bat: { name: '레윈 대아즈', pos: '1B', style: '거포형', tenure: 4, hand: '좌투좌타' }, sp: ['아리엘 호라도', '브라이언 모토'], spTenure: [5, 1], spProfile: [{ groundBallType: '땅볼형', pitchStyle: '제구형', armSlot: 'OVER' }, { groundBallType: '중립형', pitchStyle: '기교파', armSlot: 'OVER' }],
                /* ⚾ 2026-12-24 투타 고증 — 아리엘 후라도(Ariel Jurado) 우투우타 · 브라이언 마타(Bryan Mata) 우투우타 */
                spHand: ['우투우타', '우투우타'] },
-    WIZ:     { bat: { name: '샘 힐리',     pos: 'RF', style: '거포형', tenure: 2 }, sp: ['데이비스 대니', '마이클 로렌'], spTenure: [2, 1], spProfile: [{ groundBallType: '땅볼형', pitchStyle: '제구형', armSlot: 'OVER' }, { groundBallType: '뜬볼형', pitchStyle: '강속구', armSlot: 'OVER' }],
+    WIZ:     { bat: { name: '샘 힐리',     pos: 'RF', style: '거포형', tenure: 2, hand: '좌투좌타' }, sp: ['데이비스 대니', '마이클 로렌'], spTenure: [2, 1], spProfile: [{ groundBallType: '땅볼형', pitchStyle: '제구형', armSlot: 'OVER' }, { groundBallType: '뜬볼형', pitchStyle: '강속구', armSlot: 'OVER' }],
                /* ⚾ fsp1 = 마이클 로렌 — 2027-03-20 만 35세(1992.1.4생) 우완(우투우타) · OVR 85 · 연봉 13.7억($1.0M) · 2027 신규 1년차 */
                /* ⚾ 2026-12-24 투타 고증 — fsp0 데이비스 대니얼(Davis Daniel) 우투우타 */
                spAge: [null, 35], spHand: ['우투우타', '우투우타'], spOvr: [null, 85], spSalary: [null, 13.7] },
@@ -4038,13 +4060,13 @@ const INITIAL_FOREIGN_SIGNINGS = {
     EAGLES:  { bat: { name: '스튜어트 페어', pos: 'CF', style: '호타준족', tenure: 1, hand: '우투우타' }, sp: ['트로이 왓슨',  '제시 숄튼'],    spTenure: [1, 1], spProfile: [{ groundBallType: '중립형', pitchStyle: '강속구', armSlot: 'OVER' }, { groundBallType: '땅볼형', pitchStyle: '제구형', armSlot: 'OVER' }],
                /* ⚾ 2026-12-24 투타 고증 — 트로이 왓슨(Troy Watson · 우완) 우투우타 · 제시 숄튼스(Jesse Scholtens) 우투우타 */
                spHand: ['우투우타', '우투우타'] }, 
-    GIANTS:  { bat: { name: '빅터 레이',   pos: 'RF', style: '호타준족', tenure: 4 }, sp: ['엘빈 로드',    '제레미 비슬'],  spTenure: [2, 2], spProfile: [{ groundBallType: '땅볼형', pitchStyle: '제구형', armSlot: 'OVER' }, { groundBallType: '중립형', pitchStyle: '기교파', armSlot: 'OVER' }],
+    GIANTS:  { bat: { name: '빅터 레이',   pos: 'RF', style: '호타준족', tenure: 4, hand: '우투양타' }, sp: ['엘빈 로드',    '제레미 비슬'],  spTenure: [2, 2], spProfile: [{ groundBallType: '땅볼형', pitchStyle: '제구형', armSlot: 'OVER' }, { groundBallType: '중립형', pitchStyle: '기교파', armSlot: 'OVER' }],
                /* ⚾ 2026-12-24 투타 고증 — 엘빈 로드리게스(Elvin Rodriguez) 우투우타 · 제레미 비즐리(Jeremy Beasley) 우투우타 */
                spHand: ['우투우타', '우투우타'] },
-    DINOS:   { bat: { name: '에드워드 줄리', pos: '1B', style: '거포형', tenure: 1 }, sp: ['제이슨 알렉', null],        spTenure: [1, 1], spProfile: [{ groundBallType: '중립형', pitchStyle: '강속구', armSlot: 'OVER' }, { groundBallType: '땅볼형', pitchStyle: '제구형' }],
+    DINOS:   { bat: { name: '에드워드 줄리', pos: '1B', style: '거포형', tenure: 1, hand: '우투좌타' }, sp: ['제이슨 알렉', null],        spTenure: [1, 1], spProfile: [{ groundBallType: '중립형', pitchStyle: '강속구', armSlot: 'OVER' }, { groundBallType: '땅볼형', pitchStyle: '제구형' }],
                /* ⚾ 2026-12-24 투타 고증 — 제이슨 알렉산더(Jason Alexander) 우투우타 · sp[1] 미정 슬롯(null)은 예전처럼 무작위 */
                spHand: ['우투우타', null] },
-    HEROES:  { bat: { name: '맷 데이비',   pos: '1B', style: '거포형', tenure: 4 }, sp: ['라울 알칸',    null],        spTenure: [3, 1], spProfile: [{ groundBallType: '중립형', pitchStyle: '강속구', armSlot: 'OVER' }, { groundBallType: '중립형', pitchStyle: '제구형' }],
+    HEROES:  { bat: { name: '맷 데이비',   pos: '1B', style: '거포형', tenure: 4, hand: '우투우타' }, sp: ['라울 알칸',    null],        spTenure: [3, 1], spProfile: [{ groundBallType: '중립형', pitchStyle: '강속구', armSlot: 'OVER' }, { groundBallType: '중립형', pitchStyle: '제구형' }],
                /* ⚾ 2026-12-24 투타 고증 — 라울 알칸타라(Raul Alcantara) 우투우타 · sp[1] 미정 슬롯(null)은 예전처럼 무작위 */
                spHand: ['우투우타', null] }
 };
@@ -4919,19 +4941,22 @@ const TRADE_DEADLINE_MONTH = 8;          /* 7월 31일 마감 → 8월부터 트
        (2026 실제 61G 68IP 6-5 26SV 리그 4위 ERA 3.18 · 90K · WHIP 1.28 · 김택연 부상 공백을 메운 두산 마무리 · 2026-01 FA 4년 총액 52억 잔류)
        → BEARS 투수 5 SP / 8 RP 정원 유지: 가상 RP '윤태승'(33세 72/74)을 실제 두산 우완 박신지(1999.7.16 · 27세 · 우투우타 · 상무 군필 · 2026 21G 35⅓IP 0-2 ERA 6.37 · 9월 대체선발 2경기) 패러디 '박신쥐'(SP 27세 68/75)로 교체
        · 구세이브는 이영한 RP 전환 + 윤태승→박신쥐 교체를 1회 반영 (leeYoungHanRpApplied)
+   · 2026-12-27 투타(hand) 전수 점검 — 280명 전원에 hand 명시(누락 119명 보충: KBO 공식 선수조회 P_TYPE 교차 확인 92명 +
+     가상 뎁스 27명 우투우타 고정) · 기존 오기재 정정: 천성헌·장진햑 우투좌타 · 박정욱 좌투좌타 · 구세이브는
+     normalizeGame 1회성 마이그레이션(applyParodyHand20261227Migration · parodyHand20261227Applied)이 같은 스펙값으로 덮어쓴다
    ===================================================================== */
 const STAR_PARODY_PLAYERS = [
     /* 잠실 제미니즈 — 빅마켓 왕조형 */
     { teamId: 'TWINS',   name: '임찬헌', pos: 'SP', age: 34, ovr: 84, pot: 85, hand: '우투우타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '제구형' },
-    { teamId: 'TWINS',   name: '오지한', pos: 'SS', age: 37, ovr: 84, pot: 85, militaryExempt: true, style: '수비의달인' },
+    { teamId: 'TWINS',   name: '오지한', hand: '우투좌타', pos: 'SS', age: 37, ovr: 84, pot: 85, militaryExempt: true, style: '수비의달인' },
     /* 2026-12-22 승진님 확정 등급 조정 — 문보겸 88/89 → 85/88 (꺾인 S) */
-    { teamId: 'TWINS',   name: '문보겸', pos: '3B', age: 26, ovr: 85, pot: 88, militaryExempt: true, style: '거포형' },
+    { teamId: 'TWINS',   name: '문보겸', hand: '우투좌타', pos: '3B', age: 26, ovr: 85, pot: 88, militaryExempt: true, style: '거포형' },
     { teamId: 'TWINS',   name: '유영창', pos: 'RP', age: 30, ovr: 83, pot: 86, militaryDone: true, closer: true, hand: '우투좌타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '강속구' },
     /* 2026-12-20 코어 교체 — 신민제(신민재 패러디) 뎁스로 · 손주용(손주영 패러디) 코어 5 승격 */
-    { teamId: 'TWINS',   name: '신민제', pos: 'CF', age: 31, ovr: 79, pot: 81, depth: true, style: '리드오프형' },
+    { teamId: 'TWINS',   name: '신민제', hand: '우투좌타', pos: 'CF', age: 31, ovr: 79, pot: 81, depth: true, style: '리드오프형' },
     { teamId: 'TWINS',   name: '손주용', pos: 'SP', age: 28, ovr: 82, pot: 89, militaryDone: true, hand: '좌투좌타', armSlot: 'OVER', groundBallType: '땅볼형', pitchStyle: '제구형' },
     /* 뎁스 — 백업 포수 · 셋업맨 · 2군 유망주 */
-    { teamId: 'TWINS',   name: '문성제', pos: 'LF', age: 30, ovr: 77, pot: 82, militaryDone: true, depth: true, style: '호타준족' },
+    { teamId: 'TWINS',   name: '문성제', hand: '좌투좌타', pos: 'LF', age: 30, ovr: 77, pot: 82, militaryDone: true, depth: true, style: '호타준족' },
     /* 2026-12-21 박동원(LG→두산 FA) 이탈 빈자리 — 실제 LG 포수 이주헌(2003.3.4 · 23세 · 우투우타 · 2026 76G .212 4홈런 19타점 · 2차 3라운드 지명) 패러디 이주현 */
     { teamId: 'TWINS',   name: '이주현', pos: 'C',  age: 24, ovr: 70, pot: 79, depth: true, hand: '우투우타', style: '수비의달인' },
     /* 뎁스 — 선발 3~5선발 · 불펜 4명 · 1군 주전/백업 야수 5명 */
@@ -4945,35 +4970,35 @@ const STAR_PARODY_PLAYERS = [
     /* 2026-12-21 LG 우완 불펜 김진수(1998.8.31 · 28세 · 우투우타 · 60G 61IP 6-4 1SV 13홀드 ERA 3.84) 패러디 김진슈 — 기존 가상 RP 백승혁 자리 */
     { teamId: 'TWINS',   name: '김진슈', pos: 'RP', age: 28, ovr: 76, pot: 77, depth: true, hand: '우투우타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '제구형' },
     { teamId: 'TWINS',   name: '이정룡', pos: 'RP', age: 30, ovr: 68, pot: 72, depth: true, hand: '우투우타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '강속구' },
-    { teamId: 'TWINS',   name: '문정빙', pos: '1B', age: 23, ovr: 72, pot: 81, militaryDone: true, depth: true, style: '거포형' },
-    { teamId: 'TWINS',   name: '박해밍', pos: 'CF', age: 37, ovr: 78, pot: 80, militaryExempt: true, depth: true, style: '수비의달인' },
-    { teamId: 'TWINS',   name: '구본벽', pos: '3B', age: 30, ovr: 76, pot: 77, depth: true, style: '수비의달인' },
-    { teamId: 'TWINS',   name: '송찬희', pos: 'LF', age: 28, ovr: 78, pot: 80, militaryDone: true, depth: true, style: '거포형' },
-    { teamId: 'TWINS',   name: '최승밍', pos: 'DH', age: 30, ovr: 76, pot: 79, militaryDone: true, depth: true, style: '교타자' },
+    { teamId: 'TWINS',   name: '문정빙', hand: '우투우타', pos: '1B', age: 23, ovr: 72, pot: 81, militaryDone: true, depth: true, style: '거포형' },
+    { teamId: 'TWINS',   name: '박해밍', hand: '우투좌타', pos: 'CF', age: 37, ovr: 78, pot: 80, militaryExempt: true, depth: true, style: '수비의달인' },
+    { teamId: 'TWINS',   name: '구본벽', hand: '우투우타', pos: '3B', age: 30, ovr: 76, pot: 77, depth: true, style: '수비의달인' },
+    { teamId: 'TWINS',   name: '송찬희', hand: '우투우타', pos: 'LF', age: 28, ovr: 78, pot: 80, militaryDone: true, depth: true, style: '거포형' },
+    { teamId: 'TWINS',   name: '최승밍', hand: '우투좌타', pos: 'DH', age: 30, ovr: 76, pot: 79, militaryDone: true, depth: true, style: '교타자' },
     /* 2군·백업 뎁스 (2026-12-18 확장) — RP 3명 · 약점 포지션(2B) 주전/백업 · 백업·2군 야수 3명 */
     /* 2026-12-21 LG 우완 사이드암 우강훈(2002.10.3 · 24세 · 우투우타 · 68G 52⅔IP 20홀드 ERA 5.30 · 신인상 후보 · APBC · 현역 군필) 패러디 우강혼 — 기존 가상 RP 문재횬 자리 */
     { teamId: 'TWINS',   name: '우강혼', pos: 'RP', age: 24, ovr: 73, pot: 82, militaryDone: true, depth: true, hand: '우투우타', armSlot: 'SIDE', groundBallType: '중립형', pitchStyle: '강속구' },
-    { teamId: 'TWINS',   name: '권도륜', pos: 'RP', age: 27, ovr: 74, pot: 76, depth: true, groundBallType: '중립형', pitchStyle: '기교파' },
+    { teamId: 'TWINS',   name: '권도륜', hand: '우투우타', pos: 'RP', age: 27, ovr: 74, pot: 76, depth: true, groundBallType: '중립형', pitchStyle: '기교파' },
     /* 2026-12-21 LG 우완 박시원(2006.4.12 · 20세 · 우투우타 · 29G 9선발 59⅓IP 2-4 ERA 3.79 · APBC) 패러디 박시윈 — 기존 가상 RP 오승훈 자리 (NC 박시원 패러디 박시웡과 다른 선수) */
     { teamId: 'TWINS',   name: '박시윈', pos: 'RP', age: 20, ovr: 72, pot: 82, depth: true, hand: '우투우타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '강속구' },
-    { teamId: 'TWINS',   name: '한지욱', pos: '2B', age: 21, ovr: 67, pot: 82, depth: true, style: '호타준족' },
-    { teamId: 'TWINS',   name: '박밍', pos: '2B', age: 25, ovr: 72, pot: 81, militaryDone: true, depth: true, style: '교타자' },
-    { teamId: 'TWINS',   name: '김우별', pos: 'RF', age: 27, ovr: 74, pot: 76, depth: true, style: '교타자' },
-    { teamId: 'TWINS',   name: '박찬욱', pos: '1B', age: 29, ovr: 70, pot: 72, depth: true, style: '거포형' },
+    { teamId: 'TWINS',   name: '한지욱', hand: '우투우타', pos: '2B', age: 21, ovr: 67, pot: 82, depth: true, style: '호타준족' },
+    { teamId: 'TWINS',   name: '박밍', hand: '우투우타', pos: '2B', age: 25, ovr: 72, pot: 81, militaryDone: true, depth: true, style: '교타자' },
+    { teamId: 'TWINS',   name: '김우별', hand: '우투우타', pos: 'RF', age: 27, ovr: 74, pot: 76, depth: true, style: '교타자' },
+    { teamId: 'TWINS',   name: '박찬욱', hand: '우투우타', pos: '1B', age: 29, ovr: 70, pot: 72, depth: true, style: '거포형' },
     /* 2026-12-21 오배치 정정 — WIZ 에 있던 천성헌(실제 천성호 · KT→LG 2025-06 이적 · 2026 LG 97G .283 2홈런 31타점 · SS 백업)을 TWINS 로 이동 (기존 가상 DH 박태륜 자리) */
-    { teamId: 'TWINS',   name: '천성헌', pos: 'SS', age: 29, ovr: 68, pot: 74, depth: true, hand: '우투우타', style: '교타자' },
+    { teamId: 'TWINS',   name: '천성헌', pos: 'SS', age: 29, ovr: 68, pot: 74, depth: true, hand: '우투좌타', style: '교타자' },
     /* 광주 레오파즈 — 전통 명가 화력형 */
-    { teamId: 'TIGERS',  name: '도용킴', pos: '3B', age: 23, ovr: 90, pot: 100, militaryExempt: true, isGenerational: true, style: '호타준족' },
+    { teamId: 'TIGERS',  name: '도용킴', hand: '우투우타', pos: '3B', age: 23, ovr: 90, pot: 100, militaryExempt: true, isGenerational: true, style: '호타준족' },
     { teamId: 'TIGERS',  name: '양현존', pos: 'SP', age: 39, ovr: 82, pot: 83, militaryExempt: true, hand: '좌투좌타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '제구형' },
     /* 2026-12-22 승진님 확정 등급 조정 — 정해융 83/87 → 79/87 · 나성봉 82/82 → 85/86 */
     /* 2026-12-23 정합성 — 정해영(정해융) 2026-12-07 상무 입대 · 2028-06-06 전역 예정 → 2027 개막(3/20) 기준 잔여 15개월 · 1군 제외 · 마무리는 전상헌(전상현)이 맡는다 */
     { teamId: 'TIGERS',  name: '정해융', pos: 'RP', age: 25, ovr: 79, pot: 87, depth: true, militaryType: '상무', militaryMonths: 15, hand: '우투우타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '강속구' },
-    { teamId: 'TIGERS',  name: '나성봉', pos: 'RF', age: 37, ovr: 85, pot: 86, militaryExempt: true, style: '거포형' },
-    { teamId: 'TIGERS',  name: '김선빙', pos: '2B', age: 37, ovr: 80, pot: 82, style: '교타자' },
+    { teamId: 'TIGERS',  name: '나성봉', hand: '좌투좌타', pos: 'RF', age: 37, ovr: 85, pot: 86, militaryExempt: true, style: '거포형' },
+    { teamId: 'TIGERS',  name: '김선빙', hand: '우투우타', pos: '2B', age: 37, ovr: 80, pot: 82, style: '교타자' },
     /* 뎁스 — 영건 선발 · 좌완 셋업 · 백업 포수 */
     { teamId: 'TIGERS',  name: '이의림', pos: 'SP', age: 24, ovr: 75, pot: 87, depth: true, hand: '좌투좌타', armSlot: 'OVER', groundBallType: '뜬볼형', pitchStyle: '강속구' },
     { teamId: 'TIGERS',  name: '최지문', pos: 'RP', age: 23, ovr: 76, pot: 84, militaryExempt: true, depth: true, hand: '좌투좌타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '강속구' },
-    { teamId: 'TIGERS',  name: '김태권', pos: 'C',  age: 37, ovr: 74, pot: 77, militaryDone: true, depth: true, style: '수비의달인' },
+    { teamId: 'TIGERS',  name: '김태권', hand: '우투우타', pos: 'C',  age: 37, ovr: 74, pot: 77, militaryDone: true, depth: true, style: '수비의달인' },
     /* 뎁스 — 선발 3~5선발 · 불펜 3명 · 내야/외야 주전 6명 */
     { teamId: 'TIGERS',  name: '윤영쳘', pos: 'SP', age: 22, ovr: 76, pot: 84, depth: true, hand: '좌투좌타', armSlot: 'OVER', groundBallType: '땅볼형', pitchStyle: '제구형' },
     { teamId: 'TIGERS',  name: '황동해', pos: 'SP', age: 24, ovr: 76, pot: 82, depth: true, hand: '우투우타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '강속구' },
@@ -4984,67 +5009,67 @@ const STAR_PARODY_PLAYERS = [
     { teamId: 'TIGERS',  name: '곽도귤', pos: 'RP', age: 22, ovr: 75, pot: 83, depth: true, hand: '좌투좌타', armSlot: 'SIDE', groundBallType: '땅볼형', pitchStyle: '제구형' },
     /* 2026-12-21 KIA 우완 마무리 성영탁(2004.7.28 · 22세 · 우투우타 · 60G 57IP 3-3 13SV 7HLD ERA 3.47 · 2026 아시안게임 금메달 병역특례 · APBC) 패러디 성영택 — 기존 가상 RP 김사륜 자리 */
     { teamId: 'TIGERS',  name: '성영택', pos: 'RP', age: 22, ovr: 77, pot: 85, militaryExempt: true, depth: true, hand: '우투우타', armSlot: 'SIDE', groundBallType: '중립형', pitchStyle: '강속구' },
-    { teamId: 'TIGERS',  name: '홍창길', pos: 'LF', age: 33, ovr: 80, pot: 82, depth: true, style: '리드오프형' },
+    { teamId: 'TIGERS',  name: '홍창길', hand: '우투좌타', pos: 'LF', age: 33, ovr: 80, pot: 82, depth: true, style: '리드오프형' },
     /* 2026-12-21 고종욱(→HEROES) 이탈 빈자리 — 실제 KIA 외야수 한승연(2003.6.9 · 23세 · 우투우타 · 183cm/92kg · 상무 군필 · 2026 21G .241 1HR OPS .768 · 퓨처스 통산 18홈런 거포 유망주) 패러디 */
     { teamId: 'TIGERS',  name: '한승욘', pos: 'LF', age: 23, ovr: 74, pot: 79, militaryDone: true, depth: true, hand: '우투우타', style: '거포형' },
-    { teamId: 'TIGERS',  name: '한준슈', pos: 'C',  age: 28, ovr: 76, pot: 78, militaryDone: true, depth: true, style: '교타자' },
+    { teamId: 'TIGERS',  name: '한준슈', hand: '우투좌타', pos: 'C',  age: 28, ovr: 76, pot: 78, militaryDone: true, depth: true, style: '교타자' },
     /* 2026-12-21 KIA 외야수 박재현(2006.12.8 · 20세 · 우투좌타 · 132G .293 19홈런 69타점 21도루 OPS .802 · 2026 아시안게임 금메달 최연소 병역특례 · 리얼글러브 외야수 · APBC) 패러디 박재햔
        이우셩(이우성)은 2025-07 KIA→NC 트레이드로 DINOS 로 이동 — 그 빈자리를 박재햔이 채운다 (TIGERS C급 CF 약점 유지 위해 좌익수 LF) */
     /* 2026-12-22 승진님 확정 등급 조정 — 박재햔 81/92 → 77/92 (B, 유망주) */
     { teamId: 'TIGERS',  name: '박재햔', pos: 'LF', age: 20, ovr: 77, pot: 92, militaryExempt: true, depth: true, hand: '우투좌타', style: '호타준족' },
-    { teamId: 'TIGERS',  name: '이창징', pos: 'LF', age: 36, ovr: 74, pot: 76, depth: true, style: '교타자' },
+    { teamId: 'TIGERS',  name: '이창징', hand: '우투우타', pos: 'LF', age: 36, ovr: 74, pot: 76, depth: true, style: '교타자' },
     /* 2026-12-20 조상욱(조상우 패러디) HEROES → TIGERS — 2024-12 KIA 트레이드 · 2026-01 KIA 2년 15억 FA 재계약 · 마무리는 정해융 */
     { teamId: 'TIGERS',  name: '조상욱', pos: 'RP', age: 32, ovr: 77, pot: 79, militaryDone: true, depth: true, hand: '우투우타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '강속구' },
     /* 2군·백업 뎁스 (2026-12-18 확장 · 2026-12-20 조상욱 합류로 가상 이름 황도건 정리) — RP 2명 · 약점 포지션(CF) 주전/백업 · 백업·2군 야수 3명 */
     /* 2026-12-21 KIA 우완 김태형(2006.12.15 · 20세 · 우투우타 · 24G 79⅓IP 3-4 ERA 4.99 52K · 신인상 후보 · APBC) 패러디 김태횽 — 기존 가상 RP 정시욱 자리 */
     { teamId: 'TIGERS',  name: '김태횽', pos: 'RP', age: 20, ovr: 72, pot: 84, depth: true, hand: '우투우타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '제구형' },
-    { teamId: 'TIGERS',  name: '김규셩', pos: 'SS', age: 30, ovr: 71, pot: 74, depth: true, style: '수비의달인' },
-    { teamId: 'TIGERS',  name: '김형쥬', pos: 'RP', age: 31, ovr: 72, pot: 75, depth: true, groundBallType: '중립형', pitchStyle: '제구형' },
-    { teamId: 'TIGERS',  name: '윤재욱', pos: 'CF', age: 21, ovr: 68, pot: 83, depth: true, style: '호타준족' },
+    { teamId: 'TIGERS',  name: '김규셩', hand: '우투좌타', pos: 'SS', age: 30, ovr: 71, pot: 74, depth: true, style: '수비의달인' },
+    { teamId: 'TIGERS',  name: '김형쥬', hand: '우투우타', pos: 'RP', age: 31, ovr: 72, pot: 75, depth: true, groundBallType: '중립형', pitchStyle: '제구형' },
+    { teamId: 'TIGERS',  name: '윤재욱', hand: '우투우타', pos: 'CF', age: 21, ovr: 68, pot: 83, depth: true, style: '호타준족' },
     /* 2026-12-21 김호령(→HEROES) 이탈 빈자리 — 실제 KIA 외야수 박정우(1998.2.1 · 28세 · 우투좌타 · 2026 110G .292/.403 · 중견 백업) 패러디 (기존 가상 이름 조현욱 대체) */
-    { teamId: 'TIGERS',  name: '박정욱', pos: 'CF', age: 29, ovr: 66, pot: 70, militaryDone: true, depth: true, hand: '우투좌타', style: '교타자' },
+    { teamId: 'TIGERS',  name: '박정욱', pos: 'CF', age: 29, ovr: 66, pot: 70, militaryDone: true, depth: true, hand: '좌투좌타', style: '교타자' },
     /* 2026-12-21 한화→KIA(7/23 트레이드) 내야수 하주석(1994.2.25 · 32세 · 우투좌타 · 71G 225타수 .249 4홈런 22타점 · 후반기 주전 유격수) 패러디 하주섴 — 기존 가상 LF 송찬율 자리 (DH 김범륜 유지) */
     { teamId: 'TIGERS',  name: '하주섴', pos: 'SS', age: 33, ovr: 73, pot: 73, depth: true, hand: '우투좌타', style: '교타자' },
-    { teamId: 'TIGERS',  name: '이도찬', pos: '1B', age: 29, ovr: 74, pot: 76, depth: true, style: '거포형' },
-    { teamId: 'TIGERS',  name: '김범륜', pos: 'DH', age: 33, ovr: 73, pot: 76, depth: true, style: '거포형' },
+    { teamId: 'TIGERS',  name: '이도찬', hand: '우투우타', pos: '1B', age: 29, ovr: 74, pot: 76, depth: true, style: '거포형' },
+    { teamId: 'TIGERS',  name: '김범륜', hand: '우투우타', pos: 'DH', age: 33, ovr: 73, pot: 76, depth: true, style: '거포형' },
     /* 인천 랜딩스 — 홈런 군단 돌격형 (2026-12 구자윽·김재홴 영입 · 박시휴 보상선수 이탈 · 오원셕 수원 이적) */
     /* 2026-12-22 승진님 확정 등급 조정 — 구자윽 90/91 → 88/89 · 거포형 안타 계수 0.97 완화로 3할+20~30홈런 페이스 */
-    { teamId: 'LANDERS', name: '구자윽', pos: 'RF', age: 34, ovr: 88, pot: 89, style: '거포형' },
-    { teamId: 'LANDERS', name: '최죵', pos: '3B', age: 40, ovr: 87, pot: 88, militaryExempt: true, style: '거포형' },
+    { teamId: 'LANDERS', name: '구자윽', hand: '우투좌타', pos: 'RF', age: 34, ovr: 88, pot: 89, style: '거포형' },
+    { teamId: 'LANDERS', name: '최죵', hand: '우투우타', pos: '3B', age: 40, ovr: 87, pot: 88, militaryExempt: true, style: '거포형' },
     /* 2026-12-22 승진님 확정 등급 조정 — 조병헌 86/90 → 83/90 */
     { teamId: 'LANDERS', name: '조병헌', pos: 'RP', age: 24, ovr: 83, pot: 90, militaryDone: true, closer: true, hand: '우언우타', armSlot: 'SUB', groundBallType: '땅볼형', pitchStyle: '강속구' },
-    { teamId: 'LANDERS', name: '박성헌', pos: 'SS', age: 28, ovr: 84, pot: 87, militaryDone: true, style: '수비의달인' },
+    { teamId: 'LANDERS', name: '박성헌', hand: '우투좌타', pos: 'SS', age: 28, ovr: 84, pot: 87, militaryDone: true, style: '수비의달인' },
     { teamId: 'LANDERS', name: '김광헌', pos: 'SP', age: 38, ovr: 82, pot: 82, militaryExempt: true, hand: '좌투좌타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '기교파' },
     /* 뎁스 — 5선발 · 중견수 백업 · 1루 유망주 */
     { teamId: 'LANDERS', name: '문승운', pos: 'SP', age: 37, ovr: 73, pot: 77, militaryDone: true, depth: true, hand: '우투우타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '제구형' },
-    { teamId: 'LANDERS', name: '최지헌', pos: 'CF', age: 29, ovr: 79, pot: 82, militaryExempt: true, depth: true, style: '호타준족' },
-    { teamId: 'LANDERS', name: '전의삼', pos: '1B', age: 26, ovr: 72, pot: 80, militaryDone: true, depth: true, style: '거포형' },
+    { teamId: 'LANDERS', name: '최지헌', hand: '우투좌타', pos: 'CF', age: 29, ovr: 79, pot: 82, militaryExempt: true, depth: true, style: '호타준족' },
+    { teamId: 'LANDERS', name: '전의삼', hand: '우투좌타', pos: '1B', age: 26, ovr: 72, pot: 80, militaryDone: true, depth: true, style: '거포형' },
     /* 뎁스 — 선발 3~5선발 · 불펜 4명 · 2루/외야 주전 5명 (김재홴 = BEARS 에서 이적 · 한유심 = LANDERS 원소속 복귀) */
     { teamId: 'LANDERS', name: '김건웅', pos: 'SP', age: 24, ovr: 73, pot: 82, militaryDone: true, depth: true, hand: '좌투좌타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '제구형' },
     /* 2026-12-23 정합성 — SSG 우완 송영진(2004.5.28 · 185cm/90kg · 2023 입단) 패러디 송영질 · 2026-04-27 상무 입대(2027-10-26 전역 예정) → 2027 개막(3/20) 기준 잔여 7개월 · 1군 제외 */
     { teamId: 'LANDERS', name: '송영질', pos: 'SP', age: 22, ovr: 75, pot: 82, depth: true, militaryType: '상무', militaryMonths: 7, hand: '우투우타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '기교파' },
-    { teamId: 'LANDERS', name: '김재홴', pos: 'LF', age: 38, ovr: 77, pot: 77, depth: true, style: '거포형' },
+    { teamId: 'LANDERS', name: '김재홴', hand: '우투좌타', pos: 'LF', age: 38, ovr: 77, pot: 77, depth: true, style: '거포형' },
     { teamId: 'LANDERS', name: '서진룡', pos: 'RP', age: 34, ovr: 77, pot: 77, depth: true, hand: '우투우타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '강속구' },
     { teamId: 'LANDERS', name: '노경언', pos: 'RP', age: 43, ovr: 70, pot: 70, depth: true, hand: '우투우타', armSlot: 'OVER', groundBallType: '땅볼형', pitchStyle: '기교파' },
     { teamId: 'LANDERS', name: '최민쥰', pos: 'RP', age: 27, ovr: 73, pot: 80, militaryDone: true, depth: true, hand: '우투우타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '제구형' },
     { teamId: 'LANDERS', name: '한두쏠', pos: 'RP', age: 30, ovr: 72, pot: 76, militaryDone: true, depth: true, hand: '좌투좌타', armSlot: 'OVER', groundBallType: '땅볼형', pitchStyle: '제구형' },
     /* 2026-12-23 정합성 — 김성현(김성혁) 2026 시즌 끝 은퇴(9/5 은퇴식 · 1군 작전·주루 코치) → 실제 SSG 백업 내야수 홍대인(2001.11.23 · 25세 · 우투좌타 · 174cm/76kg · 2025 입단 · 2026 84G .235 10도루 · 2B/SS/3B) 패러디 '홍대잉' */
     { teamId: 'LANDERS', name: '홍대잉', pos: '2B', age: 25, ovr: 72, pot: 77, depth: true, hand: '우투좌타', style: '호타준족' },
-    { teamId: 'LANDERS', name: '한유심', pos: 'LF', age: 37, ovr: 74, pot: 75, depth: true, style: '거포형' },
-    { teamId: 'LANDERS', name: '정준제', pos: '2B', age: 24, ovr: 78, pot: 80, militaryExempt: true, depth: true, style: '리드오프형' },
+    { teamId: 'LANDERS', name: '한유심', hand: '우투좌타', pos: 'LF', age: 37, ovr: 74, pot: 75, depth: true, style: '거포형' },
+    { teamId: 'LANDERS', name: '정준제', hand: '우투좌타', pos: '2B', age: 24, ovr: 78, pot: 80, militaryExempt: true, depth: true, style: '리드오프형' },
     /* 2026-12-26 승진님 승인 — 방출자 정리: 하재훈(하재홍)은 2026-06-30 SSG 방출 → 울산 웨일스 이적(2026 KBO 등록도 울산) → 실제 SSG 외야수 채현우(1995.11.21 · 31세 · #15 · 우투우타 · LF/RF · 2019 SK 입단 · 2026 80G 71PA .215 1HR 7RBI 8SB) 패러디 '채현웅' 으로 교체 */
     { teamId: 'LANDERS', name: '채현웅', pos: 'RF', age: 31, ovr: 68, pot: 71, depth: true, hand: '우투우타', style: '호타준족' },
-    { teamId: 'LANDERS', name: '오태공', pos: 'DH', age: 35, ovr: 78, pot: 78, depth: true, style: '호타준족' },
+    { teamId: 'LANDERS', name: '오태공', hand: '우투우타', pos: 'DH', age: 35, ovr: 78, pot: 78, depth: true, style: '호타준족' },
     /* 2026-12-20 보충 — 박시휴 이탈로 빈 5선발 자리에 SSG 우완 김민준(20세 우완·2026 1선발) 패러디 김민쥰 */
     { teamId: 'LANDERS', name: '김민쥰', pos: 'SP', age: 20, ovr: 74, pot: 85, depth: true, hand: '우투우타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '강속구' },
     /* 2군·백업 뎁스 (2026-12-18 확장) — RP 3명 · 약점 포지션(C) 주전/백업 · 백업·2군 야수 3명(한유심 복귀로 외야 슬롯 한승욱 정리) */
-    { teamId: 'LANDERS', name: '박성욱', pos: 'RP', age: 24, ovr: 74, pot: 84, depth: true, groundBallType: '중립형', pitchStyle: '제구형' },
+    { teamId: 'LANDERS', name: '박성욱', hand: '우투우타', pos: 'RP', age: 24, ovr: 74, pot: 84, depth: true, groundBallType: '중립형', pitchStyle: '제구형' },
     /* 2026-12-21 SSG 우완 김민(27세 · 우투우타 · 71G 64⅓IP 6-4 1SV 21홀드 ERA 3.36 · 홀드 3위) 패러디 김밈 — 기존 가상 RP 최민횬 자리 */
     { teamId: 'LANDERS', name: '김밈', pos: 'RP', age: 27, ovr: 74, pot: 76, depth: true, hand: '우투우타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '제구형' },
     /* 2026-12-26 승진님 승인 — LANDERS 29→28명 정리: 김명싱(김명신) 합류로 9명이던 RP 중 가상 RP '노승열'(33세 72/75)을 정리해 5 SP · 8 RP · 15 BAT(28명) 복구 */
     /* 2026-12-21 SSG 포수 조형우(2002.4.4 · 24세 · 우투우타 · 107G 379PA .268 8홈런 40타점 · 2026 아시안게임 금메달 병역특례 · 5G .417 1홈런 6타점) 패러디 조형욱 — 기존 가상 C 장태욱 자리 */
     { teamId: 'LANDERS', name: '조형욱', pos: 'C',  age: 24, ovr: 74, pot: 84, militaryExempt: true, depth: true, hand: '우투우타', style: '교타자' },
-    { teamId: 'LANDERS', name: '임재혁', pos: 'C',  age: 30, ovr: 66, pot: 70, depth: true, style: '수비의달인' },
+    { teamId: 'LANDERS', name: '임재혁', hand: '우투우타', pos: 'C',  age: 30, ovr: 66, pot: 70, depth: true, style: '수비의달인' },
     /* 2026-12-21 SSG 내야수 고명준(2002.7.8 · 24세 · 우투우타 · 57G 213타수 .272 12홈런 31타점 OPS .811 · 1루/3루) 패러디 고명쥰 — 기존 가상 LF 조두셩 자리 */
     { teamId: 'LANDERS', name: '고명쥰', pos: '1B', age: 24, ovr: 74, pot: 82, depth: true, hand: '우투우타', style: '거포형' },
     /* 2026-12-21 SSG 3루수 안상현(1997.1.27 · 29세 · 우투우타 · 94G 247PA .227 3홈런 20타점 8도루 · 주전 3루수) 패러디 안상햔 — 기존 가상 3B 김태연 자리 */
@@ -5053,16 +5078,16 @@ const STAR_PARODY_PLAYERS = [
     /* 2026-12-21 승진님 요청 — 열태인(원태인)이 너무 사기 수준(88/91) → 82/86 하향, 외인 원투펀치(아리엘 호라도·브라이언 모토) 아래로 */
     { teamId: 'LIONS',   name: '열태인', pos: 'SP', age: 26, ovr: 82, pot: 86, militaryExempt: true, hand: '우투우타', armSlot: 'OVER', groundBallType: '땅볼형', pitchStyle: '제구형' },
     /* 2026-12-22 승진님 확정 등급 조정 — 김영웡 83/90 → 79/91 · 김재융 85/86 → 82/84 */
-    { teamId: 'LIONS',   name: '김영웡', pos: '3B', age: 23, ovr: 79, pot: 91, style: '거포형' },
+    { teamId: 'LIONS',   name: '김영웡', hand: '우투좌타', pos: '3B', age: 23, ovr: 79, pot: 91, style: '거포형' },
     /* 2026-12-24 나이 전수 점검 — 실제 김재윤(1990.9.16생) → 2027-03-20 만 36세 (기존 29세) · 계약 1년/fa8 유지 */
     { teamId: 'LIONS',   name: '김재융', pos: 'RP', age: 36, ovr: 82, pot: 84, closer: true, hand: '우투우타', armSlot: 'SIDE', groundBallType: '중립형', pitchStyle: '강속구' },
-    { teamId: 'LIONS',   name: '이재헌', pos: 'SS', age: 24, ovr: 76, pot: 82, militaryExempt: true, style: '호타준족' },
-    { teamId: 'LIONS',   name: '김지천', pos: 'CF', age: 26, ovr: 83, pot: 87, militaryExempt: true, depth: true, style: '리드오프형' },
+    { teamId: 'LIONS',   name: '이재헌', hand: '우투우타', pos: 'SS', age: 24, ovr: 76, pot: 82, militaryExempt: true, style: '호타준족' },
+    { teamId: 'LIONS',   name: '김지천', hand: '우투좌타', pos: 'CF', age: 26, ovr: 83, pot: 87, militaryExempt: true, depth: true, style: '리드오프형' },
     /* 뎁스 — 셋업맨 · 백업 포수 · 외야 백업 */
     /* 2026-12-22 승진님 확정 등급 조정 — 최하눌 75/84 → 73/84 */
     { teamId: 'LIONS',   name: '최하눌', pos: 'RP', age: 27, ovr: 73, pot: 84, militaryDone: true, depth: true, hand: '우투우타', armSlot: 'SIDE', groundBallType: '중립형', pitchStyle: '기교파' },
-    { teamId: 'LIONS',   name: '김재선', pos: 'C',  age: 30, ovr: 71, pot: 79, militaryDone: true, depth: true, style: '수비의달인' },
-    { teamId: 'LIONS',   name: '김셩윤', pos: 'RF', age: 28, ovr: 82, pot: 85, militaryDone: true, depth: true, style: '호타준족' },
+    { teamId: 'LIONS',   name: '김재선', hand: '우투좌타', pos: 'C',  age: 30, ovr: 71, pot: 79, militaryDone: true, depth: true, style: '수비의달인' },
+    { teamId: 'LIONS',   name: '김셩윤', hand: '좌투좌타', pos: 'RF', age: 28, ovr: 82, pot: 85, militaryDone: true, depth: true, style: '호타준족' },
     /* 뎁스 — 선발 2~5선발 · 불펜 5명 · 포수/내외야 주전 5명 */
     /* 2026-12-23 정합성 — 삼성 좌완 이승현(2002.5.19 · 좌투좌타 · 183cm/102kg · 2021 1차 지명 · 2026 20G 44⅔IP ERA 6.25) 패러디 이승헌 (우완 이승현 1991년생 = RP 이승횬과 다른 선수) · 2026-12-07 상무 입대(2028-06-06 전역 예정) → 2027 개막(3/20) 기준 잔여 15개월 · 1군 제외 */
     { teamId: 'LIONS',   name: '이승헌', pos: 'SP', age: 24, ovr: 76, pot: 82, depth: true, hand: '좌투좌타', militaryType: '상무', militaryMonths: 15, armSlot: 'OVER', groundBallType: '땅볼형', pitchStyle: '제구형' },
@@ -5078,12 +5103,12 @@ const STAR_PARODY_PLAYERS = [
     { teamId: 'LIONS',   name: '배찬슥', pos: 'RP', age: 21, ovr: 78, pot: 88, militaryExempt: true, depth: true, hand: '좌투좌타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '강속구' },
     /* 2026-12-22 승진님 확정 등급 조정 — 김백상 75/83 → 73/83 */
     { teamId: 'LIONS',   name: '김백상', pos: 'SP', age: 23, ovr: 73, pot: 83, depth: true, hand: '우투우타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '기교파' },
-    { teamId: 'LIONS',   name: '강민허', pos: 'C',  age: 41, ovr: 79, pot: 79, militaryExempt: true, depth: true, style: '거포형' },
-    { teamId: 'LIONS',   name: '류지헤', pos: '2B', age: 33, ovr: 76, pot: 78, depth: true, style: '교타자' },
+    { teamId: 'LIONS',   name: '강민허', hand: '우투우타', pos: 'C',  age: 41, ovr: 79, pot: 79, militaryExempt: true, depth: true, style: '거포형' },
+    { teamId: 'LIONS',   name: '류지헤', hand: '우투좌타', pos: '2B', age: 33, ovr: 76, pot: 78, depth: true, style: '교타자' },
     /* 2026-12-22 승진님 확정 등급 조정 — 이성귝 79/79 → 73/75 */
-    { teamId: 'LIONS',   name: '이성귝', pos: 'LF', age: 33, ovr: 73, pot: 75, depth: true, style: '거포형' },
-    { teamId: 'LIONS',   name: '최형웅', pos: 'DH', age: 43, ovr: 86, pot: 87, style: '거포형' },
-    { teamId: 'LIONS',   name: '박승귁', pos: 'LF', age: 26, ovr: 80, pot: 83, militaryDone: true, depth: true, style: '호타준족' },
+    { teamId: 'LIONS',   name: '이성귝', hand: '우투우타', pos: 'LF', age: 33, ovr: 73, pot: 75, depth: true, style: '거포형' },
+    { teamId: 'LIONS',   name: '최형웅', hand: '우투좌타', pos: 'DH', age: 43, ovr: 86, pot: 87, style: '거포형' },
+    { teamId: 'LIONS',   name: '박승귁', hand: '우투우타', pos: 'LF', age: 26, ovr: 80, pot: 83, militaryDone: true, depth: true, style: '호타준족' },
     /* 2군·백업 뎁스 (2026-12-18 확장 · 2026-12-20 정리) — RP 3명(박시휴 = 구자욱 보상선수 · 실제 불펜 44G) · 2루수 백업/유망주(주전 2B 류지헤 B급 76 승격) · 백업·2군 야수 3명 */
     /* 2026-12-26 승진님 승인 — 삼성 우완 이호성(2004.8.14 · 22세 · #1 · 우투우타 · 2025 58G 7승4패 9SV ERA 6.34 · 2026-03-12 팔꿈치 인대접합(토미존) 수술 → 2026 아웃 · 2027 전반기 막판~후반기 복귀 목표) 패러디 이호셩 복원
        — 2026-12-21 배찬슥 추가 때 덮어써진 자리를 35세 '이승횬'(1991년생 우완 RP) 슬롯 교체로 되살린다 (배찬슥은 그대로 유지) */
@@ -5091,17 +5116,17 @@ const STAR_PARODY_PLAYERS = [
     /* 2026-12-21 삼성 우완 장찬희(2007.10.5 · 19세 · 우투우타 · 41G 76IP 4-5 3홀드 ERA 4.50 57K · 신인상 후보) 패러디 장찬히 — 기존 가상 RP 배도율 자리 */
     { teamId: 'LIONS',   name: '장찬히', pos: 'RP', age: 19, ovr: 72, pot: 84, depth: true, hand: '우투우타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '제구형' },
     /* 2026-12-23 정합성 — 삼성 내야수 심재훈(2006.3.3 · 21세 · 180cm/80kg · 2025 신인 · 우투우타) 패러디 심재후 · 2026-12-07 상무 입대(2028-06-06 전역 예정) → 2027 개막(3/20) 기준 잔여 15개월 · 1군 제외 */
-    { teamId: 'LIONS',   name: '심재후', pos: '2B', age: 21, ovr: 67, pot: 83, depth: true, militaryType: '상무', militaryMonths: 15, style: '교타자' },
+    { teamId: 'LIONS',   name: '심재후', hand: '우투우타', pos: '2B', age: 21, ovr: 67, pot: 83, depth: true, militaryType: '상무', militaryMonths: 15, style: '교타자' },
     /* 2026-12-26 승진님 승인 — 삼성 외야수 김헌곤(1988.11.9 · 2027 개막 만 38세 · #32 · 우투우타 · 2026 85G .294 2HR OPS .743 · LF/RF · 1년) 패러디 김헌군 복원 — 가상 2B 손태오(66/70) 슬롯 교체 (12-18 280명 확장 때 삭제됐던 실선수) */
     { teamId: 'LIONS',   name: '김헌군', pos: 'RF', age: 38, ovr: 74, pot: 76, depth: true, hand: '우투우타', style: '교타자' },
-    { teamId: 'LIONS',   name: '박승률', pos: '1B', age: 23, ovr: 74, pot: 81, depth: true, style: '거포형' },
-    { teamId: 'LIONS',   name: '오현도', pos: '1B', age: 29, ovr: 71, pot: 73, depth: true, style: '거포형' },
-    { teamId: 'LIONS',   name: '정우철', pos: 'DH', age: 32, ovr: 74, pot: 76, depth: true, style: '거포형' },
+    { teamId: 'LIONS',   name: '박승률', hand: '우투우타', pos: '1B', age: 23, ovr: 74, pot: 81, depth: true, style: '거포형' },
+    { teamId: 'LIONS',   name: '오현도', hand: '우투우타', pos: '1B', age: 29, ovr: 71, pot: 73, depth: true, style: '거포형' },
+    { teamId: 'LIONS',   name: '정우철', hand: '우투우타', pos: 'DH', age: 32, ovr: 74, pot: 76, depth: true, style: '거포형' },
     /* 구자욱 보상선수 박시휴 — SSG 에서는 선발로 분류했지만 2026 실제 44G 전부 불펜(0선발)이라 RP 로 고증 */
     { teamId: 'LIONS',   name: '박시휴', pos: 'RP', age: 25, ovr: 70, pot: 80, militaryExempt: true, depth: true, hand: '좌투좌타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '기교파' },
     /* 수원 위자드 — 투수 육성 명가형 (2026-12 오원셕·김현쑤 영입 · 강백온·엄상배·심우전 이적 · 황재겸 은퇴 · 허경밍 영입 · 2026-12-21 배정대 두산 사트 → 김기연·천현재 영입, 안현밍 코어 승격) */
     { teamId: 'WIZ',     name: '박영헌', pos: 'RP', age: 23, ovr: 88, pot: 91, militaryExempt: true, closer: true, hand: '우투우타', armSlot: 'OVER', groundBallType: '뜬볼형', pitchStyle: '강속구' },
-    { teamId: 'WIZ',     name: '최원쥰', pos: 'LF', age: 29, ovr: 85, pot: 87, militaryDone: true, style: '거포형' },
+    { teamId: 'WIZ',     name: '최원쥰', hand: '우투좌타', pos: 'LF', age: 29, ovr: 85, pot: 87, militaryDone: true, style: '거포형' },
     /* 2026-12-21 배정대(KT→두산 사인 앤드 트레이드) → BEARS · 김기연(BEARS→WIZ) 패러디 김기욘 합류 */
     { teamId: 'WIZ',     name: '대형준', pos: 'SP', age: 25, ovr: 84, pot: 90, militaryExempt: true, hand: '우투우타', armSlot: 'OVER', groundBallType: '땅볼형', pitchStyle: '제구형' },
     /* 2026-12-22 승진님 확정 등급 조정 — 고영포 83/84 → 84/85 */
@@ -5120,32 +5145,32 @@ const STAR_PARODY_PLAYERS = [
     { teamId: 'WIZ',     name: '배제상', pos: 'RP', age: 30, ovr: 69, pot: 73, depth: true, hand: '우투좌타', armSlot: 'OVER', groundBallType: '땅볼형', pitchStyle: '제구형' },
     /* 2026-12-21 KT 2루수 김상수(1990.3.23 · 36세 · 우투우타 · 131G 489PA .282 1홈런 41타점 yWAR 2.04) 패러디 김상슈 — 기존 2B 오윤섁 자리 (오윤석은 김상수 영입으로 백업으로 밀림) */
     { teamId: 'WIZ',     name: '김상슈', pos: '2B', age: 36, ovr: 76, pot: 76, depth: true, hand: '우투우타', style: '교타자' },
-    { teamId: 'WIZ',     name: '김만혁', pos: 'LF', age: 31, ovr: 79, pot: 81, depth: true, style: '교타자' },
+    { teamId: 'WIZ',     name: '김만혁', hand: '우투좌타', pos: 'LF', age: 31, ovr: 79, pot: 81, depth: true, style: '교타자' },
     /* 2026-12-22 승진님 확정 등급 조정 — 문상천 80/80 → 77/78 */
     /* 2026-12-23 정합성 — 문상철(문상천) 2026-11-30 보류선수 제외(은퇴 · 10/22 선언 → 1군 보조 타격 코치) → 실제 KT 2027 신인드래프트 2라운드 15순위 최지만(1991.5.19 · 35세 · 우투좌타 · MLB 8시즌 67홈런 · 울산 웨일즈 퓨처스 .328 2홈런 · 1B/DH · 전시근로역) 패러디 '최지맨' */
     { teamId: 'WIZ',     name: '최지맨', pos: 'DH', age: 35, ovr: 78, pot: 80, depth: true, hand: '우투좌타', style: '거포형' },
     /* 2026-12-21 KT 포수 한승택(1994.6.21 · 32세 · 우투우타 · 128G 365PA .234 3홈런 39타점 · 리얼글러브 베스트 배터리 · 2026-12 KT FA 4년 10억) 패러디 한승탹 — 기존 LF 유준귝 자리 */
     { teamId: 'WIZ',     name: '한승탹', pos: 'C',  age: 32, ovr: 76, pot: 77, depth: true, hand: '우투우타', style: '수비의달인' },
-    { teamId: 'WIZ',     name: '김현쑤', pos: '1B', age: 39, ovr: 81, pot: 81, militaryExempt: true, depth: true, style: '교타자' },
-    { teamId: 'WIZ',     name: '장성웅', pos: 'C',  age: 37, ovr: 79, pot: 80, depth: true, style: '거포형' },
+    { teamId: 'WIZ',     name: '김현쑤', hand: '우투좌타', pos: '1B', age: 39, ovr: 81, pot: 81, militaryExempt: true, depth: true, style: '교타자' },
+    { teamId: 'WIZ',     name: '장성웅', hand: '우투우타', pos: 'C',  age: 37, ovr: 79, pot: 80, depth: true, style: '거포형' },
     /* 2026-12-21 배정도 이탈로 코어 5 승격 — KT 젊은 중심 타자 안현민 패러디 안현밍 (기존 뎁스 → 코어) */
     /* 2026-12-22 승진님 확정 등급 조정 — 안현밍 83/90 → 85/91 */
-    { teamId: 'WIZ',     name: '안현밍', pos: 'RF', age: 23, ovr: 85, pot: 91, militaryDone: true, style: '거포형' },
+    { teamId: 'WIZ',     name: '안현밍', hand: '우투우타', pos: 'RF', age: 23, ovr: 85, pot: 91, militaryDone: true, style: '거포형' },
     /* 뎁스 — 허경민 KT 이적 패러디 (BEARS 에서 이동 · KT 는 보상선수 김영현을 두산에 넘겼다) */
     /* 2026-12-22 승진님 확정 등급 조정 — 허경밍 77/77 → 80/81 */
-    { teamId: 'WIZ',     name: '허경밍', pos: '3B', age: 36, ovr: 80, pot: 81, depth: true, style: '수비의달인' },
+    { teamId: 'WIZ',     name: '허경밍', hand: '우투우타', pos: '3B', age: 36, ovr: 80, pot: 81, depth: true, style: '수비의달인' },
     /* 2026-12-21 두산→KT 2:1 트레이드 — 실제 두산 포수 김기연(1997.9.7 · 29세 · 우투우타 · 1군 통산 281G .252 7홈런 66타점 · 수비형 포수) 패러디 김기욘 */
     { teamId: 'WIZ',     name: '김기욘', pos: 'C',  age: 29, ovr: 73, pot: 77, militaryDone: true, depth: true, hand: '우투우타', style: '수비의달인' },
     /* 2군·백업 뎁스 (2026-12-18 확장 · 2026-12-20 정리) — RP 3명 · 약점 포지션(3B) 주전/백업 · 백업·2군 야수 3명 */
     { teamId: 'WIZ',     name: '조이헌', pos: 'SP', age: 31, ovr: 73, pot: 76, depth: true, hand: '우투좌타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '기교파' },
-    { teamId: 'WIZ',     name: '권태민', pos: 'RP', age: 23, ovr: 74, pot: 84, depth: true, groundBallType: '중립형', pitchStyle: '제구형' },
-    { teamId: 'WIZ',     name: '문승건', pos: 'RP', age: 28, ovr: 74, pot: 76, depth: true, groundBallType: '중립형', pitchStyle: '기교파' },
+    { teamId: 'WIZ',     name: '권태민', hand: '우투우타', pos: 'RP', age: 23, ovr: 74, pot: 84, depth: true, groundBallType: '중립형', pitchStyle: '제구형' },
+    { teamId: 'WIZ',     name: '문승건', hand: '우투우타', pos: 'RP', age: 28, ovr: 74, pot: 76, depth: true, groundBallType: '중립형', pitchStyle: '기교파' },
     /* 2026-12-21 KT 좌완 투수 박성웅(개명 전 박주홍 · 27세 · 좌투좌타 · 2026 창단 시민구단 울산 웨일즈 출신 첫 KBO 이적 · 2027 연봉 4,000만 원 · 퓨처스 20G 5승 5패 1SV ERA 3.86 · 93⅓이닝 83K) 패러디 — 기존 가상 RP 이도경 자리 (WIZ 28명 = 5 SP + 8 RP + 15 BAT 유지) */
     { teamId: 'WIZ',     name: '박성웅', pos: 'RP', age: 27, ovr: 70, pot: 76, militaryDone: true, depth: true, hand: '좌투좌타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '제구형', salary: 0.4, contractYears: 1 },
     /* 2026-12-21 KT 주전 유격수 권동진(1998.9.12 · 28세 · 우투좌타 · 127G 261PA .268 3홈런 33타점) 패러디 권동짐 — 기존 가상 3B 박시현 자리 */
     { teamId: 'WIZ',     name: '권동짐', pos: 'SS', age: 28, ovr: 74, pot: 76, depth: true, hand: '우투좌타', style: '수비의달인' },
     /* 2026-12-21 오배치 정정 — EAGLES 에 있던 장진햑(실제 KT 외야수 장진혁 · 32세 · 우투우타 · RF · 2026 KT 70G 56타수 .286 3홈런)을 WIZ 로 이동 (기존 가상 1B 김민율 자리) */
-    { teamId: 'WIZ',     name: '장진햑', pos: 'RF', age: 33, ovr: 75, pot: 77, depth: true, hand: '우투우타', style: '호타준족' },
+    { teamId: 'WIZ',     name: '장진햑', pos: 'RF', age: 33, ovr: 75, pot: 77, depth: true, hand: '우투좌타', style: '호타준족' },
     /* KT 외야 백업 안치영 패러디 — 앞서 안재석 패러디가 잘못 들어와 있던 자리를 바로잡는다 */
     /* 2026-12-26 승진님 승인 — KT 외야수 유준규(2002.8.16 · 24세 · #67 · 우투좌타 · 2026 54G .288/.373/.385 OPS .758 wRC+ 103.8 · LF/CF/RF) 패러디 유준귝 복원 — 12-21 한승탹 교체로 사라졌던 자리를 백업 LF 안치옝(70/73) 슬롯 대체로 되살린다 (천현제 CF 유지) */
     { teamId: 'WIZ',     name: '유준귝', pos: 'LF', age: 24, ovr: 74, pot: 80, depth: true, hand: '우투좌타', style: '교타자' },
@@ -5154,16 +5179,16 @@ const STAR_PARODY_PLAYERS = [
     /* 잠실 곰돌이 — 짠물 가성비형 (김재홴 랜딩스 이적 → 류승믠 보충 · 허경밍 마법사 이적 → 보상선수 김영횬 · 안죄석·박쥰순 코어 내야 · 2026-12-21 박동원 FA 영입 → 박동헌 · 배정대 사트 영입 → 배정도 · 김기연·천현재 KT 이적 · 최민석 패러디 최민셕 합류 → 김동쥬 정리 · 이영한 마무리 RP 전환 → 윤태승 자리 박신쥐 SP 보강) */
     /* 2026-12-22 승진님 확정 등급 조정 — 곽빙 88/98 → 90/98(S+) · 안의지 83/84 → 85/86(꺾이는 중 S) · 김택윤 86/92 → 83/92 */
     { teamId: 'BEARS',   name: '곽빙',   pos: 'SP', age: 27, ovr: 90, pot: 98, militaryExempt: true, isGenerational: true, hand: '우투우타', armSlot: 'OVER', groundBallType: '뜬볼형', pitchStyle: '강속구' },
-    { teamId: 'BEARS',   name: '안의지', pos: 'C',  age: 39, ovr: 85, pot: 86, style: '거포형' },
+    { teamId: 'BEARS',   name: '안의지', hand: '우투우타', pos: 'C',  age: 39, ovr: 85, pot: 86, style: '거포형' },
     { teamId: 'BEARS',   name: '김택윤', pos: 'RP', age: 21, ovr: 83, pot: 92, closer: true, hand: '우투우타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '강속구' },
     /* 코어 내야 — 두산 안재석(3B · 2026 주전) · 박준순(2B · 2025 1R 신인 · 2026 AG 금메달 병역특례) 패러디 */
-    { teamId: 'BEARS',   name: '안죄석', pos: '3B', age: 25, ovr: 77, pot: 88, militaryDone: true, style: '교타자' },
-    { teamId: 'BEARS',   name: '박쥰순', pos: '2B', age: 20, ovr: 73, pot: 89, militaryExempt: true, style: '거포형' },
+    { teamId: 'BEARS',   name: '안죄석', hand: '우투좌타', pos: '3B', age: 25, ovr: 77, pot: 88, militaryDone: true, style: '교타자' },
+    { teamId: 'BEARS',   name: '박쥰순', hand: '우투우타', pos: '2B', age: 20, ovr: 73, pot: 89, militaryExempt: true, style: '거포형' },
     /* 뎁스 — 내야 백업 · 안방 백업 */
     /* 2026-12-21 승진님 요청 — 두산 우완 이영하(1997.11.1 · 29세 · 우투우타 · 2026 61G 68IP 6-5 26SV(리그 4위) ERA 3.18 90K · WHIP 1.28 · 김택연 부상 공백을 메운 마무리 · 2026-01 두산 FA 4년 총액 52억 잔류) 패러디 이영한
        기존 SP 26세 79/79 → RP 29세 82/83 · 우투우타 로 보직·등급 정정 (실제 2026 마무리지만 게임 내 마무리 플래그는 코어 김택윤 유지 · depth 유지) */
     { teamId: 'BEARS',   name: '이영한', pos: 'RP', age: 29, ovr: 82, pot: 83, militaryExempt: true, depth: true, hand: '우투우타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '강속구' },
-    { teamId: 'BEARS',   name: '박찬휘', pos: 'SS', age: 31, ovr: 82, pot: 84, militaryDone: true, depth: true, style: '리드오프형' },
+    { teamId: 'BEARS',   name: '박찬휘', hand: '우투우타', pos: 'SS', age: 31, ovr: 82, pot: 84, militaryDone: true, depth: true, style: '리드오프형' },
     /* 2026-12-21 김기연(→WIZ) 이탈 · 박동원 LG→두산 FA 영입 — LG 포수 박동원(1990.4.7 · 36세 · 우투우타 · 거포형 · 1군 15시즌 1553G 통산 .254 190홈런 751타점 · 2026 LG 128G .225 14홈런 56타점) 패러디 박동헌
        2026-27 FA 4년 최대 50억(계약금 26억 · 연봉 총액 12억 → 연 3.0억 · 인센티브 12억 · 보장 38억) · FA B등급(두산은 전년도 연봉 5억의 100% + 보호선수 25인 외 1명 또는 연봉 200% 보상)
        외부 FA 영입이라 당해 자동 보호(faAutoProtect) · 이적생(원소속 TWINS · 잠실 라이벌 이적) · pos C(포수) 이지만 양의지(안의지 C)와 번갈아 지명타자(DH)로도 출전 → playPos DH
@@ -5183,10 +5208,10 @@ const STAR_PARODY_PLAYERS = [
     /* 2026-12-22 양도 — 실제 김명신(두산 방출 → 2026-12-01 SSG 랜더스 영입 · 33세 · 통산 45홀드) 패러디 '김명싱' 을 BEARS → LANDERS 로 이동 (원소속 BEARS · 이적생) */
     { teamId: 'LANDERS', name: '김명싱', pos: 'RP', age: 33, ovr: 78, pot: 79, depth: true, hand: '우투우타', armSlot: 'SIDE', groundBallType: '땅볼형', pitchStyle: '기교파' },
     /* 베테랑 코어(정수혁·양석헌)는 뎁스로 내려 1년 계약으로 재편 — 안죄석·박쥰순을 코어 5에 올린다 */
-    { teamId: 'BEARS',   name: '정수혁', pos: 'CF', age: 36, ovr: 81, pot: 83, depth: true, style: '리드오프형' },
-    { teamId: 'BEARS',   name: '양찬녈', pos: 'CF', age: 29, ovr: 73, pot: 78, militaryDone: true, depth: true, style: '호타준족' },
-    { teamId: 'BEARS',   name: '김인택', pos: '1B', age: 32, ovr: 74, pot: 74, depth: true, style: '교타자' },
-    { teamId: 'BEARS',   name: '양석헌', pos: '1B', age: 35, ovr: 81, pot: 83, depth: true, style: '거포형' },
+    { teamId: 'BEARS',   name: '정수혁', hand: '좌투좌타', pos: 'CF', age: 36, ovr: 81, pot: 83, depth: true, style: '리드오프형' },
+    { teamId: 'BEARS',   name: '양찬녈', hand: '우투좌타', pos: 'CF', age: 29, ovr: 73, pot: 78, militaryDone: true, depth: true, style: '호타준족' },
+    { teamId: 'BEARS',   name: '김인택', hand: '좌투좌타', pos: '1B', age: 32, ovr: 74, pot: 74, depth: true, style: '교타자' },
+    { teamId: 'BEARS',   name: '양석헌', hand: '우투우타', pos: '1B', age: 35, ovr: 81, pot: 83, depth: true, style: '거포형' },
     /* 2026-12-21 두산→KT 2:1 사인 앤드 트레이드 — KT FA 외야수 배정대(1995.6.12 · 31세 · 우투우타 · 2026 95G .214 0홈런 · 경찰야구단 군필 · 통산 1047G .258 43홈런 339타점) 패러디 배정도
        주포지션 중견수지만 두산은 정수빈(정수혁 CF)과 함께 약점이던 우익수로 활용 예정 → pos RF · 3년 최대 14억(계약금 3억 · 연봉 총액 6억 → 연 2.0억 · 인센티브 5억 · 보장 9억) FA 계약 승계
        트레이드로 옮겨온 선수라 FA 보상 자동 보호 없음(faAutoProtect 미표기) · 이적생(원소속 WIZ) */
@@ -5201,26 +5226,26 @@ const STAR_PARODY_PLAYERS = [
     { teamId: 'BEARS',   name: '박신쥐', pos: 'SP', age: 27, ovr: 68, pot: 75, militaryDone: true, depth: true, hand: '우투우타', armSlot: 'OVER', groundBallType: '땅볼형', pitchStyle: '제구형' },
     /* 2026-12-26 승진님 승인 — BEARS 27→28명 복구(5 SP · 8 RP · 15 BAT): 12-22 김명싱 LANDERS 이적으로 빈 RP 한 자리를 실제 두산 좌완 최주형(2006.8.19 · 20세 · #15 · 좌투좌타 · 2026 신인 2R 17순위 · 2026 8G 7IP ERA 0.00 8K) 패러디 '최주횽' 으로 채운다 */
     { teamId: 'BEARS',   name: '최주횽', pos: 'RP', age: 20, ovr: 69, pot: 82, depth: true, hand: '좌투좌타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '강속구' },
-    { teamId: 'BEARS',   name: '류승믠', pos: 'LF', age: 22, ovr: 68, pot: 80, militaryDone: true, depth: true, style: '호타준족' },
+    { teamId: 'BEARS',   name: '류승믠', hand: '좌투좌타', pos: 'LF', age: 22, ovr: 68, pot: 80, militaryDone: true, depth: true, style: '호타준족' },
     /* 2026-12-26 승진님 승인 — 두산 내야수 이유찬(1998.8.5 · 28세 · #13 · 우투우타 · 상무 군필 · 2026 104G .200 1HR 16RBI 4SB · 2B/유틸) 패러디 이유창 복원 — 가상 2B 조승연(64/70) 슬롯 교체 (12-18 280명 확장 때 삭제됐던 실선수) */
     { teamId: 'BEARS',   name: '이유창', pos: '2B', age: 28, ovr: 69, pot: 72, militaryDone: true, depth: true, hand: '우투우타', style: '교타자' },
-    { teamId: 'BEARS',   name: '한도엽', pos: 'DH', age: 33, ovr: 65, pot: 72, depth: true, style: '거포형' },
+    { teamId: 'BEARS',   name: '한도엽', hand: '우투우타', pos: 'DH', age: 33, ovr: 65, pot: 72, depth: true, style: '거포형' },
     /* 2026-12-21 두산 외야수 김민석(2004.5.9 · 22세 · 우투좌타 · 135G 519PA .310/.391/.404 5홈런 57타점 · 타율 8위 · APBC 준우승 · 좌익수) 패러디 김민섴 — 기존 가상 1B 김하욱 자리 (DH 한도엽 유지) */
     { teamId: 'BEARS',   name: '김민섴', pos: 'LF', age: 22, ovr: 79, pot: 89, depth: true, hand: '우투좌타', style: '교타자' },
-    { teamId: 'BEARS',   name: '조수핵', pos: 'RF', age: 33, ovr: 72, pot: 72, depth: true, style: '호타준족' },
+    { teamId: 'BEARS',   name: '조수핵', hand: '우투좌타', pos: 'RF', age: 33, ovr: 72, pot: 72, depth: true, style: '호타준족' },
     /* 대전 호크스 — 신구장 돌격형 (2026-12 강백온·엄상배·심우전 영입) */
     /* 2026-12-22 승진님 확정 등급 조정 — 노시완 88/91 → 84/91(현재 꽉 찬 A · 잠재 S급 91) · 주현승 85/86 → 79/80 */
-    { teamId: 'EAGLES',  name: '노시완', pos: '3B', age: 26, ovr: 84, pot: 91, militaryExempt: true, style: '거포형' },
+    { teamId: 'EAGLES',  name: '노시완', hand: '우투우타', pos: '3B', age: 26, ovr: 84, pot: 91, militaryExempt: true, style: '거포형' },
     { teamId: 'EAGLES',  name: '문동쥬', pos: 'SP', age: 23, ovr: 86, pot: 92, militaryExempt: true, hand: '우투우타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '강속구' },
     { teamId: 'EAGLES',  name: '주현승', pos: 'RP', age: 34, ovr: 79, pot: 80, closer: true, hand: '우투우타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '강속구' },
     { teamId: 'EAGLES',  name: '류현긴', pos: 'SP', age: 39, ovr: 84, pot: 85, militaryExempt: true, legendGrade: 'S+', legendTag: '👑 전성기 S+', hand: '좌투우타', armSlot: 'OVER', groundBallType: '땅볼형', pitchStyle: '제구형' },
-    { teamId: 'EAGLES',  name: '강백온', pos: '1B', age: 27, ovr: 88, pot: 91, militaryExempt: true, style: '거포형' },
+    { teamId: 'EAGLES',  name: '강백온', hand: '우투좌타', pos: '1B', age: 27, ovr: 88, pot: 91, militaryExempt: true, style: '거포형' },
     /* 뎁스 — 셋업맨 · 언더핸드 선발 · 2루 유망주 · 백업 포수 */
     /* 2026-12-22 승진님 확정 등급 조정 — 김서헌 82/88 → 79/88 */
     { teamId: 'EAGLES',  name: '김서헌', pos: 'RP', age: 22, ovr: 79, pot: 88, depth: true, hand: '우투우타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '강속구' },
     { teamId: 'EAGLES',  name: '엄상배', pos: 'SP', age: 30, ovr: 76, pot: 79, militaryDone: true, depth: true, hand: '우언우타', armSlot: 'SUB', groundBallType: '땅볼형', pitchStyle: '제구형' },
-    { teamId: 'EAGLES',  name: '문현반', pos: '2B', age: 22, ovr: 78, pot: 86, militaryExempt: true, depth: true, style: '교타자' },
-    { teamId: 'EAGLES',  name: '최재홍', pos: 'C',  age: 37, ovr: 71, pot: 75, militaryDone: true, depth: true, style: '수비의달인' },
+    { teamId: 'EAGLES',  name: '문현반', hand: '우투좌타', pos: '2B', age: 22, ovr: 78, pot: 86, militaryExempt: true, depth: true, style: '교타자' },
+    { teamId: 'EAGLES',  name: '최재홍', hand: '우투우타', pos: 'C',  age: 37, ovr: 71, pot: 75, militaryDone: true, depth: true, style: '수비의달인' },
     /* 뎁스 — 선발 4~5선발 · 불펜 3명 · 내외야 주전 7명 */
     { teamId: 'EAGLES',  name: '김규옌', pos: 'SP', age: 24, ovr: 73, pot: 80, militaryDone: true, depth: true, hand: '우투우타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '강속구' },
     { teamId: 'EAGLES',  name: '한서귝', pos: 'SP', age: 23, ovr: 70, pot: 79, militaryDone: true, depth: true, hand: '좌투좌타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '기교파' },
@@ -5228,41 +5253,41 @@ const STAR_PARODY_PLAYERS = [
     { teamId: 'EAGLES',  name: '강재밍', pos: 'RP', age: 29, ovr: 73, pot: 78, militaryDone: true, depth: true, hand: '우언우타', armSlot: 'SUB', groundBallType: '땅볼형', pitchStyle: '제구형' },
     /* 2026-12-26 승진님 승인 — 한화 우완 김민우(1995.7.25 · 31세 · #53 · 우투우타 · 2021 14승 · 2024-04 팔꿈치 수술 후 장기 재활 · 2026-12 기준 복귀일 기약 없음) 패러디 김민무 복원 — 가상 RP 윤호쏠(69/73) 슬롯 교체 (실제 주포지션은 선발이나 2027 시즌 장기 재활 · 5 SP · 8 RP 정원 유지로 RP 슬롯 등록) */
     { teamId: 'EAGLES',  name: '김민무', pos: 'RP', age: 31, ovr: 70, pot: 73, depth: true, hand: '우투우타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '제구형' },
-    { teamId: 'EAGLES',  name: '황영목', pos: '2B', age: 27, ovr: 74, pot: 80, militaryDone: true, depth: true, style: '교타자' },
-    { teamId: 'EAGLES',  name: '채은셩', pos: 'DH', age: 37, ovr: 80, pot: 82, depth: true, style: '거포형' },
-    { teamId: 'EAGLES',  name: '이진윙', pos: 'LF', age: 29, ovr: 78, pot: 80, militaryDone: true, depth: true, style: '거포형' },
+    { teamId: 'EAGLES',  name: '황영목', hand: '우투좌타', pos: '2B', age: 27, ovr: 74, pot: 80, militaryDone: true, depth: true, style: '교타자' },
+    { teamId: 'EAGLES',  name: '채은셩', hand: '우투우타', pos: 'DH', age: 37, ovr: 80, pot: 82, depth: true, style: '거포형' },
+    { teamId: 'EAGLES',  name: '이진윙', hand: '우투우타', pos: 'LF', age: 29, ovr: 78, pot: 80, militaryDone: true, depth: true, style: '거포형' },
     /* 2026-12-21 한화 내야수 이도윤(1996.10.7 · 30세 · 우투좌타 · 117G 401PA .263 2홈런 38타점 · 올스타 추천 · 내야 유틸) 패러디 이도율
        장진햑(장진혁)은 2026 KT 소속으로 WIZ 로 이동 — 그 빈자리를 이도율이 채운다 */
     { teamId: 'EAGLES',  name: '이도율', pos: 'SS', age: 30, ovr: 74, pot: 74, depth: true, hand: '우투좌타', style: '교타자' },
     /* 2026-12-23 나이 정정 — 심우준(심우전) 1994년생(2027 개막 33세 · 기존 26세는 오기) */
-    { teamId: 'EAGLES',  name: '심우전', pos: 'SS', age: 31, ovr: 75, pot: 79, militaryDone: true, depth: true, style: '수비의달인' },
+    { teamId: 'EAGLES',  name: '심우전', hand: '우투우타', pos: 'SS', age: 31, ovr: 75, pot: 79, militaryDone: true, depth: true, style: '수비의달인' },
     /* 2026-12-26 승진님 승인 — 한화 김태연(김태욘 · 1997.6.10 · #25) 실제 2026 1루/외야수( .269 13홈런) → 포지션 2B → 1B 정정 */
-    { teamId: 'EAGLES',  name: '김태욘', pos: '1B', age: 29, ovr: 76, pot: 79, militaryDone: true, depth: true, style: '교타자' },
+    { teamId: 'EAGLES',  name: '김태욘', hand: '우투우타', pos: '1B', age: 29, ovr: 76, pot: 79, militaryDone: true, depth: true, style: '교타자' },
     /* 2군·백업 뎁스 (2026-12-18 확장) — RP 3명 · 약점 포지션(CF) 주전/백업 · 백업·2군 야수 3명 */
     /* 2026-12-22 승진님 확정 추가 — 실제 한화 우완 강속구 신인 정우주(2006.11.7 · 2027시즌 20세 · 우투우타 · 156km 강속구 · 2025 신인 1라운드 2순위) 패러디 '정우즈'
        기존 가상 RP 정태률(24세 74/84) 자리 대체 → RP · 20세 · 80/92 · 우투우타 · 중립형 · 강속구 */
     { teamId: 'EAGLES',  name: '정우즈', pos: 'RP', age: 20, ovr: 80, pot: 92, depth: true, hand: '우투우타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '강속구' },
-    { teamId: 'EAGLES',  name: '박재찬', pos: 'RP', age: 30, ovr: 74, pot: 76, depth: true, groundBallType: '중립형', pitchStyle: '기교파' },
+    { teamId: 'EAGLES',  name: '박재찬', hand: '우투우타', pos: 'RP', age: 30, ovr: 74, pot: 76, depth: true, groundBallType: '중립형', pitchStyle: '기교파' },
     /* 2026-12-21 한화 좌완 불펜 조동욱(2004.11.2 · 22세 · 좌투좌타 · 75G(리그 1위) 56⅓IP 3-4 10홀드 ERA 4.31) 패러디 조동웍 — 기존 가상 RP 송우람 자리 */
     { teamId: 'EAGLES',  name: '조동웍', pos: 'RP', age: 22, ovr: 74, pot: 81, depth: true, hand: '좌투좌타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '제구형' },
-    { teamId: 'EAGLES',  name: '윤도혁', pos: 'CF', age: 20, ovr: 68, pot: 83, depth: true, style: '호타준족' },
+    { teamId: 'EAGLES',  name: '윤도혁', hand: '우투우타', pos: 'CF', age: 20, ovr: 68, pot: 83, depth: true, style: '호타준족' },
     /* 2026-12-21 한화 외야수 최인호(2000.1.30 · 26세 · 우투좌타 · 상무 군필 · 79G 218PA .325 OPS .829 5홈런 24타점 · 코너 외야) 패러디 최인후 — 기존 가상 CF 이하진 자리 (CF 윤도혁 약점 유지 위해 우익수 RF) */
     { teamId: 'EAGLES',  name: '최인후', pos: 'RF', age: 27, ovr: 76, pot: 80, militaryDone: true, depth: true, hand: '우투좌타', style: '교타자' },
-    { teamId: 'EAGLES',  name: '강승현', pos: '1B', age: 29, ovr: 74, pot: 76, depth: true, style: '거포형' },
-    { teamId: 'EAGLES',  name: '조민률', pos: 'LF', age: 22, ovr: 72, pot: 80, depth: true, style: '호타준족' },
+    { teamId: 'EAGLES',  name: '강승현', hand: '우투우타', pos: '1B', age: 29, ovr: 74, pot: 76, depth: true, style: '거포형' },
+    { teamId: 'EAGLES',  name: '조민률', hand: '우투우타', pos: 'LF', age: 22, ovr: 72, pot: 80, depth: true, style: '호타준족' },
     /* 2026-12-21 한화 포수 허인서(2003.7.11 · 23세 · 우투우타 · 130G 460PA .283 20홈런 79타점 OPS .821 · 2026 신인상 수상(92/136표) · 포수 골든글러브·수비상·미스터올스타·APBC) 패러디 허인셔 — 기존 가상 C 배재성 자리 */
     { teamId: 'EAGLES',  name: '허인셔', pos: 'C',  age: 23, ovr: 80, pot: 90, depth: true, hand: '우투우타', style: '거포형' },
     /* 사직 갈매기즈 — 구도 열정 재건형 */
     /* 2026-12-22 승진님 확정 등급 조정 — 윤동히 88/93 → 84/92 */
-    { teamId: 'GIANTS',  name: '윤동히', pos: 'RF', age: 23, ovr: 84, pot: 92, militaryExempt: true, style: '호타준족' },
+    { teamId: 'GIANTS',  name: '윤동히', hand: '우투우타', pos: 'RF', age: 23, ovr: 84, pot: 92, militaryExempt: true, style: '호타준족' },
     { teamId: 'GIANTS',  name: '박세웡', pos: 'SP', age: 31, ovr: 83, pot: 85, militaryExempt: true, hand: '우투우타', armSlot: 'OVER', groundBallType: '땅볼형', pitchStyle: '제구형' },
     { teamId: 'GIANTS',  name: '김원종', pos: 'RP', age: 33, ovr: 83, pot: 84, closer: true, hand: '우투좌타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '강속구' },
     { teamId: 'GIANTS',  name: '나균완', pos: 'SP', age: 29, ovr: 81, pot: 84, militaryExempt: true, hand: '우투우타', armSlot: 'OVER', groundBallType: '땅볼형', pitchStyle: '제구형' },
-    { teamId: 'GIANTS',  name: '전준호', pos: 'LF', age: 41, ovr: 78, pot: 79, style: '교타자' },
+    { teamId: 'GIANTS',  name: '전준호', hand: '우투우타', pos: 'LF', age: 41, ovr: 78, pot: 79, style: '교타자' },
     /* 뎁스 — 불펜 유망주 · 대주자 외야 · 백업 포수 */
     { teamId: 'GIANTS',  name: '김진완', pos: 'SP', age: 24, ovr: 79, pot: 84, militaryExempt: true, depth: true, hand: '좌투좌타', armSlot: 'OVER', groundBallType: '땅볼형', pitchStyle: '제구형' },
-    { teamId: 'GIANTS',  name: '황승빈', pos: 'CF', age: 29, ovr: 74, pot: 80, militaryDone: true, depth: true, style: '리드오프형' },
-    { teamId: 'GIANTS',  name: '정보권', pos: 'C',  age: 27, ovr: 70, pot: 74, militaryDone: true, depth: true, style: '수비의달인' },
+    { teamId: 'GIANTS',  name: '황승빈', hand: '우투좌타', pos: 'CF', age: 29, ovr: 74, pot: 80, militaryDone: true, depth: true, style: '리드오프형' },
+    { teamId: 'GIANTS',  name: '정보권', hand: '우투우타', pos: 'C',  age: 27, ovr: 70, pot: 74, militaryDone: true, depth: true, style: '수비의달인' },
     /* 뎁스 — 선발 3~5선발 · 불펜 3명 · 내외야 주전 6명 */
     { teamId: 'GIANTS',  name: '정현슈', pos: 'SP', age: 25, ovr: 74, pot: 81, depth: true, hand: '좌투좌타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '제구형' },
     /* 2026-12-23 정합성 — 롯데 우완 이민석(2003.12.10 · 189cm/95kg · 2022 1차 지명 · 최고 156km) 패러디 이민셕
@@ -5273,38 +5298,38 @@ const STAR_PARODY_PLAYERS = [
     { teamId: 'GIANTS',  name: '한현히', pos: 'RP', age: 33, ovr: 68, pot: 68, militaryExempt: true, depth: true, hand: '우언우타', armSlot: 'SUB', groundBallType: '땅볼형', pitchStyle: '제구형' },
     { teamId: 'GIANTS',  name: '현도헌', pos: 'RP', age: 34, ovr: 66, pot: 67, depth: true, hand: '우투좌타', armSlot: 'SIDE', groundBallType: '중립형', pitchStyle: '제구형' },
     /* 2026-12-22 승진님 확정 등급 조정 — 고승밍 70/76 → 76/79 */
-    { teamId: 'GIANTS',  name: '고승밍', pos: '2B', age: 26, ovr: 76, pot: 79, militaryDone: true, depth: true, style: '교타자' },
-    { teamId: 'GIANTS',  name: '손호윙', pos: '3B', age: 32, ovr: 71, pot: 77, militaryDone: true, depth: true, style: '교타자' },
-    { teamId: 'GIANTS',  name: '나승협', pos: '1B', age: 25, ovr: 72, pot: 83, militaryDone: true, depth: true, style: '교타자' },
-    { teamId: 'GIANTS',  name: '유강낭', pos: 'C',  age: 34, ovr: 69, pot: 74, depth: true, style: '수비의달인' },
-    { teamId: 'GIANTS',  name: '김민셩', pos: '3B', age: 38, ovr: 68, pot: 72, militaryExempt: true, depth: true, style: '교타자' },
-    { teamId: 'GIANTS',  name: '한태얌', pos: 'RF', age: 23, ovr: 76, pot: 78, militaryDone: true, depth: true, style: '교타자' },
+    { teamId: 'GIANTS',  name: '고승밍', hand: '우투좌타', pos: '2B', age: 26, ovr: 76, pot: 79, militaryDone: true, depth: true, style: '교타자' },
+    { teamId: 'GIANTS',  name: '손호윙', hand: '우투우타', pos: '3B', age: 32, ovr: 71, pot: 77, militaryDone: true, depth: true, style: '교타자' },
+    { teamId: 'GIANTS',  name: '나승협', hand: '우투좌타', pos: '1B', age: 25, ovr: 72, pot: 83, militaryDone: true, depth: true, style: '교타자' },
+    { teamId: 'GIANTS',  name: '유강낭', hand: '우투우타', pos: 'C',  age: 34, ovr: 69, pot: 74, depth: true, style: '수비의달인' },
+    { teamId: 'GIANTS',  name: '김민셩', hand: '우투우타', pos: '3B', age: 38, ovr: 68, pot: 72, militaryExempt: true, depth: true, style: '교타자' },
+    { teamId: 'GIANTS',  name: '한태얌', hand: '우투우타', pos: 'RF', age: 23, ovr: 76, pot: 78, militaryDone: true, depth: true, style: '교타자' },
     /* 2군·백업 뎁스 (2026-12-18 확장) — RP 3명 · 약점 포지션(SS) 주전/백업 · 백업·2군 야수 3명 */
     /* 2026-12-21 롯데 우완 박정민(2003.9.26 · 23세 · 우투우타 · 63G 59IP 9-4 1SV 14홀드 ERA 3.66 · 신인상 후보 · APBC) 패러디 박정밍 — 기존 가상 RP 이도언 자리 */
     { teamId: 'GIANTS',  name: '박정밍', pos: 'RP', age: 23, ovr: 73, pot: 81, depth: true, hand: '우투좌타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '강속구' },
     /* 2026-12-21 롯데 우완 최준용(2001.10.10 · 25세 · 우투우타 · 61G 60⅔IP 5-3 15SV 10홀드 ERA 3.71 · 2026 아시안게임 금메달 병역특례 · APBC · 홈런더비 우승) 패러디 최준욘 — 기존 가상 RP 정승표 자리 */
     { teamId: 'GIANTS',  name: '최준욘', pos: 'RP', age: 25, ovr: 77, pot: 81, militaryExempt: true, depth: true, hand: '우투우타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '강속구' },
-    { teamId: 'GIANTS',  name: '권재윤', pos: 'RP', age: 28, ovr: 65, pot: 70, depth: true, groundBallType: '땅볼형', pitchStyle: '제구형' },
+    { teamId: 'GIANTS',  name: '권재윤', hand: '우투우타', pos: 'RP', age: 28, ovr: 65, pot: 70, depth: true, groundBallType: '땅볼형', pitchStyle: '제구형' },
     /* 2026-12-21 롯데 주전 유격수 전민재(1999.6.30 · 27세 · 우투우타 · 140G 520PA .278 9홈런 70타점 13도루 yWAR 2.21) 패러디 전민좨 — 기존 가상 SS 박도횬 자리 */
     { teamId: 'GIANTS',  name: '전민좨', pos: 'SS', age: 27, ovr: 78, pot: 81, depth: true, hand: '우투우타', style: '호타준족' },
     /* 2026-12-21 롯데 3루수 한동희(1999.6.1 · 27세 · 우투우타 · 109G 461PA .306/.371/.544 OPS .915 25홈런 81타점(홈런 9위) · APBC) 패러디 한동휘 — 기존 가상 SS 김하률 자리 (DH 장민수 유지) */
     { teamId: 'GIANTS',  name: '한동휘', pos: '3B', age: 27, ovr: 81, pot: 84, depth: true, hand: '우투우타', style: '거포형' },
-    { teamId: 'GIANTS',  name: '장민수', pos: 'DH', age: 33, ovr: 71, pot: 73, depth: true, style: '교타자' },
-    { teamId: 'GIANTS',  name: '최승셕', pos: 'CF', age: 20, ovr: 66, pot: 79, depth: true, style: '호타준족' },
+    { teamId: 'GIANTS',  name: '장민수', hand: '우투우타', pos: 'DH', age: 33, ovr: 71, pot: 73, depth: true, style: '교타자' },
+    { teamId: 'GIANTS',  name: '최승셕', hand: '우투우타', pos: 'CF', age: 20, ovr: 66, pot: 79, depth: true, style: '호타준족' },
     /* 2026-12-21 롯데 포수 손성빈(2002.1.14 · 24세 · 우투우타 · 129G 385PA .267 8홈런 40타점) 패러디 손성븐 — 기존 가상 1B 오태율 자리 */
     { teamId: 'GIANTS',  name: '손성븐', pos: 'C',  age: 25, ovr: 74, pot: 83, depth: true, hand: '우투우타', style: '교타자' },
     /* 창원 쥬라기즈 — 데이터 효율형 */
-    { teamId: 'DINOS',   name: '박민위', pos: '2B', age: 34, ovr: 88, pot: 90, militaryExempt: true, style: '교타자' },
+    { teamId: 'DINOS',   name: '박민위', hand: '우투좌타', pos: '2B', age: 34, ovr: 88, pot: 90, militaryExempt: true, style: '교타자' },
     { teamId: 'DINOS',   name: '구창무', pos: 'SP', age: 30, ovr: 84, pot: 86, militaryDone: true, hand: '좌투좌타', armSlot: 'SIDE', groundBallType: '땅볼형', pitchStyle: '제구형' },
     { teamId: 'DINOS',   name: '이용쥰', pos: 'RP', age: 24, ovr: 83, pot: 86, militaryDone: true, closer: true, hand: '우투우타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '강속구' },
-    { teamId: 'DINOS',   name: '손아성', pos: 'RF', age: 39, ovr: 74, pot: 75, militaryExempt: true, depth: true, style: '교타자' },
+    { teamId: 'DINOS',   name: '손아성', hand: '우투좌타', pos: 'RF', age: 39, ovr: 74, pot: 75, militaryExempt: true, depth: true, style: '교타자' },
     /* 2026-12-22 승진님 확정 등급 조정 — 김주헝 80/87 → 84/90 (S급 근접 A) */
     /* 2026-12-24 NC 김주원 패러디 — 10년(2027~2036) 최대 310억 비FA 다년계약(연봉 총액 252억·옵션 58억 · 2027 연봉 7억) → contractYears 10 · 2027 salary 7.0억 */
-    { teamId: 'DINOS',   name: '김주헝', pos: '3B', age: 24, ovr: 84, pot: 90, militaryExempt: true, style: '거포형', salary: 7.0 },
+    { teamId: 'DINOS',   name: '김주헝', hand: '우투양타', pos: '3B', age: 24, ovr: 84, pot: 90, militaryExempt: true, style: '거포형', salary: 7.0 },
     /* 뎁스 — 영건 선발 · 우익수 백업 · 안방 유망주 */
     { teamId: 'DINOS',   name: '신민현', pos: 'SP', age: 28, ovr: 74, pot: 78, militaryExempt: true, depth: true, hand: '우투우타', armSlot: 'OVER', groundBallType: '땅볼형', pitchStyle: '제구형' },
-    { teamId: 'DINOS',   name: '박건웅', pos: 'RF', age: 36, ovr: 78, pot: 81, militaryDone: true, style: '교타자' },
-    { teamId: 'DINOS',   name: '김형전', pos: 'C',  age: 27, ovr: 72, pot: 80, militaryDone: true, depth: true, style: '거포형' },
+    { teamId: 'DINOS',   name: '박건웅', hand: '우투우타', pos: 'RF', age: 36, ovr: 78, pot: 81, militaryDone: true, style: '교타자' },
+    { teamId: 'DINOS',   name: '김형전', hand: '우투우타', pos: 'C',  age: 27, ovr: 72, pot: 80, militaryDone: true, depth: true, style: '거포형' },
     /* 뎁스 — 선발 3~5선발 · 불펜 4명 · 내외야 주전 5명 */
     { teamId: 'DINOS',   name: '송명귀', pos: 'SP', age: 26, ovr: 74, pot: 77, militaryDone: true, depth: true, hand: '우투우타', armSlot: 'SIDE', groundBallType: '중립형', pitchStyle: '제구형' },
     { teamId: 'DINOS',   name: '김영귝', pos: 'SP', age: 27, ovr: 72, pot: 78, militaryExempt: true, depth: true, hand: '좌투좌타', armSlot: 'OVER', groundBallType: '땅볼형', pitchStyle: '제구형' },
@@ -5313,11 +5338,11 @@ const STAR_PARODY_PLAYERS = [
     { teamId: 'DINOS',   name: '류진웍', pos: 'RP', age: 30, ovr: 70, pot: 72, depth: true, hand: '우투우타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '제구형' },
     { teamId: 'DINOS',   name: '최우셕', pos: 'RP', age: 21, ovr: 69, pot: 71, militaryAgeRuleSkip: true, depth: true, hand: '우투우타', armSlot: 'OVER', groundBallType: '땅볼형', pitchStyle: '기교파' },
     { teamId: 'DINOS',   name: '임정해', pos: 'RP', age: 36, ovr: 67, pot: 68, depth: true, hand: '좌투좌타', armSlot: 'SIDE', groundBallType: '중립형', pitchStyle: '기교파' },
-    { teamId: 'DINOS',   name: '최정윈', pos: 'SS', age: 26, ovr: 70, pot: 79, militaryDone: true, depth: true, style: '수비의달인' },
-    { teamId: 'DINOS',   name: '한석헌', pos: 'LF', age: 32, ovr: 70, pot: 77, depth: true, style: '교타자' },
-    { teamId: 'DINOS',   name: '서호쳘', pos: '3B', age: 30, ovr: 76, pot: 77, depth: true, style: '거포형' },
-    { teamId: 'DINOS',   name: '도태헌', pos: '1B', age: 34, ovr: 68, pot: 73, depth: true, style: '교타자' },
-    { teamId: 'DINOS',   name: '박시웡', pos: 'DH', age: 25, ovr: 68, pot: 77, militaryDone: true, depth: true, style: '거포형' },
+    { teamId: 'DINOS',   name: '최정윈', hand: '우투좌타', pos: 'SS', age: 26, ovr: 70, pot: 79, militaryDone: true, depth: true, style: '수비의달인' },
+    { teamId: 'DINOS',   name: '한석헌', hand: '좌투좌타', pos: 'LF', age: 32, ovr: 70, pot: 77, depth: true, style: '교타자' },
+    { teamId: 'DINOS',   name: '서호쳘', hand: '우투우타', pos: '3B', age: 30, ovr: 76, pot: 77, depth: true, style: '거포형' },
+    { teamId: 'DINOS',   name: '도태헌', hand: '우투좌타', pos: '1B', age: 34, ovr: 68, pot: 73, depth: true, style: '교타자' },
+    { teamId: 'DINOS',   name: '박시웡', hand: '우투좌타', pos: 'DH', age: 25, ovr: 68, pot: 77, militaryDone: true, depth: true, style: '거포형' },
     /* 2군·백업 뎁스 (2026-12-18 확장) — RP 3명 · 약점 포지션(CF) 주전/백업 · 백업·2군 야수 3명 */
     { teamId: 'DINOS',   name: '김태횬', pos: 'RP', age: 28, ovr: 71, pot: 81, militaryDone: true, depth: true, hand: '좌투좌타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '제구형' },
     /* 2026-12-21 NC 우완 이준혁(2003 · 23세 · 우투우타 · 34G 35⅔IP 1홀드 ERA 2.78 · APBC) 패러디 이준협 — 기존 가상 RP 박승윤 자리 */
@@ -5326,12 +5351,12 @@ const STAR_PARODY_PLAYERS = [
     { teamId: 'DINOS',   name: '임지민', pos: 'RP', age: 23, ovr: 78, pot: 84, militaryDone: true, depth: true, hand: '우투우타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '강속구' },
     /* 2026-12-21 NC 중견수 천재환(1994.4.1 · 32세 · 우투우타 · 111G 333PA .300 8홈런 38타점 8도루 OPS .807) 패러디 천재횬 — 기존 가상 CF 윤도률 자리 */
     { teamId: 'DINOS',   name: '천재횬', pos: 'CF', age: 32, ovr: 74, pot: 74, depth: true, hand: '우투우타', style: '교타자' },
-    { teamId: 'DINOS',   name: '조하윤', pos: 'CF', age: 31, ovr: 64, pot: 70, depth: true, style: '수비의달인' },
+    { teamId: 'DINOS',   name: '조하윤', hand: '우투우타', pos: 'CF', age: 31, ovr: 64, pot: 70, depth: true, style: '수비의달인' },
     /* 2026-12-21 NC 3루수 김휘집(2002.1.1 · 24세 · 우투우타 · 90G 351PA .279 14홈런 64타점 OPS .856 · APBC) 패러디 김휘짚 — 기존 가상 LF 한승국 자리 */
     { teamId: 'DINOS',   name: '김휘짚', pos: '3B', age: 25, ovr: 79, pot: 86, depth: true, hand: '우투우타', style: '거포형' },
     /* 2026-12-21 오배치 정정 — TIGERS 에 있던 이우셩(실제 이우성 · 32세 · 2025-07 KIA→NC 트레이드 · 2026 NC 123G 446PA .294 7홈런 53타점)을 DINOS 로 이동 (기존 가상 1B 권도진 자리) */
     { teamId: 'DINOS',   name: '이우셩', pos: '1B', age: 32, ovr: 77, pot: 78, depth: true, hand: '우투우타', style: '거포형' },
-    { teamId: 'DINOS',   name: '김재률', pos: 'C',  age: 29, ovr: 68, pot: 73, depth: true, style: '수비의달인' },
+    { teamId: 'DINOS',   name: '김재률', hand: '우투우타', pos: 'C',  age: 29, ovr: 68, pot: 73, depth: true, style: '수비의달인' },
     /* 고척 영웅단 — 리빌딩 육성형 (2026-12 함덕준 영입 · 김하엉·김혜승 MLB 이탈 → 안우짐·송성민·이주혁 코어 승격 · 2026-12-20 조상욱 호랭이 이동 → 하흔승 코어 승격 · 마무리 함덕준 · 2026-12-21 김호령 FA 영입 → 중견수 김호룡 · 고종욱 FA 복귀 → 지명타자 고종옥) */
     /* 2026-12-26 승진님 확정 — 곽빙과 동일하게 90/98 + isGenerational, 도용킴처럼 포텐 100 → 90/100 (S+ 특급) */
     { teamId: 'HEROES',  name: '안우짐', pos: 'SP', age: 27, ovr: 90, pot: 100, militaryDone: true, isGenerational: true, hand: '우투우타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '강속구' },
@@ -5339,14 +5364,14 @@ const STAR_PARODY_PLAYERS = [
     { teamId: 'HEROES',  name: '조영겉', pos: 'RP', age: 28, ovr: 77, pot: 80, militaryDone: true, depth: true, hand: '우투우타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '강속구' },
     { teamId: 'HEROES',  name: '함덕준', pos: 'RP', age: 32, ovr: 81, pot: 83, militaryExempt: true, closer: true, hand: '좌투좌타', armSlot: 'OVER', groundBallType: '땅볼형', pitchStyle: '제구형' },
     /* 2026-12-23 정합성 — 송성문(송성민) 2025-12 포스팅 MLB 샌디에이고 파드리스 이적(4년 1,500만 달러 · KBO 2027 계약 없음) → 로스터 정리 · 안치흥(안치홍)을 코어로 승격하고 키움 3루 유망주 여동욱(2005.11.10 · 21세 · 우투우타 · 180cm/90kg · 2025 키움 3R 27순위 · 2026 76G .176 5홈런 13타점 · 3루수) 패러디 '여동윽'을 뎁스로 보강 */
-    { teamId: 'HEROES',  name: '안치흥', pos: '1B', age: 36, ovr: 80, pot: 82, style: '교타자' },
-    { teamId: 'HEROES',  name: '이주혁', pos: 'RF', age: 25, ovr: 80, pot: 85, militaryDone: true, style: '호타준족' },
+    { teamId: 'HEROES',  name: '안치흥', hand: '우투우타', pos: '1B', age: 36, ovr: 80, pot: 82, style: '교타자' },
+    { teamId: 'HEROES',  name: '이주혁', hand: '우투좌타', pos: 'RF', age: 25, ovr: 80, pot: 85, militaryDone: true, style: '호타준족' },
     /* 2026-12-21 키움 FA 영입 — 실제 KIA 외야수 김호령(1992.4.30 · 34세 · 178cm/85kg · 우투우타 · 중견수 '호령존' · 2026 141G .267 13홈런 68타점 17도루 · 경찰야구단 군필) 패러디 김호룡
        4년 총액 55억(계약금 15억 · 연봉 총액 20억 → 연 5.0억 · 옵션 20억 · 보장 35억) · FA C등급(보상선수 없이 KIA 에 보상금 3.75억)
        기존 TIGERS 가상 뎁스 CF 조현욱을 김호령 패러디로 바로잡아 HEROES 로 이동 (KIA 원소속 → 이적생) */
     { teamId: 'HEROES',  name: '김호룡', pos: 'CF', age: 34, ovr: 79, pot: 81, militaryDone: true, depth: true, style: '수비의달인', hand: '우투우타', contractYears: 4, salary: 5.0,
       faNote: '2026-27 FA · 4년 총액 55억(계약금 15억 · 연봉 20억 · 옵션 20억 · 보장 35억) · C등급' },
-    { teamId: 'HEROES',  name: '박주혼', pos: 'RP', age: 23, ovr: 72, pot: 80, depth: true, groundBallType: '중립형', pitchStyle: '강속구' },
+    { teamId: 'HEROES',  name: '박주혼', hand: '우투우타', pos: 'RP', age: 23, ovr: 72, pot: 80, depth: true, groundBallType: '중립형', pitchStyle: '강속구' },
     /* 👑 S+ 특급 — 고척의 19세 좌완 영건 (잠재 101 · MLB급 재능) — 코어 5 승격 */
     { teamId: 'HEROES',  name: '하흔승', pos: 'SP', age: 19, ovr: 75, pot: 101, hand: '좌투좌타', armSlot: 'OVER', isGenerational: true, groundBallType: '중립형', pitchStyle: '강속구' },
     /* 뎁스 — 선발 3~5선발 · 불펜 2명 · 포수/내외야 주전 6명 */
@@ -5359,25 +5384,25 @@ const STAR_PARODY_PLAYERS = [
     { teamId: 'HEROES',  name: '김성징', pos: 'RP', age: 29, ovr: 74, pot: 79, militaryDone: true, depth: true, hand: '우투좌타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '제구형' },
     /* 2026-12-22 나이 보정 — 정철원 1999.3.27생 → 만 27세 (기존 25세). 2026-11-20 롯데↔키움 1:1 트레이드(임지열↔정철원)로 키움 소속 */
     { teamId: 'HEROES',  name: '정철웡', pos: 'RP', age: 27, ovr: 80, pot: 80, militaryDone: true, depth: true, hand: '우투우타', armSlot: 'OVER', groundBallType: '중립형', pitchStyle: '강속구' },
-    { teamId: 'HEROES',  name: '김건히', pos: 'C',  age: 22, ovr: 70, pot: 78, militaryExempt: true, depth: true, style: '수비의달인' },
+    { teamId: 'HEROES',  name: '김건히', hand: '우투우타', pos: 'C',  age: 22, ovr: 70, pot: 78, militaryExempt: true, depth: true, style: '수비의달인' },
     /* 2026-12-21 키움 FA 복귀 — 실제 KIA 외야수 고종욱(1989.1.11 · 37세 · 179cm/82kg · 우투좌타 · 2011 신인 3R 히어로즈 → 2018년까지 넥센 → SK · KIA → 2026-10-23 KIA 방출 → 8년 만에 키움 복귀
        KBO 14시즌 1,133G .300 992안타 50홈런 131도루 · 2026 KIA 27G 32타수 3안타 .094) 패러디 고종옥
        2027 시즌 연봉 1억 원(1년) — TIGERS(KIA)에서 이적한 이적생(원소속 TIGERS 표기 · 원클럽맨 아님) · HEROES 37세 좌익수 이형쫑(이형종 · 2026 68G .207 5홈런 · 2026-11-11 키움 1군 플레잉 타격 보조코치 선임) 정리 → 좌익수 예진웡(68) 주전 (양 구단 28명 유지) */
-    { teamId: 'HEROES',  name: '고종옥', pos: 'DH', age: 38, ovr: 76, pot: 76, depth: true, style: '교타자', contractYears: 1, salary: 1.0,
+    { teamId: 'HEROES',  name: '고종옥', hand: '우투좌타', pos: 'DH', age: 38, ovr: 76, pot: 76, depth: true, style: '교타자', contractYears: 1, salary: 1.0,
       faNote: '2026-27 FA · 1년 총액 1억(2027 시즌 연봉 1.0억) · 8년 만에 친정 히어로즈 복귀' },
-    { teamId: 'HEROES',  name: '최주황', pos: '1B', age: 39, ovr: 70, pot: 75, depth: true, style: '거포형' },
+    { teamId: 'HEROES',  name: '최주황', hand: '우투좌타', pos: '1B', age: 39, ovr: 70, pot: 75, depth: true, style: '거포형' },
     /* 2026-12-26 승진님 승인 — 방출자 정리: 예진원(예진웡)은 KIA 방출 → 2026 울산 웨일스(1군 기록 없음) → 실제 키움 외야수 박찬혁(2003.4.25 · 23세 · #43 · 우투우타 · 상무 군필 · 2026 100G .237 12HR 45RBI OPS .712) 패러디 '박찬횩' 으로 좌익수 슬롯 교체 */
     { teamId: 'HEROES',  name: '박찬횩', pos: 'LF', age: 23, ovr: 69, pot: 82, militaryDone: true, depth: true, hand: '우투우타', style: '거포형' },
-    { teamId: 'HEROES',  name: '여동윽', pos: '3B', age: 21, ovr: 71, pot: 82, depth: true, style: '거포형' },
-    { teamId: 'HEROES',  name: '주성웡', pos: 'DH', age: 26, ovr: 67, pot: 76, militaryDone: true, depth: true, style: '거포형' },
+    { teamId: 'HEROES',  name: '여동윽', hand: '우투우타', pos: '3B', age: 21, ovr: 71, pot: 82, depth: true, style: '거포형' },
+    { teamId: 'HEROES',  name: '주성웡', hand: '우투우타', pos: 'DH', age: 26, ovr: 67, pot: 76, militaryDone: true, depth: true, style: '거포형' },
     /* 뎁스 — 내야 백업 (서건찬 복귀 · 이재샹 유망주) */
-    { teamId: 'HEROES',  name: '서건찬', pos: '2B', age: 37, ovr: 79, pot: 79, depth: true, style: '교타자' },
+    { teamId: 'HEROES',  name: '서건찬', hand: '우투좌타', pos: '2B', age: 37, ovr: 79, pot: 79, depth: true, style: '교타자' },
     /* 2026-12-23 승진님 요청 — 실제 키움 유격수 이재상(2005.4.17 · 21세 · 183cm/85kg · 우투우타 · 유격수 · 2024 신인 2R 전체 16순위(KIA 지명권 트레이드) · 2025 개막전 유격수 선발 데뷔
        · KBO 통산 38G .198 1홈런 5타점 · 2026 1군 0G · 퓨처스 23G .189 1홈런 8타점)은 2026-09-28 논산 육군훈련소 현역 입대 → 2028-03-27 전역 예정 (2026-09-14 키움 구단 발표)
        → 2027 개막(3/20) 기준 잔여 12개월(2027-03-20 → 2028-03-27 = 12.2개월 · 0.5 단위 12) · '현역' 복무 · 1군 제외 */
-    { teamId: 'HEROES',  name: '이재샹', pos: 'SS', age: 21, ovr: 73, pot: 83, depth: true, style: '호타준족', militaryType: '현역', militaryMonths: 12 },
+    { teamId: 'HEROES',  name: '이재샹', hand: '우투우타', pos: 'SS', age: 21, ovr: 73, pot: 83, depth: true, style: '호타준족', militaryType: '현역', militaryMonths: 12 },
     /* 2군·백업 뎁스 (2026-12-18 확장) — RP 3명 · 약점 포지션(CF) 주전/백업 · 백업·2군 야수 3명 */
-    { teamId: 'HEROES',  name: '정우욱', pos: 'RP', age: 22, ovr: 70, pot: 80, depth: true, groundBallType: '중립형', pitchStyle: '제구형' },
+    { teamId: 'HEROES',  name: '정우욱', hand: '우투우타', pos: 'RP', age: 22, ovr: 70, pot: 80, depth: true, groundBallType: '중립형', pitchStyle: '제구형' },
     /* 2026-12-26 부상·복귀·불펜 최신화 — 실제 키움 김동욱(1997.5.16 · 29세 · #65 · 우투우타 · 178cm/83kg · 2024 37G 36IP 2-1 3HLD ERA 5.00 · 2026 토미존 수술 → 스타뉴스 12-04 "빨라야 2027 시즌 중반 복귀" · 육군 12사단 만기 전역 2026-04-27) 패러디 '김동욱' — 가상 RP 문재율 자리 */
     { teamId: 'HEROES',  name: '김동욱', pos: 'RP', age: 29, ovr: 74, pot: 78, militaryDone: true, depth: true, hand: '우투우타', armSlot: 'OVER', groundBallType: '땅볼형', pitchStyle: '제구형' },
     /* 2026-12-26 승진님 승인 — 키움 우완 오석주(1998.4.14 · 28세 · #31 · 우투우타 · 전시근로역 · LG 2017~2023 → 키움 2024~ · 2025 53G ERA 3.70 7홀드 · 2026 14G 24⅔IP ERA 5.47 · 커브 피네스) 패러디 오석쥬 복원 — 가상 RP 장승찬(68/71) 슬롯 교체 (12-21 전준포 교체로 삭제됐던 실선수 · 중간 계투 RP) */
@@ -14571,6 +14596,44 @@ function applyEaglesFairchild20261224Migration(g) {
     return 1;
 }
 
+/* ============================ ⚾ 2026-12-27 10구단 패러디 280명 투타(hand) 전수 확정 (구세이브 호환) ============================
+   · 승진님 제보: 지천이(김지찬) 좌타 · 민허(강민호) 우타가 아닌 랜덤 투타가 뜸 — 280명 중 119명(타자 110 · 투수 9)에
+     hand 필드가 없어 createPlayer 가 랜덤 배정하고 있었다.
+   · KBO 공식 선수조회(포지션의 괄호 투타)로 실선수 대응 253명(패러디 238 + 외국인 타자 8 + 기존 누락분) 전원을 교차 확인하고,
+     가상 뎁스 27명은 우투우타로 고정했다. 기존 오기재 3명도 정정(천성헌·장진햑 우투좌타 · 박정욱 좌투좌타).
+   · 새 게임은 STAR_PARODY_PLAYERS 의 hand 를 그대로 쓰고, 구세이브는 이 마이그레이션이 세이브당 1회(parodyHand20261227Applied)
+     로스터·시장(FA·방출·육성)의 같은 이름 선수 hand 를 스펙값으로 덮어쓴다. 멱등(플래그 선설정) — 재호출 시 0건. */
+function applyParodyHand20261227Migration(g) {
+    if (!g) return 0;
+    g.parodyHand20261227Applied = '2026-12-27';
+    if (typeof STAR_PARODY_PLAYERS === 'undefined') return 0;
+    const hmap = {};
+    STAR_PARODY_PLAYERS.forEach(s => { if (s && s.name && s.hand) hmap[s.name] = s.hand; });
+    if (typeof INITIAL_FOREIGN_SIGNINGS !== 'undefined') {
+        Object.keys(INITIAL_FOREIGN_SIGNINGS).forEach(tid => {
+            const b = (INITIAL_FOREIGN_SIGNINGS[tid] || {}).bat;
+            if (b && b.name && b.hand) hmap[b.name] = b.hand;
+        });
+    }
+    if (typeof INITIAL_ASIAN_QUOTA !== 'undefined') {
+        Object.keys(INITIAL_ASIAN_QUOTA).forEach(tid => {
+            const a = INITIAL_ASIAN_QUOTA[tid] || {};
+            if (a.name && a.hand) hmap[a.name] = a.hand;
+        });
+    }
+    let changed = 0;
+    const fix = (p) => {
+        if (!p || !p.name) return;
+        const h = hmap[p.name];
+        if (h && p.hand !== h) { p.hand = h; changed += 1; }
+    };
+    (g.teams || []).forEach(t => { if (t && Array.isArray(t.roster)) t.roster.forEach(fix); });
+    const m = g.markets || {};
+    ['fa', 'released', 'devPlayers', 'foreign'].forEach(k => { if (Array.isArray(m[k])) m[k].forEach(fix); });
+    if (Array.isArray(g.draftPool)) g.draftPool.forEach(fix);
+    return changed;
+}
+
 function normalizeGame(g) {
     if (!g) return null;
     if (!g.coaches) g.coaches = { pitch: 'B', bat: 'B', med: 'C', krScout: 'C', forScout: 'C' };
@@ -15057,6 +15120,10 @@ function normalizeGame(g) {
     /* 🌎 2026-12-26 외국인 원클럽맨 모순 수정 — 호라도(TIGERS)·알칸(BEARS)·데이비(DINOS) (구세이브 1회) */
     if (g.foreignTransferOrigins20261226 !== '2026-12-26') {
         g.foreignTransferOriginsCount = applyForeignTransferOrigins20261226Migration(g);
+    }
+    /* ⚾ 2026-12-27 패러디 280명 투타(hand) 전수 확정 — 구세이브의 랜덤 hand 를 실제 투타로 1회 덮어쓴다 (멱등) */
+    if (g.parodyHand20261227Applied !== '2026-12-27') {
+        g.parodyHand20261227Count = applyParodyHand20261227Migration(g);
     }
     /* 🔒 10개 구단 실제 KBO 영구결번 번호 잠금 — 구세이브에 해당 번호가 있으면 빈 번호로 재배정 */
     g.clubRetiredJerseyFixCount = enforceClubRetiredJerseys(g);
@@ -28026,6 +28093,26 @@ function liveCurrentBatter(st) {
     const arr = st.order[side];
     return arr[st.batIdx[side] % arr.length];
 }
+/* 🔢 타자·주자 토큰 글자 — 등번호(0도 유효) · 등번호가 없으면(null/범위 밖) '타'/'주' 폴백.
+   수비수 토큰은 포지션 라벨(P·C·1B…)을 그대로 쓴다 */
+function liveJerseyNumOf(st, side, pid) {
+    if (pid == null) return null;
+    try {
+        const p = livePlayerOf(st, side, pid);
+        if (p && p.number != null && p.number !== '' && isFinite(Number(p.number))) return String(Number(p.number));
+    } catch (e) {}
+    return null;
+}
+function liveTokenLabelOf(st, side, pid, fallback) {
+    const n = liveJerseyNumOf(st, side, pid);
+    return (n != null) ? n : fallback;
+}
+/* 원 안에 1~3자리 등번호가 들어가도록 글씨 크기 보정(1자리 기본 · 2자리 0.94 · 3자리 0.72) */
+function liveTokenFontFor(label, base) {
+    const len = String(label == null ? '' : label).length;
+    const k = len >= 3 ? 0.72 : (len >= 2 ? 0.94 : 1);
+    return Math.round(base * k * 100) / 100;
+}
 function liveHalfLabel(st) { return `${st.inning}회${st.half === 'TOP' ? '초' : '말'}`; }
 function liveBaseText(st) {
     const b = st.bases;
@@ -32195,7 +32282,7 @@ function liveShiftBadgeHtml(st) {
     if (sh.bunt) chips.push({ cls: 'bunt', txt: '🛡️ 번트 경계', tip: '1·3루수 전진 · 2루수가 1루를 커버합니다' });
     if (sh.dp) chips.push({ cls: 'dp', txt: '🛡️ 병살 시프트', tip: '유격수·2루수가 2루 쪽으로 좁혀 들어갑니다' });
     if (sh.deep) chips.push({ cls: 'deep', txt: '🛡️ 외야 깊게', tip: '장타자 대비 — 외야수가 담장 쪽으로 물러섰습니다' });
-    if (!chips.length) return '';
+    if (!chips.length) return `<div class="lb-shift lb-shift-empty" aria-hidden="true"></div>`;
     return `<div class="lb-shift" title="수비 시프트 — ${chips.map(c => c.tip).join(' / ')}">${chips.map(c => `<span class="lb-shift-chip ${c.cls}">${c.txt}</span>`).join('')}</div>`;
 }
 
@@ -32502,7 +32589,7 @@ function liveExitTokensOf(st, m, sides, at, T, r3) {
             if (!r) return;
             /* 직전 플레이 주루 토큰이 남은 주자는 그 토큰이 사라진 뒤 같은 자리에서 이어 걷는다 */
             tokens.push({
-                side: bat, kind: 'R', label: '주', from: baseXY[i].slice(), to: liveDugoutXY(st, bat),
+                side: bat, kind: 'R', label: '주', pid: r.pid, from: baseXY[i].slice(), to: liveDugoutXY(st, bat),
                 begin: r3(at + T(0.03 + i * 0.03)), dur: dur, r: 7.2, fs: 6,
                 runner: true, fade: true, fadeOut: true, walk: true, hide: !!moving[String(r.pid)]
             });
@@ -32519,7 +32606,7 @@ function liveExitTokensOf(st, m, sides, at, T, r3) {
             const lastPt = (batMove.wps && batMove.wps.length) ? batMove.wps[batMove.wps.length - 1] : null;
             const from = lastPt ? [Number(lastPt[0]), Number(lastPt[1])] : liveBatterBoxXY(st);
             tokens.push({
-                side: bat, kind: 'B', label: '타', from: from, to: liveDugoutXY(st, bat),
+                side: bat, kind: 'B', label: '타', pid: batMove.pid, from: from, to: liveDugoutXY(st, bat),
                 begin: r3(at + T(0.01)), dur: dur, r: 8.6, fs: 6.8,
                 fade: true, fadeOut: true, walk: true, hide: true
             });
@@ -32590,7 +32677,7 @@ function liveCelebrationFx(m, st, T, sp, r3) {
             const from = baseXY[i].slice();
             const to = spotOf();
             tokens.push({
-                side: winSide, kind: 'R', label: '주', from: from, to: to,
+                side: winSide, kind: 'R', label: '주', pid: r.pid, from: from, to: to,
                 begin: r3(at + T(0.02 + n * 0.01)), dur: runDurOf(from, to), r: 7.2, fs: 6,
                 runner: true, fade: false, hide: !!moving[String(r.pid)], chase: true
             });
@@ -32638,8 +32725,12 @@ function liveTransitionFx(m, st) {
         } else {
             const playEnd = livePlaySpanOf(m);
             const at = r3(playEnd > 0 ? playEnd + LIVE_EXIT_PAUSE / sp : 0);
-            const tokens = liveExitTokensOf(st, m, ['a', 'b'], at, T, r3);
-            m.exit = { at: at, dur: T(LIVE_EXIT_MOVE_T), side: '', tokens: tokens };
+            /* 🎉 끝내기 — 이긴 홈팀은 그라운드에 남아 환호한다 (결승 주자·타자 주자·벤치 토큰 유지).
+               패배한 수비 팀만 더그아웃으로 철수한다 */
+            const isWalkoffEnd = !!(m.bench && m.bench.kind === 'walkoff') || !!(st.lastPlay && st.lastPlay.drama && st.lastPlay.drama.walkoff);
+            const exitSides = isWalkoffEnd ? [liveFieldingSide(st)] : ['a', 'b'];
+            const tokens = liveExitTokensOf(st, m, exitSides, at, T, r3);
+            m.exit = { at: at, dur: T(LIVE_EXIT_MOVE_T), side: isWalkoffEnd ? exitSides[0] : '', tokens: tokens };
             m.transAt = at;
         }
     }
@@ -32651,12 +32742,14 @@ function liveTransitionSvg(st, m) {
     const uniOf = side => ((st.uni && st.uni[side]) || { p: '#64748b', a: '#f8fafc' });
     const push = (tk) => {
         if (!tk || !tk.from || !tk.to) return;
+        /* 🔢 주자·타자 토큰이면 등번호로 (등번호 없으면 기존 '주'/'타' 폴백) — 수비수는 포지션 라벨 */
+        const lbl = ((tk.kind === 'R' || tk.kind === 'B') && tk.pid != null) ? liveTokenLabelOf(st, tk.side, tk.pid, tk.label) : tk.label;
         const o = {
-            r: tk.r, fontSize: tk.fs, runner: !!tk.runner, out: false,
+            r: tk.r, fontSize: liveTokenFontFor(lbl, tk.fs), runner: !!tk.runner, out: false,
             walk: tk.walk !== false, chase: !!tk.chase,
             fadeOut: tk.fadeOut !== false, hideUntilBegin: !!tk.hide
         };
-        parts.push(liveRunTokenSvg(tk.from, [tk.to], tk.label, uniOf(tk.side), o, tk.begin, tk.dur, tk.fade !== false));
+        parts.push(liveRunTokenSvg(tk.from, [tk.to], lbl, uniOf(tk.side), o, tk.begin, tk.dur, tk.fade !== false));
     };
     if (m.swap) {
         (m.swap.out.tokens || []).forEach(push);
@@ -33147,9 +33240,11 @@ function liveActionModelPlay(st) {
             /* 주자 — 두 베이스 사이를 앞뒤로 오가다 태그 아웃 */
             const pt = (f) => [Math.round(A[0] + ddx * f), Math.round(A[1] + ddy * f)];
             const rpid = rd.pid || (lp.moves && lp.moves[0] && lp.moves[0].pid) || 'r';
+            const rdSide = (lp && (lp.side === 'a' || lp.side === 'b')) ? lp.side : liveBattingSide(st);
+            const rdLbl = liveTokenLabelOf(st, rdSide, rpid, '주');
             m.moves.push({
                 pid: rpid, from: A.slice(), wps: [pt(0.60), pt(0.18), pt(0.72), pt(0.34), pt(0.50)],
-                label: '주', batter: false, fade: true, out: true,
+                label: rdLbl, fontSize: liveTokenFontFor(rdLbl, 6), batter: false, fade: true, out: true,
                 begin: T(pre + (isPk ? 0.04 : contact)),
                 dur: T(1.0 + nThrows * 0.12)
             });
@@ -33678,14 +33773,16 @@ function liveMovesFx(m, lp, at, st, opts) {
     const tagUp = opts && opts.at != null ? opts : null;
     /* 공통 출발 지연 — 홈런 트로트(M4)는 담장을 넘어가는 시각까지 모든 주자 출발을 함께 늦춘다 */
     const shared = (opts && Number(opts.shared)) ? Number(opts.shared) : 0;
+    const tokSide = (lp && (lp.side === 'a' || lp.side === 'b')) ? lp.side : liveBattingSide(st);
     (lp.moves || []).forEach((mv, i) => {
         const start = LIVE_BASE_XY[String(mv.from)] || LIVE_BASE_XY.H;
         /* 견제사 — 베이스에서 몸부림치다 태그 아웃 */
         if (mv.wiggle) {
+            const wLbl = liveTokenLabelOf(st, tokSide, mv.pid, '주');
             m.moves.push({
                 pid: mv.pid, from: start,
                 wps: [[start[0] + 9, start[1] - 7], [start[0] - 3, start[1] + 6]],
-                label: '주', fade: true, out: true,
+                label: wLbl, fontSize: liveTokenFontFor(wLbl, 6), fade: true, out: true,
                 begin: Math.round((at + i * 0.04) * 1000) / 1000,
                 dur: m.T(0.82)
             });
@@ -33704,8 +33801,9 @@ function liveMovesFx(m, lp, at, st, opts) {
             if (String(mv.to) === 'H' && tagUp.raceTo) {
                 dur = Math.max(baseDur, Math.round((tagUp.raceTo - begin - 0.05) * 1000) / 1000);
             }
+            const tLbl = liveTokenLabelOf(st, tokSide, mv.pid, '주');
             m.moves.push({
-                pid: mv.pid, from: from, wps: legs, label: '주', batter: false,
+                pid: mv.pid, from: from, wps: legs, label: tLbl, fontSize: liveTokenFontFor(tLbl, 6), batter: false,
                 fade: !!mv.fade, fadeOut: !!mv.fadeOut, out: !!mv.out,
                 begin: begin, dur: dur, tagUp: true
             });
@@ -33718,11 +33816,13 @@ function liveMovesFx(m, lp, at, st, opts) {
         if (isBat && opts && opts.batterArrive != null) {
             durAbs = Math.max(baseDur, Math.round((Number(opts.batterArrive) - beginAbs) * 1000) / 1000);
         }
+        const tokLbl = liveTokenLabelOf(st, tokSide, mv.pid, isBat ? '타' : '주');
         m.moves.push({
             pid: mv.pid,
             from: from,
             wps: legs,
-            label: isBat ? '타' : '주',
+            label: tokLbl,
+            fontSize: liveTokenFontFor(tokLbl, isBat ? 6.8 : 6),
             batter: isBat,
             fade: !!mv.fade,
             fadeOut: !!mv.fadeOut,
@@ -33754,13 +33854,72 @@ function liveDramaFx(m, st, lp, dr, at) {
         m.banners.push({ text: '🚨 [돌발] 빈볼 항의 — 양 팀 벤치클리어링!!', tone: 'rose', at: brAt, dur: m.T(3.0) });
     }
     if (dr.walkoff) {
-        m.bench = { sides: ['b'], target: [170, 252], at: Math.round((at + 0.24) * 1000) / 1000, kind: 'walkoff' };
-        /* 끝내기 홈런이면 홈런 배너가 끝난 뒤에 끝내기 배너를 띄운다 */
-        let wkAt = Math.round((at + 0.20) * 1000) / 1000;
-        if (m.kind === 'HR') {
-            (m.banners || []).forEach(b => { if (b.tone === 'gold' && String(b.text).indexOf('홈런') >= 0) wkAt = Math.max(wkAt, Math.round((b.at + b.dur + 0.05) * 1000) / 1000); });
+        /* 🎉 끝내기 — 홈팀 덕아웃(liveDugoutXY · 1루측 [244,226])에서 벤치 동료들이 쏟아져 나와 결승 주자 주변을 둘러싼다.
+           · ① 끝내기 홈런: 주자들이 베이스를 도는 동안(마지막 타자 주자가 홈에 닿기 직전) 미리 홈 주변으로 나와 기다리고,
+                주자·타자 주자 전원이 홈에 모여 환호한다 (사라지지 않는다)
+           · ② 끝내기 안타(1B/2B/3B): 결승 주자가 홈을 완전히 밟은 순간 덕아웃에서 뛰어나와 타자 주자가 멈춘 베이스 주변을 둘러싼다
+           · ③ 희생플라이·볼넷·사구·폭투·포일·실책: 결승 주자가 홈을 밟은 순간 홈플레이트 주변으로 몰려든다
+           ⏱ 스포일러 방지: 벤치 출발·끝내기 배너는 결승 주자가 홈을 밟기 전으로 당기지 않는다 (홈런 벤치만 규정상 미리 출발) */
+        const wkSide = (lp && (lp.side === 'a' || lp.side === 'b')) ? lp.side : liveBattingSide(st);
+        const rr3 = v => Math.round(Number(v) * 1000) / 1000;
+        const kind = String(m.kind || (lp && lp.kind) || '');
+        const isHR = (kind === 'HR');
+        /* 득점 주루 토큰만 — 아옷 타자·아옷 주자의 더그아웃 워크( out·walk )는 제외한다 */
+        const scoreMoves = (m.moves || []).filter(mv => mv && mv.fadeOut && !mv.out && !mv.walk);
+        let winCrossAt = 0;
+        scoreMoves.forEach(mv => { winCrossAt = Math.max(winCrossAt, rr3((Number(mv.begin) || 0) + (Number(mv.dur) || 0))); });
+        const hasMoves = scoreMoves.length > 0;
+        /* 결승 주자·타자 주자 토큰은 홈/베이스에 남아 동료들에게 둘러싸여 환호한다 — 페이드아웃 제거, 홈 도착 후 조금씩 흩어져 선다 */
+        let ring = [[-16, 2], [-11, -10], [0, -16], [11, -10], [16, 2]];
+        if (hasMoves) {
+            const order = scoreMoves.slice().sort((a, b) => ((a.begin + a.dur) - (b.begin + b.dur)));
+            const spots = order.length <= 1 ? [[170, 250]]
+                : (order.length === 2 ? [[158, 250], [182, 250]]
+                    : (order.length === 3 ? [[156, 252], [184, 252], [170, 250]]
+                        : [[156, 252], [184, 252], [170, 236], [170, 250]]));
+            if (order.length >= 2) ring = [[-27, 4], [-20, -10], [-12, -20], [12, -20], [20, -10]];   /* 주자 여럿이면 벤치 원을 더 넓게 */
+            order.forEach((mv, i) => {
+                mv.fadeOut = false; mv.fade = false;
+                const sp2 = spots[i] || [170, 250];
+                if (Math.abs(sp2[0] - 170) + Math.abs(sp2[1] - 250) > 0.5) mv.wps = (mv.wps || []).concat([sp2]);
+            });
         }
-        m.banners.push({ text: '🎉 끝내기!! 벤치 총출동!!', tone: 'gold', at: wkAt, dur: m.T(3.2) });
+        /* 타자 주자가 멈춘 베이스 — 끝내기 안타는 여기로 벤치가 달려 나간다 */
+        const batMv = (m.moves || []).find(mv => mv && mv.batter) || null;
+        let hitStop = null;
+        if (batMv && batMv.wps && batMv.wps.length) {
+            const last = batMv.wps[batMv.wps.length - 1];
+            hitStop = [Number(last[0]), Number(last[1])];
+        }
+        const isHit = (kind === '1B' || kind === '2B' || kind === '3B');
+        const target = (isHit && hitStop) ? [Math.round(hitStop[0]), Math.round(hitStop[1])] : [170, 250];
+        const benchDur = m.T(0.55);
+        const benchAt = !hasMoves ? rr3(at + 0.24)
+            : (isHR ? rr3(Math.max(at, winCrossAt - benchDur - 0.04)) : rr3(winCrossAt + 0.02));
+        m.bench = { sides: [wkSide], target: target, at: benchAt, kind: 'walkoff', ring: ring };
+        /* 🎉 끝내기 배너 — 다른 배너와 절대 겹치지 않는다.
+           ① 홈런 배너는 결승 주자가 홈을 밟을 무렵에 끝나도록 다듬는다 (홈런 배너 → 끝내기 배너 순차)
+           ② 아웃 배너(OUT! · 희생 아웃!)는 먼저 끝나게 두고 끝내기 배너를 그 뒤로
+           ③ 그 밖의 결과·연출 배너(안타·실책·폭투·볼넷 등)는 끝내기 배너 슬롯으로 교체(제거)한다 */
+        const wkDur = m.T(3.2);
+        let wkAt = !hasMoves ? rr3(at + 0.20) : rr3(winCrossAt + 0.03);
+        const hrBanners = (m.banners || []).filter(b => b.tone === 'gold' && String(b.text).indexOf('홈런') >= 0);
+        hrBanners.forEach(b => {
+            const wantEnd = rr3(winCrossAt + 0.02);
+            if (b.at + b.dur > wantEnd && wantEnd - b.at >= m.T(0.5)) b.dur = rr3(wantEnd - b.at);
+        });
+        hrBanners.forEach(b => { wkAt = Math.max(wkAt, rr3(b.at + b.dur + 0.05)); });
+        const isOutBanner = (b) => b && b.tone === 'rose' && (b.text === 'OUT!' || b.text === '희생 아웃!' || b.text === '파울 아웃!');
+        (m.banners || []).slice().forEach(b => {
+            if (isOutBanner(b) && b.at < wkAt + wkDur && b.at + b.dur + 0.03 > wkAt) wkAt = Math.max(wkAt, rr3(b.at + b.dur + 0.03));
+        });
+        m.banners = (m.banners || []).filter(b => {
+            if (isOutBanner(b)) return true;
+            const bs = Number(b.at) || 0, be = bs + (Number(b.dur) || 0);
+            return !(bs < wkAt + wkDur && be > wkAt);
+        });
+        m.banners.push({ text: '🎉 끝내기!! 벤치 총출동!!', tone: 'gold', at: wkAt, dur: wkDur });
+        m.walkoff = { side: wkSide, hit: isHit, hr: isHR, winCrossAt: winCrossAt, benchAt: benchAt, bannerAt: wkAt, target: target };
     }
     if (dr.argue) {
         m.argue = {
@@ -34026,26 +34185,38 @@ function liveBannerSvg(m) {
         const h = fs > 11 ? 24 : 21;
         return `
         <g opacity="0">
-            <animate attributeName="opacity" values="0;1;1;0.86;0.95" keyTimes="0;0.08;0.72;0.88;1" begin="${b.at}s" dur="${b.dur}s" fill="freeze"/>
+            <animate attributeName="opacity" values="0;1;1;0.86;0.95;0" keyTimes="0;0.08;0.7;0.84;0.94;1" begin="${b.at}s" dur="${b.dur}s" fill="freeze"/>
             <rect x="${Math.round(170 - w / 2)}" y="${y}" width="${w}" height="${h}" rx="${h / 2}" fill="${tone.fill}" stroke="${tone.stroke}" stroke-width="1.6"/>
             <text x="170" y="${y + h * 0.69}" text-anchor="middle" font-size="${fs}" font-weight="900" fill="${tone.text}">${b.text}</text>
         </g>`;
     }).join('');
 }
 
-/* 벤치클리어링 · 끝내기 — 벤치 선수 토큰이 그라운드로 쏟아진다 */
+/* 벤치클리어링 · 끝내기 — 벤치 선수 토큰이 그라운드로 쏟아진다.
+   · 끝내기: 홈팀 덕아웃의 실제 그려진 사각형(liveDugoutXY) 안을 출발점으로 — 덕아웃에서 달려 나와
+     홈플레이트(또는 끝내기 안타 타자 주자가 멈춘 베이스) 주변을 반원으로 둘러싼다 */
 function liveBenchSvg(st, m) {
     if (!m.bench) return '';
     let s = '';
-    (m.bench.sides || []).forEach((side, si) => {
+    const b = m.bench;
+    const walkoff = (b.kind === 'walkoff');
+    (b.sides || []).forEach((side, si) => {
         const uni = st.uni[side] || { p: '#64748b', a: '#f8fafc' };
+        const dug = walkoff ? liveDugoutXY(st, side) : null;
         for (let k = 0; k < 5; k++) {
-            const x0 = side === 'b' ? (274 + k * 12) : (40 + k * 12);
-            const y0 = 296;
-            const tx = m.bench.target[0] + (k - 2) * 11 + si * 4;
-            const ty = m.bench.target[1] + (k % 2 === 0 ? 5 : -4);
+            const x0 = walkoff ? Math.round((dug[0] + (k - 2) * 4) * 10) / 10 : (side === 'b' ? (274 + k * 12) : (40 + k * 12));
+            const y0 = walkoff ? Math.round((dug[1] + (k % 2 === 0 ? 2 : -2)) * 10) / 10 : 296;
+            let tx, ty;
+            if (walkoff) {
+                const ring = (b.ring && b.ring.length === 5) ? b.ring : [[-16, 2], [-11, -10], [0, -16], [11, -10], [16, 2]];
+                tx = b.target[0] + ring[k][0];
+                ty = b.target[1] + ring[k][1];
+            } else {
+                tx = b.target[0] + (k - 2) * 11 + si * 4;
+                ty = b.target[1] + (k % 2 === 0 ? 5 : -4);
+            }
             s += liveRunTokenSvg([x0, y0], [[tx, ty]], '', uni,
-                { r: 6.4, fontSize: 5.4 }, Math.round((m.bench.at + k * 0.05) * 1000) / 1000, m.T(0.55), false);
+                { r: 6.4, fontSize: 5.4, hideUntilBegin: walkoff, cruise: walkoff }, Math.round((b.at + k * 0.05) * 1000) / 1000, m.T(0.55), false);
         }
     });
     return s;
@@ -34127,15 +34298,17 @@ function liveRunnerTokensSvg(st, m, batUni) {
     let s = '';
     const moving = {};
     /* 전환 모션(공수 교대 · 경기 종료 퇴장 · 우승 세리머니)이 시작되면 직전 주루 토큰은 한 번에 사라진다 —
-       전환 토큰이 같은 자리에서 이어받아 더그아웃/마운드로 이동한다 */
-    const transAt = (m.exit || m.celebration || m.swap) ? m.transAt : null;
+       전환 토큰이 같은 자리에서 이어받아 더그아웃/마운드로 이동한다.
+       🎉 끝내기(walkoff)는 예외 — 결승 주자·타자 주자 토큰은 홈/베이스에 남아 동료들에게 둘러싸여 환호한다 (사라지지 않는다) */
+    const walkStay = !!(m.bench && m.bench.kind === 'walkoff');
+    const transAt = (!walkStay && (m.exit || m.celebration || m.swap)) ? m.transAt : null;
     m.moves.forEach(mv => {
         if (mv.pid != null) moving[String(mv.pid)] = true;
         /* 타자 토큰은 타자석 토큰과 같은 크기로 이어 달린다(달리기 시작 전까지는 정지 토큰만 보인다).
            아웃 후 더그아웃 워크 토큰(walk)은 시작 전 숨김(hideUntilBegin) · 깔끔한 페이드아웃(fadeOut=1;1;0).
            질주 토큰은 walk.begin 시점에 liveFadeOutAt 으로 끊어져 0.1 잔상 없이 사라진다 (H1) */ 
         const ro = {
-            runner: true, out: mv.out, r: mv.batter ? 8.6 : 7.2, fontSize: mv.batter ? 6.8 : 6,
+            runner: true, out: mv.out, r: mv.batter ? 8.6 : 7.2, fontSize: (mv.fontSize || (mv.batter ? 6.8 : 6)),
             walk: !!mv.walk, fadeOut: !!mv.fadeOut,
             hideUntilBegin: mv.walk ? true : !!mv.batter
         };
@@ -34147,8 +34320,9 @@ function liveRunnerTokensSvg(st, m, batUni) {
     st.bases.forEach((r, i) => {
         if (!r) return;
         if (moving[String(r.pid)]) return;
-        if (m.exit || m.celebration) return;   /* 퇴장 · 우승 세리머니 토큰이 주자 자리를 대신한다 */
-        statR += liveTokenSvg(baseXY[i][0], baseXY[i][1], '주', batUni, { runner: true, r: 7.2, fontSize: 6 });
+        if ((m.exit || m.celebration) && !walkStay) return;   /* 퇴장 · 우승 세리머니 토큰이 주자 자리를 대신한다 (끝내기 제외) */
+        const rLbl = liveTokenLabelOf(st, liveBattingSide(st), r.pid, '주');
+        statR += liveTokenSvg(baseXY[i][0], baseXY[i][1], rLbl, batUni, { runner: true, r: 7.2, fontSize: liveTokenFontFor(rLbl, 6) });
     });
     /* 공수 교대 — 주자 토큰은 스왑 토큰이 출발(m.transAt)할 때까지 베이스에 남는다 */
     if (statR) s += (m.swap && m.transAt != null) ? liveFadeWrap(statR, m.transAt) : statR;
@@ -35293,16 +35467,20 @@ function liveFieldSvg(st) {
        타자석은 타자 손(우타 = 3루 쪽 [148,246] · 좌타 = 1루 쪽 [192,246])에 따라 달라진다. */
     const batMv = m.moves.find(mv => mv.batter);
     const boxXY = liveBatterBoxXY(st);
+    /* 🔢 타자 토큰도 등번호로 (등번호 없는 선수는 '타' 폴백) */
+    const batNow = (typeof liveCurrentBatter === 'function') ? liveCurrentBatter(st) : null;
+    const batTokLbl = liveTokenLabelOf(st, batSide, batNow && batNow.pid, '타');
+    const batTokFs = liveTokenFontFor(batTokLbl, 6.8);
     let batterTok = '';
     if (!batMv) {
         /* 경기 종료 퇴장 · 우승 세리머니 중에는 전환 토큰이 타자 자리를 대신한다.
            공수 교대 때는 스왑 토큰이 출발(m.transAt)할 때까지 타자 토큰이 제자리에 남는다 */
-        if (!(m.exit || m.celebration)) {
-            const bt = liveTokenSvg(boxXY[0], boxXY[1], '타', batUni, { r: 8.6, fontSize: 6.8 });
+        if (!(m.exit || m.celebration) || !!(m.bench && m.bench.kind === 'walkoff')) {
+            const bt = liveTokenSvg(boxXY[0], boxXY[1], batTokLbl, batUni, { r: 8.6, fontSize: batTokFs });
             batterTok = (m.swap && m.transAt != null) ? liveFadeWrap(bt, m.transAt) : bt;
         }
     } else if (batMv.begin > 0.02) {
-        batterTok = `<g>${liveTokenSvg(boxXY[0], boxXY[1], '타', batUni, { r: 8.6, fontSize: 6.8 })}<animate attributeName="opacity" values="1;1;0" keyTimes="0;0.99;1" begin="0s" dur="${Math.max(0.05, batMv.begin)}s" fill="freeze"/></g>`;
+        batterTok = `<g>${liveTokenSvg(boxXY[0], boxXY[1], batTokLbl, batUni, { r: 8.6, fontSize: batTokFs })}<animate attributeName="opacity" values="1;1;0" keyTimes="0;0.99;1" begin="0s" dur="${Math.max(0.05, batMv.begin)}s" fill="freeze"/></g>`;
     }
 
     /* 베이스 — 주자가 있으면 금색으로 차오르고 은은하게 숨쉰다 (data-base 로 공개 시 제자리 패치) */
@@ -35773,16 +35951,18 @@ function liveBroadcastSlots(st) {
             <button onclick="liveToggleSound()" class="lb-snd ${sndOn ? 'on' : 'off'}" aria-label="응원가·효과음 소리" title="${sndOn ? '응원가·효과음 끄기' : '응원가·효과음 켜기'}">${sndOn ? '🔊' : '🔇'}</button>
             <button onclick="sfx('click'); closeLiveBroadcast()" class="lb-x" aria-label="닫기">✕</button>`,
         score: liveScoreboardHtml(viewSt),
-        cheer: liveCheerBannerHtml(viewSt),
+        cheer: liveCheerBannerHtml(viewSt) || `<div class="lb-cheer lb-cheer-ghost" aria-hidden="true"></div>`,
         kcall: liveKsChampionBannerHtml(viewSt),
         meta: `${liveAdvBarHtml(viewSt)}${liveParkBarHtml(viewSt)}${liveLineupBarHtml(viewSt)}${liveAbsHtml(viewSt)}${liveMgrBarHtml(viewSt)}${liveShiftBadgeHtml(fieldSt)}`,
         field: liveFieldSvg(fieldSt),
         replay: liveReplayBarHtml(st),
-        callout: call ? `<div class="lb-callout">${call}</div>` : '',
+        /* 🧱 고정 슬롯 — lb-callout 은 콜아웃 유무와 무관하게 항상 같은 높이(2줄 고정, 빈 슬롯은 투명 placeholder)라
+           타석이 바뀌어도 구장 SVG·카드가 위아래로 출렁이지 않는다 */
+        callout: `<div class="lb-callout${call ? '' : ' lb-callout-empty'}"${call ? '' : ' aria-hidden="true"'}>${call}</div>`,
         final: liveFinalHtml(viewSt),
         cards: liveCardsHtml(viewSt),
         feed: liveFeedHtml(viewSt),
-        hl: viewSt.status === 'FINAL' ? '' : liveHighlightsHtml(viewSt),
+        hl: viewSt.status === 'FINAL' ? '' : (liveHighlightsHtml(viewSt) || `<div class="lb-hlbar lb-hlbar-ghost" aria-hidden="true"></div>`),
         controls: liveControlsHtml(st)
     };
 }
