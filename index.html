@@ -3912,7 +3912,9 @@ const OPENING_QUOTES = [
 ];
 
 /* 샐러리캡 · 외국인 한도 (프로야구 2027 규정) */
-const SALARY_CAP = 137.1;              /* 국내 선수 연봉 총액 한도 (외국인 제외) */
+/* 2026-12-28 시세 현실화 — KBO 경쟁균형세 상한액(상위 40명 합계) 2026 143.97억 → 2027 151.17억(매년 +5%, 2028 158.73억) 공시 기준으로 137.1 → 151.2 */
+const SALARY_CAP = 151.2;              /* 국내 선수 연봉 총액 한도 (외국인 제외 · 2027 KBO 경쟁균형세 상한액 151.17억) */
+const SALARY_MAX = 55;                 /* 국내 선수 1인 연봉 상한 (억) — 2026-27 KBO 특급 FA(연 38~49억) 수용 */
 const FOREIGN_RULES = {
     maxPlayers: 3,                     /* 외국인 선수 정원 */
     maxPerType: 2,                     /* 투수 최대 2명 · 야수 최대 2명 */
@@ -4324,9 +4326,10 @@ const TEAM_BAT_STYLE_POOLS = {
    FA 계약(첫해 연봉+옵션 30%) + 보상금 + 2차드래프트 + 시설 증축을 한 시즌에
    감당할 수 있도록 2027 회계 기준으로 1.5배 상향했다 */
 const ACQ_BANDS = {
-    BIG:   { min: 68, max: 85 },
-    MID:   { min: 45, max: 60 },
-    SMALL: { min: 26, max: 38 }
+    /* 2026-12-28 FA 시세 현실화(특급 연 38~49억 · S급 24~36억)에 맞춰 연간 국내 영입예산을 1.4배 상향 */
+    BIG:   { min: 95, max: 120 },
+    MID:   { min: 62, max: 82 },
+    SMALL: { min: 38, max: 52 }
 };
 
 /* 구단 씀씀이 성향(capStyle) — 같은 영입예산이라도 지르는 방식이 다르다
@@ -4548,17 +4551,17 @@ const FA_OPTION_CAP_MAX = 35;
    goalTier: REBUILD(리빌딩) / WILDCARD(5위 경쟁·가을야구) / TOP3(3강·PO 직행) / CHAMPION(우승·KS 진출)
    ===================================================================== */
 const TEAMS_DB = [
-    { id: 'TWINS', name: '서울 쌍둥이', alias: '쌍둥이', krAlias: '쌍둥이', city: '서울', park: '잠실구장', stadium: '잠실구장', dim: '좌우 100m / 중앙 125m', parkType: 'PITCHER', parkFactor: 0.92, hrFactor: 0.80, hitFactor: 0.98, capStyle: 'AGGRESSIVE', payrollTier: 'BIG', capTargetPct: 0.985, isRegional: false, color: '#dc2626', uniform: { p: '#111827', a: '#dc2626' }, acq: 78, forB: 26, ops: 27, desc: '빅마켓 우승 후보 · 캡에 붙은 연봉 총액', difficulty: 'EASY', styleTag: '빅마켓 왕조형', goalTier: 'CHAMPION' },
-    { id: 'TIGERS', name: '광주 호랭이', alias: '호랭이', krAlias: '호랭이', city: '광주', park: '광주구장', stadium: '광주구장', dim: '좌우 99m / 중앙 121m', parkType: 'NEUTRAL', parkFactor: 1.00, hrFactor: 1.00, hitFactor: 1.00, capStyle: 'AGGRESSIVE', payrollTier: 'BIG', capTargetPct: 1.004, isRegional: true, color: '#e11d48', uniform: { p: '#dc2626', a: '#0f172a' }, acq: 75, forB: 25, ops: 26, desc: '전통의 명가 · 캡 초과 직전의 화력 투자', difficulty: 'EASY', styleTag: '전통 명가 화력형', goalTier: 'TOP3' },
-    { id: 'LANDERS', name: '인천 랜딩스', alias: '랜딩스', krAlias: '랜딩스', city: '인천', park: '인천구장', stadium: '인천구장', dim: '좌우 95m / 중앙 120m', parkType: 'HITTER', parkFactor: 1.06, hrFactor: 1.15, hitFactor: 1.02, capStyle: 'AGGRESSIVE', payrollTier: 'BIG', capTargetPct: 0.945, isRegional: false, color: '#e11d48', uniform: { p: '#be123c', a: '#0f172a' }, acq: 82, forB: 27, ops: 27, desc: '홈런 군단 · 타자 친화 구장', difficulty: 'NORMAL', styleTag: '홈런 군단 돌격형', goalTier: 'TOP3' },
-    { id: 'LIONS', name: '대구 사자스', alias: '사자스', krAlias: '사자스', city: '대구', park: '대구구장', stadium: '대구구장', dim: '좌우 99.5m·좌우중 107m / 중앙 122.5m', parkType: 'HITTER', parkFactor: 1.08, hrFactor: 1.18, hitFactor: 1.03, capStyle: 'CONSERVATIVE', payrollTier: 'MID', capTargetPct: 0.856, isRegional: true, color: '#2563eb', uniform: { p: '#2563eb', a: '#f8fafc' }, acq: 54, forB: 31, ops: 29, desc: '합리적 캡 운영 · 장타의 파크', difficulty: 'EASY', styleTag: '합리적 육성형', goalTier: 'CHAMPION' },
-    { id: 'WIZ', name: '수원 마법사', alias: '마법사', krAlias: '마법사', city: '수원', park: '수원구장', stadium: '수원구장', dim: '좌우 98m / 중앙 120m', parkType: 'NEUTRAL', parkFactor: 1.00, hrFactor: 1.00, hitFactor: 1.00, capStyle: 'BALANCED', payrollTier: 'MID', capTargetPct: 0.842, isRegional: false, color: '#ef4444', uniform: { p: '#1e293b', a: '#ef4444' }, acq: 49, forB: 32, ops: 28, desc: '투수 육성 명가 · 탄탄한 선발 뎁스', difficulty: 'NORMAL', styleTag: '투수 육성 명가형', goalTier: 'CHAMPION' },
-    { id: 'BEARS', name: '서울 곰돌이', alias: '곰돌이', krAlias: '곰돌이', city: '서울', park: '잠실구장', stadium: '잠실구장', dim: '좌우 100m / 중앙 125m', parkType: 'PITCHER', parkFactor: 0.92, hrFactor: 0.80, hitFactor: 0.98, capStyle: 'CONSERVATIVE', payrollTier: 'MID', capTargetPct: 0.796, isRegional: false, color: '#3b82f6', uniform: { p: '#1e3a8a', a: '#ef4444' }, acq: 45, forB: 33, ops: 28, desc: '화수분 야구 · 투수 친화 대형구장', difficulty: 'NORMAL', styleTag: '짠물 가성비형', goalTier: 'WILDCARD' },
-    { id: 'EAGLES', name: '대전 독수리', alias: '독수리', krAlias: '독수리', city: '대전', park: '대전구장', stadium: '대전구장', dim: '좌 99m·우 95m(8m 몬스터월) / 중앙 122m', parkType: 'NEUTRAL', parkTrait: 'MONSTER_WALL', parkFactor: 1.00, hrFactor: 1.00, hitFactor: 1.00, capStyle: 'AGGRESSIVE', payrollTier: 'MID', capTargetPct: 0.872, isRegional: true, color: '#ea580c', uniform: { p: '#ea580c', a: '#111827' }, acq: 58, forB: 31, ops: 29, desc: '신구장 시대 · 과감한 리빌딩 돌파', difficulty: 'NORMAL', styleTag: '신구장 돌격형', goalTier: 'TOP3' },
-    { id: 'GIANTS', name: '부산 갈매기', alias: '갈매기', krAlias: '갈매기', city: '부산', park: '부산구장', stadium: '부산구장', dim: '좌우 95.8m(4.8m 성담장) / 중앙 120.5m', parkType: 'NEUTRAL', parkTrait: 'HIGH_WALL', parkFactor: 1.00, hrFactor: 1.00, hitFactor: 1.00, capStyle: 'BALANCED', payrollTier: 'MID', capTargetPct: 0.814, isRegional: true, color: '#38bdf8', uniform: { p: '#0f294a', a: '#e11d48' }, acq: 50, forB: 33, ops: 30, desc: '구도 부산 · 뜨거운 열기와 응원', difficulty: 'HARD', styleTag: '구도 열정 재건형', goalTier: 'REBUILD' },
-    { id: 'DINOS', name: '창원 티라노', alias: '티라노', krAlias: '티라노', city: '창원', park: '창원구장', stadium: '창원구장', dim: '좌우 101m / 중앙 122m', parkType: 'NEUTRAL', parkFactor: 1.00, hrFactor: 1.00, hitFactor: 1.00, capStyle: 'CONSERVATIVE', payrollTier: 'SMALL', capTargetPct: 0.658, isRegional: true, color: '#0284c7', uniform: { p: '#1d4ed8', a: '#eab308' }, acq: 35, forB: 35, ops: 27, desc: '데이터 야구 · 효율적 프런트 운영', difficulty: 'NORMAL', styleTag: '데이터 효율형', goalTier: 'WILDCARD' },
+    { id: 'TWINS', name: '서울 쌍둥이', alias: '쌍둥이', krAlias: '쌍둥이', city: '서울', park: '잠실구장', stadium: '잠실구장', dim: '좌우 100m / 중앙 125m', parkType: 'PITCHER', parkFactor: 0.92, hrFactor: 0.80, hitFactor: 0.98, capStyle: 'AGGRESSIVE', payrollTier: 'BIG', capTargetPct: 0.985, isRegional: false, color: '#dc2626', uniform: { p: '#111827', a: '#dc2626' }, acq: 110, forB: 26, ops: 27, desc: '빅마켓 우승 후보 · 캡에 붙은 연봉 총액', difficulty: 'EASY', styleTag: '빅마켓 왕조형', goalTier: 'CHAMPION' },
+    { id: 'TIGERS', name: '광주 호랭이', alias: '호랭이', krAlias: '호랭이', city: '광주', park: '광주구장', stadium: '광주구장', dim: '좌우 99m / 중앙 121m', parkType: 'NEUTRAL', parkFactor: 1.00, hrFactor: 1.00, hitFactor: 1.00, capStyle: 'AGGRESSIVE', payrollTier: 'BIG', capTargetPct: 1.004, isRegional: true, color: '#e11d48', uniform: { p: '#dc2626', a: '#0f172a' }, acq: 106, forB: 25, ops: 26, desc: '전통의 명가 · 캡 초과 직전의 화력 투자', difficulty: 'EASY', styleTag: '전통 명가 화력형', goalTier: 'TOP3' },
+    { id: 'LANDERS', name: '인천 랜딩스', alias: '랜딩스', krAlias: '랜딩스', city: '인천', park: '인천구장', stadium: '인천구장', dim: '좌우 95m / 중앙 120m', parkType: 'HITTER', parkFactor: 1.06, hrFactor: 1.15, hitFactor: 1.02, capStyle: 'AGGRESSIVE', payrollTier: 'BIG', capTargetPct: 0.945, isRegional: false, color: '#e11d48', uniform: { p: '#be123c', a: '#0f172a' }, acq: 115, forB: 27, ops: 27, desc: '홈런 군단 · 타자 친화 구장', difficulty: 'NORMAL', styleTag: '홈런 군단 돌격형', goalTier: 'TOP3' },
+    { id: 'LIONS', name: '대구 사자스', alias: '사자스', krAlias: '사자스', city: '대구', park: '대구구장', stadium: '대구구장', dim: '좌우 99.5m·좌우중 107m / 중앙 122.5m', parkType: 'HITTER', parkFactor: 1.08, hrFactor: 1.18, hitFactor: 1.03, capStyle: 'CONSERVATIVE', payrollTier: 'MID', capTargetPct: 0.856, isRegional: true, color: '#2563eb', uniform: { p: '#2563eb', a: '#f8fafc' }, acq: 76, forB: 31, ops: 29, desc: '합리적 캡 운영 · 장타의 파크', difficulty: 'EASY', styleTag: '합리적 육성형', goalTier: 'CHAMPION' },
+    { id: 'WIZ', name: '수원 마법사', alias: '마법사', krAlias: '마법사', city: '수원', park: '수원구장', stadium: '수원구장', dim: '좌우 98m / 중앙 120m', parkType: 'NEUTRAL', parkFactor: 1.00, hrFactor: 1.00, hitFactor: 1.00, capStyle: 'BALANCED', payrollTier: 'MID', capTargetPct: 0.842, isRegional: false, color: '#ef4444', uniform: { p: '#1e293b', a: '#ef4444' }, acq: 69, forB: 32, ops: 28, desc: '투수 육성 명가 · 탄탄한 선발 뎁스', difficulty: 'NORMAL', styleTag: '투수 육성 명가형', goalTier: 'CHAMPION' },
+    { id: 'BEARS', name: '서울 곰돌이', alias: '곰돌이', krAlias: '곰돌이', city: '서울', park: '잠실구장', stadium: '잠실구장', dim: '좌우 100m / 중앙 125m', parkType: 'PITCHER', parkFactor: 0.92, hrFactor: 0.80, hitFactor: 0.98, capStyle: 'CONSERVATIVE', payrollTier: 'MID', capTargetPct: 0.796, isRegional: false, color: '#3b82f6', uniform: { p: '#1e3a8a', a: '#ef4444' }, acq: 64, forB: 33, ops: 28, desc: '화수분 야구 · 투수 친화 대형구장', difficulty: 'NORMAL', styleTag: '짠물 가성비형', goalTier: 'WILDCARD' },
+    { id: 'EAGLES', name: '대전 독수리', alias: '독수리', krAlias: '독수리', city: '대전', park: '대전구장', stadium: '대전구장', dim: '좌 99m·우 95m(8m 몬스터월) / 중앙 122m', parkType: 'NEUTRAL', parkTrait: 'MONSTER_WALL', parkFactor: 1.00, hrFactor: 1.00, hitFactor: 1.00, capStyle: 'AGGRESSIVE', payrollTier: 'MID', capTargetPct: 0.872, isRegional: true, color: '#ea580c', uniform: { p: '#ea580c', a: '#111827' }, acq: 82, forB: 31, ops: 29, desc: '신구장 시대 · 과감한 리빌딩 돌파', difficulty: 'NORMAL', styleTag: '신구장 돌격형', goalTier: 'TOP3' },
+    { id: 'GIANTS', name: '부산 갈매기', alias: '갈매기', krAlias: '갈매기', city: '부산', park: '부산구장', stadium: '부산구장', dim: '좌우 95.8m(4.8m 성담장) / 중앙 120.5m', parkType: 'NEUTRAL', parkTrait: 'HIGH_WALL', parkFactor: 1.00, hrFactor: 1.00, hitFactor: 1.00, capStyle: 'BALANCED', payrollTier: 'MID', capTargetPct: 0.814, isRegional: true, color: '#38bdf8', uniform: { p: '#0f294a', a: '#e11d48' }, acq: 70, forB: 33, ops: 30, desc: '구도 부산 · 뜨거운 열기와 응원', difficulty: 'HARD', styleTag: '구도 열정 재건형', goalTier: 'REBUILD' },
+    { id: 'DINOS', name: '창원 티라노', alias: '티라노', krAlias: '티라노', city: '창원', park: '창원구장', stadium: '창원구장', dim: '좌우 101m / 중앙 122m', parkType: 'NEUTRAL', parkFactor: 1.00, hrFactor: 1.00, hitFactor: 1.00, capStyle: 'CONSERVATIVE', payrollTier: 'SMALL', capTargetPct: 0.658, isRegional: true, color: '#0284c7', uniform: { p: '#1d4ed8', a: '#eab308' }, acq: 49, forB: 35, ops: 27, desc: '데이터 야구 · 효율적 프런트 운영', difficulty: 'NORMAL', styleTag: '데이터 효율형', goalTier: 'WILDCARD' },
     /* 2026-12-22 승진님 확정 — 구단명 '고척 뽀빠이' → '고척 영웅단' (alias·krAlias '영웅단') */
-    { id: 'HEROES', name: '고척 영웅단', alias: '영웅단', krAlias: '영웅단', city: '고척', park: '고척구장', stadium: '고척구장', dim: '좌우 99m(돔·피로↓) / 중앙 122m', parkType: 'NEUTRAL', parkTrait: 'DOME', parkFactor: 1.00, hrFactor: 1.00, hitFactor: 1.00, capStyle: 'SMALL_MARKET', payrollTier: 'SMALL', capTargetPct: 0.702, isRegional: false, color: '#9f1239', uniform: { p: '#881337', a: '#f8fafc' }, acq: 28, forB: 36, ops: 25, desc: '유망주 사관학교 · 캡 여유·현금은 빠듯', difficulty: 'HARD', styleTag: '리빌딩 육성형', goalTier: 'REBUILD' }
+    { id: 'HEROES', name: '고척 영웅단', alias: '영웅단', krAlias: '영웅단', city: '고척', park: '고척구장', stadium: '고척구장', dim: '좌우 99m(돔·피로↓) / 중앙 122m', parkType: 'NEUTRAL', parkTrait: 'DOME', parkFactor: 1.00, hrFactor: 1.00, hitFactor: 1.00, capStyle: 'SMALL_MARKET', payrollTier: 'SMALL', capTargetPct: 0.702, isRegional: false, color: '#9f1239', uniform: { p: '#881337', a: '#f8fafc' }, acq: 40, forB: 36, ops: 25, desc: '유망주 사관학교 · 캡 여유·현금은 빠듯', difficulty: 'HARD', styleTag: '리빌딩 육성형', goalTier: 'REBUILD' }
 ];
 
 /* =====================================================================
@@ -5581,6 +5584,117 @@ const STAR_PARODY_CONTRACT_2027 = {
     '김건히': { contractYears: 1, faYears: 8 },   /* 김건희 나이 보정 전 계약·FA 보존 (28세 기준 cy1/fa8) */
     '주성웡': { contractYears: 2, faYears: 7 },   /* 주성원 나이 보정 전 계약·FA 보존 (27세 기준 cy2/fa7) */
     '김웅븐': { contractYears: 1, faYears: 8 },   /* 김웅빈 나이 보정 전 계약·FA 보존 (30세 기준 cy1/fa8) */
+    /* ===== ⚾ 2026-12-28 KBO 1군 등록일수(145일 기준) 전수 보정 — 나머지 누락 105명 (근거: tests/PARODY_FA_YEARS_AUDIT_2026-12-28.md) =====
+       · KBO 기록실 선수 등록일수(2026 시즌 종료) + 대표팀 가산일수 ≥ 145일 = 1시즌 (2026 야구규약 162조②3호)
+       · 145일 미달 시즌은 합산해 145일마다 1시즌 인정 (163조) · 4년제 대졸은 7시즌 단축(162조⑤) → +1 반영
+       · contractYears 는 넣지 않는다 — 기존 parodyContractYears 규칙(코어 3년 · 뎁스 2년 · 28세+ 뎁스 1년) 그대로 유지
+       · 가상 뎁스 26명은 실제 KBO 대응 선수가 없어 같은 나이대 실선수 중위값으로 추정 (감사 문서에 명단·근거 기록)
+       · 2028 예비 FA 명단(사용자 제공 1순위 기준) 교차 검증: 김태짐(김태진) faYears 7 = 2027 시즌 후 첫 FA 자격 */
+    '권도륜': { faYears: 4 },   /* 가상 뎁스(실선수 없음) · 27세 같은 나이대 실선수 중위 추정 */
+    '김우별': { faYears: 4 },   /* 가상 뎁스(실선수 없음) · 27세 같은 나이대 실선수 중위 추정 */
+    '김진슈': { faYears: 2 },   /* 김진수 · 충족 1시즌 + 미달 합산 88일→0시즌 · 4년제 대졸 +1(규약 162조⑤) */
+    '문정빙': { faYears: 1 },   /* 문정빈 · 충족 1시즌 + 미달 합산 43일→0시즌 */
+    '박밍': { faYears: 2 },   /* 박민 · 충족 1시즌 + 미달 합산 265일→1시즌 */
+    '박시윈': { faYears: 1 },   /* 박시원 · 충족 1시즌 + 미달 합산 38일→0시즌 */
+    '박지흔': { faYears: 2 },   /* 박지훈 · 충족 1시즌 + 미달 합산 184일→1시즌 */
+    '박찬욱': { faYears: 4 },   /* 가상 뎁스(실선수 없음) · 29세 같은 나이대 실선수 중위 추정 */
+    '송승긔': { faYears: 2 },   /* 송승기 · 충족 2시즌 + 미달 합산 29일→0시즌 */
+    '우강혼': { faYears: 1 },   /* 우강훈 · 충족 1시즌 + 미달 합산 130일→0시즌 */
+    '장현싁': { faYears: 8 },   /* 장현식 · 충족 6시즌 + 미달 합산 615일→4시즌 */
+    '김범륜': { faYears: 7 },   /* 가상 뎁스(실선수 없음) · 33세 같은 나이대 실선수 중위 추정 */
+    '김태횽': { faYears: 1 },   /* 김태형 · 충족 1시즌 + 미달 합산 48일→0시즌 */
+    '김형쥬': { faYears: 7 },   /* 가상 뎁스(실선수 없음) · 31세 같은 나이대 실선수 중위 추정 */
+    '성영택': { faYears: 1 },   /* 성영탁 · 충족 1시즌 + 미달 합산 124일→0시즌 */
+    '윤영쳘': { faYears: 2 },   /* 윤영철 · 충족 2시즌 + 미달 합산 124일→0시즌 */
+    '윤재욱': { faYears: 1 },   /* 가상 뎁스(실선수 없음) · 21세 같은 나이대 실선수 중위 추정 */
+    '이도찬': { faYears: 4 },   /* 가상 뎁스(실선수 없음) · 29세 같은 나이대 실선수 중위 추정 */
+    '최지문': { faYears: 4 },   /* 최지민 · 충족 4시즌 + 미달 합산 24일→0시즌 */
+    '한승욘': { faYears: 0 },   /* 한승연 · 등록일수 합산 52일 < 145 → 0시즌 */
+    '고명쥰': { faYears: 2 },   /* 고명준 · 충족 2시즌 + 미달 합산 131일→0시즌 */
+    '김민쥰': { faYears: 0 },   /* 김민준 · 등록일수 합산 134일 < 145 → 0시즌 */
+    '김밈': { faYears: 6 },   /* 김민 · 충족 4시즌 + 미달 합산 307일→2시즌 */
+    '박성욱': { faYears: 2 },   /* 가상 뎁스(실선수 없음) · 24세 같은 나이대 실선수 중위 추정 */
+    '임재혁': { faYears: 5 },   /* 가상 뎁스(실선수 없음) · 30세 같은 나이대 실선수 중위 추정 */
+    '조형욱': { faYears: 4 },   /* 조형우 · 충족 3시즌 + 미달 합산 148일→1시즌 */
+    '채현웅': { faYears: 2 },   /* 채현우 · 충족 1시즌 + 미달 합산 164일→1시즌 */
+    '홍대잉': { faYears: 1 },   /* 홍대인 · 충족 1시즌 + 미달 합산 41일→0시즌 */
+    '김헌군': { faYears: 8 },   /* 김헌곤 · 충족 8시즌 + 미달 합산 355일→2시즌 · 4년제 대졸 +1(규약 162조⑤) */
+    '박승귁': { faYears: 4 },   /* 박승규 · 충족 2시즌 + 미달 합산 397일→2시즌 */
+    '박승률': { faYears: 2 },   /* 가상 뎁스(실선수 없음) · 23세 같은 나이대 실선수 중위 추정 */
+    '심재후': { faYears: 1 },   /* 심재훈 · 충족 0시즌 + 미달 합산 165일→1시즌 */
+    '양창셥': { faYears: 4 },   /* 양창섭 · 충족 2시즌 + 미달 합산 314일→2시즌 */
+    '오현도': { faYears: 4 },   /* 가상 뎁스(실선수 없음) · 29세 같은 나이대 실선수 중위 추정 */
+    '이승밍': { faYears: 3 },   /* 이승민 · 충족 2시즌 + 미달 합산 188일→1시즌 */
+    '이재헌': { faYears: 4 },   /* 이재현 · 충족 4시즌 + 미달 합산 139일→0시즌 */
+    '이호셩': { faYears: 1 },   /* 이호성 · 충족 1시즌 + 미달 합산 107일→0시즌 */
+    '장찬히': { faYears: 1 },   /* 장찬희 · 충족 1시즌 + 미달 합산 0일→0시즌 */
+    '정우철': { faYears: 7 },   /* 가상 뎁스(실선수 없음) · 32세 같은 나이대 실선수 중위 추정 */
+    '최지광': { faYears: 5 },   /* 최지광 · 충족 3시즌 + 미달 합산 356일→2시즌 */
+    '권동짐': { faYears: 4 },   /* 권동진 · 충족 3시즌 + 미달 합산 141일→0시즌 · 4년제 대졸 +1(규약 162조⑤) */
+    '권태민': { faYears: 2 },   /* 가상 뎁스(실선수 없음) · 23세 같은 나이대 실선수 중위 추정 */
+    '김기욘': { faYears: 4 },   /* 김기연 · 충족 3시즌 + 미달 합산 161일→1시즌 */
+    '류현읜': { faYears: 2 },   /* 류현인 · 충족 1시즌 + 미달 합산 31일→0시즌 · 4년제 대졸 +1(규약 162조⑤) */
+    '문승건': { faYears: 4 },   /* 가상 뎁스(실선수 없음) · 28세 같은 나이대 실선수 중위 추정 */
+    '박성웅': { faYears: 1 },   /* 박성웅 · 충족 0시즌 + 미달 합산 213일→1시즌 */
+    '원상헌': { faYears: 1 },   /* 원상현 · 충족 1시즌 + 미달 합산 127일→0시즌 */
+    '유준귝': { faYears: 1 },   /* 유준규 · 충족 0시즌 + 미달 합산 203일→1시즌 */
+    '조이헌': { faYears: 3 },   /* 조이현 · 충족 1시즌 + 미달 합산 411일→2시즌 */
+    '천현제': { faYears: 1 },   /* 천현재 · 등록일수 합산 3일 < 145 → 0시즌 */
+    '최지맨': { faYears: 0 },   /* 최지만 · KBO 1군 등록일수 0일 → 0 */
+    '김민섴': { faYears: 3 },   /* 김민석 · 충족 3시즌 + 미달 합산 71일→0시즌 */
+    '김영횬': { faYears: 1 },   /* 김영현 · 충족 0시즌 + 미달 합산 199일→1시즌 */
+    '김정웅': { faYears: 1 },   /* 김정우 · 충족 1시즌 + 미달 합산 100일→0시즌 */
+    '류승믠': { faYears: 1 },   /* 류승민 · 충족 0시즌 + 미달 합산 165일→1시즌 */
+    '박신쥐': { faYears: 4 },   /* 박신지 · 충족 1시즌 + 미달 합산 464일→3시즌 */
+    '박치굮': { faYears: 8 },   /* 박치국 · 충족 7시즌 + 미달 합산 255일→1시즌 */
+    '안죄석': { faYears: 3 },   /* 안재석 · 충족 3시즌 + 미달 합산 125일→0시즌 */
+    '이유창': { faYears: 5 },   /* 이유찬 · 충족 5시즌 + 미달 합산 137일→0시즌 */
+    '최주횽': { faYears: 0 },   /* 최주형 · 등록일수 합산 46일 < 145 → 0시즌 */
+    '최지갼': { faYears: 3 },   /* 최지강 · 충족 1시즌 + 미달 합산 304일→2시즌 */
+    '최춘호': { faYears: 1 },   /* 최준호 · 충족 0시즌 + 미달 합산 237일→1시즌 */
+    '한도엽': { faYears: 7 },   /* 가상 뎁스(실선수 없음) · 33세 같은 나이대 실선수 중위 추정 */
+    '강승현': { faYears: 4 },   /* 가상 뎁스(실선수 없음) · 29세 같은 나이대 실선수 중위 추정 */
+    '김규옌': { faYears: 1 },   /* 김규연 · 충족 1시즌 + 미달 합산 137일→0시즌 */
+    '김민무': { faYears: 6 },   /* 김민우 · 충족 4시즌 + 미달 합산 406일→2시즌 */
+    '문현반': { faYears: 4 },   /* 문현빈 · 충족 4시즌 + 미달 합산 0일→0시즌 */
+    '박재찬': { faYears: 5 },   /* 가상 뎁스(실선수 없음) · 30세 같은 나이대 실선수 중위 추정 */
+    '윤도혁': { faYears: 1 },   /* 가상 뎁스(실선수 없음) · 20세 같은 나이대 실선수 중위 추정 */
+    '이도율': { faYears: 6 },   /* 이도윤 · 충족 5시즌 + 미달 합산 152일→1시즌 */
+    '조동웍': { faYears: 2 },   /* 조동욱 · 충족 2시즌 + 미달 합산 87일→0시즌 */
+    '조민률': { faYears: 2 },   /* 가상 뎁스(실선수 없음) · 22세 같은 나이대 실선수 중위 추정 */
+    '한서귝': { faYears: 0 },   /* 한서구 · KBO 1군 등록일수 0일 → 0 */
+    '황영목': { faYears: 3 },   /* 황영묵 · 충족 3시즌 + 미달 합산 0일→0시즌 */
+    '구승밍': { faYears: 8 },   /* 구승민 · 충족 6시즌 + 미달 합산 298일→2시즌 · 4년제 대졸 +1(규약 162조⑤) */
+    '권재윤': { faYears: 4 },   /* 가상 뎁스(실선수 없음) · 28세 같은 나이대 실선수 중위 추정 */
+    '김민셩': { faYears: 8 },   /* 김민성 · 충족 13시즌 + 미달 합산 551일→3시즌 */
+    '김진완': { faYears: 4 },   /* 김진욱 · 충족 2시즌 + 미달 합산 395일→2시즌 */
+    '박정밍': { faYears: 2 },   /* 박정민 · 충족 1시즌 + 미달 합산 0일→0시즌 · 4년제 대졸 +1(규약 162조⑤) */
+    '장민수': { faYears: 7 },   /* 가상 뎁스(실선수 없음) · 33세 같은 나이대 실선수 중위 추정 */
+    '전민좨': { faYears: 4 },   /* 전민재 · 충족 3시즌 + 미달 합산 185일→1시즌 */
+    '최승셕': { faYears: 1 },   /* 가상 뎁스(실선수 없음) · 20세 같은 나이대 실선수 중위 추정 */
+    '김재률': { faYears: 4 },   /* 가상 뎁스(실선수 없음) · 29세 같은 나이대 실선수 중위 추정 */
+    '신영웡': { faYears: 1 },   /* 신영우 · 충족 1시즌 + 미달 합산 57일→0시즌 */
+    '이용쥰': { faYears: 2 },   /* 이용준 · 충족 0시즌 + 미달 합산 328일→2시즌 */
+    '이재확': { faYears: 8 },   /* 이재학 · 충족 9시즌 + 미달 합산 456일→3시즌 */
+    '이준협': { faYears: 1 },   /* 이준혁 · 충족 0시즌 + 미달 합산 211일→1시즌 */
+    '임지민': { faYears: 1 },   /* 임지민 · 충족 1시즌 + 미달 합산 31일→0시즌 */
+    '조하윤': { faYears: 7 },   /* 가상 뎁스(실선수 없음) · 31세 같은 나이대 실선수 중위 추정 */
+    '천재횬': { faYears: 5 },   /* 천재환 · 충족 2시즌 + 미달 합산 328일→2시즌 · 4년제 대졸 +1(규약 162조⑤) */
+    '김동욱': { faYears: 1 },   /* 김동욱 · 등록일수 합산 131일 < 145 → 0시즌 */
+    '김태짐': { faYears: 7 },   /* 김태진 · 충족 4시즌 + 미달 합산 513일→3시즌 */
+    '박주혼': { faYears: 2 },   /* 가상 뎁스(실선수 없음) · 23세 같은 나이대 실선수 중위 추정 */
+    '박찬횩': { faYears: 2 },   /* 박찬혁 · 충족 1시즌 + 미달 합산 172일→1시즌 */
+    '박한겷': { faYears: 0 },   /* 박한결 · 등록일수 합산 50일 < 145 → 0시즌 */
+    '서건찬': { faYears: 8 },   /* 서건창 · 충족 9시즌 + 미달 합산 581일→4시즌 */
+    '어준섣': { faYears: 1 },   /* 어준서 · 충족 1시즌 + 미달 합산 103일→0시즌 */
+    '여동윽': { faYears: 1 },   /* 여동욱 · 충족 0시즌 + 미달 합산 212일→1시즌 */
+    '오석쥬': { faYears: 2 },   /* 오석주 · 충족 1시즌 + 미달 합산 255일→1시즌 */
+    '이재샹': { faYears: 0 },   /* 이재상 · 등록일수 합산 107일 < 145 → 0시즌 */
+    '이주혁': { faYears: 3 },   /* 이주형 · 충족 2시즌 + 미달 합산 212일→1시즌 */
+    '전준포': { faYears: 1 },   /* 전준표 · 충족 0시즌 + 미달 합산 262일→1시즌 */
+    '정우욱': { faYears: 2 },   /* 가상 뎁스(실선수 없음) · 22세 같은 나이대 실선수 중위 추정 */
+    '정철웡': { faYears: 4 },   /* 정철원 · 충족 3시즌 + 미달 합산 182일→1시즌 */
+    '하흔승': { faYears: 0 },   /* 하현승 · 2027 신인(1군 등록 0일) → 0 */
 };
 STAR_PARODY_PLAYERS.forEach(s => {
     const c = STAR_PARODY_CONTRACT_2027[s.name];
@@ -5607,6 +5721,21 @@ STAR_PARODY_PLAYERS.forEach(s => {
     if (typeof a.faYears === 'number') s.faYears = a.faYears;
     if (a.militaryExempt) s.militaryExempt = true;
 });
+
+/* =====================================================================
+   ⚾ 2026-12-28 패러디 105명 FA 연차 전수 보정 — 구세이브 1회성 마이그레이션용 맵
+   · STAR_PARODY_CONTRACT_2027 에 새로 들어간 105명(실선수 79 + 가상 뎁스 26)의 faYears 를 그대로 추출한다
+   · 근거: tests/PARODY_FA_YEARS_AUDIT_2026-12-28.md (KBO 기록실 1군 등록일수 145일 기준 · 2026 시즌 종료)
+   ===================================================================== */
+const STAR_PARODY_FA_YEARS_AUDIT_20261228 = (function () {
+    const out = {};
+    const names = ["강승현", "고명쥰", "구승밍", "권도륜", "권동짐", "권재윤", "권태민", "김규옌", "김기욘", "김동욱", "김민무", "김민섴", "김민셩", "김민쥰", "김밈", "김범륜", "김영횬", "김우별", "김재률", "김정웅", "김진슈", "김진완", "김태짐", "김태횽", "김헌군", "김형쥬", "류승믠", "류현읜", "문승건", "문정빙", "문현반", "박밍", "박성욱", "박성웅", "박승귁", "박승률", "박시윈", "박신쥐", "박재찬", "박정밍", "박주혼", "박지흔", "박찬욱", "박찬횩", "박치굮", "박한겷", "서건찬", "성영택", "송승긔", "신영웡", "심재후", "안죄석", "양창셥", "어준섣", "여동윽", "오석쥬", "오현도", "우강혼", "원상헌", "유준귝", "윤도혁", "윤영쳘", "윤재욱", "이도율", "이도찬", "이승밍", "이용쥰", "이유창", "이재샹", "이재헌", "이재확", "이주혁", "이준협", "이호셩", "임재혁", "임지민", "장민수", "장찬히", "장현싁", "전민좨", "전준포", "정우욱", "정우철", "정철웡", "조동웍", "조민률", "조이헌", "조하윤", "조형욱", "채현웅", "천재횬", "천현제", "최승셕", "최주횽", "최지갼", "최지광", "최지맨", "최지문", "최춘호", "하흔승", "한도엽", "한서귝", "한승욘", "홍대잉", "황영목"];
+    names.forEach(n => {
+        const c = STAR_PARODY_CONTRACT_2027[n];
+        if (c && typeof c.faYears === 'number') out[n] = { faYears: c.faYears };
+    });
+    return out;
+})();
 /* ⚾ KBO 실제 성향 고증 — 패러디 280명 + 2027 외국인·아시아쿼터의 명시 성향을 이름→맵으로 모은다
    (새 선수 생성·예전 세이브 보정 모두 이 맵을 본다: 고영포·조병헌·이재확·엄상배·한현히=잠수함, 장현싁·김진셩·곽도귤·손동헌·박치굮·김명싱·최하눌·임정해=사이드암) */
 const STAR_PARODY_PROFILE = {};
@@ -8844,7 +8973,7 @@ function hireManager(candId, salary, years) {
     const team = getUserTeam();
     if (!team) return { ok: false, reason: '구단 없음' };
     const yr = clamp(Math.round(Number(years) || cand.years), MANAGER_MARKET_RULES.yearsMin, MANAGER_MARKET_RULES.yearsMax);
-    const sal = r1(clamp(Number(salary) || cand.askSalary, 0.3, 30));
+    const sal = r1(clamp(Number(salary) || cand.askSalary, 0.3, SALARY_MAX));
     if (team.opsBudget < sal) return { ok: false, reason: `운영예산 ${sal}억이 필요합니다 (보유 ${money(team.opsBudget)}).` };
     team.opsBudget = r1(team.opsBudget - sal);
     game.manager = { name: cand.name, grade: cand.grade, style: cand.style, trait: cand.trait || '', years: yr, salary: sal, since: game.year, interim: false, contractExpired: false,
@@ -9376,12 +9505,18 @@ function seedCareerStats(p) {
     return p;
 }
 
+/* ⚾ 2026-12-28 KBO 2026-27 FA 시세 현실화 — 상위 티어만 대폭 인상, OVR 77 이하·저연차(service 배율)는 현실 수준 유지
+   · OVR 90+ 특급 : 연 38~50억 (구자욱 8년 308억 · 원태인 4년 195억 · 김주원 10년 310억 수준)
+   · OVR 86~89 S급 : 연 24~33억 (홍창기 4년 100억 · 안의지 2년 55억 · 노시환 11년 307억 수준)
+   · OVR 82~85 A급 : 연 11~17.6억 (최지훈 4년 67억 · 박동원 4년 50억 · 오지환 6년 124억 수준)
+   · OVR 78~81 주전급 : 연 6~9.9억 (정수빈 4년 44억 · 김태군 3년 25억 · 문승원 2+1년 15억 수준)
+   · OVR 74~77 이하 : 기존 그대로 (0.3~2.25억) — 백업·저연차 연봉 폭등 방지 */
 function marketSalary(ovr, faYears) {
     let base;
-    if (ovr >= 90) base = 17.0 + (ovr - 90) * 2.8;
-    else if (ovr >= 86) base = 10.5 + (ovr - 86) * 1.6;
-    else if (ovr >= 82) base = 5.2 + (ovr - 82) * 1.3;
-    else if (ovr >= 78) base = 2.6 + (ovr - 78) * 0.65;
+    if (ovr >= 90) base = Math.min(50.0, 38.0 + (ovr - 90) * 2.5);
+    else if (ovr >= 86) base = 24.0 + (ovr - 86) * 3.0;
+    else if (ovr >= 82) base = 11.0 + (ovr - 82) * 2.2;
+    else if (ovr >= 78) base = 6.0 + (ovr - 78) * 1.3;
     else if (ovr >= 74) base = 1.2 + (ovr - 74) * 0.35;
     else if (ovr >= 70) base = 0.6 + (ovr - 70) * 0.15;
     else base = 0.3;
@@ -9933,7 +10068,7 @@ function createPlayer({ pos, age, ovr, pot, isForeign = false, number = null, is
     if (isForeign) {
         salary = r1(clamp(6.5 + Math.max(0, actualOvr - 76) * 0.75, 4.0, FOREIGN_RULES.newPlayerCap));
     } else {
-        salary = r1(clamp(marketSalary(actualOvr, faYears), 0.3, 30));
+        salary = r1(clamp(marketSalary(actualOvr, faYears), 0.3, SALARY_MAX));
     }
     const styleValue = style || (isPitcher ? pickOne(PITCH_STYLES) : pickGeneratedBatStyle());
     const player = {
@@ -10779,7 +10914,7 @@ function buildInitialRoster(teamMeta) {
             if (s.salary == null && s.contractYears == null) return;
             const sp = roster.find(p => p && p.name === s.name);
             if (!sp) return;
-            if (typeof s.salary === 'number' && isFinite(s.salary)) sp.salary = r1(clamp(s.salary, 0.3, 30));
+            if (typeof s.salary === 'number' && isFinite(s.salary)) sp.salary = r1(clamp(s.salary, 0.3, SALARY_MAX));
             if (typeof s.contractYears === 'number' && s.contractYears > 0) sp.contractYears = s.contractYears;
         });
         /* 🧮 고정 연봉(실제 FA 계약) 반영 뒤 구단 연봉 총액이 밴드 밖으로 벗어나면
@@ -10788,21 +10923,26 @@ function buildInitialRoster(teamMeta) {
             최원택 8.5억처럼 시장가보다 높은 실제 계약을 반영하면 LIONS 총액이 밴드 위로 넘친다) */
         const capNow = (typeof game !== 'undefined' && game && game.salaryCap) ? game.salaryCap : SALARY_CAP;
         const band = PAYROLL_BANDS[teamMeta.payrollTier] || PAYROLL_BANDS.MID;
-        const payrollNow = roster.filter(p => !p.isForeign).reduce((sum, p) => sum + capSalaryOf(p), 0);
+        /* 🏠 프랜차이즈 예외 선수(7시즌+ 원클럽맨 1명 연봉 50%) 감면을 뺀 '캡 반영' 연봉으로 밴드를 맞춘다 */
+        const teamRefNow = { id: (teamMeta && teamMeta.id) || '', roster: roster };
+        const frNow = (typeof franchiseCapCandidate === 'function') ? franchiseCapCandidate(teamRefNow, roster.filter(p => !p.isForeign)) : null;
+        const frCreditNow = frNow ? r1((Number(frNow.salary) || 0) * 0.5) : 0;
+        const payrollNow = r1(roster.filter(p => !p.isForeign).reduce((sum, p) => sum + capSalaryOf(p), 0) - frCreditNow);
         const fixedNames = teamParody.filter(s => s.salary != null && s.contractYears != null).map(s => s.name);
         const pool = roster.filter(p => !p.isForeign && fixedNames.indexOf(p.name) < 0 && p.salary > 0);
         const fixedSum = roster.filter(p => !p.isForeign && fixedNames.indexOf(p.name) >= 0).reduce((sum, p) => sum + capSalaryOf(p), 0);
         const poolSum = pool.reduce((sum, p) => sum + capSalaryOf(p), 0);
+        const poolNet = r1(Math.max(0.01, poolSum - ((frNow && fixedNames.indexOf(frNow.name) < 0) ? (Number(frNow.salary) || 0) * 0.5 : 0)));
         const targetPct = (typeof teamMeta.capTargetPct === 'number') ? teamMeta.capTargetPct : ((band.min + band.max) / 2);
         const target = r1(capNow * targetPct);
         if (pool.length && poolSum > 0) {
-            if (payrollNow < capNow * band.min && target > fixedSum + poolSum) {
-                const k = clamp((target - fixedSum) / poolSum, 1, 1.5);
-                pool.forEach(p => { p.salary = r1(clamp(p.salary * k, 0.3, 30)); });
+            if (payrollNow < capNow * band.min && target > fixedSum + poolNet) {
+                const k = clamp((target - fixedSum) / poolNet, 1, 1.5);
+                pool.forEach(p => { p.salary = r1(clamp(p.salary * k, 0.3, SALARY_MAX)); });
             } else if (payrollNow > capNow * band.max) {
                 const hi = r1(capNow * band.max);
-                const k = clamp((hi - fixedSum) / poolSum, 0.3, 1);
-                if (k < 1) pool.forEach(p => { p.salary = r1(clamp(p.salary * k, 0.3, 30)); });
+                const k = clamp((hi - fixedSum) / poolNet, 0.3, 1);
+                if (k < 1) pool.forEach(p => { p.salary = r1(clamp(p.salary * k, 0.3, SALARY_MAX)); });
             }
         }
     }
@@ -11278,41 +11418,79 @@ function capSalaryOf(p) {
     return Number(p && p.salary) || 0;
 }
 
-/* 연봉 목록 → 국내 선수 연봉 상위 40명 100% 합계 */
-function capTop40Total(list) {
+/* 🏠 2026 KBO 경쟁균형세 '예외 선수(프랜차이즈)' 제도 — 한 구단에 7시즌 이상 등록한 원클럽맨 1명의 연봉 50% 를 캡 합산에서 제외
+   · 대상: 국내 선수(!isForeign && !asianQuota) · 원클럽맨(playerIsOneClubMan) · 7시즌 이상(yearsPro 또는 faYears >= 7)
+   · 그중 연봉이 가장 높은 1명 자동 지정 · 실제 지급 연봉·영입예산은 100% 그대로, 캡 합산액만 50% 감면 */
+function franchiseCapCandidate(team, list) {
+    const arr = list || (team && team.roster) || [];
+    let best = null;
+    arr.forEach(p => {
+        if (!p || p.isForeign || p.asianQuota) return;
+        const yrs = Math.max(Number(p.yearsPro) || 0, Number(p.faYears) || 0);
+        if (yrs < 7) return;
+        const oneClub = (typeof playerIsOneClubMan === 'function') ? playerIsOneClubMan(team, p) : !p.hasTransferred;
+        if (!oneClub) return;
+        const sal = Number(p.salary) || 0;
+        if (sal <= 0) return;
+        if (!best || sal > (Number(best.salary) || 0)) best = p;
+    });
+    return best;
+}
+function franchiseCapExemptPlayer(team) {
+    return franchiseCapCandidate(team);
+}
+function getTeamFranchiseCapCredit(team) {
+    const p = franchiseCapExemptPlayer(team);
+    return p ? r1((Number(p.salary) || 0) * 0.5) : 0;
+}
+
+/* 연봉 목록 → 국내 선수 연봉 상위 40명 100% 합계 (team 이 있으면 프랜차이즈 예외 선수 연봉 50% 감면) */
+function capTop40Total(list, team) {
     const dom = (list || []).filter(p => p && !p.isForeign)
         .map(p => Number(p.salary) || 0)
         .sort((a, b) => b - a);
     let sum = 0;
     const n = Math.min(dom.length, (typeof CAP_TOP_N === 'number') ? CAP_TOP_N : 40);
     for (let i = 0; i < n; i++) sum += dom[i];
-    return r1(sum);
+    /* 🏠 프랜차이즈 감면 — 상위 40명 안에 든 예외 선수 1명의 연봉 50% 만 합산 */
+    if (team) {
+        const ex = franchiseCapCandidate(team, list);
+        if (ex) {
+            const exSal = Number(ex.salary) || 0;
+            const cutoff = n < dom.length ? dom[n - 1] : -Infinity;
+            if (exSal > 0 && n > 0 && exSal >= cutoff) sum -= exSal * 0.5;
+        }
+    }
+    return r1(Math.max(0, sum));
 }
 
 function getTeamPayroll(team) {
-    return capTop40Total(team && team.roster);
+    return capTop40Total(team && team.roster, team);
 }
 
 /* 트레이드·영입·방출 시뮬레이션용 — 내보낼 선수/추가 연봉을 반영한 상위 40명 합계
-   opts: { outIds: [id...], outPlayers: [p...], addSalaries: [숫자...] } */
+   opts: { outIds: [id...], outPlayers: [p...], addSalaries: [숫자...] }
+   · 영입(+addSalaries)은 새로 온 선수(이적생)로 보고 프랜차이즈 감면 대상에서 빠진다 */
 function getTeamPayrollAfter(team, opts) {
     const o = opts || {};
     const outIds = (o.outIds || []).concat((o.outPlayers || []).filter(Boolean).map(p => p.id)).map(String);
-    const list = ((team && team.roster) || []).filter(p => p && !p.isForeign && outIds.indexOf(String(p.id)) < 0)
-        .map(p => ({ isForeign: false, salary: Number(p.salary) || 0 }));
-    (o.addSalaries || []).forEach(s => { if (Number(s) > 0) list.push({ isForeign: false, salary: Number(s) }); });
-    return capTop40Total(list);
+    const base = ((team && team.roster) || []).filter(p => p && !p.isForeign && outIds.indexOf(String(p.id)) < 0);
+    const adds = (o.addSalaries || []).filter(s => Number(s) > 0).map(s => ({ isForeign: false, hasTransferred: true, salary: Number(s) }));
+    return capTop40Total(base.concat(adds), team);
 }
 
 function getSalaryCapStatus(team) {
     const cap = game ? game.salaryCap : SALARY_CAP;
     const payroll = getTeamPayroll(team);
+    const fr = (typeof franchiseCapExemptPlayer === 'function') ? franchiseCapExemptPlayer(team) : null;
+    const franchiseCredit = fr ? r1((Number(fr.salary) || 0) * 0.5) : 0;
     const diff = r1(cap - payroll);
     const pct = cap ? r1(payroll / cap * 100) : 0;
     let tone = 'green';
     if (pct >= 100) tone = 'red';
     else if (pct >= 85) tone = 'amber';
-    return { cap, payroll, diff, pct, tone, isOver: diff < 0 };
+    return { cap, payroll, diff, pct, tone, isOver: diff < 0,
+        franchiseName: fr ? fr.name : '', franchiseCredit, grossPayroll: r1(payroll + franchiseCredit) };
 }
 
 /* 구단별 연봉 총액 목표 — 빅마켓 93~101%, 중위 78~88%, 스몰마켓 62~72% */
@@ -11360,26 +11538,35 @@ function calibratePayroll(meta, roster) {
         raw[p.id] = v;
         sum += v;
     });
-    const factor = clamp(target / Math.max(1, sum), 0.6, 3.2);
-    /* 개인 연봉 상한은 30억(게임 공통 규칙) — 뎁스가 얇은 구단도 초기 연봉이 30억을 넘지 않게 한다 */
-    dom.forEach(p => { p.salary = r1(clamp(raw[p.id] * factor, 0.3, 30)); });
-    /* 상위 40명 100% 합계 기준으로 맞춘다 (초기 국내 로스터는 40명 이하라 전원 합산) */
+    /* 🏠 프랜차이즈 예외 선수(원클럽맨 · 7시즌+)가 있으면 연봉 50% 가 캡 합산에서 빠지므로,
+       캡 반영(payroll) 기준으로 목표 밴드에 맞도록 스케일 기준 합계에서 먼저 뺀다 */
+    const teamRef0 = { id: (meta && meta.id) || '', roster: dom };
+    const frRaw = franchiseCapCandidate(teamRef0, dom.map(p => ({
+        id: p.id, isForeign: false, asianQuota: p.asianQuota, hasTransferred: p.hasTransferred, originTeamId: p.originTeamId,
+        yearsPro: p.yearsPro, faYears: p.faYears, salary: raw[p.id] })));
+    const effSum = Math.max(1, sum - (frRaw ? raw[frRaw.id] * 0.5 : 0));
+    const factor = clamp(target / effSum, 0.6, 3.2);
+    /* 개인 연봉 상한은 SALARY_MAX(55억) — 뎁스가 얇은 구단도 초기 연봉이 상한을 넘지 않게 한다 */
+    dom.forEach(p => { p.salary = r1(clamp(raw[p.id] * factor, 0.3, SALARY_MAX)); });
+    /* 상위 40명 100% 합계 기준으로 맞춘다 (초기 국내 로스터는 40명 이하라 전원 합산 · 프랜차이즈 감면 반영) */
     const topN = (typeof CAP_TOP_N === 'number') ? CAP_TOP_N : 40;
     const topSet = new Set(dom.slice().sort((a, b) => b.salary - a.salary).slice(0, topN).map(p => p.id));
-    const total = r1(dom.reduce((s, p) => s + (topSet.has(p.id) ? capSalaryOf(p) : 0), 0));
+    const frP = franchiseCapCandidate(teamRef0, dom);
+    const creditOf = () => (frP ? r1((Number(frP.salary) || 0) * 0.5) : 0);
+    const total = r1(dom.reduce((s, p) => s + (topSet.has(p.id) ? capSalaryOf(p) : 0), 0) - creditOf());
     let diff = r1(target - total);
     if (Math.abs(diff) >= 0.05) {
-        /* 남는 차액은 연봉 상한(30억)을 넘지 않는 선에서 고액 연봉자부터 순서대로 반영한다 */
+        /* 남는 차액은 연봉 상한(SALARY_MAX)을 넘지 않는 선에서 고액 연봉자부터 순서대로 반영한다 */
         const pool = dom.slice().sort((a, b) => b.salary - a.salary);
         for (let i = 0; i < pool.length && Math.abs(diff) >= 0.05; i++) {
             const p = pool[i];
             const w = topSet.has(p.id) ? 1 : 0;
             const before = p.salary;
-            p.salary = r1(clamp(before + (w ? diff : 0), 0.3, 30));
-            if (w) diff = r1(diff - (p.salary - before));
+            p.salary = r1(clamp(before + (w ? diff : 0), 0.3, SALARY_MAX));
+            if (w) diff = r1(diff - ((p.salary - before) * (p === frP ? 0.5 : 1)));
         }
     }
-    return capTop40Total(dom);
+    return capTop40Total(dom, teamRef0);
 }
 
 /* ============================ 영입예산 (시장 규모 티어) ============================ */
@@ -11574,11 +11761,11 @@ function offseasonRenewalPct(p, ctx) {
 function offseasonRenewalSalary(p, ctx, ovrOverride) {
     const ovr = Number(ovrOverride != null ? ovrOverride : (p && p.ovr)) || 60;
     const faY = Math.min(8, (Number(p && p.faYears) || 0) + 1);
-    const mv = r1(clamp(marketSalary(ovr, faY), 0.3, 30));
+    const mv = r1(clamp(marketSalary(ovr, faY), 0.3, SALARY_MAX));
     const prev = Number(p && p.salary) || mv;
     const info = offseasonRenewalPct(Object.assign({}, p, { ovr: ovr }), ctx);
     const offered = prev * (1 + info.pct / 100);
-    return { salary: r1(clamp(Math.max(mv, offered), 0.3, 30)), pct: info.pct, grade: info.grade, standing: info.standing };
+    return { salary: r1(clamp(Math.max(mv, offered), 0.3, SALARY_MAX)), pct: info.pct, grade: info.grade, standing: info.standing };
 }
 
 /* 재계약 반영 예상 캡 — 비시즌 정산(계약 만료 → 시장가 자동 재계약)이 끝난 뒤의 연봉을
@@ -13142,9 +13329,9 @@ function applyRosterAudit20261221Migration(g) {
             p.contractYears = parodySpecContractYears(spec, parodyContractYears(spec));
             p.faYears = parodySpecFaYears(spec, clamp(Number(spec.age) - 20, 0, 8));
             if (typeof spec.salary === 'number' && isFinite(spec.salary)) {
-                p.salary = r1(clamp(spec.salary, 0.3, 30));
+                p.salary = r1(clamp(spec.salary, 0.3, SALARY_MAX));
             } else if (typeof marketSalary === 'function') {
-                p.salary = r1(clamp(marketSalary(p.ovr, p.faYears), 0.3, 30));
+                p.salary = r1(clamp(marketSalary(p.ovr, p.faYears), 0.3, SALARY_MAX));
             }
         }
         p.squad = 2; p.squadLock = null; p.lineupOrder = 0; p.rejectedMultiYear = false;
@@ -13281,7 +13468,7 @@ function applyLeeYoungHanRpMigration(g) {
             if (!hasNonFaMultiYearExtension(victim)) {
                 victim.contractYears = parodySpecContractYears(spec, parodyContractYears(spec));
                 victim.faYears = parodySpecFaYears(spec, clamp(Number(spec.age) - 20, 0, 8));
-                if (typeof marketSalary === 'function') victim.salary = r1(clamp(marketSalary(victim.ovr, victim.faYears), 0.3, 30));
+                if (typeof marketSalary === 'function') victim.salary = r1(clamp(marketSalary(victim.ovr, victim.faYears), 0.3, SALARY_MAX));
             }
             victim.squad = 2; victim.squadLock = null; victim.lineupOrder = 0; victim.rejectedMultiYear = false;
             victim.fatigue = 0; victim.injuryWeeks = 0; victim.suspendWeeks = 0; victim.retirementPending = false; victim.rookieAwarded = false;
@@ -13880,9 +14067,9 @@ function applyRosterRestore20261226Migration(g) {
             p.contractYears = parodySpecContractYears(spec, parodyContractYears(spec));
             p.faYears = parodySpecFaYears(spec, clamp(Number(spec.age) - 20, 0, 8));
             if (typeof spec.salary === 'number' && isFinite(spec.salary)) {
-                p.salary = r1(clamp(spec.salary, 0.3, 30));
+                p.salary = r1(clamp(spec.salary, 0.3, SALARY_MAX));
             } else if (typeof marketSalary === 'function') {
-                p.salary = r1(clamp(marketSalary(p.ovr, p.faYears), 0.3, 30));
+                p.salary = r1(clamp(marketSalary(p.ovr, p.faYears), 0.3, SALARY_MAX));
             }
         }
         p.squad = 2; p.squadLock = null; p.lineupOrder = 0; p.rejectedMultiYear = false;
@@ -14017,9 +14204,9 @@ function applyRosterInjuryAdd20261226Migration(g) {
             p.contractYears = parodySpecContractYears(spec, parodyContractYears(spec));
             p.faYears = parodySpecFaYears(spec, clamp(Number(spec.age) - 20, 0, 8));
             if (typeof spec.salary === 'number' && isFinite(spec.salary)) {
-                p.salary = r1(clamp(spec.salary, 0.3, 30));
+                p.salary = r1(clamp(spec.salary, 0.3, SALARY_MAX));
             } else if (typeof marketSalary === 'function') {
-                p.salary = r1(clamp(marketSalary(p.ovr, p.faYears), 0.3, 30));
+                p.salary = r1(clamp(marketSalary(p.ovr, p.faYears), 0.3, SALARY_MAX));
             }
         }
         p.squad = 2; p.squadLock = null; p.lineupOrder = 0; p.rejectedMultiYear = false;
@@ -14168,7 +14355,7 @@ function applyNonFaExtensionRecovery2027(g) {
     if (yearNow !== 2027) return 0;
     const team = (g.teams || []).find(t => t && t.id === g.userTeamId);
     if (!team || !Array.isArray(team.roster)) return 0;
-    const re = /\[비FA 다년계약 체결\]\s*(.+?)\s*선수가\s*(\d+)\s*년 연\s*([\d.]+)\s*억에 도장을 찍었습니다/;
+    const re = /\[비FA 다년계약 체결\]\s*(.+?)\s*선수가\s*(?:올해 포함\s*)?(\d+)\s*년(?:\s*\([^)]*\))?[^0-9]*연\s*([\d.]+)\s*억에 도장을 찍었습니다/;
     const latest = {};
     /* logs 는 최신순(unshift) — 뒤에서부터(오래된 것 → 최신) 읽어 같은 선수의 마지막 체결을 남긴다 */
     for (let i = g.logs.length - 1; i >= 0; i--) {
@@ -14202,10 +14389,11 @@ function applyNonFaExtensionRecovery2027(g) {
     return restored;
 }
 
-/* ✍️ 2026-12-27 비FA 다년계약 '가산' 보정 — 구세이브에서 term 으로 덮어쓰인 계약 잔여 연수를
-   ① 기존 1년 + 연장 기간(term) 으로 되돌린다. 예: 2027 스토브 2년 연장 → 총 3년 잔여(2027~2029) · 2028 스토브엔 2년 잔여.
-   · 기대 잔여 = nonFaExtendedYear + nonFaExtendedTerm - year + 1 (그 해 스토브 기준, 계약 종료 해까지)
-   · 계약이 이미 끝났거나(year > 종료 연도) 실제 잔여가 기대보다 크면(다른 재계약) 건드리지 않는다 · 멱등 */
+/* ✍️ 2026-12-28 비FA 다년계약 = 실제 KBO식 '새 계약'(구자욱식) — 계약은 올해 포함 term년 (E ~ E+term-1)
+   · 2027 스토브 2년 계약 → 2027~2028 (2년) · 2028 스토브엔 잔여 1년
+   · 이 보정은 구세이브의 잔여 연수를 기대값(E + term - year)으로 맞춘다
+     (예전 '가산(+=)' 방식으로 저장된 세이브의 +1년도 새 계약 기준으로 정리 · term 으로 덮여 줄어든 세이브도 복원)
+   · 계약이 이미 끝났으면(year > E+term-1) 건드리지 않는다 · 멱등 */
 function applyNonFaExtensionSumFix20261227(g) {
     if (!g) return 0;
     g.nonFaExtensionSumFix20261227Applied = '2026-12-27';
@@ -14216,11 +14404,29 @@ function applyNonFaExtensionSumFix20261227(g) {
         const extYear = Number(p.nonFaExtendedYear) || 0;
         const extTerm = Number(p.nonFaExtendedTerm) || 0;
         if (!(extYear > 0) || !(extTerm > 0)) return;
-        const endYear = extYear + extTerm;              /* 계약 마지막 해 (2027 스토브 2년 연장 = 2027+2 = 2029) */
+        const endYear = extYear + extTerm - 1;          /* 계약 마지막 해 (2027 스토브 2년 계약 = 2027~2028) */
         if (yearNow > endYear) return;
-        const expected = endYear - yearNow + 1;         /* 이 해부터 계약 종료 해까지 남은 시즌 수 */
+        const expected = endYear - yearNow + 1;         /* 이 해부터 계약 종료 해까지 남은 시즌 수 = E + term - year */
         const cy = Number(p.contractYears) || 0;
-        if (expected >= 1 && cy < expected) { p.contractYears = expected; fixed += 1; }
+        if (expected >= 1 && cy !== expected) { p.contractYears = expected; fixed += 1; }
+    }));
+    return fixed;
+}
+
+/* ✍️ 2026-12-28 비FA 다년계약 기간 1회 정리 — 이미 12-27 보정 플래그가 찍힌 구세이브(가산 방식 포함)도 새 계약 기준으로 맞춘다 */
+function applyNonFaExtensionTermFix20261228(g) {
+    if (!g) return 0;
+    g.nonFaExtensionTermFix20261228Applied = '2026-12-28';
+    const yearNow = Number(g.year) || 2027;
+    let fixed = 0;
+    (g.teams || []).forEach(t => (t.roster || []).forEach(p => {
+        if (!p || p.isForeign || !p.name) return;
+        const extYear = Number(p.nonFaExtendedYear) || 0;
+        const extTerm = Number(p.nonFaExtendedTerm) || 0;
+        if (!(extYear > 0) || !(extTerm > 0)) return;
+        if (yearNow > extYear + extTerm - 1) return;
+        const expected = extYear + extTerm - yearNow;
+        if (expected >= 1 && Number(p.contractYears) !== expected) { p.contractYears = expected; fixed += 1; }
     }));
     return fixed;
 }
@@ -14243,6 +14449,28 @@ function applyParodyFaServiceAudit20261227Migration(g) {
         const target = clamp((Number(a.faYears) || 0) + yearBonus, 0, 8);
         if (Number(p.faYears) !== target) { p.faYears = target; changed += 1; }
         if (a.militaryExempt && !p.militaryExempt) { p.militaryExempt = true; p.militaryDone = true; changed += 1; }
+    }));
+    return changed;
+}
+
+/* ⚾ 2026-12-28 패러디 105명 FA 연차 전수 보정 — KBO 공식 1군 등록일수(145일 기준) · 구세이브 1회성(2027~2028)
+   · STAR_PARODY_CONTRACT_2027 에 이번에 새로 들어간 105명(실선수 79 · 가상 뎁스 26)의 faYears 를 구세이브에도 반영
+   · 2027 시즌 세이브: 보정값 그대로 · 2028 스토브(2027 시즌 1년 경과): 보정값 + 1 — 단, 이미 저장된 faYears 보다 올리지 않는다(과대 추정치만 내림 보정)
+   · 2029+ 스킵 · 외국인 · 유저 비FA 다년계약 선수(hasNonFaMultiYearExtension)는 건드리지 않는다 · 멱등(parodyFaYearsAudit20261228Applied) */
+function applyParodyFaYearsAudit20261228Migration(g) {
+    if (!g || typeof STAR_PARODY_FA_YEARS_AUDIT_20261228 === 'undefined') return 0;
+    g.parodyFaYearsAudit20261228Applied = '2026-12-28';
+    const yearNow = Number(g.year) || 2027;
+    if (yearNow > 2028) return 0;
+    let changed = 0;
+    (g.teams || []).forEach(t => (t.roster || []).forEach(p => {
+        if (!p || p.isForeign || !p.name) return;
+        if (hasNonFaMultiYearExtension(p)) return;
+        const a = STAR_PARODY_FA_YEARS_AUDIT_20261228[p.name];
+        if (!a || typeof a.faYears !== 'number') return;
+        let target = clamp(Math.floor(a.faYears), 0, 8);
+        if (yearNow === 2028) target = Math.min(Number(p.faYears) || 0, clamp(target + 1, 0, 8));
+        if (Number(p.faYears) !== target) { p.faYears = target; changed += 1; }
     }));
     return changed;
 }
@@ -14310,7 +14538,7 @@ function applyRosterIntegrity20261223Migration(g) {
         if (!hasNonFaMultiYearExtension(p)) {
             p.contractYears = parodySpecContractYears(spec, parodyContractYears(spec));
             p.faYears = parodySpecFaYears(spec, clamp(Number(spec.age) - 20, 0, 8));
-            if (typeof marketSalary === 'function') p.salary = r1(clamp(marketSalary(p.ovr, p.faYears), 0.3, 30));
+            if (typeof marketSalary === 'function') p.salary = r1(clamp(marketSalary(p.ovr, p.faYears), 0.3, SALARY_MAX));
         }
         p.squad = 2; p.squadLock = null; p.lineupOrder = 0; p.rejectedMultiYear = false;
         p.originTeamId = team.id; p.hasTransferred = false; p.oneClubMan = true;
@@ -14465,7 +14693,7 @@ function applyHeroesInfield20261223Migration(g) {
         if (!hasNonFaMultiYearExtension(p)) {
             p.contractYears = parodySpecContractYears(spec, parodyContractYears(spec));
             p.faYears = parodySpecFaYears(spec, clamp(Number(spec.age) - 20, 0, 8));
-            if (typeof marketSalary === 'function') p.salary = r1(clamp(marketSalary(p.ovr, p.faYears), 0.3, 30));
+            if (typeof marketSalary === 'function') p.salary = r1(clamp(marketSalary(p.ovr, p.faYears), 0.3, SALARY_MAX));
         }
         p.squad = 2; p.squadLock = null; p.lineupOrder = 0; p.rejectedMultiYear = false;
         p.originTeamId = team.id; p.hasTransferred = false; p.oneClubMan = true;
@@ -14726,7 +14954,7 @@ function applyParkJihoonComp20261227Migration(g) {
     if (!hasNonFaMultiYearExtension(p)) {
         p.contractYears = parodySpecContractYears(spec, parodyContractYears(spec));
         p.faYears = parodySpecFaYears(spec, clamp(Number(spec.age) - 20, 0, 8));
-        if (typeof marketSalary === 'function') p.salary = r1(clamp(marketSalary(p.ovr, p.faYears), 0.3, 30));
+        if (typeof marketSalary === 'function') p.salary = r1(clamp(marketSalary(p.ovr, p.faYears), 0.3, SALARY_MAX));
     }
     p.originTeamId = 'BEARS'; p.hasTransferred = true; p.oneClubMan = false;
     p.squad = 2; p.squadLock = null; p.lineupOrder = 0; p.rejectedMultiYear = false;
@@ -14760,9 +14988,16 @@ function normalizeGame(g) {
     g.nonFaExtensionRecovery2027Count = applyNonFaExtensionRecovery2027(g);
     /* ✍️ 2026-12-27 비FA 다년계약 가산(+) 보정 — 덮어쓰기 버그로 줄어든 잔여 연수를 기존 1년 + 연장 기간으로 되돌린다 (멱등) */
     g.nonFaExtensionSumFix20261227Count = applyNonFaExtensionSumFix20261227(g);
+    if (g.nonFaExtensionTermFix20261228Applied !== '2026-12-28') {
+        g.nonFaExtensionTermFix20261228Count = applyNonFaExtensionTermFix20261228(g);
+    }
     /* ⚾ 2026-12-27 패러디 주요 선수 FA 연차(1군 등록일수) 검증 보정 — 구세이브 1회 · 2028 스토브는 +1 */
     if (g.parodyFaServiceAudit20261227Applied !== '2026-12-27') {
         g.parodyFaServiceAudit20261227Count = applyParodyFaServiceAudit20261227Migration(g);
+    }
+    /* ⚾ 2026-12-28 패러디 105명 FA 연차 전수 보정 (KBO 1군 등록일수 145일) — 구세이브 1회 · 2028 스토브는 +1(올림 금지) */
+    if (g.parodyFaYearsAudit20261228Applied !== '2026-12-28') {
+        g.parodyFaYearsAudit20261228Count = applyParodyFaYearsAudit20261228Migration(g);
     }
     /* 📰 구단 뉴스 & 인터뷰 — 예전 세이브는 빈 배열로 시작하고 40건 상한을 지킨다 */
     if (!Array.isArray(g.clubNews)) g.clubNews = [];
@@ -15630,8 +15865,11 @@ function makeFaContractMeta(p, idx, isInternalRejected = false, originId = null)
        · S급(85+) 5년·연 14억 하한 / A급(80~84) 4년·연 7.5억 / B급(73~79) 3년·연 4억 / C급(≤72) 2년·연 1.5억 */
     const years = p.ovr >= 85 ? 5 : (p.ovr >= 80 ? 4 : (p.ovr <= 72 ? 2 : 3));
     const mv = marketSalary(p.ovr, Math.max(p.faYears || 0, 7));
-    const floorAnnual = p.ovr >= 85 ? 14.0 : (p.ovr >= 80 ? 7.5 : (p.ovr >= 73 ? 4.0 : 1.5));
-    const annual = r1(clamp(Math.max(mv * 1.6 + 1.0, (p.salary || 0) * 1.1, floorAnnual), 1.5, 30));
+    /* ⚾ 2026-12-28 시세 현실화 — 에이전트 목표 총액(years × annual × 1.35)의 연 환산이 시장가(mv)에 맞도록 annual ≈ mv × 0.75
+       특급(90+) 38~49억 · S(86~89) 24~36억 · A(82~85) 11~19억 · 주전(78~81) 6~11억 · C급(≤72) 2년·연 1.5억 하한 유지 */
+    const floorAnnual = p.ovr >= 85 ? 13.0 : (p.ovr >= 80 ? 6.0 : (p.ovr >= 73 ? 2.5 : 1.5));
+    /* 현재 연봉이 시장가보다 높으면 시장가 이상으로 시작 — 목표 총액/연수 ≈ 1.01 × max(시장가, 현재 연봉) */
+    const annual = r1(clamp(Math.max(mv * 0.75, (p.salary || 0) * 0.75, floorAnnual), 1.5, SALARY_MAX));
     const guaranteePct = p.ovr >= 85 ? 70 : 75;
     const optionPct = 100 - guaranteePct;
     const agent = agents[idx % agents.length];
@@ -15990,7 +16228,7 @@ function generateOffseasonMarkets(pendingFa) {
             const age = tier.ageMin + Math.floor(Math.random() * (tier.ageMax - tier.ageMin + 1));
             const p = createPlayer({ pos, age, ovr, pot: Math.min(tier.potCap, ovr + 2) });
             p.faYears = 8;
-            p.salary = r1(clamp(marketSalary(ovr, 8), 0.6, 30));
+            p.salary = r1(clamp(marketSalary(ovr, 8), 0.6, SALARY_MAX));
             p.faData = makeFaContractMeta(p, i + 1, false, rivals[i % rivals.length].id);
             fa.push(p);
         }
@@ -16284,6 +16522,8 @@ function renderCapBudgetPanel(team, compact) {
                 <span class="${toneText} font-bold">${c.isOver ? `초과 ${Math.abs(c.diff).toFixed(1)}억` : `잔여 ${c.diff.toFixed(1)}억`}</span>
             </div>
         </div>
+
+        ${c.franchiseCredit > 0 ? `<p class="cap-note franchise-note" title="KBO 경쟁균형세 예외 선수 제도 — 한 구단에 7시즌 이상 등록한 원클럽맨 1명은 연봉 50% 를 캡 합산에서 제외합니다.">🏠 프랜차이즈 감면: <b class="text-emerald-300">${c.franchiseName}</b> (-${c.franchiseCredit.toFixed(1)}억 · 연봉 50%)</p>` : ''}
 
         <div class="cap-meter">
             <div class="cap-meter-top">
@@ -16721,7 +16961,10 @@ function stoveStep2Html(team) {
     /* 2026-12-27 — 후보 과다 노출 정리: 'FA 취득 1년 전(7년차)' = 아직 FA 자격이 없는 faYears === 7 핵심 주전만 노출한다.
        (예전에는 faYears >= 7 이라 이미 FA 자격을 얻은 베테랑 전원이 계약 1년만 남으면 매 스토브마다 쏟아졌다)
        진행 중인 비FA 다년계약(잔여 2년 이상) 선수도 재등장하지 않는다 */
-    const multiCandidates = team.roster.filter(p => !p.isForeign && p.faYears === 7 && p.ovr >= 75 && p.contractYears <= 1 && !p.rejectedMultiYear
+    /* 2026-12-28 — 승진님 선택: 첫 FA 직전(faYears 7)뿐 아니라 이미 FA 자격을 얻은 재FA·베테랑(faYears >= 7) 주전급(OVR 75+)도
+       잔여 1년 이하면 모두 노출한다 — 어떤 선수를 미리 묶을지는 단장이 직접 고른다.
+       진행 중인 비FA 다년계약(nonFaExtensionActive) · 군 복무 · 거절 · 이번 해 체결 선수는 제외 */
+    const multiCandidates = team.roster.filter(p => !p.isForeign && p.faYears >= 7 && p.ovr >= 75 && p.contractYears <= 1 && !p.rejectedMultiYear
         && !(Number(p.militaryMonths) > 0) && Number(p.nonFaExtendedYear) !== Number(game.year) && !nonFaExtensionActive(p));
     const regionalTag = team.isRegional ? '<span class="text-emerald-400 font-bold">지방구단 프리미엄 +10억</span>' : '';
     return `
@@ -16729,9 +16972,9 @@ function stoveStep2Html(team) {
             <div class="flex items-start justify-between gap-2">
                 <div>
                     <h3 class="font-extrabold text-amber-300 text-sm">✍️ 비FA 다년계약 선점</h3>
-                    <p class="text-[11px] text-slate-400 mt-0.5">FA 취득 1년 전 핵심 주전을 미리 묶어둡니다. 거절 시 내년 FA 시장에 직행합니다.</p>
+                    <p class="text-[11px] text-slate-400 mt-0.5">FA 직전·재FA 핵심 주전(OVR 75+)을 미리 묶어둡니다. 거절 시 다음 FA 시장에 직행합니다.</p>
                 </div>
-                <span class="chip shrink-0">FA 7년차</span>
+                <span class="chip shrink-0">FA 직전 · 비FA 연장 대상</span>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                 ${multiCandidates.map(p => {
@@ -16744,7 +16987,7 @@ function stoveStep2Html(team) {
                         <div class="p-3 rounded-xl bg-[#070b14] border border-slate-800 space-y-2">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <div class="min-w-0">
-                                    <button onclick="openPlayerDetailModal('${p.id}')" class="font-bold text-white hover:text-amber-300 text-left">${p.name} <span class="text-xs text-amber-300">OVR ${p.ovr}</span></button>
+                                    <button onclick="openPlayerDetailModal('${p.id}')" class="font-bold text-white hover:text-amber-300 text-left">${p.name} <span class="text-xs text-amber-300">OVR ${p.ovr}</span></button>${p.faYears >= 8 ? ' <span class="chip shrink-0">재FA 핵심</span>' : ''}
                                     <div class="text-[10px] text-slate-400">${POS_LABEL[p.pos]} · ${p.age}세 · 현 연봉 ${money(p.salary)}</div>
                                     <div class="text-[10px] text-amber-300/90">${faPersonalityOf(p).icon} ${faPersonalityOf(p).label}</div>
                                 </div>
@@ -16756,7 +16999,7 @@ function stoveStep2Html(team) {
                             </button>
                         </div>
                     `;
-                }).join('') || '<p class="text-xs text-slate-500">현재 FA 취득 1년 전(7년차) 핵심 주전 대상자가 없습니다.</p>'}
+                }).join('') || '<p class="text-xs text-slate-500">현재 비FA 연장 대상자(FA 직전·재FA 핵심 주전)가 없습니다.</p>'}
             </div>
         </div>
 
@@ -17594,12 +17837,13 @@ function nonFaClampYears(p, years) {
 }
 function nonFaGradeBonus(ovr) {
     const v = Number(ovr) || 0;
-    if (v >= 95) return 2.0;
-    if (v >= 88) return 1.5;
-    if (v >= 85) return 1.2;
-    if (v >= 80) return 0.8;
-    if (v >= 75) return 0.4;
-    return 0.2;
+    /* 2026-12-28 시세 현실화 — 상위 티어 가산폭을 2배로 (FA 특급 연 38~49억 · S 24~36억 대응) */
+    if (v >= 95) return 4.0;
+    if (v >= 88) return 3.0;
+    if (v >= 85) return 2.4;
+    if (v >= 80) return 1.6;
+    if (v >= 75) return 0.8;
+    return 0.4;
 }
 /* 나이·OVR·계약 기간을 함께 반영한 KBO 비FA 다년계약 적정 연봉(연 AAV, 억) */
 function nonFaRecommendedOffer(p, years) {
@@ -17646,9 +17890,13 @@ function nonFaAcceptProb(p, annual, years) {
 }
 
 let nonFaOfferDraft = null;
-/* ⚾ 진행 중인 비FA 다년계약 판정 (2026-12-27) — 계약이 아직 마지막 해가 아니면(잔여 2년 이상) 재협상 대상으로 다시 띄우지 않는다 */
+/* ⚾ 진행 중인 비FA 다년계약 판정 (2026-12-28 · 새 계약 = 올해 포함 term년 E~E+term-1 기준)
+   · 예: 2027 스토브 2년 계약(2027~2028) → 2028 스토브(game.year 2028 < 2027+2)에도 진행 중 → 후보 미노출
+   · 계약 마지막 해(E+term-1)가 지나면(game.year >= E+term) 해제 → 재협상·재등장 가능 */
 function nonFaExtensionActive(p) {
     if (!p || !(Number(p.nonFaExtendedYear) > 0) || !(Number(p.nonFaExtendedTerm) > 0)) return false;
+    const y = (typeof game !== 'undefined' && game && Number(game.year)) ? Number(game.year) : 0;
+    if (y > 0) return y < Number(p.nonFaExtendedYear) + Number(p.nonFaExtendedTerm);
     return (Number(p.contractYears) || 0) > 1;
 }
 function nonFaOfferDraftFor(p) {
@@ -17713,7 +17961,7 @@ function openNonFaOfferModal(id) {
                 <div class="flex flex-wrap items-center gap-1.5 text-[10px]">
                     <span class="chip chip-gold">${pers.icon} ${pers.label}</span>
                     <span class="chip">계약 가능 ${allowed[0]}~${allowed[allowed.length - 1]}년</span>
-                    <span class="chip">FA 취득 1년 전</span>
+                    <span class="chip">${p.faYears >= 8 ? '재FA 핵심' : 'FA 직전'} · 비FA 연장 대상</span>
                 </div>
                 <div class="text-[10px] text-slate-400 leading-relaxed">${ageNote}</div>
             </div>
@@ -17728,7 +17976,7 @@ function openNonFaOfferModal(id) {
                 </div>
                 <div class="text-center">
                     <div class="text-2xl font-black text-amber-300">연 ${annual}억</div>
-                    <div class="text-[11px] text-slate-400">${years}년 총 <b class="text-slate-200">${total}억</b> 보장 · 영입예산 <b class="text-emerald-300">${annual}억 차감</b> · 보유 ${money(team.acqBudget)}</div>
+                    <div class="text-[11px] text-slate-400">올해 포함 ${years}년 (${game.year}~${game.year + years - 1}) · 총 <b class="text-slate-200">${total}억</b> 보장 · 영입예산 <b class="text-emerald-300">${annual}억 차감</b> · 보유 ${money(team.acqBudget)}</div>
                 </div>
                 <div class="grid grid-cols-3 gap-1.5">
                     ${salPreset('SAL_LOW', '낮게', low)}
@@ -17744,7 +17992,7 @@ function openNonFaOfferModal(id) {
             </div>
             ${canAfford ? '' : `<div class="text-[11px] font-bold text-rose-300">⛔ 영입예산이 부족합니다 (${annual}억 필요 · 현재 ${money(team.acqBudget)})</div>`}
             <button onclick="offerNonFaMultiYear('${p.id}', ${annual}, ${years})" ${canAfford ? '' : 'disabled'} class="w-full px-3 py-3 rounded-xl ${canAfford ? 'bg-amber-500 hover:bg-amber-400 text-slate-950' : 'bg-slate-900 text-slate-500'} font-black text-xs ${btnBase}">
-                ✍️ ${years}년 연 ${annual}억 제안${canAfford ? ` (영입예산 ${annual}억 차감)` : ' — 예산 부족'}
+                ✍️ 올해 포함 ${years}년 (${game.year}~${game.year + years - 1}) 연 ${annual}억 제안${canAfford ? ` (영입예산 ${annual}억 차감)` : ' — 예산 부족'}
             </button>
             <div class="text-[10px] text-slate-500 leading-relaxed text-center">제안은 선수당 한 번뿐입니다. 거절하면 선수는 내년 FA 시장으로 향합니다.</div>
         </div>
@@ -17796,17 +18044,16 @@ function offerNonFaMultiYear(id, annual, years) {
     if (Math.random() < acceptProb) {
         team.acqBudget = r1(team.acqBudget - offerAnnual);
         p.salary = offerAnnual;
-        /* ⚾ 2026-12-27 — 기존 잔여 계약(마지막 1년)에 연장 기간을 '가산'한다 (예전에는 term 으로 덮어써서
-           기존 1년이 사라지고, 2년 연장이 실질 1년 연장이 돼 이듬해 스토브에 곧바로 또 등장했다)
-           예: 잔여 1년 + 2년 연장 = 3년 잔여 → 2027·2028·2029 시즌 후 FA */
-        p.contractYears = Math.max(0, Number(p.contractYears) || 0) + term;
+        /* ⚾ 2026-12-28 실제 KBO식 '새 계약'(구자욱식) — 올해 포함 term년 계약 (E ~ E+term-1)으로 다시 쓴다.
+           예: 2028 스토브 잔여 1년인 선수와 5년 비FA 다년계약 → 2028~2032 총 5년 (올해 포함 새 계약) */
+        p.contractYears = term;
         /* 2026-12-25 — 구세이브 계약 마이그레이션이 체결한 계약을 되돌리지 않도록 체결 연도 · 기간을 남긴다 */
         p.nonFaExtendedYear = game.year;
         p.nonFaExtendedTerm = term;
         p.rejectedMultiYear = false;
         p.loyalty = Math.min(99, p.loyalty + 10);
-        addLog(`✍️ [비FA 다년계약 체결] ${p.name} 선수가 ${term}년 연 ${offerAnnual}억에 도장을 찍었습니다! (총 잔여 ${p.contractYears}년 · 영입예산 ${offerAnnual}억 차감)`, 'GOOD');
-        showToast(`${p.name} 다년계약 체결! (총 잔여 ${p.contractYears}년 · 영입예산 ${offerAnnual}억 차감)`, 'success');
+        addLog(`✍️ [비FA 다년계약 체결] ${p.name} 선수가 올해 포함 ${term}년 (${game.year}~${game.year + term - 1}) 연 ${offerAnnual}억에 도장을 찍었습니다! (영입예산 ${offerAnnual}억 차감)`, 'GOOD');
+        showToast(`${p.name} 다년계약 체결! (올해 포함 ${term}년 · ${game.year}~${game.year + term - 1} · 영입예산 ${offerAnnual}억 차감)`, 'success');
     } else {
         p.rejectedMultiYear = true;
         addLog(`💔 [비FA 다년계약 거절] ${p.name} 선수가 "내년 FA 시장에서 가치를 평가받겠다"며 제안을 거절했습니다.`, 'WARN');
@@ -42168,7 +42415,7 @@ function openBudgetGuideModal(focus) {
                     <div class="font-black text-amber-300">① 샐러리캡 — 국내 연봉 총액 한도</div>
                     <span class="text-[11px] font-bold ${c.isOver ? 'text-rose-300' : 'text-emerald-300'}">${c.payroll.toFixed(1)} / ${c.cap.toFixed(1)}억</span>
                 </div>
-                <div class="mt-1">한도 <b>137.1억</b>. 외국인·아시아쿼터 연봉은 제외하고 <b>국내 선수 연봉 상위 40명의 100% 합계</b>를 봅니다. <b>2군 이동 시 샐캡 감액 없음</b>.
+                <div class="mt-1">한도 <b>${SALARY_CAP.toFixed(1)}억</b>(2027 KBO 경쟁균형세 상한액). 외국인·아시아쿼터 연봉은 제외하고 <b>국내 선수 연봉 상위 40명의 100% 합계</b>를 봅니다. <b>2군 이동 시 샐캡 감액 없음</b>.<br>🏠 <b>프랜차이즈 예외 선수</b> — 7시즌 이상 원클럽맨 1명의 연봉 <b>50%는 캡 합산에서 제외</b>됩니다(실제 지급 연봉은 100%).
                 85% 미만이면 여유, 85~99%는 ‘찰랑’, 100% 이상이면 <b class="text-rose-300">경쟁균형세 경고</b>입니다.
                 초과 상태로 시즌을 마치면 초과액의 <b>50%</b>(2회 연속이면 100%)가 제재금으로 나갑니다.</div>
                 <div class="mt-1 p-2 rounded-lg bg-rose-950/30 border border-rose-500/30 text-rose-200">
@@ -42189,7 +42436,7 @@ function openBudgetGuideModal(focus) {
                 </div>
                 <div class="mt-1">FA 계약 첫해 연봉·보상금·2차드래프트 양도금(<b>1R 4억 · 2R 3억 · 3R 2억</b>)·방출선수 영입에 <b>바로 나가는 현금</b>입니다.
                 샐러리캡과 별개로, 캡이 남아도 현금이 없으면 계약할 수 없고, 현금이 있어도 캡이 차면 경쟁균형세를 각오해야 합니다.</div>
-                <div class="mt-1">매 시즌 구단 시장 규모에 맞춰 다시 편성됩니다 — <b>빅마켓 68~85억 · 중위 45~60억 · 스몰마켓 26~38억</b>.
+                <div class="mt-1">매 시즌 구단 시장 규모에 맞춰 다시 편성됩니다 — <b>빅마켓 ${ACQ_BANDS.BIG.min}~${ACQ_BANDS.BIG.max}억 · 중위 ${ACQ_BANDS.MID.min}~${ACQ_BANDS.MID.max}억 · 스몰마켓 ${ACQ_BANDS.SMALL.min}~${ACQ_BANDS.SMALL.max}억</b>.
                 같은 티어 안에서도 구단 씀씀이 성향(돌격형·균형형·가성비형·육성형)에 따라 기준액이 다릅니다.
                 쓰지 않고 남긴 금액의 30%(최대 12억)는 다음 시즌으로 이월되고, 최종 순위에 따라 가산·삭감됩니다(시장 규모 밴드를 넘는 이월은 없습니다).</div>
             </div>
