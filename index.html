@@ -2294,6 +2294,336 @@ option {
 .lb-abs.ball .lb-abs-txt { color: #bae6fd; }
 .lb-abs.idle .lb-abs-txt { color: #64748b; }
 
+/* ---- 🤖 2026-12-28 KBO 2평면 ABS 3단계 시네마틱 리플레이 (진짜 CSS 3D 회전 카메라 + 평면 판정 클로즈업) ----
+   · 2D 경기장(.lb-field-wrap) 위에 절대 위치로 겹치는 pointer-events:none 레이어
+   · 1x 3.6초(--abs3d-dur · 2x 1.8초 · 4x 0.9초):
+     ① 0~28%  3/4 측면 뷰(rotateX(-6deg) rotateY(48deg)) — 투구가 중간면(z=0)·끝면(z=+hd)을 차례로 통과
+     ② 28~58% 포수 시점 정면(rotateX(-1deg) rotateY(0deg))으로 이징 오빗 — 홈플레이트·타자석 위에서 존 경계 확인
+     ③ 58~86% 경계선 클로즈업 판정 카드(.lb-a3-zoom · 평면 크리스프) — 큰 야구공 + 여유(cm) + STRIKE/BALL 배지
+     ④ 86~100% 자동 페이드아웃
+   · .lb-a3-view(perspective) > .lb-a3-world(preserve-3d · lbAbs3dOrbit) 안에 6면 와이어 큐브 + 3D 야구장 지면(스탠드 리본·홈플레이트·타자석·파울라인)
+     + KBO 판정 평면 2장(중간면 z=0 · 끝면 z=+depth/2) + 궤적 도트·통과 원·야구공을 모두 3D 배치
+   · KBO ABS: 중간면(높이+폭)과 끝면(높이)을 모두 통과/접촉해야 스트라이크. 볼은 중간면에서 존 가장자리 밖으로 벗어난다
+   · 상단 라벨(.lb-abs3d-tag)은 3D 월드 밖이라 카메라가 돌아도 정면 그대로 읽힌다
+   · 배속(1x·2x·4x)에 따라 --abs3d-dur 만 바꾸면 모든 모션이 같은 비율로 스케일된다 */
+.lb-field-wrap { position: relative; display: flex; flex-direction: column; }
+.lb-abs3d-layer { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.lb-abs3d-layer:empty { display: none; }
+.lb-abs3d {
+    position: absolute; inset: 0; pointer-events: none;
+    border-radius: 13px; overflow: hidden;
+    --a3-w: 92px; --a3-h: 148px; --a3-d: 96px;
+    animation: lbAbs3dLife var(--abs3d-dur, 3.6s) linear both;
+}
+.lb-a3-bg {
+    position: absolute; inset: 0; z-index: 0; overflow: hidden;
+    background:
+        radial-gradient(80% 60% at 50% 44%, rgba(56, 139, 253, 0.08) 0%, rgba(4, 10, 18, 0) 64%),
+        linear-gradient(180deg, #03070f 0%, #050c17 46%, #040b14 100%);
+}
+.lb-a3-sky { position: absolute; left: 0; top: 0; width: 100%; height: 80%; display: block; }
+.lb-a3-view {
+    position: absolute; inset: 0; z-index: 1;
+    perspective: 820px; perspective-origin: 50% 28%;
+    -webkit-perspective: 820px; -webkit-perspective-origin: 50% 28%;
+}
+.lb-a3-world {
+    position: absolute; left: 50%; top: 50%; width: 0; height: 0;
+    transform-style: preserve-3d; -webkit-transform-style: preserve-3d;
+    animation: lbAbs3dOrbit var(--abs3d-dur, 3.6s) linear both;
+    will-change: transform;
+}
+.lb-a3-ground {
+    position: absolute; left: 0; top: 0; width: 5200px; height: 3600px;
+    transform-origin: 0 0;
+    transform: translate3d(-2600px, 86px, -2200px) rotateX(90deg);
+    pointer-events: none;
+}
+.lb-a3-ground svg { width: 100%; height: 100%; display: block; }
+.lb-a3-face {
+    position: absolute; left: 0; top: 0;
+    box-sizing: border-box;
+    width: var(--a3-w); height: var(--a3-h);
+    border: 1.4px solid rgba(248, 250, 252, 0.92);
+    border-radius: 2px;
+    background-color: rgba(148, 163, 184, 0.045);
+    box-shadow: 0 0 10px rgba(226, 232, 240, 0.22), inset 0 0 14px rgba(226, 232, 240, 0.07);
+}
+.lb-a3-face.front { transform: translate(-50%, -50%) translateZ(calc(var(--a3-d) * 0.5)); }
+.lb-a3-face.back { transform: translate(-50%, -50%) translateZ(calc(var(--a3-d) * -0.5)); }
+.lb-a3-face.left { width: var(--a3-d); transform: translate(-50%, -50%) translateX(calc(var(--a3-w) * -0.5)) rotateY(-90deg); }
+.lb-a3-face.right { width: var(--a3-d); transform: translate(-50%, -50%) translateX(calc(var(--a3-w) * 0.5)) rotateY(90deg); }
+.lb-a3-face.top { height: var(--a3-d); transform: translate(-50%, -50%) translateY(calc(var(--a3-h) * -0.5)) rotateX(90deg); }
+.lb-a3-face.bottom { height: var(--a3-d); transform: translate(-50%, -50%) translateY(calc(var(--a3-h) * 0.5)) rotateX(-90deg); }
+.lb-abs3d.strike .lb-a3-face {
+    border-color: rgba(255, 236, 200, 0.95);
+    box-shadow: 0 0 12px rgba(251, 146, 60, 0.32), inset 0 0 14px rgba(251, 146, 60, 0.12);
+}
+.lb-abs3d.ball .lb-a3-face { border-color: rgba(200, 238, 255, 0.92); }
+/* KBO 판정 평면 2장 — 중간면(z=0, 높이+폭 판정) · 끝면(z=+depth/2−1px, 포수 쪽 · 높이 판정)
+   SBS 중계처럼 중간면은 짙은 빨강, 끝면은 밝은 로즈로 구분해 두 판이 또렷하게 겹쳐 보인다 */
+.lb-a3-plane {
+    position: absolute; left: 0; top: 0;
+    width: var(--a3-w); height: var(--a3-h);
+    pointer-events: none;
+    transform-style: preserve-3d; -webkit-transform-style: preserve-3d;
+}
+.lb-a3-plane.mid { transform: translate(-50%, -50%) translateZ(0px); }
+.lb-a3-plane.end { transform: translate(-50%, -50%) translateZ(calc(var(--a3-d) * 0.5 - 1px)); }
+.lb-abs3d-planehit {
+    position: absolute; inset: 0; opacity: 0; pointer-events: none;
+    border-radius: 2px;
+    animation: lbAbs3dPlaneMid var(--abs3d-dur, 3.6s) ease-out both;
+}
+.lb-abs3d-planehit.end { animation-name: lbAbs3dPlaneEnd; }
+.lb-abs3d.strike .lb-abs3d-planehit {
+    border: 1.6px solid rgba(255, 224, 186, 0.95);
+    box-shadow: 0 0 16px rgba(249, 115, 22, 0.45), inset 0 0 22px rgba(255, 120, 80, 0.3);
+}
+.lb-abs3d.strike .lb-abs3d-planehit.mid {
+    background: linear-gradient(165deg, rgba(239, 68, 68, 0.66) 0%, rgba(220, 38, 38, 0.62) 55%, rgba(190, 28, 28, 0.58) 100%);
+}
+.lb-abs3d.strike .lb-abs3d-planehit.end {
+    background: linear-gradient(165deg, rgba(251, 130, 140, 0.46) 0%, rgba(248, 113, 113, 0.4) 55%, rgba(244, 114, 114, 0.34) 100%);
+    border-color: rgba(255, 226, 226, 0.9);
+    box-shadow: 0 0 14px rgba(248, 113, 113, 0.36), inset 0 0 18px rgba(255, 150, 150, 0.24);
+}
+.lb-abs3d.ball .lb-abs3d-planehit {
+    top: 0; bottom: 0; left: auto; right: auto; width: 13px;
+    background: linear-gradient(180deg, rgba(251, 146, 60, 0.96) 0%, rgba(239, 68, 68, 0.9) 100%);
+    box-shadow: 0 0 14px rgba(249, 115, 22, 0.85);
+}
+.lb-abs3d.ball .lb-abs3d-planehit.end {
+    width: 10px;
+    background: linear-gradient(180deg, rgba(253, 186, 116, 0.95) 0%, rgba(251, 113, 133, 0.85) 100%);
+    box-shadow: 0 0 12px rgba(251, 146, 60, 0.75);
+}
+.lb-abs3d-tube {
+    position: absolute; left: 0; top: 0; width: 0; height: 0;
+    transform-style: preserve-3d; -webkit-transform-style: preserve-3d;
+}
+.lb-abs3d-bead {
+    position: absolute; left: 0; top: 0;
+    width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px;
+    border-radius: 50%;
+    background: rgba(248, 250, 252, 0.92);
+    box-shadow: 0 0 6px rgba(248, 250, 252, 0.85);
+    opacity: 0;
+    animation: lbAbs3dBead calc(var(--abs3d-dur, 3.6s) * 0.05) linear both;
+}
+.lb-abs3d-bead.big { width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; }
+.lb-abs3d-hit {
+    position: absolute; left: 0; top: 0;
+    width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 30%, #fefce8 0%, #fde047 46%, #f59e0b 100%);
+    box-shadow: 0 0 12px 2px rgba(253, 224, 71, 0.72), 0 0 0 1.4px rgba(245, 158, 11, 0.95);
+    opacity: 0;
+    animation: lbAbs3dHitMid var(--abs3d-dur, 3.6s) ease-out both;
+}
+.lb-abs3d-hit.end { animation-name: lbAbs3dHitEnd; }
+.lb-abs3d-ball {
+    position: absolute; left: 0; top: 0;
+    width: 17px; height: 17px; margin: -8.5px 0 0 -8.5px;
+    animation: lbAbs3dBall var(--abs3d-dur, 3.6s) linear both;
+    will-change: transform, opacity;
+}
+.lb-abs3d-ball svg { width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 0 4px rgba(248, 250, 252, 0.65)); }
+.lb-abs3d-tag {
+    position: absolute; left: 50%; top: 8px; z-index: 3;
+    transform: translateX(-50%);
+    max-width: calc(100% - 28px);
+    padding: 4px 15px 5px;
+    border-radius: 999px;
+    border: 1.1px solid rgba(251, 191, 36, 0.78);
+    background: rgba(2, 6, 23, 0.88);
+    color: #fde68a;
+    font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    font-size: 12px; font-weight: 900; letter-spacing: 0.02em; line-height: 1.3;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    box-shadow: 0 0 16px -4px rgba(251, 191, 36, 0.55);
+    animation: lbAbs3dTag var(--abs3d-dur, 3.6s) ease-out both;
+}
+.lb-abs3d.ball .lb-abs3d-tag {
+    color: #bae6fd; border-color: rgba(56, 189, 248, 0.78);
+    box-shadow: 0 0 16px -4px rgba(56, 189, 248, 0.55);
+}
+
+/* ── ③ 경계선 클로즈업 판정 카드 (.lb-a3-zoom) ──
+   · 평면(flat) HTML/SVG 레이어 — 카메라 회전과 무관하게 또렷하게 읽힌다
+   · .lb-a3-zin 이 0.72→1 로 확대되며 들어와 카메라가 경계선으로 파고드는 느낌 (58%→64%)
+   · 존 안쪽 = .lb-a3-zzone · 경계선 = .lb-a3-zline (항상 가로 50%)
+   · 공 = 실척 1cm=14px(지름 104px) — 스트라이크는 안쪽에서 걸침(선에 겹침), 볼은 바깥으로 틈(--a3z-gap) */
+.lb-a3-zoom {
+    position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden;
+    opacity: 0;
+    animation: lbAbs3dZoomIn var(--abs3d-dur, 3.6s) linear both;
+}
+.lb-a3-zbg {
+    position: absolute; inset: 0;
+    background:
+        radial-gradient(70% 46% at 50% 6%, rgba(140, 170, 205, 0.28), rgba(10, 20, 36, 0) 70%),
+        linear-gradient(180deg, #0a1626 0%, #13263e 26%, #5c4733 52%, #8d6e4e 72%, #6c5a3c 86%, #3a4529 100%);
+}
+.lb-a3-zbg::before {
+    content: ''; position: absolute; left: -12%; right: -12%; top: 46%; height: 28px;
+    background: rgba(255, 255, 255, 0.5); filter: blur(5px);
+    transform: rotate(-13deg);
+}
+.lb-a3-zbg::after {
+    content: ''; position: absolute; inset: 0;
+    background:
+        radial-gradient(62% 46% at 50% 54%, rgba(8, 14, 24, 0) 40%, rgba(4, 9, 17, 0.6) 100%),
+        linear-gradient(180deg, rgba(4, 9, 17, 0.5) 0%, rgba(4, 9, 17, 0) 22%, rgba(4, 9, 17, 0) 62%, rgba(4, 9, 17, 0.74) 100%);
+}
+.lb-a3-zin {
+    position: absolute; inset: 0;
+    transform-origin: calc(50% + var(--a3z-dir, 1) * 40px) 52%;
+    animation: lbAbs3dZoomPush var(--abs3d-dur, 3.6s) linear both;
+}
+.lb-a3-zzone {
+    position: absolute; top: 0; bottom: 0;
+    background: linear-gradient(180deg, rgba(251, 146, 60, 0.2) 0%, rgba(239, 68, 68, 0.16) 55%, rgba(251, 146, 60, 0.1) 100%);
+}
+.lb-a3-zzone::after {
+    content: ''; position: absolute; inset: 0;
+    background: repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0 2px, rgba(255, 255, 255, 0) 2px 14px);
+}
+.lb-a3-zoom.side-r .lb-a3-zzone { left: 0; width: 50%; box-shadow: inset -18px 0 26px -18px rgba(251, 146, 60, 0.55); }
+.lb-a3-zoom.side-l .lb-a3-zzone { right: 0; width: 50%; box-shadow: inset 18px 0 26px -18px rgba(251, 146, 60, 0.55); }
+.lb-a3-zoom.is-ball .lb-a3-zzone {
+    background: linear-gradient(180deg, rgba(148, 163, 184, 0.16) 0%, rgba(125, 211, 252, 0.12) 55%, rgba(56, 189, 248, 0.08) 100%);
+    box-shadow: none;
+}
+.lb-a3-zline {
+    position: absolute; left: 50%; top: 0; bottom: 0; width: 4px; margin-left: -2px;
+    background: linear-gradient(180deg, #ffffff 0%, #fff7e6 50%, #ffffff 100%);
+    border-radius: 2px;
+    box-shadow: 0 0 12px 2px rgba(255, 214, 150, 0.85), 0 0 32px 8px rgba(251, 146, 60, 0.4);
+}
+.lb-a3-zoom.is-ball .lb-a3-zline {
+    box-shadow: 0 0 12px 2px rgba(186, 230, 253, 0.9), 0 0 32px 8px rgba(56, 189, 248, 0.42);
+}
+.lb-a3-zball {
+    position: absolute; left: var(--a3z-bx, calc(50% + 50px)); top: 52%;
+    width: 104px; height: 104px; margin: -52px 0 0 -52px;
+    z-index: 3;
+    filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.55));
+}
+.lb-a3-zball svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.lb-a3-zoom.is-strike .lb-a3-zball { filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 12px rgba(251, 146, 60, 0.6)); }
+.lb-a3-zgap {
+    position: absolute; left: 50%; top: 52%;
+    width: var(--a3z-gap, 14px); height: 0; margin-top: -1px;
+    border-top: 2px dashed rgba(125, 211, 252, 0.95);
+    z-index: 4;
+    filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.9));
+}
+.lb-a3-zoom.side-l .lb-a3-zgap { transform: scaleX(-1); transform-origin: left center; }
+.lb-a3-zgap::before, .lb-a3-zgap::after {
+    content: ''; position: absolute; top: -6px; width: 2.5px; height: 12px; border-radius: 1px; background: #7dd3fc;
+}
+.lb-a3-zgap::before { left: -1px; }
+.lb-a3-zgap::after { right: -1px; }
+.lb-a3-zflash {
+    position: absolute; left: 50%; top: 52%;
+    width: 56px; height: 56px; margin: -28px 0 0 -28px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 236, 190, 0.95) 0%, rgba(251, 146, 60, 0.62) 34%, rgba(251, 146, 60, 0) 70%);
+    z-index: 4;
+    transform: translateX(calc(var(--a3z-dir, 1) * 4px));
+    mix-blend-mode: screen;
+}
+.lb-a3-ztop {
+    position: absolute; left: 12px; top: 42px; z-index: 5;
+    display: flex; align-items: center; gap: 6px;
+}
+.lb-a3-zbadge {
+    display: inline-block; padding: 3px 9px 4px; border-radius: 6px;
+    font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    font-size: 12px; font-weight: 900; letter-spacing: 0.1em; line-height: 1.1; color: #fff;
+    background: linear-gradient(135deg, #f97316 0%, #dc2626 100%);
+    box-shadow: 0 0 14px -2px rgba(249, 115, 22, 0.8);
+}
+.lb-a3-zoom.is-ball .lb-a3-zbadge {
+    background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+    box-shadow: 0 0 14px -2px rgba(56, 189, 248, 0.8);
+}
+.lb-a3-zcap {
+    font-size: 9.5px; font-weight: 700; color: rgba(226, 232, 240, 0.9); letter-spacing: 0.01em;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+}
+.lb-a3-zfoot {
+    position: absolute; left: 12px; bottom: 10px; z-index: 5;
+    display: flex; align-items: baseline; gap: 3px; color: #fff;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+}
+.lb-a3-znum {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums;
+    font-size: 30px; font-weight: 900; line-height: 1; letter-spacing: -0.02em; color: #fff7ed;
+}
+.lb-a3-zunit { font-size: 13px; font-weight: 900; color: #ffedd5; }
+.lb-a3-zoom.is-ball .lb-a3-znum, .lb-a3-zoom.is-ball .lb-a3-zunit { color: #e0f2fe; }
+
+@keyframes lbAbs3dLife {
+    0% { opacity: 0; }
+    2.5% { opacity: 1; }
+    86% { opacity: 1; }
+    100% { opacity: 0; }
+}
+@keyframes lbAbs3dOrbit {
+    0%, 28% { transform: rotateX(-6deg) rotateY(48deg) scale(1); }
+    28% { animation-timing-function: cubic-bezier(0.45, 0, 0.22, 1); }
+    58% { transform: rotateX(-1deg) rotateY(0deg) scale(1); }
+    72%, 100% { transform: rotateX(-1deg) rotateY(0deg) scale(1.3); }
+}
+@keyframes lbAbs3dZoomIn {
+    0%, 58% { opacity: 0; }
+    62% { opacity: 1; }
+    100% { opacity: 1; }
+}
+@keyframes lbAbs3dZoomPush {
+    0%, 58% { transform: scale(0.72); }
+    58% { animation-timing-function: cubic-bezier(0.16, 0.84, 0.3, 1); }
+    64% { transform: scale(1); }
+    86% { transform: scale(1.03); }
+    100% { transform: scale(1.045); }
+}
+@keyframes lbAbs3dBead {
+    0% { opacity: 0; }
+    100% { opacity: 1; }
+}
+@keyframes lbAbs3dBall {
+    0% { opacity: 0; transform: translate3d(var(--a3-sx), var(--a3-sy), var(--a3-sz)) scale(0.78); }
+    2% { opacity: 1; }
+    25%, 100% { opacity: 1; transform: translate3d(var(--a3-ex), var(--a3-ey), var(--a3-ez)) scale(1); }
+}
+@keyframes lbAbs3dHitMid {
+    0%, 13% { opacity: 0; transform: translate3d(var(--hx), var(--hy), var(--hz)) scale(0.35); }
+    16% { opacity: 1; transform: translate3d(var(--hx), var(--hy), var(--hz)) scale(1.28); }
+    19%, 100% { opacity: 1; transform: translate3d(var(--hx), var(--hy), var(--hz)) scale(1); }
+}
+@keyframes lbAbs3dHitEnd {
+    0%, 19% { opacity: 0; transform: translate3d(var(--hx), var(--hy), var(--hz)) scale(0.35); }
+    22% { opacity: 1; transform: translate3d(var(--hx), var(--hy), var(--hz)) scale(1.28); }
+    25%, 100% { opacity: 1; transform: translate3d(var(--hx), var(--hy), var(--hz)) scale(1); }
+}
+@keyframes lbAbs3dPlaneMid {
+    0%, 13% { opacity: 0; }
+    17% { opacity: 1; }
+    22%, 100% { opacity: 0.92; }
+}
+@keyframes lbAbs3dPlaneEnd {
+    0%, 19% { opacity: 0; }
+    23% { opacity: 1; }
+    28%, 100% { opacity: 0.92; }
+}
+@keyframes lbAbs3dTag {
+    0%, 4% { opacity: 0; transform: translate(-50%, 3px); }
+    10% { opacity: 1; transform: translate(-50%, 0); }
+    100% { opacity: 1; transform: translate(-50%, 0); }
+}
+
 /* ---- 전광판 ---- */
 .lb-score {
     display: grid;
@@ -2734,14 +3064,14 @@ option {
 .lb-match.down { border-color: rgba(251, 113, 133, 0.65); color: #fda4af; background: rgba(76, 5, 25, 0.55); }
 .lb-card-s { font-size: 8.5px; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-/* ---- 중계 피드 ---- */
+/* ---- 중계 피드 (2026-12-28 승진님 요청 — 경기 시작 시 빈 박스가 길게 보이지 않게 150px → 105px · CLS 0px 고정 유지) ---- */
 .lb-feed {
     display: flex;
     flex-direction: column;
     gap: 2px;
-    max-height: 150px;
-    height: 150px;
-    min-height: 150px;
+    max-height: 105px;
+    height: 105px;
+    min-height: 105px;
     overflow-y: auto;
     padding: 4px;
     border-radius: 11px;
@@ -5736,6 +6066,273 @@ const STAR_PARODY_FA_YEARS_AUDIT_20261228 = (function () {
     });
     return out;
 })();
+/* =====================================================================
+   ⚾ 2026-12-28 패러디 실선수 254명 KBO 통산 기록 오버레이 (2026 시즌 종료 기준 · 정규시즌)
+   · 출처: KBO 공식 기록실 선수 통산기록(Total.aspx?playerId=…) — 2026 시즌 종료 통산 행(통산 / tfoot)
+     수집 스크립트: tests/fetch_kbo_career.py · 파싱 원본: tests/.tmp_kbo_career_raw.json · 감사: tests/PARODY_CAREER_STATS_AUDIT_2026-12-28.md
+   · 키 = 게임 표기 패러디 이름 · 값 = KBO 실제 통산 (타자 gp·ab·h·hr·rbi·bb·so·sb / 투수 gp·w·l·sv·hld·ip·er·k·pbb·phr·ph)
+     ip 는 KBO '이닝'(예: 2781 1/3)을 아웃카운트 기준 r1 규약(⅓→.3 · ⅔→.7)으로 변환 · seasons = KBO 1군 시즌 수(프로 연차)
+   · 1군 기록이 실제로 0인 실선수 3명(하흔승=하현승 2027 신인 · 최지맨=최지만 · 한서귝=한서구)은 gp: 0 (모두 0) 으로 확정
+   · 가상 뎁스 26명(실제 대응 선수 없음)은 이 맵에 없다 — seededCareerBlock 스타일별 공식으로 시드(2026-12-28 홈런 비율 개선)
+   · 시즌 중 기록은 게임이 이 통산 위에 그대로 누적한다 (seedCareerStats · applyParodyCareerStats20261228Migration)
+   ===================================================================== */
+const PARODY_CAREER_STATS_2027 = {
+    '임찬헌': { gp: 381, w: 101, l: 92, sv: 8, hld: 6, ip: 1539.7, er: 747, k: 1214, pbb: 597, phr: 146, ph: 1621, seasons: 14 },   /* 임찬규 · 14시즌 */
+    '오지한': { gp: 2111, ab: 7135, h: 1874, hr: 194, rbi: 989, bb: 864, so: 1819, sb: 286, seasons: 18 },   /* 오지환 · 18시즌 */
+    '문보겸': { gp: 757, ab: 2544, h: 723, hr: 83, rbi: 436, bb: 357, so: 506, sb: 29, seasons: 6 },   /* 문보경 · 6시즌 */
+    '유영창': { gp: 181, w: 15, l: 11, sv: 59, hld: 14, ip: 184.7, er: 60, k: 196, pbb: 99, phr: 8, ph: 151, seasons: 4 },   /* 유영찬 · 4시즌 */
+    '신민제': { gp: 718, ab: 1664, h: 468, hr: 1, rbi: 167, bb: 216, so: 226, sb: 118, seasons: 8 },   /* 신민재 · 8시즌 */
+    '손주용': { gp: 127, w: 23, l: 24, sv: 31, hld: 1, ip: 413.7, er: 188, k: 340, pbb: 184, phr: 25, ph: 428, seasons: 8 },   /* 손주영 · 8시즌 */
+    '문성제': { gp: 585, ab: 1853, h: 552, hr: 13, rbi: 247, bb: 249, so: 212, sb: 53, seasons: 7 },   /* 문성주 · 7시즌 */
+    '이주현': { gp: 155, ab: 280, h: 63, hr: 8, rbi: 31, bb: 21, so: 84, seasons: 3 },   /* 이주헌 · 3시즌 */
+    '김영욱': { gp: 117, w: 6, l: 2, sv: 1, hld: 12, ip: 105.3, er: 37, k: 93, pbb: 48, phr: 5, ph: 99, seasons: 2 },   /* 김영우 · 2시즌 */
+    '이지갼': { gp: 115, w: 5, l: 10, sv: 4, hld: 7, ip: 180.0, er: 91, k: 122, pbb: 91, phr: 13, ph: 183, seasons: 4 },   /* 이지강 · 4시즌 */
+    '송승긔': { gp: 52, w: 14, l: 10, ip: 223.3, er: 104, k: 189, pbb: 79, phr: 27, ph: 248, seasons: 4 },   /* 송승기 · 4시즌 */
+    '장현싁': { gp: 525, w: 42, l: 42, sv: 19, hld: 103, ip: 695.3, er: 371, k: 597, pbb: 339, phr: 81, ph: 749, seasons: 13 },   /* 장현식 · 13시즌 */
+    '김진셩': { gp: 819, w: 58, l: 44, sv: 41, hld: 178, ip: 811.3, er: 372, k: 796, pbb: 279, phr: 119, ph: 726, seasons: 14 },   /* 김진성 · 14시즌 */
+    '김진슈': { gp: 75, w: 6, l: 5, sv: 1, hld: 13, ip: 81.7, er: 42, k: 52, pbb: 29, phr: 12, ph: 93, seasons: 4 },   /* 김진수 · 4시즌 */
+    '이정룡': { gp: 271, w: 24, l: 14, sv: 5, hld: 50, ip: 340.3, er: 164, k: 249, pbb: 112, phr: 25, ph: 359, seasons: 6 },   /* 이정용 · 6시즌 */
+    '문정빙': { gp: 112, ab: 322, h: 86, hr: 21, rbi: 70, bb: 32, so: 109, seasons: 2 },   /* 문정빈 · 2시즌 */
+    '박해밍': { gp: 1816, ab: 6469, h: 1839, hr: 65, rbi: 678, bb: 670, so: 1098, sb: 502, seasons: 14 },   /* 박해민 · 14시즌 */
+    '구본벽': { gp: 704, ab: 1229, h: 313, hr: 5, rbi: 124, bb: 123, so: 186, sb: 27, seasons: 6 },   /* 구본혁 · 6시즌 */
+    '송찬희': { gp: 246, ab: 632, h: 154, hr: 22, rbi: 105, bb: 49, so: 185, sb: 8, seasons: 5 },   /* 송찬의 · 5시즌 */
+    '최승밍': { gp: 230, ab: 106, h: 24, rbi: 7, bb: 6, so: 25, sb: 36, seasons: 6 },   /* 최승민 · 6시즌 */
+    '우강혼': { gp: 96, w: 1, l: 2, hld: 20, ip: 80.0, er: 44, k: 68, pbb: 41, phr: 5, ph: 85, seasons: 4 },   /* 우강훈 · 4시즌 */
+    '박시윈': { gp: 31, w: 2, l: 4, ip: 60.7, er: 27, k: 50, pbb: 27, phr: 2, ph: 67, seasons: 2 },   /* 박시원 · 2시즌 */
+    '박지흔': { gp: 217, ab: 329, h: 95, hr: 3, rbi: 38, bb: 34, so: 71, sb: 10, seasons: 5 },   /* 박지훈 · 5시즌 */
+    '박밍': { gp: 208, ab: 343, h: 68, hr: 4, rbi: 33, bb: 24, so: 85, sb: 6, seasons: 6 },   /* 박민 · 6시즌 */
+    '천성헌': { gp: 362, ab: 748, h: 201, hr: 4, rbi: 70, bb: 59, so: 136, sb: 17, seasons: 5 },   /* 천성호 · 5시즌 */
+    '도용킴': { gp: 493, ab: 1714, h: 532, hr: 100, rbi: 320, bb: 221, so: 360, sb: 92, seasons: 5 },   /* 김도영 · 5시즌 */
+    '양현존': { gp: 569, w: 198, l: 133, hld: 9, ip: 2781.3, er: 1210, k: 2270, pbb: 1049, phr: 237, ph: 2758, seasons: 19 },   /* 양현종 · 19시즌 */
+    '정해융': { gp: 386, w: 25, l: 31, sv: 150, hld: 24, ip: 371.3, er: 141, k: 319, pbb: 140, phr: 32, ph: 376, seasons: 7 },   /* 정해영 · 7시즌 */
+    '나성봉': { gp: 1607, ab: 6187, h: 1924, hr: 313, rbi: 1197, bb: 593, so: 1570, sb: 100, seasons: 14 },   /* 나성범 · 14시즌 */
+    '김선빙': { gp: 1846, ab: 6118, h: 1862, hr: 45, rbi: 717, bb: 684, so: 613, sb: 161, seasons: 18 },   /* 김선빈 · 18시즌 */
+    '이의림': { gp: 129, w: 30, l: 35, sv: 6, hld: 2, ip: 496.7, er: 252, k: 537, pbb: 326, phr: 46, ph: 421, seasons: 6 },   /* 이의리 · 6시즌 */
+    '최지문': { gp: 230, w: 12, l: 10, sv: 6, hld: 35, ip: 201.3, er: 118, k: 157, pbb: 136, phr: 20, ph: 202, seasons: 5 },   /* 최지민 · 5시즌 */
+    '김태권': { gp: 1588, ab: 3620, h: 906, hr: 43, rbi: 395, bb: 217, so: 510, sb: 3, seasons: 18 },   /* 김태군 · 18시즌 */
+    '윤영쳘': { gp: 56, w: 17, l: 18, ip: 254.3, er: 124, k: 175, pbb: 121, phr: 22, ph: 258, seasons: 3 },   /* 윤영철 · 3시즌 */
+    '황동해': { gp: 83, w: 13, l: 18, hld: 1, ip: 263.3, er: 147, k: 201, pbb: 117, phr: 40, ph: 279, seasons: 4 },   /* 황동하 · 4시즌 */
+    '김도헌': { gp: 106, w: 14, l: 25, hld: 3, ip: 339.7, er: 206, k: 210, pbb: 156, phr: 35, ph: 402, seasons: 6 },   /* 김도현 · 6시즌 */
+    '전상헌': { gp: 432, w: 38, l: 28, sv: 30, hld: 124, ip: 432.3, er: 157, k: 397, pbb: 151, phr: 28, ph: 374, seasons: 10 },   /* 전상현 · 10시즌 */
+    '곽도귤': { gp: 138, w: 6, l: 2, sv: 4, hld: 30, ip: 103.3, er: 49, k: 119, pbb: 64, phr: 6, ph: 89, seasons: 4 },   /* 곽도규 · 4시즌 */
+    '성영택': { gp: 105, w: 6, l: 5, sv: 13, hld: 14, ip: 109.3, er: 31, k: 71, pbb: 30, phr: 7, ph: 95, seasons: 2 },   /* 성영탁 · 2시즌 */
+    '홍창길': { gp: 894, ab: 3052, h: 919, hr: 17, rbi: 329, bb: 550, so: 601, sb: 89, seasons: 10 },   /* 홍창기 · 10시즌 */
+    '한승욘': { gp: 21, ab: 29, h: 7, hr: 1, rbi: 2, bb: 5, so: 11, seasons: 1 },   /* 한승연 · 1시즌 */
+    '한준슈': { gp: 388, ab: 954, h: 260, hr: 23, rbi: 119, bb: 110, so: 185, seasons: 5 },   /* 한준수 · 5시즌 */
+    '박재햔': { gp: 190, ab: 577, h: 156, hr: 19, rbi: 72, bb: 35, so: 134, sb: 25, seasons: 2 },   /* 박재현 · 2시즌 */
+    '이창징': { gp: 655, ab: 1665, h: 433, hr: 22, rbi: 192, bb: 240, so: 340, sb: 29, seasons: 11 },   /* 이창진 · 11시즌 */
+    '조상욱': { gp: 487, w: 47, l: 35, sv: 90, hld: 103, ip: 542.3, er: 194, k: 528, pbb: 213, phr: 32, ph: 489, seasons: 11 },   /* 조상우 · 11시즌 */
+    '김태횽': { gp: 32, w: 3, l: 7, ip: 103.0, er: 56, k: 66, pbb: 42, phr: 15, ph: 116, seasons: 2 },   /* 김태형 · 2시즌 */
+    '김규셩': { gp: 591, ab: 798, h: 171, hr: 9, rbi: 73, bb: 74, so: 211, sb: 18, seasons: 7 },   /* 김규성 · 7시즌 */
+    '박정욱': { gp: 298, ab: 317, h: 88, rbi: 38, bb: 43, so: 65, sb: 5, seasons: 6 },   /* 박정우 · 6시즌 */
+    '하주섴': { gp: 1041, ab: 3393, h: 905, hr: 57, rbi: 389, bb: 210, so: 889, sb: 83, seasons: 14 },   /* 하주석 · 14시즌 */
+    '구자윽': { gp: 1466, ab: 5648, h: 1820, hr: 201, rbi: 984, bb: 617, so: 1072, sb: 150, seasons: 12 },   /* 구자욱 · 12시즌 */
+    '최죵': { gp: 2459, ab: 8487, h: 2430, hr: 538, rbi: 1681, bb: 1125, so: 1932, sb: 182, seasons: 22 },   /* 최정 · 22시즌 */
+    '조병헌': { gp: 204, w: 11, l: 14, sv: 66, hld: 12, ip: 201.0, er: 61, k: 252, pbb: 82, phr: 18, ph: 133, seasons: 4 },   /* 조병현 · 4시즌 */
+    '박성헌': { gp: 896, ab: 2986, h: 869, hr: 39, rbi: 343, bb: 419, so: 512, sb: 52, seasons: 9 },   /* 박성한 · 9시즌 */
+    '김광헌': { gp: 415, w: 180, l: 108, hld: 2, ip: 2321.7, er: 885, k: 2020, pbb: 884, phr: 201, ph: 2207, seasons: 16 },   /* 김광현 · 16시즌 */
+    '문승운': { gp: 378, w: 55, l: 62, sv: 27, hld: 38, ip: 1093.7, er: 558, k: 761, pbb: 362, phr: 150, ph: 1189, seasons: 13 },   /* 문승원 · 13시즌 */
+    '최지헌': { gp: 930, ab: 3477, h: 948, hr: 49, rbi: 321, bb: 304, so: 526, sb: 177, seasons: 7 },   /* 최지훈 · 7시즌 */
+    '전의삼': { gp: 253, ab: 730, h: 166, hr: 31, rbi: 122, bb: 75, so: 249, sb: 1, seasons: 4 },   /* 전의산 · 4시즌 */
+    '김건웅': { gp: 71, w: 14, l: 16, hld: 2, ip: 212.7, er: 131, k: 196, pbb: 140, phr: 27, ph: 220, seasons: 4 },   /* 김건우 · 4시즌 */
+    '송영질': { gp: 64, w: 10, l: 18, ip: 210.0, er: 135, k: 145, pbb: 113, phr: 23, ph: 235, seasons: 3 },   /* 송영진 · 3시즌 */
+    '김재홴': { gp: 1617, ab: 5518, h: 1522, hr: 300, rbi: 1052, bb: 812, so: 1490, sb: 46, seasons: 16 },   /* 김재환 · 16시즌 */
+    '서진룡': { gp: 539, w: 29, l: 26, sv: 88, hld: 84, ip: 546.0, er: 243, k: 533, pbb: 292, phr: 63, ph: 506, seasons: 12 },   /* 서진용 · 12시즌 */
+    '노경언': { gp: 690, w: 92, l: 106, sv: 13, hld: 131, ip: 1517.7, er: 795, k: 1100, pbb: 664, phr: 162, ph: 1546, seasons: 21 },   /* 노경은 · 21시즌 */
+    '최민쥰': { gp: 246, w: 20, l: 19, sv: 1, hld: 17, ip: 427.0, er: 241, k: 307, pbb: 200, phr: 63, ph: 465, seasons: 7 },   /* 최민준 · 7시즌 */
+    '한두쏠': { gp: 158, w: 4, l: 2, sv: 1, hld: 6, ip: 139.0, er: 87, k: 124, pbb: 65, phr: 6, ph: 160, seasons: 5 },   /* 한두솔 · 5시즌 */
+    '홍대잉': { gp: 98, ab: 73, h: 17, rbi: 9, bb: 9, so: 20, sb: 11, seasons: 2 },   /* 홍대인 · 2시즌 */
+    '한유심': { gp: 1315, ab: 4235, h: 1125, hr: 215, rbi: 770, bb: 494, so: 1117, sb: 17, seasons: 14 },   /* 한유섬 · 14시즌 */
+    '정준제': { gp: 349, ab: 1057, h: 286, hr: 2, rbi: 87, bb: 124, so: 223, sb: 72, seasons: 3 },   /* 정준재 · 3시즌 */
+    '채현웅': { gp: 148, ab: 137, h: 26, hr: 2, rbi: 16, bb: 6, so: 44, sb: 16, seasons: 6 },   /* 채현우 · 6시즌 */
+    '오태공': { gp: 1422, ab: 3255, h: 836, hr: 87, rbi: 388, bb: 245, so: 856, sb: 185, seasons: 14 },   /* 오태곤 · 14시즌 */
+    '김민쥰': { gp: 17, w: 9, l: 3, ip: 91.0, er: 36, k: 76, pbb: 38, phr: 8, ph: 69, seasons: 1 },   /* 김민준 · 1시즌 */
+    '김밈': { gp: 294, w: 33, l: 29, sv: 2, hld: 67, ip: 472.7, er: 241, k: 390, pbb: 213, phr: 44, ph: 505, seasons: 8 },   /* 김민 · 8시즌 */
+    '조형욱': { gp: 299, ab: 772, h: 187, hr: 14, rbi: 86, bb: 56, so: 163, seasons: 5 },   /* 조형우 · 5시즌 */
+    '고명쥰': { gp: 298, ab: 1033, h: 274, hr: 40, rbi: 140, bb: 62, so: 238, sb: 6, seasons: 5 },   /* 고명준 · 5시즌 */
+    '안상햔': { gp: 440, ab: 778, h: 183, hr: 12, rbi: 53, bb: 60, so: 235, sb: 41, seasons: 8 },   /* 안상현 · 8시즌 */
+    '열태인': { gp: 213, w: 75, l: 59, hld: 2, ip: 1197.7, er: 514, k: 851, pbb: 321, phr: 116, ph: 1235, seasons: 8 },   /* 원태인 · 8시즌 */
+    '김영웡': { gp: 376, ab: 1194, h: 276, hr: 58, rbi: 182, bb: 115, so: 390, sb: 16, seasons: 5 },   /* 김영웅 · 5시즌 */
+    '김재융': { gp: 673, w: 59, l: 53, sv: 228, hld: 45, ip: 692.7, er: 286, k: 701, pbb: 201, phr: 72, ph: 629, seasons: 12 },   /* 김재윤 · 12시즌 */
+    '이재헌': { gp: 551, ab: 1782, h: 440, hr: 66, rbi: 261, bb: 217, so: 380, sb: 14, seasons: 5 },   /* 이재현 · 5시즌 */
+    '김지천': { gp: 826, ab: 2420, h: 699, hr: 6, rbi: 179, bb: 301, so: 303, sb: 168, seasons: 7 },   /* 김지찬 · 7시즌 */
+    '최하눌': { gp: 46, w: 2, l: 8, hld: 2, ip: 74.0, er: 62, k: 40, pbb: 38, phr: 11, ph: 86, seasons: 4 },   /* 최하늘 · 4시즌 */
+    '김재선': { gp: 249, ab: 420, h: 95, hr: 5, rbi: 42, bb: 54, so: 117, sb: 1, seasons: 8 },   /* 김재성 · 8시즌 */
+    '김셩윤': { gp: 495, ab: 1280, h: 387, hr: 16, rbi: 155, bb: 147, so: 178, sb: 78, seasons: 9 },   /* 김성윤 · 9시즌 */
+    '이승헌': { gp: 209, w: 14, l: 29, sv: 6, hld: 28, ip: 363.7, er: 204, k: 324, pbb: 175, phr: 39, ph: 382, seasons: 6 },   /* 이승현 · 6시즌 */
+    '이승밍': { gp: 181, w: 12, l: 15, sv: 2, hld: 31, ip: 247.0, er: 147, k: 177, pbb: 127, phr: 34, ph: 272, seasons: 6 },   /* 이승민 · 6시즌 */
+    '최지광': { gp: 273, w: 20, l: 16, sv: 3, hld: 55, ip: 273.0, er: 137, k: 261, pbb: 164, phr: 18, ph: 249, seasons: 8 },   /* 최지광 · 8시즌 */
+    '최원택': { gp: 268, w: 93, l: 70, ip: 1383.7, er: 683, k: 1046, pbb: 457, phr: 119, ph: 1467, seasons: 11 },   /* 최원태 · 11시즌 */
+    '양창셥': { gp: 118, w: 21, l: 18, hld: 5, ip: 314.7, er: 186, k: 205, pbb: 126, phr: 40, ph: 370, seasons: 7 },   /* 양창섭 · 7시즌 */
+    '배찬슥': { gp: 121, w: 6, l: 5, sv: 1, hld: 29, ip: 94.7, er: 33, k: 98, pbb: 70, phr: 8, ph: 87, seasons: 2 },   /* 배찬승 · 2시즌 */
+    '김백상': { gp: 6, w: 1, l: 1, ip: 15.0, er: 7, k: 10, pbb: 11, phr: 3, ph: 11, seasons: 1 },   /* 김백산 · 1시즌 */
+    '강민허': { gp: 2607, ab: 8335, h: 2303, hr: 363, rbi: 1371, bb: 875, so: 1675, sb: 34, seasons: 23 },   /* 강민호 · 23시즌 */
+    '류지헤': { gp: 1221, ab: 3259, h: 886, hr: 23, rbi: 363, bb: 349, so: 598, sb: 121, seasons: 13 },   /* 류지혁 · 13시즌 */
+    '이성귝': { gp: 475, ab: 898, h: 184, hr: 41, rbi: 134, bb: 88, so: 313, sb: 19, seasons: 9 },   /* 이성규 · 9시즌 */
+    '최형웅': { gp: 2451, ab: 8837, h: 2734, hr: 437, rbi: 1843, bb: 1266, so: 1610, sb: 32, seasons: 21 },   /* 최형우 · 21시즌 */
+    '박승귁': { gp: 396, ab: 834, h: 213, hr: 23, rbi: 86, bb: 98, so: 167, sb: 21, seasons: 6 },   /* 박승규 · 6시즌 */
+    '이호셩': { gp: 79, w: 10, l: 8, sv: 9, hld: 3, ip: 117.3, er: 81, k: 108, pbb: 65, phr: 17, ph: 131, seasons: 3 },   /* 이호성 · 3시즌 */
+    '장찬히': { gp: 41, w: 4, l: 5, hld: 3, ip: 76.0, er: 38, k: 57, pbb: 29, phr: 14, ph: 77, seasons: 1 },   /* 장찬희 · 1시즌 */
+    '심재후': { gp: 72, ab: 87, h: 19, rbi: 3, bb: 8, so: 27, sb: 3, seasons: 2 },   /* 심재훈 · 2시즌 */
+    '김헌군': { gp: 1062, ab: 2798, h: 756, hr: 49, rbi: 322, bb: 239, so: 384, sb: 67, seasons: 14 },   /* 김헌곤 · 14시즌 */
+    '박시휴': { gp: 109, w: 6, l: 4, hld: 4, ip: 114.7, er: 64, k: 83, pbb: 59, phr: 15, ph: 119, seasons: 4 },   /* 박시후 · 4시즌 */
+    '박영헌': { gp: 309, w: 25, l: 12, sv: 94, hld: 35, ip: 334.3, er: 117, k: 363, pbb: 125, phr: 36, ph: 290, seasons: 5 },   /* 박영현 · 5시즌 */
+    '최원쥰': { gp: 1012, ab: 3337, h: 975, hr: 40, rbi: 357, bb: 320, so: 497, sb: 164, seasons: 10 },   /* 최원준 · 10시즌 */
+    '대형준': { gp: 135, w: 55, l: 29, sv: 1, ip: 721.3, er: 287, k: 530, pbb: 192, phr: 38, ph: 740, seasons: 7 },   /* 소형준 · 7시즌 */
+    '고영포': { gp: 307, w: 87, l: 73, hld: 7, ip: 1354.3, er: 583, k: 1194, pbb: 214, phr: 93, ph: 1472, seasons: 10 },   /* 고영표 · 10시즌 */
+    '원상헌': { gp: 74, w: 2, l: 8, hld: 15, ip: 122.3, er: 84, k: 104, pbb: 66, phr: 14, ph: 161, seasons: 2 },   /* 원상현 · 2시즌 */
+    '류현읜': { gp: 107, ab: 236, h: 75, hr: 1, rbi: 30, bb: 18, so: 43, sb: 3, seasons: 2 },   /* 류현인 · 2시즌 */
+    '오원셕': { gp: 182, w: 45, l: 49, hld: 5, ip: 762.3, er: 418, k: 623, pbb: 355, phr: 75, ph: 820, seasons: 7 },   /* 오원석 · 7시즌 */
+    '손동헌': { gp: 289, w: 22, l: 12, sv: 3, hld: 52, ip: 310.3, er: 143, k: 217, pbb: 120, phr: 31, ph: 311, seasons: 6 },   /* 손동현 · 6시즌 */
+    '전용쥬': { gp: 107, w: 5, l: 4, hld: 15, ip: 74.0, er: 40, k: 70, pbb: 57, phr: 2, ph: 70, seasons: 5 },   /* 전용주 · 5시즌 */
+    '한승쥬': { gp: 77, w: 1, l: 6, hld: 3, ip: 112.7, er: 78, k: 86, pbb: 49, phr: 10, ph: 161, seasons: 5 },   /* 한승주 · 5시즌 */
+    '배제상': { gp: 183, w: 45, l: 51, hld: 1, ip: 792.0, er: 363, k: 591, pbb: 412, phr: 48, ph: 796, seasons: 9 },   /* 배제성 · 9시즌 */
+    '김상슈': { gp: 2038, ab: 6663, h: 1806, hr: 68, rbi: 738, bb: 683, so: 1007, sb: 263, seasons: 18 },   /* 김상수 · 18시즌 */
+    '김만혁': { gp: 1001, ab: 2921, h: 849, hr: 11, rbi: 266, bb: 252, so: 432, sb: 83, seasons: 10 },   /* 김민혁 · 10시즌 */
+    '최지맨': { gp: 0, seasons: 0 },   /* 최지만 · KBO 1군 기록 0 */
+    '한승탹': { gp: 756, ab: 1444, h: 308, hr: 22, rbi: 157, bb: 147, so: 423, sb: 1, seasons: 12 },   /* 한승택 · 12시즌 */
+    '김현쑤': { gp: 2363, ab: 8665, h: 2691, hr: 275, rbi: 1617, bb: 1136, so: 1043, sb: 75, seasons: 19 },   /* 김현수 · 19시즌 */
+    '장성웅': { gp: 1558, ab: 4398, h: 1132, hr: 145, rbi: 688, bb: 548, so: 931, sb: 14, seasons: 15 },   /* 장성우 · 15시즌 */
+    '안현밍': { gp: 222, ab: 746, h: 234, hr: 37, rbi: 145, bb: 141, so: 172, sb: 12, seasons: 3 },   /* 안현민 · 3시즌 */
+    '허경밍': { gp: 1771, ab: 5837, h: 1718, hr: 68, rbi: 724, bb: 477, so: 511, sb: 130, seasons: 15 },   /* 허경민 · 15시즌 */
+    '김기욘': { gp: 281, ab: 572, h: 144, hr: 7, rbi: 66, bb: 49, so: 117, sb: 2, seasons: 6 },   /* 김기연 · 6시즌 */
+    '조이헌': { gp: 116, w: 10, l: 18, sv: 1, hld: 1, ip: 254.7, er: 178, k: 141, pbb: 75, phr: 43, ph: 342, seasons: 8 },   /* 조이현 · 8시즌 */
+    '박성웅': { gp: 64, w: 2, l: 11, hld: 1, ip: 84.7, er: 79, k: 67, pbb: 59, phr: 17, ph: 109, seasons: 4 },   /* 박성웅 · 4시즌 */
+    '권동짐': { gp: 393, ab: 613, h: 146, hr: 5, rbi: 68, bb: 76, so: 216, sb: 13, seasons: 5 },   /* 권동진 · 5시즌 */
+    '장진햑': { gp: 546, ab: 1151, h: 278, hr: 19, rbi: 129, bb: 113, so: 297, sb: 39, seasons: 8 },   /* 장진혁 · 8시즌 */
+    '유준귝': { gp: 96, ab: 100, h: 22, rbi: 14, bb: 15, so: 35, sb: 6, seasons: 3 },   /* 유준규 · 3시즌 */
+    '천현제': { gp: 3, ab: 3, seasons: 1 },   /* 천현재 · 1시즌 */
+    '곽빙': { gp: 179, w: 58, l: 47, sv: 1, hld: 4, ip: 842.7, er: 344, k: 824, pbb: 370, phr: 64, ph: 728, seasons: 7 },   /* 곽빈 · 7시즌 */
+    '안의지': { gp: 2098, ab: 6807, h: 2080, hr: 305, rbi: 1274, bb: 775, so: 881, sb: 62, seasons: 18 },   /* 양의지 · 18시즌 */
+    '김택윤': { gp: 179, w: 10, l: 10, sv: 47, hld: 17, ip: 188.0, er: 57, k: 230, pbb: 92, phr: 15, ph: 135, seasons: 3 },   /* 김택연 · 3시즌 */
+    '안죄석': { gp: 367, ab: 1047, h: 271, hr: 21, rbi: 123, bb: 75, so: 233, sb: 14, seasons: 5 },   /* 안재석 · 5시즌 */
+    '박쥰순': { gp: 189, ab: 660, h: 194, hr: 20, rbi: 80, bb: 35, so: 138, sb: 13, seasons: 2 },   /* 박준순 · 2시즌 */
+    '이영한': { gp: 416, w: 66, l: 51, sv: 35, hld: 27, ip: 870.3, er: 444, k: 676, pbb: 442, phr: 64, ph: 886, seasons: 10 },   /* 이영하 · 10시즌 */
+    '박찬휘': { gp: 1231, ab: 4116, h: 1103, hr: 28, rbi: 407, bb: 391, so: 613, sb: 220, seasons: 11 },   /* 박찬호 · 11시즌 */
+    '박동헌': { gp: 1553, ab: 4516, h: 1147, hr: 190, rbi: 751, bb: 501, so: 1093, sb: 16, seasons: 15 },   /* 박동원 · 15시즌 */
+    '최승룡': { gp: 158, w: 16, l: 34, sv: 1, hld: 8, ip: 480.0, er: 269, k: 336, pbb: 175, phr: 49, ph: 537, seasons: 6 },   /* 최승용 · 6시즌 */
+    '최민셕': { gp: 44, w: 17, l: 8, ip: 224.0, er: 90, k: 182, pbb: 88, phr: 15, ph: 215, seasons: 2 },   /* 최민석 · 2시즌 */
+    '최춘호': { gp: 42, w: 8, l: 9, ip: 111.3, er: 67, k: 94, pbb: 51, phr: 19, ph: 107, seasons: 3 },   /* 최준호 · 3시즌 */
+    '이병허': { gp: 202, w: 8, l: 2, sv: 1, hld: 39, ip: 155.0, er: 73, k: 137, pbb: 94, phr: 11, ph: 161, seasons: 5 },   /* 이병헌 · 5시즌 */
+    '최지갼': { gp: 137, w: 7, l: 7, sv: 1, hld: 22, ip: 119.7, er: 72, k: 112, pbb: 66, phr: 9, ph: 132, seasons: 5 },   /* 최지강 · 5시즌 */
+    '박치굮': { gp: 493, w: 22, l: 27, sv: 11, hld: 87, ip: 467.7, er: 227, k: 401, pbb: 171, phr: 39, ph: 511, seasons: 10 },   /* 박치국 · 10시즌 */
+    '김명싱': { gp: 297, w: 15, l: 11, sv: 1, hld: 45, ip: 330.0, er: 164, k: 249, pbb: 94, phr: 27, ph: 372, seasons: 8 },   /* 김명신 · 8시즌 */
+    '정수혁': { gp: 1953, ab: 6206, h: 1714, hr: 49, rbi: 634, bb: 657, so: 914, sb: 373, seasons: 17 },   /* 정수빈 · 17시즌 */
+    '양찬녈': { gp: 113, ab: 200, h: 47, hr: 3, rbi: 22, bb: 27, so: 49, sb: 3, seasons: 4 },   /* 양찬열 · 4시즌 */
+    '김인택': { gp: 619, ab: 1231, h: 292, hr: 25, rbi: 153, bb: 204, so: 291, sb: 4, seasons: 11 },   /* 김인태 · 11시즌 */
+    '양석헌': { gp: 1165, ab: 3980, h: 1032, hr: 170, rbi: 658, bb: 297, so: 953, sb: 27, seasons: 11 },   /* 양석환 · 11시즌 */
+    '배정도': { gp: 1047, ab: 2817, h: 727, hr: 43, rbi: 339, bb: 313, so: 758, sb: 96, seasons: 11 },   /* 배정대 · 11시즌 */
+    '김정웅': { gp: 88, w: 2, l: 3, sv: 3, hld: 11, ip: 88.3, er: 35, k: 68, pbb: 47, phr: 5, ph: 81, seasons: 5 },   /* 김정우 · 5시즌 */
+    '김영횬': { gp: 46, sv: 1, hld: 1, ip: 47.0, er: 27, k: 48, pbb: 30, phr: 5, ph: 45, seasons: 3 },   /* 김영현 · 3시즌 */
+    '박신쥐': { gp: 146, w: 4, l: 15, hld: 5, ip: 215.7, er: 123, k: 141, pbb: 116, phr: 21, ph: 250, seasons: 8 },   /* 박신지 · 8시즌 */
+    '최주횽': { gp: 8, ip: 7.0, k: 8, pbb: 7, ph: 4, seasons: 1 },   /* 최주형 · 1시즌 */
+    '류승믠': { gp: 72, ab: 146, h: 32, rbi: 8, bb: 14, so: 40, sb: 3, seasons: 3 },   /* 류승민 · 3시즌 */
+    '이유창': { gp: 567, ab: 983, h: 243, hr: 7, rbi: 82, bb: 98, so: 253, sb: 64, seasons: 8 },   /* 이유찬 · 8시즌 */
+    '김민섴': { gp: 400, ab: 1159, h: 311, hr: 9, rbi: 123, bb: 100, so: 279, sb: 25, seasons: 4 },   /* 김민석 · 4시즌 */
+    '조수핵': { gp: 1024, ab: 1355, h: 359, hr: 4, rbi: 120, bb: 133, so: 263, sb: 199, seasons: 10 },   /* 조수행 · 10시즌 */
+    '노시완': { gp: 957, ab: 3421, h: 913, hr: 153, rbi: 586, bb: 420, so: 909, sb: 38, seasons: 8 },   /* 노시환 · 8시즌 */
+    '문동쥬': { gp: 87, w: 28, l: 24, hld: 2, ip: 404.0, er: 199, k: 380, pbb: 136, phr: 35, ph: 428, seasons: 5 },   /* 문동주 · 5시즌 */
+    '주현승': { gp: 282, w: 18, l: 13, sv: 25, hld: 25, ip: 301.3, er: 135, k: 226, pbb: 72, phr: 36, ph: 291, seasons: 6 },   /* 주현상 · 6시즌 */
+    '류현긴': { gp: 269, w: 126, l: 73, sv: 1, ip: 1701.3, er: 571, k: 1610, pbb: 461, phr: 126, ph: 1543, seasons: 10 },   /* 류현진 · 10시즌 */
+    '강백온': { gp: 1028, ab: 3835, h: 1154, hr: 170, rbi: 683, bb: 492, so: 800, sb: 40, seasons: 9 },   /* 강백호 · 9시즌 */
+    '김서헌': { gp: 156, w: 4, l: 10, sv: 36, hld: 12, ip: 152.7, er: 77, k: 168, pbb: 115, phr: 8, ph: 134, seasons: 4 },   /* 김서현 · 4시즌 */
+    '엄상배': { gp: 334, w: 47, l: 51, sv: 3, hld: 29, ip: 845.3, er: 469, k: 744, pbb: 336, phr: 102, ph: 897, seasons: 11 },   /* 엄상백 · 11시즌 */
+    '문현반': { gp: 513, ab: 1732, h: 508, hr: 37, rbi: 252, bb: 155, so: 294, sb: 36, seasons: 4 },   /* 문현빈 · 4시즌 */
+    '최재홍': { gp: 1411, ab: 3403, h: 876, hr: 30, rbi: 339, bb: 413, so: 589, sb: 17, seasons: 16 },   /* 최재훈 · 16시즌 */
+    '김규옌': { gp: 93, w: 1, l: 1, sv: 1, hld: 5, ip: 92.3, er: 60, k: 71, pbb: 50, phr: 8, ph: 98, seasons: 3 },   /* 김규연 · 3시즌 */
+    '한서귝': { gp: 0, seasons: 0 },   /* 한서구 · KBO 1군 기록 0 */
+    '박상웡': { gp: 474, w: 21, l: 19, sv: 21, hld: 79, ip: 456.3, er: 200, k: 408, pbb: 172, phr: 31, ph: 443, seasons: 9 },   /* 박상원 · 9시즌 */
+    '강재밍': { gp: 240, w: 8, l: 15, sv: 13, hld: 46, ip: 237.3, er: 101, k: 224, pbb: 110, phr: 19, ph: 203, seasons: 6 },   /* 강재민 · 6시즌 */
+    '김민무': { gp: 183, w: 35, l: 59, ip: 769.3, er: 449, k: 615, pbb: 389, phr: 87, ph: 788, seasons: 10 },   /* 김민우 · 10시즌 */
+    '황영목': { gp: 312, ab: 739, h: 201, hr: 5, rbi: 80, bb: 71, so: 118, sb: 7, seasons: 3 },   /* 황영묵 · 3시즌 */
+    '채은셩': { gp: 1446, ab: 4945, h: 1435, hr: 164, rbi: 870, bb: 386, so: 932, sb: 38, seasons: 13 },   /* 채은성 · 13시즌 */
+    '이진윙': { gp: 494, ab: 1190, h: 282, hr: 34, rbi: 163, bb: 139, so: 414, sb: 13, seasons: 10 },   /* 이진영 · 10시즌 */
+    '이도율': { gp: 622, ab: 1461, h: 366, hr: 6, rbi: 144, bb: 89, so: 276, sb: 25, seasons: 8 },   /* 이도윤 · 8시즌 */
+    '심우전': { gp: 1294, ab: 3503, h: 887, hr: 40, rbi: 344, bb: 245, so: 648, sb: 190, seasons: 11 },   /* 심우준 · 11시즌 */
+    '김태욘': { gp: 682, ab: 1979, h: 524, hr: 43, rbi: 241, bb: 223, so: 463, sb: 26, seasons: 9 },   /* 김태연 · 9시즌 */
+    '정우즈': { gp: 96, w: 4, l: 3, hld: 8, ip: 99.7, er: 58, k: 136, pbb: 57, phr: 13, ph: 93, seasons: 2 },   /* 정우주 · 2시즌 */
+    '조동웍': { gp: 164, w: 7, l: 9, sv: 3, hld: 15, ip: 157.3, er: 83, k: 132, pbb: 65, phr: 14, ph: 200, seasons: 3 },   /* 조동욱 · 3시즌 */
+    '최인후': { gp: 376, ab: 934, h: 255, hr: 15, rbi: 107, bb: 96, so: 188, sb: 7, seasons: 6 },   /* 최인호 · 6시즌 */
+    '허인셔': { gp: 158, ab: 454, h: 123, hr: 20, rbi: 81, bb: 37, so: 149, seasons: 3 },   /* 허인서 · 3시즌 */
+    '윤동히': { gp: 433, ab: 1535, h: 425, hr: 30, rbi: 204, bb: 175, so: 333, sb: 14, seasons: 5 },   /* 윤동희 · 5시즌 */
+    '박세웡': { gp: 309, w: 82, l: 110, ip: 1636.3, er: 846, k: 1331, pbb: 578, phr: 163, ph: 1791, seasons: 12 },   /* 박세웅 · 12시즌 */
+    '김원종': { gp: 502, w: 44, l: 57, sv: 169, hld: 25, ip: 794.3, er: 431, k: 788, pbb: 383, phr: 89, ph: 826, seasons: 12 },   /* 김원중 · 12시즌 */
+    '나균완': { gp: 165, w: 23, l: 43, sv: 1, hld: 3, ip: 654.3, er: 339, k: 582, pbb: 243, phr: 64, ph: 756, seasons: 6 },   /* 나균안 · 6시즌 */
+    '전준호': { gp: 1913, ab: 7112, h: 2109, hr: 224, rbi: 1056, bb: 662, so: 1193, sb: 138, seasons: 18 },   /* 전준우 · 18시즌 */
+    '김진완': { gp: 162, w: 20, l: 27, hld: 16, ip: 384.7, er: 237, k: 366, pbb: 224, phr: 51, ph: 394, seasons: 6 },   /* 김진욱 · 6시즌 */
+    '황승빈': { gp: 501, ab: 1563, h: 443, hr: 6, rbi: 110, bb: 114, so: 254, sb: 150, seasons: 5 },   /* 황성빈 · 5시즌 */
+    '정보권': { gp: 451, ab: 730, h: 149, hr: 5, rbi: 56, bb: 64, so: 185, sb: 2, seasons: 8 },   /* 정보근 · 8시즌 */
+    '정현슈': { gp: 113, w: 3, l: 2, hld: 13, ip: 77.0, er: 36, k: 77, pbb: 42, phr: 5, ph: 63, seasons: 3 },   /* 정현수 · 3시즌 */
+    '이민셕': { gp: 87, w: 5, l: 10, hld: 7, ip: 205.7, er: 134, k: 157, pbb: 132, phr: 21, ph: 243, seasons: 5 },   /* 이민석 · 5시즌 */
+    '전미릐': { gp: 36, w: 1, l: 5, sv: 1, hld: 5, ip: 33.7, er: 22, k: 34, pbb: 21, phr: 4, ph: 33, seasons: 1 },   /* 전미르 · 1시즌 */
+    '구승밍': { gp: 468, w: 28, l: 31, sv: 5, hld: 122, ip: 463.3, er: 233, k: 484, pbb: 229, phr: 54, ph: 437, seasons: 11 },   /* 구승민 · 11시즌 */
+    '한현히': { gp: 514, w: 76, l: 58, sv: 8, hld: 117, ip: 1160.3, er: 573, k: 929, pbb: 366, phr: 111, ph: 1220, seasons: 13 },   /* 한현희 · 13시즌 */
+    '현도헌': { gp: 69, w: 4, l: 5, hld: 5, ip: 79.3, er: 56, k: 59, pbb: 52, phr: 8, ph: 81, seasons: 4 },   /* 현도훈 · 4시즌 */
+    '고승밍': { gp: 569, ab: 1967, h: 555, hr: 41, rbi: 267, bb: 207, so: 383, sb: 19, seasons: 6 },   /* 고승민 · 6시즌 */
+    '손호윙': { gp: 361, ab: 1049, h: 283, hr: 30, rbi: 159, bb: 61, so: 204, sb: 23, seasons: 7 },   /* 손호영 · 7시즌 */
+    '나승협': { gp: 391, ab: 1228, h: 334, hr: 26, rbi: 180, bb: 190, so: 244, sb: 3, seasons: 4 },   /* 나승엽 · 4시즌 */
+    '유강낭': { gp: 1371, ab: 3891, h: 1024, hr: 126, rbi: 569, bb: 275, so: 785, sb: 8, seasons: 14 },   /* 유강남 · 14시즌 */
+    '김민셩': { gp: 1844, ab: 5546, h: 1476, hr: 137, rbi: 772, bb: 527, so: 1088, sb: 52, seasons: 20 },   /* 김민성 · 20시즌 */
+    '한태얌': { gp: 226, ab: 472, h: 115, hr: 3, rbi: 33, bb: 63, so: 142, sb: 13, seasons: 3 },   /* 한태양 · 3시즌 */
+    '박정밍': { gp: 63, w: 9, l: 4, sv: 1, hld: 14, ip: 59.0, er: 24, k: 66, pbb: 39, phr: 5, ph: 36, seasons: 1 },   /* 박정민 · 1시즌 */
+    '최준욘': { gp: 327, w: 19, l: 20, sv: 31, hld: 78, ip: 332.3, er: 146, k: 327, pbb: 123, phr: 33, ph: 322, seasons: 7 },   /* 최준용 · 7시즌 */
+    '전민좨': { gp: 418, ab: 1125, h: 308, hr: 16, rbi: 141, bb: 73, so: 240, sb: 26, seasons: 8 },   /* 전민재 · 8시즌 */
+    '한동휘': { gp: 770, ab: 2505, h: 674, hr: 84, rbi: 351, bb: 245, so: 520, sb: 3, seasons: 8 },   /* 한동희 · 8시즌 */
+    '손성븐': { gp: 331, ab: 650, h: 156, hr: 16, rbi: 79, bb: 49, so: 141, seasons: 5 },   /* 손성빈 · 5시즌 */
+    '박민위': { gp: 1538, ab: 5513, h: 1759, hr: 49, rbi: 627, bb: 610, so: 813, sb: 353, seasons: 14 },   /* 박민우 · 14시즌 */
+    '구창무': { gp: 207, w: 60, l: 45, hld: 4, ip: 857.7, er: 355, k: 832, pbb: 294, phr: 97, ph: 812, seasons: 9 },   /* 구창모 · 9시즌 */
+    '이용쥰': { gp: 77, w: 6, l: 10, sv: 2, hld: 10, ip: 150.3, er: 93, k: 114, pbb: 91, phr: 14, ph: 166, seasons: 5 },   /* 이용준 · 5시즌 */
+    '손아성': { gp: 2223, ab: 8362, h: 2655, hr: 183, rbi: 1101, bb: 978, so: 1370, sb: 232, seasons: 20 },   /* 손아섭 · 20시즌 */
+    '김주헝': { gp: 701, ab: 2283, h: 593, hr: 67, rbi: 292, bb: 255, so: 553, sb: 121, seasons: 6 },   /* 김주원 · 6시즌 */
+    '신민현': { gp: 163, w: 34, l: 38, ip: 716.0, er: 359, k: 510, pbb: 168, phr: 105, ph: 782, seasons: 7 },   /* 신민혁 · 7시즌 */
+    '박건웅': { gp: 1509, ab: 5135, h: 1655, hr: 152, rbi: 822, bb: 511, so: 793, sb: 111, seasons: 15 },   /* 박건우 · 15시즌 */
+    '김형전': { gp: 561, ab: 1407, h: 319, hr: 63, rbi: 206, bb: 159, so: 503, sb: 3, seasons: 7 },   /* 김형준 · 7시즌 */
+    '송명귀': { gp: 178, w: 29, l: 32, hld: 5, ip: 503.0, er: 284, k: 414, pbb: 235, phr: 65, ph: 538, seasons: 7 },   /* 송명기 · 7시즌 */
+    '김영귝': { gp: 337, w: 25, l: 27, sv: 2, hld: 82, ip: 435.7, er: 203, k: 339, pbb: 167, phr: 44, ph: 438, seasons: 8 },   /* 김영규 · 8시즌 */
+    '신영웡': { gp: 54, w: 2, l: 6, sv: 1, hld: 7, ip: 58.3, er: 34, k: 79, pbb: 78, phr: 3, ph: 35, seasons: 3 },   /* 신영우 · 3시즌 */
+    '이재확': { gp: 313, w: 85, l: 90, sv: 1, hld: 1, ip: 1443.0, er: 740, k: 1218, pbb: 619, phr: 168, ph: 1420, seasons: 14 },   /* 이재학 · 14시즌 */
+    '류진웍': { gp: 320, w: 15, l: 17, sv: 34, hld: 44, ip: 300.0, er: 135, k: 254, pbb: 149, phr: 23, ph: 282, seasons: 7 },   /* 류진욱 · 7시즌 */
+    '최우셕': { gp: 34, ip: 35.0, er: 18, k: 34, pbb: 22, phr: 3, ph: 41, seasons: 3 },   /* 최우석 · 3시즌 */
+    '임정해': { gp: 531, w: 12, l: 23, sv: 3, hld: 97, ip: 343.7, er: 171, k: 337, pbb: 164, phr: 21, ph: 321, seasons: 11 },   /* 임정호 · 11시즌 */
+    '최정윈': { gp: 436, ab: 774, h: 212, hr: 1, rbi: 49, bb: 77, so: 170, sb: 80, seasons: 6 },   /* 최정원 · 6시즌 */
+    '한석헌': { gp: 219, ab: 405, h: 94, hr: 5, rbi: 44, bb: 29, so: 108, sb: 10, seasons: 7 },   /* 한석현 · 7시즌 */
+    '서호쳘': { gp: 510, ab: 1511, h: 398, hr: 22, rbi: 160, bb: 87, so: 281, sb: 17, seasons: 6 },   /* 서호철 · 6시즌 */
+    '도태헌': { gp: 598, ab: 840, h: 176, hr: 11, rbi: 88, bb: 109, so: 167, sb: 7, seasons: 10 },   /* 도태훈 · 10시즌 */
+    '박시웡': { gp: 179, ab: 322, h: 72, hr: 6, rbi: 36, bb: 29, so: 96, sb: 6, seasons: 5 },   /* 박시원 · 5시즌 */
+    '김태횬': { gp: 40, w: 1, hld: 1, ip: 40.0, er: 30, k: 23, pbb: 34, phr: 9, ph: 43, seasons: 5 },   /* 김태현 · 5시즌 */
+    '이준협': { gp: 59, w: 1, l: 4, hld: 1, ip: 72.7, er: 41, k: 64, pbb: 42, phr: 9, ph: 65, seasons: 2 },   /* 이준혁 · 2시즌 */
+    '임지민': { gp: 58, w: 4, l: 6, sv: 6, hld: 10, ip: 52.7, er: 32, k: 67, pbb: 40, phr: 7, ph: 41, seasons: 3 },   /* 임지민 · 3시즌 */
+    '천재횬': { gp: 436, ab: 967, h: 255, hr: 22, rbi: 120, bb: 59, so: 225, sb: 34, seasons: 5 },   /* 천재환 · 5시즌 */
+    '김휘짚': { gp: 628, ab: 1990, h: 492, hr: 64, rbi: 288, bb: 225, so: 510, sb: 21, seasons: 6 },   /* 김휘집 · 6시즌 */
+    '이우셩': { gp: 794, ab: 2068, h: 557, hr: 38, rbi: 263, bb: 190, so: 451, sb: 26, seasons: 11 },   /* 이우성 · 11시즌 */
+    '안우짐': { gp: 179, w: 48, l: 43, sv: 2, hld: 14, ip: 732.0, er: 265, k: 797, pbb: 254, phr: 47, ph: 607, seasons: 7 },   /* 안우진 · 7시즌 */
+    '조영겉': { gp: 151, w: 11, l: 11, sv: 11, hld: 15, ip: 212.3, er: 134, k: 143, pbb: 107, phr: 34, ph: 235, seasons: 7 },   /* 조영건 · 7시즌 */
+    '함덕준': { gp: 480, w: 39, l: 26, sv: 60, hld: 59, ip: 572.3, er: 242, k: 569, pbb: 311, phr: 36, ph: 494, seasons: 14 },   /* 함덕주 · 14시즌 */
+    '안치흥': { gp: 1931, ab: 6718, h: 1961, hr: 164, rbi: 980, bb: 666, so: 1023, sb: 139, seasons: 17 },   /* 안치홍 · 17시즌 */
+    '이주혁': { gp: 349, ab: 1244, h: 328, hr: 32, rbi: 153, bb: 111, so: 315, sb: 30, seasons: 5 },   /* 이주형 · 5시즌 */
+    '김호룡': { gp: 916, ab: 2156, h: 540, hr: 39, rbi: 229, bb: 182, so: 644, sb: 75, seasons: 10 },   /* 김호령 · 10시즌 */
+    '하흔승': { gp: 0, seasons: 0 },   /* 하현승 · KBO 1군 기록 0 · 2027 신인 */
+    '박준헌': { gp: 22, w: 1, l: 10, ip: 87.7, er: 56, k: 87, pbb: 73, phr: 6, ph: 84, seasons: 1 },   /* 박준현 · 1시즌 */
+    '하영밍': { gp: 261, w: 39, l: 44, hld: 9, ip: 716.7, er: 392, k: 540, pbb: 276, phr: 65, ph: 828, seasons: 10 },   /* 하영민 · 10시즌 */
+    '전준포': { gp: 60, w: 4, l: 12, hld: 1, ip: 113.0, er: 72, k: 70, pbb: 85, phr: 11, ph: 132, seasons: 3 },   /* 전준표 · 3시즌 */
+    '김성징': { gp: 158, w: 6, l: 11, hld: 19, ip: 150.7, er: 90, k: 112, pbb: 72, phr: 16, ph: 172, seasons: 4 },   /* 김성진 · 4시즌 */
+    '정철웡': { gp: 270, w: 22, l: 15, sv: 22, hld: 59, ip: 275.7, er: 134, k: 217, pbb: 126, phr: 24, ph: 270, seasons: 5 },   /* 정철원 · 5시즌 */
+    '김건히': { gp: 319, ab: 964, h: 246, hr: 20, rbi: 113, bb: 64, so: 291, sb: 2, seasons: 4 },   /* 김건희 · 4시즌 */
+    '고종옥': { gp: 1133, ab: 3306, h: 992, hr: 50, rbi: 417, bb: 179, so: 688, sb: 131, seasons: 14 },   /* 고종욱 · 14시즌 */
+    '최주황': { gp: 1611, ab: 4955, h: 1356, hr: 143, rbi: 782, bb: 488, so: 798, sb: 14, seasons: 19 },   /* 최주환 · 19시즌 */
+    '박찬횩': { gp: 200, ab: 619, h: 137, hr: 19, rbi: 70, bb: 54, so: 198, seasons: 3 },   /* 박찬혁 · 3시즌 */
+    '여동윽': { gp: 104, ab: 206, h: 34, hr: 7, rbi: 15, bb: 31, so: 86, seasons: 2 },   /* 여동욱 · 2시즌 */
+    '주성웡': { gp: 121, ab: 296, h: 67, hr: 2, rbi: 19, bb: 23, so: 87, sb: 4, seasons: 4 },   /* 주성원 · 4시즌 */
+    '서건찬': { gp: 1459, ab: 5208, h: 1550, hr: 44, rbi: 551, bb: 651, so: 618, sb: 236, seasons: 16 },   /* 서건창 · 16시즌 */
+    '이재샹': { gp: 38, ab: 86, h: 17, hr: 1, rbi: 5, bb: 2, so: 34, seasons: 2 },   /* 이재상 · 2시즌 */
+    '김동욱': { gp: 40, w: 2, l: 1, hld: 3, ip: 39.0, er: 23, k: 20, pbb: 7, phr: 6, ph: 40, seasons: 2 },   /* 김동욱 · 2시즌 */
+    '오석쥬': { gp: 109, w: 3, l: 3, hld: 7, ip: 127.0, er: 77, k: 103, pbb: 71, phr: 9, ph: 138, seasons: 7 },   /* 오석주 · 7시즌 */
+    '어준섣': { gp: 154, ab: 411, h: 97, hr: 6, rbi: 30, bb: 36, so: 97, sb: 1, seasons: 2 },   /* 어준서 · 2시즌 */
+    '박한겷': { gp: 14, ab: 39, h: 5, bb: 2, so: 12, seasons: 1 },   /* 박한결 · 1시즌 */
+    '김웅븐': { gp: 447, ab: 1115, h: 271, hr: 28, rbi: 146, bb: 119, so: 334, sb: 3, seasons: 10 },   /* 김웅빈 · 10시즌 */
+    '김태짐': { gp: 667, ab: 1994, h: 514, hr: 13, rbi: 179, bb: 106, so: 319, sb: 30, seasons: 11 },   /* 김태진 · 11시즌 */
+};
+
 /* ⚾ KBO 실제 성향 고증 — 패러디 280명 + 2027 외국인·아시아쿼터의 명시 성향을 이름→맵으로 모은다
    (새 선수 생성·예전 세이브 보정 모두 이 맵을 본다: 고영포·조병헌·이재확·엄상배·한현히=잠수함, 장현싁·김진셩·곽도귤·손동헌·박치굮·김명싱·최하눌·임정해=사이드암) */
 const STAR_PARODY_PROFILE = {};
@@ -9437,8 +10034,17 @@ function seededCareerBlock(years, p, rndFn) {
         const ab = Math.round(gp * (3.15 + quality * 0.95));
         const avg = 0.232 + quality * 0.062;
         const h = Math.min(ab, Math.round(ab * avg));
-        const powerStyle = p.style === '거포형' ? 0.045 : (p.style === '호타준족' ? 0.012 : 0);
-        const hr = Math.min(h, Math.round(h * (0.014 + quality * 0.085 + powerStyle)));
+        /* ⚾ 2026-12-28 홈런 비율 스타일별 분리 — 예전에는 리드오프형·교타자·수비의달인도 OVR(quality)만 높으면
+           안타의 5~10%가 홈런이 돼 김지천(리드오프형 · OVR 83) 통산 38홈런 같은 수치가 찍혔다.
+           이제 거포형만 OVR 계수를 크게 받고 나머지는 스타일별로 낮게 묶는다 (같은 OVR 거포형 대비 약 1/5 ~ 1/9).
+           · 실선수 254명은 PARODY_CAREER_STATS_2027 실제 KBO 통산으로 시드되므로 이 공식은 가상 뎁스 26명·외국인·신규 생성 선수에 쓰인다 */
+        let hrRate;
+        if (p.style === '거포형') hrRate = 0.030 + quality * 0.110;
+        else if (p.style === '호타준족') hrRate = 0.010 + quality * 0.035;
+        else if (p.style === '리드오프형') hrRate = 0.004 + quality * 0.016;
+        else if (p.style === '수비의달인') hrRate = 0.003 + quality * 0.012;
+        else hrRate = 0.006 + quality * 0.020;   /* 교타자 · 스타일 미지정 */
+        const hr = Math.min(h, Math.round(h * hrRate));
         Object.assign(block, {
             gp: gp, ab: ab, h: h, hr: hr,
             rbi: Math.round(h * 0.45 + hr * 0.9), bb: Math.round(ab * (0.07 + quality * 0.03)),
@@ -9490,6 +10096,25 @@ function seedCareerStats(p) {
            '시드한 이전 시즌 기록 + 현재 올 시즌 기록'으로 합친다 */
         const cur = (sGp > 0 && sGp >= cGp) ? s0 : (cGp > 0 ? c0 : null);
         p.careerStats = addStatsInto(prior, cur);
+        return p;
+    }
+    /* ⚾ 2026-12-28 국내 패러디 실선수 — KBO 공식 기록실 2026 시즌 종료 기준 통산으로 정확히 시드한다.
+       (나이×OVR 추정 공식 대신 실제 기록 · 1군 기록 0인 실선수는 모두 0 으로 확정 · 가상 뎁스 26명은 아래 추정 공식)
+       · yearsPro 도 KBO 1군 시즌 수(seasons)를 반영하되, gp 0 인 신인(하흔승 등)은 건드리지 않는다(신인왕 자격 유지)
+       · 구세이브 보정은 applyParodyCareerStats20261228Migration 이 같은 맵으로 1회 교체한다 */
+    const ov = (typeof PARODY_CAREER_STATS_2027 !== 'undefined') ? PARODY_CAREER_STATS_2027[p.name] : null;
+    if (ov) {
+        const c = createEmptyStats();
+        Object.keys(c).forEach(k => { if (typeof ov[k] === 'number') c[k] = ov[k]; });
+        const s0 = p.seasonStats;
+        if (s0 && (Number(s0.gp) || 0) > 0) addStatsInto(c, s0);
+        p.careerStats = c;
+        if ((Number(ov.gp) || 0) > 0 && (Number(ov.seasons) || 0) > 0) {
+            p.yearsPro = Math.max(Number(p.yearsPro) || 0, Math.min(25, Number(ov.seasons) || 0));
+        }
+        /* 난수 흐름 보존 — 예전 seededCareerBlock 이 쓰던 Math.random 1회(21세 이상만)를 그대로 소비해
+           새 게임의 다른 난수 결과(드래프트·부상 등)를 흔들지 않는다 (foreignSeedRndFn 과 같은 원칙) */
+        if ((Number(p.age) || 21) >= 21) Math.random();
         return p;
     }
     const age = Number(p.age) || 21;
@@ -14475,6 +15100,39 @@ function applyParodyFaYearsAudit20261228Migration(g) {
     return changed;
 }
 
+/* ⚾ 2026-12-28 패러디 실선수 KBO 통산 기록 오버레이 — 구세이브 1회성 교체 (2027 시즌 세이브만 · 멱등)
+   · 새 게임은 seedCareerStats 가 PARODY_CAREER_STATS_2027 로 바로 시드한다.
+   · 2027 시즌 세이브(개막 전·시즌 중·2027 스토브): careerStats = 실제 KBO 2026 종료 통산 + 현재 seasonStats
+     — 진행 중인 seasonStats 는 절대 건드리지 않고, careerStats 의 옛 '나이×OVR' 추정 시드만 실제 값으로 바꾼다.
+   · 2028+ 세이브는 그 뒤의 시즌 플레이 기록이 careerStats 에 누적돼 있으므로 덮어쓰지 않고 스킵한다.
+   · 외국인·아시아쿼터·아마추어·맵에 없는 가상 선수는 그대로 둔다 · parodyCareerStats20261228Applied 로 1회만 */
+function applyParodyCareerStats20261228Migration(g) {
+    if (!g || typeof PARODY_CAREER_STATS_2027 === 'undefined') return 0;
+    g.parodyCareerStats20261228Applied = '2026-12-28';
+    const yearNow = Number(g.year) || 2027;
+    if (yearNow > 2027) return 0;
+    let changed = 0;
+    const lists = [];
+    (g.teams || []).forEach(t => { if (t && Array.isArray(t.roster)) lists.push(t.roster); });
+    const mk = g.markets || {};
+    ['fa', 'secondDraft', 'released', 'devPlayers'].forEach(k => { if (Array.isArray(mk[k])) lists.push(mk[k]); });
+    lists.forEach(list => list.forEach(p => {
+        if (!p || p.isForeign || p.asianQuota || p.isAmateur || !p.name) return;
+        const ov = PARODY_CAREER_STATS_2027[p.name];
+        if (!ov) return;
+        const next = createEmptyStats();
+        Object.keys(next).forEach(k => { if (typeof ov[k] === 'number') next[k] = ov[k]; });
+        const s = p.seasonStats || createEmptyStats();
+        if ((Number(s.gp) || 0) > 0) addStatsInto(next, s);
+        p.careerStats = next;
+        if ((Number(ov.gp) || 0) > 0 && (Number(ov.seasons) || 0) > 0) {
+            p.yearsPro = Math.max(Number(p.yearsPro) || 0, Math.min(25, Number(ov.seasons) || 0));
+        }
+        changed += 1;
+    }));
+    return changed;
+}
+
 /* ============================ ⚾ 2026-12-23 패러디 실제 FA 연수·잔여 계약기간 반영 (구세이브 호환) ============================
    새 게임은 buildInitialRoster 가 스펙의 contractYears·faYears 를 그대로 적용한다.
    2027 시즌 세이브(진행 중 포함 · 2028+ 스킵)에는 같은 값을 1회 적용한다 — 세이브당 1회(parodyFaContract2027Applied).
@@ -14998,6 +15656,10 @@ function normalizeGame(g) {
     /* ⚾ 2026-12-28 패러디 105명 FA 연차 전수 보정 (KBO 1군 등록일수 145일) — 구세이브 1회 · 2028 스토브는 +1(올림 금지) */
     if (g.parodyFaYearsAudit20261228Applied !== '2026-12-28') {
         g.parodyFaYearsAudit20261228Count = applyParodyFaYearsAudit20261228Migration(g);
+    }
+    /* ⚾ 2026-12-28 패러디 실선수 KBO 통산 기록(2026 시즌 종료 기준) — 구세이브 2027 시즌 1회 교체 · 2028+ 스킵 · 멱등 */
+    if (g.parodyCareerStats20261228Applied !== '2026-12-28') {
+        g.parodyCareerStats20261228Changed = applyParodyCareerStats20261228Migration(g);
     }
     /* 📰 구단 뉴스 & 인터뷰 — 예전 세이브는 빈 배열로 시작하고 40건 상한을 지킨다 */
     if (!Array.isArray(g.clubNews)) g.clubNews = [];
@@ -24538,7 +25200,8 @@ function recordMatchPlayerStats(team, runsScored, runsAllowed, isWin, opts) {
                 || appeared.find(r => r !== saver && (roleOf(r) === 'SPCL' || roleOf(r) === 'MR'));
             if (holder) { boxOf(holder).hld++; if (careerOf(holder)) careerOf(holder).hld++; }
         }
-        /* ⏱️🧹 롱릴리프·패전조가 불펜을 나눠 먹으면 다른 불펜의 피로가 덜 쌓인다 */
+        /* ⏱️🧹 2026-12-28 불펜 피로 리밸런싱 — 오늘 등판하지 않은 건강한 1군 불펜(RP)은 미등판일 일일 회복 -2
+           (연투하면 쌓이고 하루이틀 쉬면 싹 풀리는 불펜 특성). 롱릴리프·패전조를 나눠 먹으면 CL·SU 는 -3 */
         const reserveSave = bull.some(r => roleOf(r) === 'LR') && bull.some(r => roleOf(r) === 'MP');
         bull.forEach(r => {
             if (appeared.indexOf(r) < 0) {
@@ -25062,7 +25725,7 @@ function autoRecoverFatigue(p) {
     if (p.squad === 2) cut = 12;
     else if (!healthy(p)) cut = 8;
     else if (p.pos === 'SP') cut = 6;
-    else if (p.pos === 'RP') cut = 2;
+    else if (p.pos === 'RP') cut = 4;   /* 2026-12-28 불펜 리밸런싱 — 주간 회복 -2 → -4 (연투 부하 중심으로 쌓이고 휴식이면 빠르게 회복) */
     /* 🏏 야수 — 영구 벤치(lineupOrder 0)라도 이번 주에 데일리 라인업으로 실제 출전(weekAppear > 0)했으면 주전 회복(-6).
        실제로 뛴 선수가 벤치 회복(-10)을 받아 피로가 0으로 고착되던 구멍을 막는다 (2026-12-27) */
     else if (p.lineupOrder === 0 && !(Number(p.weekAppear) > 0)) cut = 10;
@@ -25077,17 +25740,17 @@ function seasonWeekIndex() {
     return clamp((m - 3) * 4 + w, 1, 30);
 }
 
-/* 🛌 선발 피로 캘리브레이션 (2026-12-27) — 등판 1회 피로 가산 · 미등판일 일일 회복
-   · 등판 부하: 이닝이 길수록 더 쌓인다 (5이닝 16.5 · 6이닝 19 · 7이닝 21.5, 조기 강판은 덜 쌓임)
+/* 🛌 선발 피로 캘리브레이션 (2026-12-28 리밸런싱) — 등판 1회 피로 가산 · 미등판일 일일 회복
+   · 등판 부하: 이닝이 길수록 더 쌓인다 (3 + 이닝 × 2.0 → 5이닝 13 · 6이닝 15 · 7이닝 17, 조기 강판은 덜 쌓임)
    · 철완형(에이스 OVR 86+ ×0.86 · 83+ ×0.93 · 이닝이터 특성 ×0.92)은 같은 이닝을 던져도 피로가 덜 쌓인다
-   · 5인 로테이션에서 주간 순증 ~6: 전반기 1~2회 · 후반기 1~2회 휴식 필요 / 6인 로테이션은 이보다 뚜렷이 신선하다 */
+   · 5인 로테이션에서 주간 순증 ~4: 전반기 1~2회 · 후반기 1~2회 휴식 리듬 / 6인 로테이션은 이보다 뚜렷이 신선하다 */
 let SP_OFFDAY_FATIGUE_RECOVER = 1;
 function starterFatigueGainOf(sp, ip, opts) {
     const o = opts || {};
     const dome = (o.dome != null) ? Number(o.dome) : 1.0;
     const rehabMult = (o.rehab != null) ? Number(o.rehab) : 1.0;
     const innings = Math.max(0, Number(ip) || 0);
-    let base = clamp(4 + innings * 2.5, 7, 26);
+    let base = clamp(3 + innings * 2.0, 6, 22);
     const ovr = Number(sp && sp.ovr) || 70;
     if (ovr >= 86) base *= 0.86;
     else if (ovr >= 83) base *= 0.93;
@@ -29602,7 +30265,10 @@ function liveArgue(st, side, why) {
     return 'ARGUE';
 }
 
-/* 🤖 ABS — 마지막 투구의 존 위치(픽셀 오프셋 + 판정 문구) */
+/* 🤖 ABS — 마지막 투구의 존 위치(픽셀 오프셋 + 판정 문구)
+   2026-12-28: 3D ABS 입체 존 리플레이용 cm(경계 여유) · looking(루킹 삼진) · abs3d(경계선 판정 여부)를 함께 돌려준다.
+   · 루킹 삼진(존을 스친 스트라이크) · 아슬아슬한 볼넷(<= 1.4cm) · 아주 가까운 일반 스트라이크(<= 0.9cm)만 abs3d = true
+   · px·py·label·hot 값은 기존과 완전히 동일하다 */
 function liveAbsOf(st, kind, text) {
     const n = (Number(st.paNo) || 0) * 31 + (Number(st.inning) || 1) * 17 + (Number(st.outs) || 0) * 7
         + (Number(st.balls) || 0) * 13 + (Number(st.strikes) || 0) * 5 + (Number(st.runsA) || 0) * 3;
@@ -29610,34 +30276,106 @@ function liveAbsOf(st, kind, text) {
     const side = f(11) < 0.5 ? -1 : 1;
     const zw = 30, zh = 34;
     let strike = true, px = 0, py = 0, label = '';
+    let cm = 0, looking = false, abs3d = false;
     if (kind === 'BB') {
         strike = false;
-        const cm = Math.round((1.0 + f(3) * 1.4) * 10) / 10;
+        cm = Math.round((1.0 + f(3) * 1.4) * 10) / 10;
         px = side * (zw / 2 + 1.4 + cm * 1.5);
         py = (f(5) - 0.5) * (zh - 8);
         label = `볼 · ${cm}cm 벗어남`;
+        abs3d = (cm <= 1.4);   /* 아슬아슬한 볼넷만 3D ABS — 여유 있게 벗어난 볼은 생략 */
     } else if (kind === 'K') {
-        const looking = String(text || '').indexOf('루킹') >= 0;
-        const cm = Math.round(f(7) * 3) / 10;
+        looking = String(text || '').indexOf('루킹') >= 0;
+        cm = Math.round(f(7) * 3) / 10;
         px = side * (zw / 2 - (looking ? 0.8 + cm * 1.6 : 5));
         py = (f(9) - 0.5) * (zh - 10);
         label = (looking && cm <= 0.9) ? '스트라이크 · 존 걸침!' : '스트라이크';
+        abs3d = looking;   /* 루킹 삼진 — 존을 스친 경계선 스트라이크 */
     } else {
         strike = f(13) < 0.58;
         if (strike) {
-            px = side * (zw / 2 - 0.8 - Math.round(f(15) * 20) / 10 * 1.4);
+            const step = Math.round(f(15) * 20) / 10;
+            px = side * (zw / 2 - 0.8 - step * 1.4);
             py = (f(17) - 0.5) * (zh - 12);
             label = '스트라이크 · 존 걸침!';
+            cm = Math.round((0.8 + step * 1.4) / 1.5 * 10) / 10;
+            abs3d = (cm <= 0.9);   /* 일반 타석은 아주 가까운 경계 판정만 (매 타석 남발 방지) */
         } else {
-            const cm = Math.round((0.4 + f(19) * 1.2) * 10) / 10;
+            cm = Math.round((0.4 + f(19) * 1.2) * 10) / 10;
             px = side * (zw / 2 + 1.2 + cm * 1.5);
             py = (f(21) - 0.5) * (zh - 10);
             label = `볼 · ${cm}cm 벗어남`;
+            abs3d = false;
         }
     }
     return {
         strike: strike, label: label, hot: (kind === 'K' || kind === 'BB'),
-        px: Math.max(-17.5, Math.min(17.5, Math.round(px * 10) / 10)), py: Math.round(py * 10) / 10
+        px: Math.max(-17.5, Math.min(17.5, Math.round(px * 10) / 10)), py: Math.round(py * 10) / 10,
+        cm: cm, looking: looking, abs3d: abs3d
+    };
+}
+
+/* 🤖 2026-12-28 3D ABS 입체 존 리플레이 — 표시 대상 메타 (빈도 필터: 승부처의 "바늘 끝" 판정만 — 경기당 약 3~5회)
+   · 승부처(press): 7회 이후 · 6회 이후 1점차 · 득점권 주자
+   · 한점승부(clutch): 7회 이후 (1점차 또는 득점권) · 6회 이후 2아웃 1점차
+   · kind === 'K' 루킹 삼진: (cm <= 0.1 && press) || (cm <= 0.2 && clutch) — 실제 cm 분포가 0~0.3cm 라 가장 얇은 구간만
+   · kind === 'BB' 아슬 볼넷: (cm <= 1.1) || (cm <= 1.2 && press) — 실제 아슬 볼넷 cm 은 1.0~1.4cm
+   · 그 외 '스트라이크 · 존 걸침!' (일반 콜드 스트라이크): (cm <= 0.7) || (cm <= 0.8 && clutch) — 실제 cm 은 0.5~0.9cm
+   · 승부처 여부는 타석 시점에 play.absPress · play.absClutch 로 심어 둔다(livePlayOne). 없으면 ctx(타석 전 상태)로 계산, 둘 다 없으면 false
+   · 체크스윙 판정은 제외. 구세이브(abs3d·cm·looking 없음)는 label·px 로 폴백 판정한다 */
+function liveAbs3dPressOf(before) {
+    if (!before) return { press: false, clutch: false };
+    const inn = Number(before.inning) || 0;
+    const diff = Math.abs((Number(before.runsA) || 0) - (Number(before.runsB) || 0));
+    const bs = Array.isArray(before.bases) ? before.bases : [];
+    const risp = !!(bs[1] || bs[2]);
+    const outs = Number(before.outs) || 0;
+    return {
+        press: (inn >= 7) || (inn >= 6 && diff <= 1) || risp,
+        clutch: (inn >= 7 && (diff <= 1 || risp)) || (inn >= 6 && outs === 2 && diff <= 1)
+    };
+}
+function liveAbs3dMetaOf(play, ctx) {
+    if (!play || !play.abs) return null;
+    const a = play.abs;
+    const kind = String(play.kind || '');
+    const lab = String(a.label || '');
+    if (!lab || lab.indexOf('체크스윙') === 0) return null;
+    if (a.abs3d === false) return null;
+    let cm = (typeof a.cm === 'number' && isFinite(a.cm)) ? Math.max(0, a.cm) : null;
+    let strike = !!a.strike;
+    const px = Number(a.px) || 0, py = Number(a.py) || 0;
+    const cmFromLabel = () => { const m = /([0-9]+(?:\.[0-9]+)?)\s*cm/.exec(lab); return m ? Number(m[1]) : null; };
+    /* 승부처 여부 — 타석 시점에 심어 둔 값 우선, 없으면 ctx 로 폴백 */
+    const hasStored = (typeof play.absPress === 'boolean' || typeof play.absClutch === 'boolean');
+    const pv = hasStored ? { press: !!play.absPress, clutch: !!play.absClutch } : liveAbs3dPressOf(ctx);
+    if (kind === 'K') {
+        const looking = (a.looking === true) || (a.looking == null && lab.indexOf('존 걸침') >= 0);
+        if (!looking) return null;
+        if (cm == null) cm = Math.round(Math.max(0, (15 - Math.abs(px)) / 1.6) * 10) / 10;
+        strike = true;
+        if (!((cm <= 0.1 && pv.press) || (cm <= 0.2 && pv.clutch))) return null;
+    } else if (kind === 'BB') {
+        if (cm == null) cm = cmFromLabel();
+        if (cm == null) cm = Math.round(Math.max(0, (Math.abs(px) - 16.4) / 1.5) * 10) / 10;
+        if (!(cm <= 1.1 || (cm <= 1.2 && pv.press))) return null;
+        strike = false;
+    } else {
+        if (lab.indexOf('존 걸침') < 0) return null;
+        if (cm == null) cm = Math.round(Math.max(0, (15 - Math.abs(px)) / 1.5) * 10) / 10;
+        if (!(cm <= 0.7 || (cm <= 0.8 && pv.clutch))) return null;
+        strike = true;
+    }
+    cm = Math.round(Math.max(0, Number(cm) || 0) * 10) / 10;
+    /* 존 좌표 정규화(-1..1 = 존 안쪽 끝) — 볼은 cm 만큼 존 밖으로 (px 상한 17.5 클램프와 무관하게) */
+    let nx = px / 15;
+    if (!strike && kind === 'BB') nx = (15 + 1.4 + cm * 1.5) / 15 * (px < 0 ? -1 : 1);
+    const ny = py / 17;
+    return {
+        pa: Number(play.no) || 0, kind: kind, strike: strike, cm: cm,
+        nx: Math.max(-1.35, Math.min(1.35, nx)), ny: Math.max(-1.2, Math.min(1.2, ny)),
+        pitHand: String(play.pitHand || 'R'),
+        verdict: (strike ? '스트라이크 ' : '볼 ') + cm.toFixed(1) + (strike ? 'cm 걸침' : 'cm 벗어남')
     };
 }
 
@@ -30912,6 +31650,8 @@ function liveCapturePlaySnap(st) {
         vr: st.vr ? Object.assign({}, st.vr) : null,
         vrCs: st.vrCs ? Object.assign({}, st.vrCs) : null,
         prevAbs: (prevLp && prevLp.abs) ? prevLp.abs : null,
+        /* 🤖 3D ABS 오버레이 — 다음 타석이 시작돼도 직전 경계선 판정 오버레이가 3.2초를 마저 보여 줄 수 있게 메타를 보존 */
+        prevAbs3d: liveAbs3dMetaOf(prevLp),
         status: st.status, ksClinchSide: st.ksClinchSide || '', walkOff: !!st.walkOff,
         batter: batter ? Object.assign({}, batter) : null,
         pitcher: pitcher ? Object.assign({}, pitcher) : null
@@ -30983,7 +31723,7 @@ function liveRevealSpan(st) {
         if (m.ball) t = Math.max(t, (Number(m.ball.begin) || 0) + (Number(m.ball.dur) || 0));
         if (m.foul) t = Math.max(t, (Number(m.foul.begin) || 0) + (Number(m.foul.dur) || 0));
         (m.moves || []).forEach(mv => {
-            if (mv.walk) return;
+            if (mv.walk || mv.trot) return;   /* 아웃 후 더그아웃 워크 · 볼넷·사구 트로트는 결과 공개 시각에서 뺀다 */
             if (mv.walkAt != null) { t = Math.max(t, Number(mv.walkAt) || 0); return; }
             t = Math.max(t, (Number(mv.begin) || 0) + (Number(mv.dur) || 0));
         });
@@ -31968,6 +32708,11 @@ function livePlayOne(st) {
     /* ⏳ 타석 전 스냅샷 — 이 타석 애니메이션이 결과에 닿기 전까지 전광판·피드·콜아웃·ABS·카드·베이스 점유를 타석 전 상태로 붙잡아 둔다 */
     const preSnap = liveCapturePlaySnap(st);
     const play = liveResolveAtBat(st);
+    /* 🤖 3D ABS 표시 필터 — 타석 전(before) 기준 승부처 여부를 이번 타석 판정에 심는다(이후 점수·이닝 변화와 무관하게 고정) */
+    if (st.lastPlay && st.lastPlay.abs) {
+        const pv3 = liveAbs3dPressOf(before);
+        st.lastPlay.absPress = pv3.press; st.lastPlay.absClutch = pv3.clutch;
+    }
     /* 🎺 구단 응원 리프 판정 — 반이닝 종료 처리 전의 타석 전 주자·아웃 상태를 본다 */
     livePrepareTeamCheer(st, before, play, st.outs);
     if (st.outs >= 3) liveEndHalf(st);
@@ -33188,6 +33933,13 @@ const LIVE_FLY_T = {
 };
 const LIVE_RUN_LEG_T = 0.31;        /* 주자 한 베이스(레그)당 — 0.17 × 1.82 */
 const LIVE_RUN_LEG_EXTRA = 0.06;
+/* ⚾ 2026-12-28 승진님: "볼넷 걸어 나갈 때 움직임도 아쉬워, 뭔가 바로 쑥 튀어나가" —
+   볼넷·사구 출루는 미트 도달(contact) 직후 바로 달리지 않고 한 박자 늦게(0.32~0.35s) 걸어간다.
+   한 베이스 이동은 0.90 + 0.08 = 0.98s (기존 전력 질주 0.37s 의 약 2.6배) · walk 이징 · m.T 로 배속 자동 환산 */
+const LIVE_WALK_TROT_DELAY = 0.32;      /* 볼넷 — 포수 미트 도달 뒤 한 박자 (배너 '⚾ 볼넷!' 이 뜰 여유) */
+const LIVE_WALK_TROT_HBP_DELAY = 0.35;  /* 사구 — 공에 맞고 잠시 멈춘 뒤 */
+const LIVE_WALK_TROT_LEG_T = 0.90;      /* 한 베이스 이동(걷기/조깅) */
+const LIVE_WALK_TROT_EXTRA = 0.08;      /* 출발 가속·정지 여유 → 한 베이스 0.98s */
 const LIVE_FIELD_RUN_SPEED = 130;   /* 1x 기준 야수 추격 속도 (viewBox 단위/초) */
 const LIVE_1B_SELF_STEP_R = 14;     /* 1루수가 베이스 바로 옆(이 반경 이내)에서 포구하면 송구 없이 직접 베이스를 밟는다(3U) */
 /* ⚾ 안타·장타 타구 — 잔디에 떨어진 뒤 바운드·구르는 시간과, 야수가 반응해 쫓아가기 시작하는 지연 (1x 기준).
@@ -34000,21 +34752,57 @@ function liveActionModelPlay(st) {
         mv.role = 'backup'; mv.base = 'H';
         m.backups.push(mv);
     };
-    /* 🧤 야수 경합 — 두 번째(·세 번째) 야수가 같은 착지점으로 동시에 달려든다.
-       단, 공을 처리하는 주 수비수(m.chase)보다 먼저 출발하지는 않는다 — 안타성 타구(1B)에서 주 수비수가
-       공이 떨어진 뒤에야 쫓아가는 동안 경합 토큰이 타격 직후 먼저 튀어나가던 문제를 막는다.
-       (일반 뜬공 경합은 둘 다 contact+0.10 에 출발하므로 그대로 동시 출발 — 값이 바뀌지 않는다) */
+    /* 🧤 야수 경합 — 잡기로 한 주 수비수(fpos·m.chase)만 공 자리(spotPt)로 달려들고,
+       나머지 경합 야수(cg.second·cg.third)는 평소엔 spotPt 를 비켜 서서 자기 출발 방향 쪽에서 기다린다.
+       (2026-12-28 승진님: "셋이 충돌하는 것처럼 보여. 실제 충돌했을 때만 그래야 해")
+       · dr.errHow === '충돌' 인 실제 충돌 실책일 때만 예전처럼 모두 spotPt 로 달려들어 부딪힌다
+       · 비켜 설 자리 = 출발점(fposXY[ps]) → spotPt 방향 벡터를 따라 spotPt 에서 22~26px 못 미친 곳(토큰 지름 19px 이상)
+         + 페어·펜스 안쪽(liveClampFairOf) + 두 야수의 자리가 22px 미만이면 서로 밀어 간격 보장 */
     const addConverge = (spotPt, arriveAt) => {
         const cg = dr.converge;
         if (!cg || !spotPt) return;
+        const collide = String(dr.errHow || '') === '충돌';
         const list = [cg.second, cg.third];
+        const bypass = [];
+        if (!collide) {
+            const offs = [22, 26];
+            list.forEach((ps, i) => {
+                if (!ps || !fposXY[ps] || (i > 0 && ps === list[0])) { bypass.push(null); return; }
+                const from = fposXY[ps];
+                const vx = from[0] - spotPt[0], vy = from[1] - spotPt[1];
+                const d = Math.hypot(vx, vy);
+                if (d < 0.001) { bypass.push([spotPt[0], spotPt[1] + offs[i]]); return; }
+                const off = Math.min(offs[i], Math.max(4, d - 4));
+                bypass.push([spotPt[0] + (vx / d) * off, spotPt[1] + (vy / d) * off]);
+            });
+            /* 두 경합 야수의 비켜 설 자리가 서로 22px 미만이면 접선 방향으로 벌려 토큰이 겹치지 않게 한다 */
+            const a = bypass[0], b = bypass[1];
+            if (a && b) {
+                let dx = b[0] - a[0], dy = b[1] - a[1];
+                const sep = Math.hypot(dx, dy);
+                if (sep < 22) {
+                    if (sep < 0.001) { dx = 1; dy = 0; }
+                    const sl = Math.hypot(dx, dy) || 1;
+                    const nx = -dy / sl, ny = dx / sl;
+                    const push = (22 - sep) / 2 + 0.5;
+                    a[0] -= nx * push; a[1] -= ny * push;
+                    b[0] += nx * push; b[1] += ny * push;
+                }
+            }
+            bypass.forEach(pt => {
+                if (!pt) return;
+                const cl = liveClampFairOf(pt[0], pt[1], LIVE_FIELD_MAX_R, 4);
+                pt[0] = cl[0]; pt[1] = cl[1];
+            });
+        }
         list.forEach((ps, i) => {
             if (!ps || !fposXY[ps]) return;
             if (i > 0 && ps === list[0]) return;
-            const mv = mkChase(ps, fposXY[ps], [[spotPt[0], spotPt[1]]], arriveAt, contact);
+            const target = collide ? [spotPt[0], spotPt[1]] : (bypass[i] || [spotPt[0], spotPt[1]]);
+            const mv = mkChase(ps, fposXY[ps], [[target[0], target[1]]], arriveAt, contact);
             if (!mv) return;
             if (m.chase && m.chase.rawBegin != null && mv.rawBegin < m.chase.rawBegin) {
-                const dist = Math.hypot(spotPt[0] - fposXY[ps][0], spotPt[1] - fposXY[ps][1]);
+                const dist = Math.hypot(target[0] - fposXY[ps][0], target[1] - fposXY[ps][1]);
                 const beginRaw = Math.max(contact + 0.12, m.chase.rawBegin + 0.10);
                 const durRaw = Math.max(0.18, dist / LIVE_FIELD_RUN_SPEED);
                 mv.begin = T(pre + beginRaw);
@@ -34023,6 +34811,7 @@ function liveActionModelPlay(st) {
                 mv.rawBegin = beginRaw;
             }
             mv.role = 'converge';
+            if (!collide) mv.yieldAt = target.slice();   /* 충돌 아닌 경합 — 잡는 야수를 비켜 선 자리 */
             m.converge.push(mv);
         });
     };
@@ -34198,8 +34987,10 @@ function liveActionModelPlay(st) {
             parts.push({ t: 0.22, seg: `L${hbpX} 236`, sp: '0.5 0 0.9 0.5' });
         }
         m.ball = liveBallParts(parts, P0, T, pre);
-        /* L2 — 볼넷·사구의 타자 트로트는 타격 순간(contact)이 아니라 투구가 포수 글러브에 도달하는 순간에 시작한다 */
-        liveMovesFx(m, lp, T(pre + contact + (kind === 'K' ? 0 : 0.10)), st);
+        /* L2 — 볼넷·사구의 타자 트로트는 타격 순간(contact)이 아니라 투구가 포수 글러브에 도달하는 순간에 시작한다.
+           ⚾ 2026-12-28 — 미트 도달 직후 쑥 튀어나가던 것을 한 박자 늦춰(볼넷 contact+0.32 · 사구 contact+0.35) 걸어가게 한다 */
+        const trotKind = (kind === 'BB' || kind === 'HBP');
+        liveMovesFx(m, lp, T(pre + contact + (kind === 'K' ? 0 : (trotKind ? (kind === 'HBP' ? LIVE_WALK_TROT_HBP_DELAY : LIVE_WALK_TROT_DELAY) : 0.10))), st, trotKind ? { walkTrot: true } : null);
         /* ⚾ 삼진 아웃 배너 — 공이 홈플레이트를 통과해 스트라이크가 선언되는 순간 */
         if (kind === 'K') m.banners.push({ text: '삼진 OUT!', tone: 'rose', at: T(pre + contact + 0.04), dur: T(0.95) });
         else if (kind === 'BB' && dr.cs) m.banners.push({ text: '⚾ 볼넷!', tone: 'sky', at: T(pre + contact + 0.04), dur: T(0.95) });
@@ -34881,6 +35672,9 @@ function liveMovesFx(m, lp, at, st, opts) {
         if (isBat && opts && opts.batterArrive != null) {
             durAbs = Math.max(baseDur, Math.round((Number(opts.batterArrive) - beginAbs) * 1000) / 1000);
         }
+        /* ⚾ 2026-12-28 볼넷·사구 트로트 — 한 베이스 ~0.98초 천천히 걸어가는 속도로(전력 질주 0.37초의 약 2.6배) */
+        const walkTrot = !!(opts && opts.walkTrot);
+        if (walkTrot) durAbs = Math.max(durAbs, m.T(LIVE_WALK_TROT_LEG_T * legs.length + LIVE_WALK_TROT_EXTRA));
         const tokLbl = liveTokenLabelOf(st, tokSide, mv.pid, isBat ? '타' : '주');
         m.moves.push({
             pid: mv.pid,
@@ -34893,6 +35687,7 @@ function liveMovesFx(m, lp, at, st, opts) {
             fadeOut: !!mv.fadeOut,
             out: !!mv.out,
             steal: !!mv.steal,
+            trot: walkTrot,
             begin: beginAbs,
             dur: durAbs
         });
@@ -35374,7 +36169,7 @@ function liveRunnerTokensSvg(st, m, batUni) {
            질주 토큰은 walk.begin 시점에 liveFadeOutAt 으로 끊어져 0.1 잔상 없이 사라진다 (H1) */ 
         const ro = {
             runner: true, out: mv.out, r: mv.batter ? 8.6 : 7.2, fontSize: (mv.fontSize || (mv.batter ? 6.8 : 6)),
-            walk: !!mv.walk, fadeOut: !!mv.fadeOut,
+            walk: !!(mv.walk || mv.trot), fadeOut: !!mv.fadeOut,
             hideUntilBegin: mv.walk ? true : !!mv.batter
         };
         let tok = liveRunTokenSvg(mv.from, mv.wps, mv.label, batUni, ro, mv.begin, mv.dur, mv.fade);
@@ -36995,6 +37790,218 @@ function liveAbsHtml(st) {
     </div>`;
 }
 
+/* 🤖 2026-12-28 KBO 2평면 ABS 3단계 시네마틱 리플레이 — 진짜 CSS 3D(perspective + preserve-3d) 회전 카메라
+   · 경계선 판정이 공개된 직후(또는 그 오버레이가 떠 있는 동안 다음 타석 pending)에만 내보낸다 — 공개 전 스포일러 차단
+   · 1x 3.6초(--abs3d-dur · 2x 1.8초 · 4x 0.9초 — 배속에 비례해 스케일):
+     ① 0~28%  3/4 측면 뷰(rotateX(-6deg) rotateY(48deg)) — 투구가 중간면(z=0)·끝면(z=+hd)을 차례로 통과
+     ② 28~58% 포수 시점 정면(rotateX(-1deg) rotateY(0deg))으로 이징 오빗 — 홈플레이트·타자석 위에서 존 경계 확인
+     ③ 58~86% 경계선 클로즈업 판정 카드(.lb-a3-zoom · 평면 크리스프) — 큰 야구공 + 여유(cm) + STRIKE/BALL 배지
+     ④ 86~100% 자동 페이드아웃
+   · KBO ABS 2평면 판정: 중간면(z=0) — 높이+폭(플레이트 43.18cm+좌우 2cm) · 끝면(z=+depth/2, 포수 쪽) — 높이.
+     두 평면을 모두 통과/접촉해야 스트라이크. 볼은 중간면에서 존 가장자리 바깥으로 벗어난다.
+   · .lb-a3-view(perspective) > .lb-a3-world(preserve-3d · lbAbs3dOrbit) 안에 6면 와이어 큐브·3D 야구장 지면(스탠드 리본·홈플레이트·타자석·파울라인)·판정 평면 2장·궤적 도트·통과 원·야구공을 모두 3D 로 배치
+   · 홈플레이트: 평평한 앞면(2158, 투수 쪽) → 뾰족한 꼭짓점(2242, 포수 쪽) · 파울라인은 꼭짓점 (2600,2242) 에서 정확히 45° 대각선 두 줄(90° 간격)
+   · 상단 라벨(.lb-abs3d-tag)은 3D 월드 밖에 있어 카메라가 돌아도 정면 그대로 읽힌다 — pointer-events:none, SMIL(animateTransform/animateMotion) 0건 */
+function liveAbs3dHtml(viewSt) {
+    if (!viewSt) return '';
+    if (viewSt.replayIdx != null || viewSt.replay === true) return '';
+    let meta = null;
+    if (viewSt.playPending) {
+        meta = (viewSt.displaySnap && viewSt.displaySnap.prevAbs3d) ? viewSt.displaySnap.prevAbs3d : null;
+    } else {
+        meta = liveAbs3dMetaOf(viewSt.lastPlay);
+    }
+    if (!meta) return '';
+    const sp = liveSpeedNorm(viewSt.speed);
+    const dur = Math.round((3.6 / sp) * 100) / 100;
+    const n1 = (v) => Math.round(v * 10) / 10;
+    const strike = !!meta.strike;
+    const nx = Number(meta.nx) || 0, ny = Number(meta.ny) || 0;
+    /* CSS 3D 스테이지 치수(px) — custom.css 의 --a3-w/h/d 와 일치 (W=92 · H=148 · D=96 → hd=48) */
+    const W = 92, H = 148, D = 96, hw = W / 2, hh = H / 2, hd = D / 2;
+    /* KBO ABS 공식 2평면: 중간면(홈플레이트 중앙 · z=0) / 끝면(포수 쪽 플레이트 끝 · z=+hd) */
+    const M = { x: nx * hw, y: ny * hh, z: 0 };          /* 중간면 통과점 — 폭·높이 판정 */
+    const sideSign = (nx >= 0 ? 1 : -1);
+    /* 궤적 기울기: 스트라이크는 존 가장자리를 스치며 안쪽으로(끝면도 존 안), 볼은 바깥으로 점점 벌어지며(중간면·끝면 모두 존 밖) 포수 쪽으로 내려간다 */
+    const dxEnd = strike ? (-sideSign * 8) : (sideSign * 10);
+    const dyEnd = 7;
+    const Q = { x: M.x + dxEnd, y: M.y + dyEnd, z: hd };  /* 끝면 통과점 — 높이 판정 */
+    const vx = dxEnd / hd, vy = dyEnd / hd;                /* z +1px 당 x·y 변화량 */
+    const S = { x: M.x - vx * 136, y: M.y - vy * 136, z: -136 };   /* 투수 손 쪽 출발점(멂 · 위) */
+    const E = { x: M.x + vx * 76, y: M.y + vy * 76, z: 76 };       /* 포수 미트 쪽 — 흰 야구공이 멈추는 자리 */
+    /* 투구 궤적 — 3D 공간에 순서대로 찍히는 도트 28개 (공 도착 25% 에 맞춰 0~25% 에 걸쳐 등장) */
+    const N_BEAD = 28;
+    let beads = '';
+    for (let i = 0; i < N_BEAD; i++) {
+        const t = i / (N_BEAD - 1);
+        const bx = S.x + (E.x - S.x) * t, by = S.y + (E.y - S.y) * t, bz = S.z + (E.z - S.z) * t;
+        const delay = Math.round(t * 0.25 * 1000) / 1000;
+        beads += `<i class="lb-abs3d-bead${i % 5 === 0 ? ' big' : ''}" style="transform:translate3d(${n1(bx)}px,${n1(by)}px,${n1(bz)}px);animation-delay:calc(var(--abs3d-dur, 3.6s) * ${delay})"></i>`;
+    }
+    /* 판정 평면 하이라이트 — 스트라이크는 중간면·끝면이 빨강/로즈 반투명 판, 볼은 벗어난 옆면 가장자리에 주황 띠 */
+    const edgeStyle = (nx >= 0) ? 'right:0' : 'left:0';
+    const planeStyle = strike ? '' : ` style="${edgeStyle}"`;
+    const label = 'ABS · ' + meta.verdict;
+
+    /* ── ①·② 3D 야구장 지면 SVG (5200×3600) ──
+       로컬 (2600, 2200) = 홈플레이트 중앙 = 월드 원점(z=0) 아래. 작은 y = 먼 쪽(투수·외야) = 월드 z 음수.
+       · 홈플레이트: 평평한 앞면이 투수 쪽(위·2158), 90° 뾰족한 끝이 포수 쪽(아래·2242)
+       · 파울라인: 꼭짓점 (2600,2242) → 왼쪽 (424, 66) · 오른쪽 (4776, 66) — 정확히 45° 대각선 두 줄, 90° 로 벌어진다
+       · 타자석: 홈플레이트 좌우의 크리스프한 흰 사각 박스 / 먼 끝엔 야간 스타디움 스탠드 리본 + 은은한 조명 */
+    let mow = '';
+    for (let mi = 0, mr = 1230; mr <= 3030; mr += 150, mi++) mow += `<circle cx="2600" cy="2200" r="${mr}" fill="none" stroke="#ffffff" stroke-width="74" stroke-opacity="${mi % 2 ? 0.05 : 0.03}"/>`;
+    const tierPath = (off) => `M 0 ${790 + off} Q 2600 ${240 + off} 5200 ${790 + off}`;
+    const tierY = (off, t) => (790 + off) * (1 - 2 * t * (1 - t)) + (240 + off) * 2 * t * (1 - t);
+    let standRows = '', standLights = '';
+    for (let k = 0; k < 6; k++) standRows += `<path d="${tierPath(-k * 76)}" fill="none" stroke="${k % 2 ? '#16273f' : '#0f1c2f'}" stroke-width="30"/>`;
+    for (let k = 1; k <= 4; k += 2) {
+        for (let li = 0; li < 30; li++) {
+            const lt = (li + 0.5 + (k % 2) * 0.5) / 30;
+            const lx = 40 + lt * 5120, ly = tierY(-k * 76, lt) + 14;
+            standLights += `<circle cx="${n1(lx)}" cy="${n1(ly)}" r="${li % 4 === 0 ? 11 : 7}" fill="#ffe1ad" opacity="${li % 4 === 0 ? 0.8 : 0.55}"/>`;
+        }
+    }
+    const platePts = '2554,2158 2646,2158 2646,2200 2600,2242 2554,2200';
+
+    /* ── 스크린 스타디움 원경(3D 월드 뒤 고정 배경) — 어두운 계단식 스탠드 + 관중석 불빛 점 + 플러드라이트 글로우 ── */
+    const skyRow = (off) => `M -10 ${62 + off} Q 200 ${26 + off} 410 ${62 + off}`;
+    const skyY = (off, t) => (62 + off) * (1 - 2 * t * (1 - t)) + (26 + off) * 2 * t * (1 - t);
+    let skyTiers = '', skyDots = '';
+    for (let k = 0; k < 6; k++) skyTiers += `<path d="${skyRow(8 + k * 20)}" fill="none" stroke="${k % 2 ? '#172a45' : '#0f1e33'}" stroke-width="7"/>`;
+    for (let k = 0; k < 4; k++) {
+        for (let i = 0; i < 15; i++) {
+            const t = (i + 0.5 + (k % 2) * 0.5) / 15;
+            const dx = -10 + t * 420, dy = skyY(12 + k * 20, t);
+            if (dx < 2 || dx > 398) continue;
+            skyDots += `<circle cx="${n1(dx)}" cy="${n1(dy)}" r="${i % 5 === 0 ? 1.9 : 1.2}" fill="${i % 7 === 0 ? '#dbeafe' : '#ffe1ad'}" opacity="${i % 5 === 0 ? 0.9 : 0.6}"/>`;
+        }
+    }
+    let skyLamps = '';
+    [58, 200, 342].forEach((lx, bi) => {
+        const ly = bi === 1 ? 26 : 40;
+        for (let li = -2; li <= 2; li++) skyLamps += `<circle cx="${lx + li * 5.5}" cy="${ly + (Math.abs(li) === 2 ? 1.4 : 0)}" r="1.5" fill="#fff4dd" opacity="0.95"/>`;
+    });
+    let adPanels = '';
+    for (let ai = 0; ai < 10; ai++) adPanels += `<rect x="${ai * 42 + 2}" y="201" width="38" height="15" rx="1.5" fill="${['#17304d', '#2a2340', '#16382c', '#26313f'][ai % 4]}" opacity="0.85"/>`;
+
+    /* ── ③ 경계선 클로즈업 판정 카드 (평면 크리스프) ──
+       실척: 1cm = 14px → 7.4cm 야구공 지름 = 104px (ZR=52). 경계선은 카드 가로 50% 지점.
+       스트라이크 = 존 안쪽에서 cm 만큼 걸침(공이 경계선에 겹침) · 볼 = 바깥으로 cm 만큼 벗어나 틈이 보인다 */
+    const ZC = 14, ZR = 52;
+    const dir = (nx >= 0) ? 1 : -1;
+    const cmV = Math.max(0, Math.min(3, Number(meta.cm) || 0));
+    const gapPx = Math.min(cmV, 2.2) * ZC;
+    const ballDx = strike ? (ZR - gapPx) : (ZR + gapPx);
+    let seamTicks = '';
+    for (let ss = -1; ss <= 1; ss += 2) {
+        const ax = ss * 19, cx2 = ss * 58;
+        seamTicks += `<path d="M ${ax} -50 Q ${cx2} 0 ${ax} 50" fill="none" stroke="#d11f2c" stroke-width="2.4" stroke-linecap="round"/>`;
+        for (let si = 0; si < 10; si++) {
+            const st = 0.1 + si * 0.0889;
+            const qx = (1 - st) * (1 - st) * ax + 2 * (1 - st) * st * cx2 + st * st * ax;
+            const qy = 50 * (2 * st - 1);
+            const tx = 2 * (1 - 2 * st) * (cx2 - ax), ty = 100;
+            const tl = Math.sqrt(tx * tx + ty * ty) || 1;
+            const nx2 = -ty / tl, ny2 = tx / tl;
+            seamTicks += `<line x1="${n1(qx - nx2 * 4.6)}" y1="${n1(qy - ny2 * 4.6)}" x2="${n1(qx + nx2 * 4.6)}" y2="${n1(qy + ny2 * 4.6)}" stroke="#d11f2c" stroke-width="2.2" stroke-linecap="round"/>`;
+        }
+    }
+    const zoomHtml = `<div class="lb-a3-zoom ${dir > 0 ? 'side-r' : 'side-l'} ${strike ? 'is-strike' : 'is-ball'}" aria-hidden="true" style="--a3z-dir:${dir};--a3z-bx:calc(50% ${dir * ballDx >= 0 ? '+' : '-'} ${n1(Math.abs(dir * ballDx))}px);--a3z-gap:${n1(gapPx)}px">
+            <div class="lb-a3-zbg"></div>
+            <div class="lb-a3-zin">
+                <div class="lb-a3-zzone"></div>
+                <div class="lb-a3-zline"></div>
+                <div class="lb-a3-zball"><svg viewBox="-60 -60 120 120" aria-hidden="true">
+                    <defs><radialGradient id="lbA3zBall" cx="36%" cy="30%" r="74%"><stop offset="0%" stop-color="#ffffff"/><stop offset="52%" stop-color="#f3f6fa"/><stop offset="86%" stop-color="#cfd8e3"/><stop offset="100%" stop-color="#9fadbe"/></radialGradient></defs>
+                    <circle cx="0" cy="0" r="56" fill="url(#lbA3zBall)" stroke="#94a3b8" stroke-width="1.6"/>
+                    ${seamTicks}
+                </svg></div>
+                ${strike ? '<div class="lb-a3-zflash"></div>' : '<div class="lb-a3-zgap"></div>'}
+                <div class="lb-a3-ztop"><span class="lb-a3-zbadge">${strike ? 'STRIKE' : 'BALL'}</span><span class="lb-a3-zcap">${strike ? 'KBO 2평면 · 중간면+끝면 통과' : 'KBO 2평면 · 중간면 밖'}</span></div>
+                <div class="lb-a3-zfoot"><span class="lb-a3-znum">${cmV.toFixed(1)}</span><span class="lb-a3-zunit">cm ${strike ? '걸침' : '벗어남'}</span></div>
+            </div>
+        </div>`;
+
+    return `<div class="lb-abs3d ${strike ? 'strike' : 'ball'}" data-pa="${Number(meta.pa) || 0}" data-kind="${String(meta.kind || '')}" data-cm="${meta.cm.toFixed(1)}" data-dur="${dur}" style="--abs3d-dur:${dur}s" aria-hidden="true">
+        <div class="lb-a3-bg">
+            <svg class="lb-a3-sky" viewBox="0 0 400 260" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+                <defs>
+                    <linearGradient id="lbA3Sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#03070f"/><stop offset="55%" stop-color="#0a1729"/><stop offset="100%" stop-color="#050c17"/></linearGradient>
+                    <linearGradient id="lbA3StandG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0d1a2c"/><stop offset="70%" stop-color="#081120"/><stop offset="100%" stop-color="#040a13"/></linearGradient>
+                    <radialGradient id="lbA3Flood" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffe7bd" stop-opacity="0.5"/><stop offset="45%" stop-color="#ffd9a0" stop-opacity="0.18"/><stop offset="100%" stop-color="#ffd9a0" stop-opacity="0"/></radialGradient>
+                    <linearGradient id="lbA3SkyFade" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#040a13" stop-opacity="0"/><stop offset="100%" stop-color="#040a13" stop-opacity="1"/></linearGradient>
+                </defs>
+                <rect width="400" height="260" fill="url(#lbA3Sky)"/>
+                <ellipse cx="58" cy="42" rx="64" ry="24" fill="url(#lbA3Flood)"/>
+                <ellipse cx="200" cy="28" rx="82" ry="28" fill="url(#lbA3Flood)"/>
+                <ellipse cx="342" cy="42" rx="64" ry="24" fill="url(#lbA3Flood)"/>
+                ${skyLamps}
+                <path d="M -10 62 Q 200 26 410 62 L 410 260 L -10 260 Z" fill="url(#lbA3StandG)"/>
+                ${skyTiers}
+                ${skyDots}
+                <rect x="-10" y="196" width="420" height="18" fill="#0c1a2c"/>
+                ${adPanels}
+                <rect x="-10" y="186" width="420" height="74" fill="url(#lbA3SkyFade)"/>
+            </svg>
+        </div>
+        <div class="lb-abs3d-tag">${label}</div>
+        <div class="lb-a3-view">
+            <div class="lb-a3-world">
+                <div class="lb-a3-ground">
+                    <svg viewBox="0 0 5200 3600" preserveAspectRatio="none" aria-hidden="true">
+                        <defs>
+                            <linearGradient id="lbA3Grass" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0b3a24"/><stop offset="45%" stop-color="#16562f"/><stop offset="100%" stop-color="#1d6a3d"/></linearGradient>
+                            <linearGradient id="lbA3DirtG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#a57d55"/><stop offset="45%" stop-color="#c39a6d"/><stop offset="100%" stop-color="#d2aa7c"/></linearGradient>
+                            <radialGradient id="lbA3Shadow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#000000" stop-opacity="0.42"/><stop offset="100%" stop-color="#000000" stop-opacity="0"/></radialGradient>
+                            <radialGradient id="lbA3Glow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffe3b6" stop-opacity="0.42"/><stop offset="100%" stop-color="#ffe3b6" stop-opacity="0"/></radialGradient>
+                            <linearGradient id="lbA3Far" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#03070e"/><stop offset="100%" stop-color="#081423"/></linearGradient>
+                        </defs>
+                        <rect width="5200" height="3600" fill="url(#lbA3Grass)"/>
+                        ${mow}
+                        <path d="M 0 0 H 5200 V 790 Q 2600 240 0 790 Z" fill="url(#lbA3Far)"/>
+                        ${standRows}
+                        ${standLights}
+                        <ellipse cx="900" cy="330" rx="520" ry="180" fill="url(#lbA3Glow)"/>
+                        <ellipse cx="2600" cy="240" rx="620" ry="190" fill="url(#lbA3Glow)"/>
+                        <ellipse cx="4300" cy="330" rx="520" ry="180" fill="url(#lbA3Glow)"/>
+                        <path d="M 0 834 Q 2600 284 5200 834" fill="none" stroke="#1c3a5c" stroke-width="30"/>
+                        <path d="M 0 822 Q 2600 272 5200 822" fill="none" stroke="#5b8fc0" stroke-width="7" stroke-opacity="0.8"/>
+                        <ellipse cx="2600" cy="2180" rx="1200" ry="1030" fill="url(#lbA3DirtG)"/>
+                        <line x1="2600" y1="2242" x2="424" y2="66" stroke="#f8fafc" stroke-opacity="0.14" stroke-width="30"/>
+                        <line x1="2600" y1="2242" x2="4776" y2="66" stroke="#f8fafc" stroke-opacity="0.14" stroke-width="30"/>
+                        <line x1="2600" y1="2242" x2="424" y2="66" stroke="#f8fafc" stroke-opacity="0.92" stroke-width="11" stroke-linecap="round"/>
+                        <line x1="2600" y1="2242" x2="4776" y2="66" stroke="#f8fafc" stroke-opacity="0.92" stroke-width="11" stroke-linecap="round"/>
+                        <rect x="2326" y="2436" width="548" height="470" rx="18" fill="none" stroke="#f8fafc" stroke-opacity="0.2" stroke-width="6"/>
+                        <rect x="2260" y="2012" width="252" height="376" rx="6" fill="none" stroke="#f8fafc" stroke-opacity="0.9" stroke-width="8"/>
+                        <rect x="2688" y="2012" width="252" height="376" rx="6" fill="none" stroke="#f8fafc" stroke-opacity="0.9" stroke-width="8"/>
+                        <ellipse cx="2600" cy="2206" rx="150" ry="86" fill="url(#lbA3Shadow)"/>
+                        <polygon points="${platePts}" fill="#f8fafc" stroke="#cbd5e1" stroke-width="3"/>
+                    </svg>
+                </div>
+                <div class="lb-a3-face back"></div>
+                <div class="lb-a3-face left"></div>
+                <div class="lb-a3-face right"></div>
+                <div class="lb-a3-face top"></div>
+                <div class="lb-a3-face bottom"></div>
+                <div class="lb-a3-face front"></div>
+                <div class="lb-a3-plane mid"><div class="lb-abs3d-planehit mid"${planeStyle}></div></div>
+                <div class="lb-a3-plane end"><div class="lb-abs3d-planehit end"${planeStyle}></div></div>
+                <div class="lb-abs3d-tube">${beads}</div>
+                <div class="lb-abs3d-hit mid" style="--hx:${n1(M.x)}px;--hy:${n1(M.y)}px;--hz:1px"></div>
+                <div class="lb-abs3d-hit end" style="--hx:${n1(Q.x)}px;--hy:${n1(Q.y)}px;--hz:${n1(hd + 1)}px"></div>
+                <div class="lb-abs3d-ball" style="--a3-sx:${n1(S.x)}px;--a3-sy:${n1(S.y)}px;--a3-sz:${n1(S.z)}px;--a3-ex:${n1(E.x)}px;--a3-ey:${n1(E.y)}px;--a3-ez:${n1(E.z)}px">
+                    <svg viewBox="-8 -8 16 16" aria-hidden="true">
+                        <circle r="7" fill="#f8fafc" stroke="#94a3b8" stroke-width="0.8"/>
+                        <path d="M-4.6 -5.2 Q0.6 0 -4.6 5.2" fill="none" stroke="#dc2626" stroke-width="1" stroke-linecap="round"/>
+                        <path d="M4.6 -5.2 Q-0.6 0 4.6 5.2" fill="none" stroke="#dc2626" stroke-width="1" stroke-linecap="round"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+        ${zoomHtml}
+    </div>`;
+}
+
 /* 슬롯별 HTML — 전체 렌더(liveBroadcastHtml)와 부분 갱신(renderLiveBroadcast)이 같은 조각을 쓴다.
    실제 DOM 에서는 스코어보드·중계 피드·카드·컨트롤만 갈아 끼우고 2D 필드 레이어(진행 중인 rAF 모션)는
    그대로 둔다 — 매 타석 전체 innerHTML 교체로 모션이 끊기거나 스크롤이 튀지 않게. */
@@ -37019,6 +38026,8 @@ function liveBroadcastSlots(st) {
         kcall: liveKsChampionBannerHtml(viewSt),
         meta: `${liveAdvBarHtml(viewSt)}${liveParkBarHtml(viewSt)}${liveLineupBarHtml(viewSt)}${liveAbsHtml(viewSt)}${liveMgrBarHtml(viewSt)}${liveShiftBadgeHtml(fieldSt)}`,
         field: liveFieldSvg(fieldSt),
+        /* 🤖 3D ABS 입체 존 리플레이 — 필드 위에 절대 위치로 깔리는 pointer-events:none 오버레이(슬롯은 필드와 별도) */
+        abs3d: liveAbs3dHtml(viewSt),
         replay: liveReplayBarHtml(st),
         /* 🧱 고정 슬롯 — lb-callout 은 콜아웃 유무와 무관하게 항상 같은 높이(2줄 고정, 빈 슬롯은 투명 placeholder)라
            타석이 바뀌어도 구장 SVG·카드가 위아래로 출렁이지 않는다 */
@@ -37039,7 +38048,10 @@ function liveBroadcastHtml(st) {
         <div id="lbSlotScore" class="lb-slot">${sl.score}</div>
         <div id="lbSlotKSCall" class="lb-slot">${sl.kcall}</div>
         <div id="lbSlotMeta" class="lb-slot">${sl.meta}</div>
-        <div id="lbSlotField" class="lb-slot">${sl.field}</div>
+        <div class="lb-field-wrap">
+            <div id="lbSlotField" class="lb-slot">${sl.field}</div>
+            <div id="lbSlotAbs3d" class="lb-abs3d-layer">${sl.abs3d}</div>
+        </div>
         <div id="lbSlotReplay" class="lb-slot">${sl.replay}</div>
         <div id="lbSlotCallout" class="lb-slot">${sl.callout}</div>
         <div id="lbSlotFinal" class="lb-slot">${sl.final}</div>
@@ -37105,6 +38117,11 @@ function renderLiveBroadcast() {
         __liveRefSt = st;
         __liveRefFieldSig = __liveShellReady ? liveFieldSigOf(st) : '';
         __liveRefSlots = {};
+        /* 🤖 3D ABS 오버레이 — 방금 통째로 그린 슬롯 내용을 캐시에 심어 두어 다음 패치가 같은 오버레이를 다시 붙여 애니메이션을 재시작하지 않게 한다 */
+        try {
+            const rSt = (typeof liveReplayState === 'function') ? liveReplayState(st) : null;
+            __liveRefSlots.lbSlotAbs3d = liveAbs3dHtml(rSt ? st : livePlayViewState(st));
+        } catch (e) {}
         fieldFresh = true;
     } else {
         let ok = true;
@@ -37129,6 +38146,15 @@ function renderLiveBroadcast() {
                 __liveRefFieldSig = fsig;
                 fieldFresh = true;
             }
+            /* 🤖 3D ABS 오버레이 — 슬롯이 없는 목업/구버전 DOM 이면 조용히 건너뛴다(전체 재렌더 트리거 금지).
+               같은 HTML 이면 다시 붙이지 않아 CSS 애니메이션이 끊기거나 처음부터 다시 시작되지 않는다 */
+            try {
+                const a3el = body.querySelector('#lbSlotAbs3d');
+                if (a3el && __liveRefSlots.lbSlotAbs3d !== slots.abs3d) {
+                    a3el.innerHTML = slots.abs3d;
+                    __liveRefSlots.lbSlotAbs3d = slots.abs3d;
+                }
+            } catch (e) {}
             put('lbSlotReplay', slots.replay);
             put('lbSlotCallout', slots.callout);
             put('lbSlotFinal', slots.final);
@@ -37143,6 +38169,10 @@ function renderLiveBroadcast() {
             __liveRefSt = st;
             __liveRefFieldSig = liveFieldSigOf(st);
             __liveRefSlots = {};
+            try {
+                const rSt2 = (typeof liveReplayState === 'function') ? liveReplayState(st) : null;
+                __liveRefSlots.lbSlotAbs3d = liveAbs3dHtml(rSt2 ? st : livePlayViewState(st));
+            } catch (e) {}
             fieldFresh = true;
         }
     }
@@ -37832,6 +38862,9 @@ function weeklyComplaintEvents() {
 function handleDemotionComplaint(team, p) {
     if (!game || game.phase !== 'SEASON' || !team || !p) return null;
     if (p.squad !== 2 || p.complaint) return null;
+    /* 😴 휴식 차원 말소 면제 (2026-12-28) — 피로 50+ 또는 1턴 휴식 중인 선수는 컨디션 회복을 위한
+       휴식 차원 2군 말소로 간주해 '갑작스러운 2군 강등' 불만을 만들지 않는다 */
+    if (Number(p.fatigue) >= 50 || Number(p.restTurn) > 0) return null;
     if (Number(p.ovr) < 75) return null;
     if (Number(p.injuryWeeks) > 0 || p.isAmateur || p.retirementPending) return null;
     if (typeof isSameYearDraftRookie === 'function' && isSameYearDraftRookie(p, game)) return null;
@@ -40110,7 +41143,6 @@ function openStarterRestModal(id) {
                 <div class="text-slate-400 text-[10px]">${(Number(p.fatigue) || 0) >= FATIGUE_REST_LEVEL ? '피로가 크게 누적되어 휴식이 필요합니다.' : '피로가 누적되고 있습니다 — 한 턴 쉬게 하면 회복에 도움이 됩니다.'}</div>
                 <div class="text-emerald-300 text-[10px] font-bold">🛌 1턴 휴식 회복 — 즉시 -20 · 주말 정산 -20 추가 · 주간 회복 -6 (총 약 -46)</div>
             </div>
-            <button onclick="restStarterOneTurn('${p.id}'); closeUniversalModal();" class="w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-black text-[11px] cursor-pointer">🛌 1턴 휴식만 (대체 선발 없이) — 즉시 -20 · 주말 -20 추가 회복</button>
             <div class="space-y-1.5">
                 <div class="text-[11px] font-bold text-amber-300">⚾ 대체 선발 추천 — 탭 한 번으로 바로 교체</div>
                 <div class="text-[10px] text-slate-400 leading-snug">선수를 누르면 <b class="text-emerald-300">${p.name}은 이번 주 1턴 휴식</b> · 고른 선수가 <b class="text-white">이번 주만 ${p.rotationSlot}선발 자리로 등판</b>하고, <b class="text-sky-300">다음 주 정산 때 ${p.name}은 원래 ${p.rotationSlot}선발로 · 대체 선발은 원래 역할/소속으로 자동 복귀</b>합니다. (1군 28칸 초과 없음)</div>
@@ -40191,6 +41223,11 @@ function settleStarterSpotLoansAfterWeek(team) {
         p.lineupOrder = Number(L.lineupOrder) || 0;
         p.manualCallup = !!L.manualCallup;
         p.demotedWeeks = Number(L.demotedWeeks) || 0;
+        /* ⏳ KBO 1군 말소 10일(2주) 재등록 대기 (2026-12-28) — 2군에서 스포트 선발로 올라왔다가 다시 2군으로 내려가는 선수는
+           말소 이력이 생기므로 2주 콜업 대기. 1군 불펜(L.squad === 1)에서 잠깐 선발로 나간 선수는 2군에 내려간 적이 없어 적용하지 않는다 */
+        if (L.squad === 2 && game && game.phase === 'SEASON') {
+            p.demotedWeeks = Math.max(Number(L.demotedWeeks) || 0, 2);
+        }
         p.rustHold = !!L.rustHold;
         p.spotStarter = 0;
         p.spotLoan = null;
@@ -40325,8 +41362,10 @@ function togglePlayerSquad(id, targetSquad) {
         if (!isPitcherPos(p.pos)) { p.playPos = p.pos; p.playPosManual = false; }
         /* 시즌 중 말소는 10일(2주) 콜업 대기 — 스토브리그·개막 전·포스트시즌은 제한 없음 */
         if (game.phase === 'SEASON') p.demotedWeeks = 2;
-        showToast(`${p.name} 2군 이동 — 샐러리캡 감액 없음(연봉 상위 40명 100% 합계 기준)${game.phase === 'SEASON' ? ' · ⏳ 10일(2주) 콜업 대기' : ''}`, 'info');
-        /* 😤 A/B급(OVR 75+) 선수의 갑작스러운 2군 강등 — 불만 트리거 */
+        /* 😴 휴식 차원 2군 말소 (2026-12-28) — 피로 50+ · 1턴 휴식 중이면 불만 없이 휴식 차원으로 안내 */
+        const restDim = (game.phase === 'SEASON' && (Number(p.fatigue) >= 50 || Number(p.restTurn) > 0));
+        showToast(`${p.name} 2군 이동 — 샐러리캡 감액 없음(연봉 상위 40명 100% 합계 기준)${game.phase === 'SEASON' ? ' · ⏳ 10일(2주) 콜업 대기' : ''}${restDim ? ' · 😴 휴식 차원 2군 말소 (불만 없음)' : ''}`, 'info');
+        /* 😤 A/B급(OVR 75+) 선수의 갑작스러운 2군 강등 — 불만 트리거 (휴식 차원 말소는 handleDemotionComplaint 가 면제) */
         if (wasSquad === 1 && game.phase === 'SEASON' && typeof handleDemotionComplaint === 'function') handleDemotionComplaint(team, p);
     } else {
         p.squadLock = null;
