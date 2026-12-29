@@ -2341,13 +2341,16 @@ option {
     border-radius: 13px; overflow: hidden;
     --a3-w: 92px; --a3-h: 148px; --a3-d: 96px;
     --a3-ry: -82deg; --a3-rx: -6deg; --a3-sc: 1; --a3-tx: 0px; --a3-ty: 0px; --a3-face: 82deg;
+    --abs3d-lead: 0.75s;   /* 판정 공개 뒤 3D ABS 가 나오기까지 가독 유예 — 내부 애니메이션도 모두 이만큼 늦춰 동기를 맞춘다 */
     animation: lbAbs3dLife var(--abs3d-dur, 5.6s) linear both;
+    animation-delay: var(--abs3d-lead, 0s);
+    will-change: opacity;   /* 레이어 합성 깜빡임 방지 */
 }
 .lb-a3-bg {
     position: absolute; inset: 0; z-index: 0; overflow: hidden;
     background:
         radial-gradient(80% 60% at 50% 44%, rgba(56, 139, 253, 0.08) 0%, rgba(4, 10, 18, 0) 64%),
-        linear-gradient(180deg, #03070f 0%, #050c17 46%, #040b14 100%);
+        linear-gradient(180deg, #0a1528 0%, #0e1e36 46%, #091322 100%);
 }
 .lb-a3-sky { position: absolute; left: 0; top: 0; width: 100%; height: 80%; display: block; }
 .lb-a3-view {
@@ -2359,6 +2362,7 @@ option {
     position: absolute; left: 50%; top: 50%; width: 0; height: 0;
     transform-style: preserve-3d; -webkit-transform-style: preserve-3d;
     animation: lbAbs3dOrbit var(--abs3d-dur, 5.6s) linear both;
+    animation-delay: var(--abs3d-lead, 0s);
     will-change: transform;
 }
 .lb-a3-ground {
@@ -2366,6 +2370,7 @@ option {
     transform-origin: 0 0;
     transform: translate3d(-2600px, 86px, -2200px) rotateX(90deg);
     pointer-events: none;
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;   /* 첫 프레임 래스터 깜빡임 완화 */
 }
 .lb-a3-ground svg { width: 100%; height: 100%; display: block; }
 .lb-a3-face {
@@ -2416,6 +2421,7 @@ option {
     position: absolute; inset: 0; opacity: 0; pointer-events: none;
     border-radius: 2px;
     animation: lbAbs3dPlaneMid var(--abs3d-dur, 5.6s) ease-out both;
+    animation-delay: var(--abs3d-lead, 0s);
 }
 .lb-abs3d-planehit.end { animation-name: lbAbs3dPlaneEnd; }
 .lb-abs3d.strike .lb-abs3d-planehit {
@@ -2469,6 +2475,7 @@ option {
     transform-style: preserve-3d; -webkit-transform-style: preserve-3d;
     /* 궤적 도트는 투구가 통과할 때(0~30%)만 보이고, 카메라가 돌기 시작하면(34~48%) 깨끗하게 사라진다 */
     animation: lbAbs3dTube var(--abs3d-dur, 5.6s) linear both;
+    animation-delay: var(--abs3d-lead, 0s);
 }
 .lb-abs3d-bead {
     position: absolute; left: 0; top: 0;
@@ -2478,6 +2485,7 @@ option {
     box-shadow: 0 0 6px rgba(248, 250, 252, 0.85);
     opacity: 0;
     animation: lbAbs3dBead calc(var(--abs3d-dur, 5.6s) * 0.05) linear both;
+    animation-delay: var(--abs3d-lead, 0s);
 }
 .lb-abs3d-bead.big { width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; }
 .lb-abs3d-hit {
@@ -2488,12 +2496,14 @@ option {
     box-shadow: 0 0 12px 2px rgba(253, 224, 71, 0.72), 0 0 0 1.4px rgba(245, 158, 11, 0.95);
     opacity: 0;
     animation: lbAbs3dHitMid var(--abs3d-dur, 5.6s) ease-out both;
+    animation-delay: var(--abs3d-lead, 0s);
 }
 .lb-abs3d-hit.end { animation-name: lbAbs3dHitEnd; }
 .lb-abs3d-ball {
     position: absolute; left: 0; top: 0;
     width: 17px; height: 17px; margin: -8.5px 0 0 -8.5px;
     animation: lbAbs3dBall var(--abs3d-dur, 5.6s) linear both;
+    animation-delay: var(--abs3d-lead, 0s);
     will-change: transform, opacity;
 }
 .lb-abs3d-ball svg { width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 0 4px rgba(248, 250, 252, 0.65)); }
@@ -2511,6 +2521,7 @@ option {
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     box-shadow: 0 0 16px -4px rgba(251, 191, 36, 0.55);
     animation: lbAbs3dTag var(--abs3d-dur, 5.6s) ease-out both;
+    animation-delay: var(--abs3d-lead, 0s);
 }
 .lb-abs3d.ball .lb-abs3d-tag {
     color: #bae6fd; border-color: rgba(56, 189, 248, 0.78);
@@ -2528,6 +2539,7 @@ option {
     background: linear-gradient(180deg, rgba(3, 7, 15, 0) 0%, rgba(3, 7, 15, 0.66) 32%, rgba(3, 7, 15, 0.95) 100%);
     opacity: 0;
     animation: lbAbs3dHud var(--abs3d-dur, 5.6s) linear both;
+    animation-delay: var(--abs3d-lead, 0s);
 }
 .lb-a3-hud-row { display: flex; align-items: center; justify-content: center; gap: 6px; }
 .lb-a3-badge {
@@ -2584,7 +2596,7 @@ option {
 
 @keyframes lbAbs3dLife {
     0% { opacity: 0; }
-    2% { opacity: 1; }
+    7% { opacity: 1; }
     90% { opacity: 1; }
     100% { opacity: 0; }
 }
@@ -2596,8 +2608,9 @@ option {
     64%, 100% { transform: translate3d(var(--a3-tx), var(--a3-ty), 0) rotateX(var(--a3-rx)) rotateY(var(--a3-ry)) scale(var(--a3-sc)); }
 }
 @keyframes lbAbs3dHud {
-    0%, 62% { opacity: 0; transform: translateY(10px) scale(0.96); animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.2); }
-    68%, 100% { opacity: 1; transform: translateY(0) scale(1); }
+    /* ⏱️ 2026-12-30 자막 등장 앞당기기(62→48%) + 읽기 시간 확대 — 1x 기준 약 2.0초+, 4x 에서도 1.2초+ 여유 */
+    0%, 48% { opacity: 0; transform: translateY(10px) scale(0.96); animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+    54%, 100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 @keyframes lbAbs3dBead {
     0% { opacity: 0; }
@@ -7174,18 +7187,18 @@ if (typeof INITIAL_ASIAN_QUOTA !== 'undefined') {
 const PARODY_TRANSFER_ORIGINS = {
     '구자윽': 'LIONS',    /* LANDERS ← LIONS */
     '홍창길': 'TWINS',    /* TIGERS ← TWINS */
-    '최원택': 'WIZ',      /* LIONS ← WIZ */
+    '최원택': 'TWINS',    /* LIONS ← TWINS (구단ID 정정 — 실제 최원태 영웅단→쌍둥이→사자스) */
     '최형웅': 'TIGERS',   /* LIONS ← TIGERS */
     '오원셕': 'LANDERS',  /* WIZ ← LANDERS (랜딩스 '오원셕 수원 이적') */
     '김현쑤': 'TWINS',    /* WIZ ← TWINS */
     '최원쥰': 'DINOS',    /* WIZ ← DINOS (2025-26 FA NC → KT) */
-    '안의지': 'TIGERS',   /* BEARS ← TIGERS */
+    '안의지': 'DINOS',    /* BEARS ← DINOS (구단ID 정정 — 실제 양의지 티라노→곰돌이 복귀) */
     '박찬휘': 'TIGERS',   /* BEARS ← TIGERS */
     '강백온': 'WIZ',      /* EAGLES ← WIZ (2025-26 FA KT → 한화) */
     '엄상배': 'WIZ',      /* EAGLES ← WIZ (마법사 '엄상배 이적') */
     '심우전': 'WIZ',      /* EAGLES ← WIZ (마법사 '심우전 이적') */
     '함덕준': 'TWINS',    /* HEROES ← TWINS (2026-27 FA) */
-    '안치흥': 'TWINS',    /* HEROES ← TWINS */
+    '안치흥': 'EAGLES',   /* HEROES ← EAGLES (구단ID 정정 — 실제 안치홍 독수리→영웅단) */
     /* 2025-26 · 2026-27 FA·보상선수·밸런스 맞교환 이동 */
     '김재홴': 'BEARS',    /* LANDERS ← BEARS */
     '박시휴': 'LANDERS',  /* LIONS ← LANDERS (보상선수) */
@@ -7204,7 +7217,66 @@ const PARODY_TRANSFER_ORIGINS = {
     '천성헌': 'WIZ',      /* TWINS ← WIZ (오배치 정정 — 실제 천성호 2025-06 KT→LG 이적) */
     '박지흔': 'BEARS',    /* TWINS ← BEARS (2026-12-27 LG 박동원→두산 FA 보상선수 · 실제 박지훈 유틸리티 내야수 — 원클럽맨 아님) */
     '오석쥬': 'TWINS',    /* HEROES ← TWINS (실제 오석주 LG 2017~2023 → 키움 2024~ — 2026-12-26 복원 · 원클럽맨 아님) */
-    '김명싱': 'BEARS'     /* LANDERS ← BEARS (2026-12-01 김명신 두산 방출 → SSG 랜더스 영입 — 원클럽맨 아님) */
+    '강민허': 'GIANTS',   /* LIONS ← GIANTS (실제 강민호 롯데→삼성 2025-11 FA 이적 · 삼성 사자스 포수 — 2026-12-29 원클럽맨 아님 · 구단 영구결번 제외, 리그 명예의 전당 자격은 유지) */
+    '김명싱': 'BEARS',    /* LANDERS ← BEARS (2026-12-01 김명신 두산 방출 → SSG 랜더스 영입 — 원클럽맨 아님) */
+    /* 🏠 2026-12-30 원클럽맨 전수 감사(ONE_CLUB_MAN_AUDIT_2026-12-29.md §1) — 누락 이적생 46명 추가 (KBO 통산 연도별 구단 이력 기준)
+       · origin = 현 소속에 오기 직전 구단(KBO 1군) · 2026-12 첫 시즌 스토브 이적까지 반영 */
+    /* TWINS */
+    '김진셩': 'DINOS',    /* TWINS ← DINOS (김진성 티라노 2013~2021 → 쌍둥이 2022~) */
+    '박해밍': 'LIONS',    /* TWINS ← LIONS (박해민 사자스 2013~2021 → 쌍둥이 2022~) */
+    '우강혼': 'GIANTS',   /* TWINS ← GIANTS (우강훈 갈매기 2023 → 쌍둥이 2024~) */
+    '장현싁': 'TIGERS',   /* TWINS ← TIGERS (장현식 티라노→호랭이→쌍둥이) */
+    '최승밍': 'DINOS',    /* TWINS ← DINOS (최승민 티라노 2019~2022 → 쌍둥이 2023~) */
+    /* TIGERS */
+    '김도헌': 'EAGLES',   /* TIGERS ← EAGLES (김도현 독수리 2019~2021 → 호랭이 2022~) */
+    '김태권': 'LIONS',    /* TIGERS ← LIONS (김태군 사자스 2022 → 호랭이 2023~) */
+    '나성봉': 'DINOS',    /* TIGERS ← DINOS (나성범 티라노 2013~2021 → 호랭이 2022~) */
+    '이창징': 'WIZ',      /* TIGERS ← WIZ (이창진 마법사 2015 → 호랭이 2018~) */
+    '하주섴': 'EAGLES',   /* TIGERS ← EAGLES (하주석 독수리 2012~2025 → 호랭이 2026 트레이드) */
+    /* LANDERS */
+    '김밈': 'WIZ',        /* LANDERS ← WIZ (김민 마법사 2018~2024 → 랜딩스 2025~) */
+    '노경언': 'GIANTS',   /* LANDERS ← GIANTS (노경은 갈매기 2016~2021 → 랜딩스 2022~) */
+    '오태공': 'WIZ',      /* LANDERS ← WIZ (오태곤 마법사 2017~2019 → 랜딩스 2020~) */
+    /* LIONS */
+    '김재선': 'TWINS',    /* LIONS ← TWINS (김재성 쌍둥이 2015~2021 → 사자스 2022~) */
+    '김재융': 'WIZ',      /* LIONS ← WIZ (김재윤 마법사 2015~2023 → 사자스 2024~) */
+    '류지헤': 'TIGERS',   /* LIONS ← TIGERS (류지혁 호랭이 2020~2022 → 사자스 2023~) */
+    '최하눌': 'GIANTS',   /* LIONS ← GIANTS (최하늘 갈매기 2019 → 사자스 2022~) */
+    /* WIZ */
+    '김상슈': 'LIONS',    /* WIZ ← LIONS (김상수 사자스 2009~2022 → 마법사 2023~) */
+    '박성웋': 'EAGLES',   /* WIZ ← EAGLES (박성웅 한화 2018~2021 → 울산 웨일즈 퓨처스 → 2026-12-21 KT 입단) */
+    '장성웅': 'GIANTS',   /* WIZ ← GIANTS (장성우 갈매기 2009~2014 → 마법사 2015~) */
+    '조이헌': 'LANDERS',  /* WIZ ← LANDERS (조이현 랜딩스 2019~2021 → 마법사 2023~) */
+    '한승탹': 'TIGERS',   /* WIZ ← TIGERS (한승택 호랭이 2016~2025 → 마법사 2026) */
+    /* BEARS */
+    '김민섴': 'GIANTS',   /* BEARS ← GIANTS (김민석 갈매기 2023~2024 → 곰돌이 2025~) */
+    '김영횬': 'WIZ',      /* BEARS ← WIZ (김영현 마법사 2023~2024 → 곰돌이 2026) */
+    '김정웅': 'LANDERS',  /* BEARS ← LANDERS (김정우 랜딩스 2019 → 곰돌이 2023~) */
+    '류승믠': 'LIONS',    /* BEARS ← LIONS (류승민 사자스 2023~2024 → 곰돌이 2026 트레이드) */
+    '양석헌': 'TWINS',    /* BEARS ← TWINS (양석환 쌍둥이 2015~2020 → 곰돌이 2021~) */
+    /* EAGLES */
+    '이진윙': 'TIGERS',   /* EAGLES ← TIGERS (이진영 호랭이 2016~2021 → 독수리 2022~) */
+    '채은셩': 'TWINS',    /* EAGLES ← TWINS (채은성 쌍둥이 2014~2022 → 독수리 2023~) */
+    '최재홍': 'BEARS',    /* EAGLES ← BEARS (최재훈 곰돌이 2008~2016 → 독수리 2017~) */
+    /* GIANTS */
+    '김민셩': 'TWINS',    /* GIANTS ← TWINS (김민성 쌍둥이 2019~2023 → 갈매기 2024~) */
+    '손호윙': 'TWINS',    /* GIANTS ← TWINS (손호영 쌍둥이 2020~2023 → 갈매기 2024~) */
+    '유강낭': 'TWINS',    /* GIANTS ← TWINS (유강남 쌍둥이 2011~2022 → 갈매기 2023~) */
+    '전민좨': 'BEARS',    /* GIANTS ← BEARS (전민재 곰돌이 2018~2024 → 갈매기 2025~) */
+    '한현히': 'HEROES',   /* GIANTS ← HEROES (한현희 영웅단 2012~2022 → 갈매기 2023~2025) */
+    '현도헌': 'BEARS',    /* GIANTS ← BEARS (현도훈 곰돌이 2018~2021 → 갈매기 2024~) */
+    /* DINOS */
+    '김휘짚': 'HEROES',   /* DINOS ← HEROES (김휘집 영웅단 2021~2023 → 티라노 2024~) */
+    '박건웅': 'BEARS',    /* DINOS ← BEARS (박건우 곰돌이 2009~2021 → 티라노 2022~) */
+    '손아성': 'BEARS',    /* DINOS ← BEARS (손아섭 2026-04-14 한화↔두산 트레이드 → 2026-10-28 NC 복귀) */
+    '이재확': 'BEARS',    /* DINOS ← BEARS (이재학 곰돌이 2010 → 티라노 2013~) */
+    '한석헌': 'TWINS',    /* DINOS ← TWINS (한석현 쌍둥이 2020~2022 → 티라노 2023~) */
+    /* HEROES */
+    '김태짐': 'TIGERS',   /* HEROES ← TIGERS (김태진 호랭이 2020~2021 → 영웅단 2022~) */
+    '서건찬': 'TIGERS',   /* HEROES ← TIGERS (서건창 호랭이 2024~2025 → 영웅단 2026) */
+    '이주혁': 'TWINS',    /* HEROES ← TWINS (이주형 쌍둥이 2021 → 영웅단 2023~) */
+    '정철웡': 'GIANTS',   /* HEROES ← GIANTS (정철원 2026-11-20 롯데↔키움 트레이드 → 영웅단) */
+    '최주황': 'LANDERS'   /* HEROES ← LANDERS (최주환 랜딩스 2021~2023 → 영웅단 2024~) */
 };
 
 /* =====================================================================
@@ -9092,6 +9164,28 @@ function enterFromStudioSplash() {
 function showToast(msg, type = 'info') {
     const box = document.getElementById('toastContainer');
     if (!box) return;
+    const text = String(msg == null ? '' : msg);
+    /* 🔔 2026-12-30 토스트 중복 방지 — 화면에 같은 문구 토스트가 이미 떠 있으면 새로 쌓지 않고 표시 시간만 갱신 (최대 동시 3개) */
+    try {
+        const kids = box.children || [];
+        for (let i = 0; i < kids.length; i++) {
+            const k = kids[i];
+            if (!k || k._toastMsg !== text) continue;
+            if (k._toastTimer) { try { clearTimeout(k._toastTimer); } catch (e) {} }
+            k._toastTimer = setTimeout(() => { try { k.remove(); } catch (e) {} }, 3400);
+            if (type === 'success') sfx('ok');
+            else if (type === 'danger' || type === 'warn') sfx('warn');
+            return;
+        }
+        while (kids.length >= 3) {
+            const first = kids[0];
+            if (!first) break;
+            if (first._toastTimer) { try { clearTimeout(first._toastTimer); } catch (e) {} }
+            if (typeof first.remove === 'function') first.remove();
+            else if (typeof box.removeChild === 'function') box.removeChild(first);
+            else break;
+        }
+    } catch (e) {}
     const el = document.createElement('div');
     const colors = {
         info: 'bg-slate-800 border-slate-600 text-slate-100',
@@ -9101,8 +9195,9 @@ function showToast(msg, type = 'info') {
     };
     el.className = 'px-4 py-2.5 rounded-xl border text-xs font-bold shadow-xl animate-fade max-w-full ' + (colors[type] || colors.info);
     el.textContent = msg;
+    el._toastMsg = text;
     box.appendChild(el);
-    setTimeout(() => { try { el.remove(); } catch (e) {} }, 3400);
+    el._toastTimer = setTimeout(() => { try { el.remove(); } catch (e) {} }, 3400);
     if (type === 'success') sfx('ok');
     else if (type === 'danger' || type === 'warn') sfx('warn');
 }
@@ -10831,6 +10926,14 @@ function createEmptyStats() {
     return { gp: 0, ab: 0, h: 0, hr: 0, rbi: 0, bb: 0, so: 0, sb: 0, w: 0, l: 0, sv: 0, hld: 0, ip: 0, er: 0, k: 0, pbb: 0, phr: 0, ph: 0 };
 }
 
+/* ⚾ 가상·생성 투수의 통산 ERA 기준 계수 — OVR 등급별 현실적 범위 (2026-12-29)
+   · 78+ 에이스·상위 선발: 2.6~3.8대 · 70~77 평범·추격조: 4.1~4.9대 · <70 방출급: 4.8~5.6대 */
+function seededEraCoeffOf(ovr) {
+    const o = Number(ovr) || 70;
+    if (o >= 78) return clamp(4.4 - ((o - 66) / 26) * 1.8, 2.6, 3.8);
+    if (o >= 70) return 4.9 - ((o - 70) / 7) * 0.8;            /* 70 → 4.9 · 77 → 4.1 */
+    return clamp(5.6 - (o - 60) * 0.08, 4.8, 5.6);              /* 60 이하 → 5.6 · 69 → 4.88 */
+}
 /* 경력 시드 한 덩어리 — years 시즌치. 현재 OVR·포지션·스타일로 현실적인 통산 기록을 만든다.
    · 통산 무결성 불변식: h <= ab · hr <= h · w + l <= gp
    · rndFn 을 넘기면 난수원을 바꿀 수 있다 (국내 선수는 Math.random · 외국인은 결정적 해시) */
@@ -10841,18 +10944,23 @@ function seededCareerBlock(years, p, rndFn) {
     const block = createEmptyStats();
     if (isPitcherPos(p.pos)) {
         const isStarter = p.pos === 'SP';
-        const perSeason = isStarter ? rnd(22, 30) * (0.72 + quality * 0.5) : rnd(34, 52) * (0.7 + quality * 0.5);
+        let perSeason = isStarter ? rnd(22, 30) * (0.72 + quality * 0.5) : rnd(34, 52) * (0.7 + quality * 0.5);
+        /* ⚾ 2026-12-29 방출·저등급 선발(OVR < 72) — 풀타임 13년 1,500이닝 이닝이터가 아니라 해마다 들쑥날쑥 적은 경기·이닝으로 뛴다
+           (Math.random 호출 수는 그대로 — 기존 난수 흐름 보존) */
+        if (isStarter && ovr < 72) perSeason *= 0.55 + Math.max(0, ovr - 60) * 0.01;
         const gp = Math.round(years * perSeason);
         const innings = isStarter ? gp * (4.6 + quality * 1.6) : gp * (0.9 + quality * 0.4);
         const wp = isStarter ? (0.16 + quality * 0.17) : (0.045 + quality * 0.06);
         let w = Math.round(gp * wp);
         let l = Math.round(gp * (isStarter ? 0.20 - quality * 0.05 : 0.05));
         if (w + l > gp) { l = Math.max(0, gp - w); }
-        const sv = (!isStarter && (p.isCloser || ovr >= 85)) ? Math.round(gp * (0.16 + quality * 0.22)) : Math.round(gp * 0.02);
+        /* ⚾ 2026-12-29 선발(SP)은 세이브 0 — 예전엔 선발에도 gp×0.02 세이브가 붙어 13년차 선발에 6세이브가 찍혔다 */
+        const sv = isStarter ? 0 : ((p.isCloser || ovr >= 85) ? Math.round(gp * (0.16 + quality * 0.22)) : Math.round(gp * 0.02));
         const hld = !isStarter ? Math.round(gp * (0.12 + quality * 0.18)) : 0;
+        /* ⚾ 2026-12-29 이닝은 정수 아웃카운트로 반올림 → .0/.3/.7 만 · ERA 계수는 OVR 등급별 (방출급 4.8~5.6대) */
         Object.assign(block, {
             gp: gp, w: w, l: l, sv: sv, hld: hld,
-            ip: r1(innings), er: Math.round(innings * (4.4 - quality * 1.8) / 9), k: Math.round(innings * (6.6 + quality * 3.4) / 9)
+            ip: outsToIp(Math.round(innings * 3)), er: Math.round(innings * seededEraCoeffOf(ovr) / 9), k: Math.round(innings * (6.6 + quality * 3.4) / 9)
         });
     } else {
         const perSeason = rnd(88, 108) * (0.86 + quality * 0.3);
@@ -10879,12 +10987,17 @@ function seededCareerBlock(years, p, rndFn) {
     }
     return block;
 }
-/* 통산 기록 합산 — 시드한 이전 시즌 기록에 올 시즌 기록(seasonStats)을 더할 때 쓴다 */
+/* 통산 기록 합산 — 시드한 이전 시즌 기록에 올 시즌 기록(seasonStats)을 더할 때 쓴다
+   · 이닝(ip)은 아웃카운트로 합산 — .3+.3=.6 같은 야구에 없는 소수가 생기지 않게 (.0/.3/.7 유지) */
 function addStatsInto(target, src) {
     if (!target || !src) return target;
     Object.keys(src).forEach(k => {
         const v = Number(src[k]);
         if (!v) return;
+        if (k === 'ip') {
+            target.ip = outsToIp(ipToOuts(target.ip) + ipToOuts(v));
+            return;
+        }
         target[k] = r1((Number(target[k]) || 0) + v);
     });
     return target;
@@ -10937,6 +11050,11 @@ function outsToIp(outs) {
     const o = Math.max(0, Math.round(Number(outs) || 0));
     const w = Math.floor(o / 3), rem = o % 3;
     return r1(w + (rem === 1 ? 0.3 : (rem === 2 ? 0.7 : 0)));
+}
+/* 표시용 이닝 정규화 — 아웃카운트 기준으로 반올림해 .0/.3/.7 만 보이게 한다 (구세이브의 .5 등 정리) */
+function ipOutsText(ip) {
+    const v = Number(ip) || 0;
+    return v > 0 ? outsToIp(Math.round(v * 3)) : 0;
 }
 function stableRndFn(p, salt) {
     let seed = stableHash32(String(p && p.id || '') + '|' + String(p && p.name || '') + '|' + salt);
@@ -10994,7 +11112,14 @@ function allocYearlyTotal(total, weights, caps, minEach) {
     while (rest > 0 && cyc < n * 1000) { out[cyc % n] += 1; rest -= 1; cyc += 1; }
     return out;
 }
-/* 가상·생성 선수의 2027 이전 통산(block)을 n 개 연도(endYear 기준 과거)로 정확히 분해한다 */
+/* 가상·생성 선수의 2027 이전 통산(block)을 n 개 연도(endYear 기준 과거)로 정확히 분해한다.
+   · 모든 정수 합계(gp·ab·h·hr·rbi·bb·so·sb · w·l·sv·hld·er·k·pbb·ph) = block 100% 일치
+   · 이닝은 정수 아웃카운트로 배분 → 연도별·합산 모두 .0/.3/.7 만 나온다
+   · ⚾ 2026-12-29 승진님 — 연도별 기록이 복사기처럼 똑같던 문제(ERA 3.75~3.81 · 타율 .231~.232) 수정:
+       경기 수는 신인·말년 적고 전성기 많은 아크 + 연도별 ±28% 굴곡 + 부상·부진 해 1개,
+       ERA(er)·타율(h/ab)·홈런·타점·도루·K·볼넷은 이닝/타석과 '독립적으로' 연도별 흔들어
+       투수 ERA 는 해마다 ±0.7~1.4 · 타자는 타율 ±.025~.055 자연 기복을 만든다.
+     전부 결정적 해시(rnd)만 사용 — Math.random 0회 */
 function splitYearlyBlock(block, years, isPitcher, rnd, endYear, teamId) {
     const b = block || {};
     const nYears = Math.max(1, Math.min(25, Math.round(Number(years) || 1)));
@@ -11003,33 +11128,51 @@ function splitYearlyBlock(block, years, isPitcher, rnd, endYear, teamId) {
     if (totalGp <= 0) return [];
     const n = Math.max(1, Math.min(nYears, totalGp));
     const r = (typeof rnd === 'function') ? rnd : function () { return 0.5; };
-    const weights = [];
-    for (let i = 0; i < n; i++) weights.push(Math.max(0.55, 0.86 + r() * 0.28));   /* 연도별 ±14% 굴곡 */
-    const gp = allocYearlyTotal(totalGp, weights, new Array(n).fill(totalGp), 1);
-    const wScale = gp.map(g => g * (0.88 + r() * 0.24));
+    /* ① 경기 수 — 데뷔 해 적게 → 전성기 많게 → 마지막 해 소폭 감소 + 연도별 ±28% 굴곡 */
+    const gpWeights = [];
+    for (let i = 0; i < n; i++) {
+        const t = (n > 1) ? (i / (n - 1)) : 0.6;
+        const arc = 0.70 + 0.50 * Math.sin(Math.PI * Math.min(1, Math.max(0, 0.06 + t * 0.88)));
+        const swing = 0.72 + r() * 0.56;
+        gpWeights.push(Math.max(0.30, arc * swing));
+    }
+    /* 부상·부진으로 거의 뛰지 못한 해 하나 — 경기 수를 크게 줄이고 그 몫을 다른 해로 넘긴다 */
+    if (n >= 4 && r() < 0.6) {
+        const hurt = 1 + Math.floor(r() * (n - 1));
+        gpWeights[hurt] *= 0.42 + r() * 0.16;
+    }
+    const gp = allocYearlyTotal(totalGp, gpWeights, new Array(n).fill(totalGp), 1);
+    /* 연도별 흔들림 배수 — 평균 1 주변 (±spread) */
+    const jit = (spread) => 1 - spread + r() * spread * 2;
     const rows = [];
     if (!isPitcher) {
-        const ab = allocYearlyTotal(Math.round(Number(b.ab) || 0), wScale, gp.map(g => Math.max(g, Math.round(g * 5.5))), 0);
-        const h = allocYearlyTotal(Math.round(Number(b.h) || 0), wScale, ab, 0);                     /* h <= ab */
-        const hr = allocYearlyTotal(Math.round(Number(b.hr) || 0), wScale, h, 0);                   /* hr <= h */
-        const rbi = allocYearlyTotal(Math.round(Number(b.rbi) || 0), wScale, gp.map(g => g * 4), 0);
-        const bb = allocYearlyTotal(Math.round(Number(b.bb) || 0), wScale, ab, 0);
-        const so = allocYearlyTotal(Math.round(Number(b.so) || 0), wScale, ab, 0);
-        const sb = allocYearlyTotal(Math.round(Number(b.sb) || 0), wScale, ab, 0);
+        /* 타석 수 = 경기 수 비례 + ±16% 굴곡 */
+        const ab = allocYearlyTotal(Math.round(Number(b.ab) || 0), gp.map(g => Math.max(0.4, g * jit(0.16))), gp.map(g => Math.max(g, Math.round(g * 5.5))), 0);
+        /* 안타는 타석 수와 독립적으로 ±20% 굴곡 → 연도별 타율 ±.025~.055 */
+        const h = allocYearlyTotal(Math.round(Number(b.h) || 0), ab.map(a => Math.max(0.5, a * jit(0.20))), ab, 0);          /* h <= ab */
+        const hr = allocYearlyTotal(Math.round(Number(b.hr) || 0), h.map(x => Math.max(0.4, x * jit(0.34))), h, 0);         /* hr <= h */
+        const rbi = allocYearlyTotal(Math.round(Number(b.rbi) || 0), gp.map(g => Math.max(0.4, g * jit(0.26))), gp.map(g => g * 4), 0);
+        const bb = allocYearlyTotal(Math.round(Number(b.bb) || 0), ab.map(a => Math.max(0.4, a * jit(0.28))), ab, 0);
+        const so = allocYearlyTotal(Math.round(Number(b.so) || 0), ab.map(a => Math.max(0.4, a * jit(0.22))), ab, 0);
+        const sb = allocYearlyTotal(Math.round(Number(b.sb) || 0), ab.map(a => Math.max(0.3, a * jit(0.36))), ab, 0);
         for (let i = 0; i < n; i++) {
             rows.push(yearlyRowToObj([end - n + 1 + i, gp[i], ab[i], h[i], hr[i], rbi[i], bb[i], so[i], sb[i]], false, teamId || ''));
         }
     } else {
-        const w = allocYearlyTotal(Math.round(Number(b.w) || 0), wScale, gp, 0);
-        const l = allocYearlyTotal(Math.round(Number(b.l) || 0), wScale, gp.map((g, i) => Math.max(0, g - w[i])), 0);   /* w + l <= gp */
-        const sv = allocYearlyTotal(Math.round(Number(b.sv) || 0), wScale, gp, 0);
-        const hld = allocYearlyTotal(Math.round(Number(b.hld) || 0), wScale, gp, 0);
-        const totalOuts = ipToOuts(b.ip);
-        const outs = allocYearlyTotal(totalOuts, wScale, null, totalOuts >= n ? 1 : 0);
-        const k = allocYearlyTotal(Math.round(Number(b.k) || 0), outs, outs, 0);                    /* K <= 아웃카운트 */
-        const er = allocYearlyTotal(Math.round(Number(b.er) || 0), outs, null, 0);
-        const pbb = allocYearlyTotal(Math.round(Number(b.pbb) || 0), outs, null, 0);
-        const ph = allocYearlyTotal(Math.round(Number(b.ph) || 0), outs, null, 0);
+        const w = allocYearlyTotal(Math.round(Number(b.w) || 0), gp.map(g => Math.max(0.4, g * jit(0.24))), gp, 0);
+        const l = allocYearlyTotal(Math.round(Number(b.l) || 0), gp.map(g => Math.max(0.4, g * jit(0.24))), gp.map((g, i) => Math.max(0, g - w[i])), 0);   /* w + l <= gp */
+        const sv = allocYearlyTotal(Math.round(Number(b.sv) || 0), gp.map(g => Math.max(0.3, g * jit(0.34))), gp.map((g, i) => Math.max(0, g - w[i] - l[i])), 0);
+        const hld = allocYearlyTotal(Math.round(Number(b.hld) || 0), gp.map(g => Math.max(0.3, g * jit(0.34))), gp.map((g, i) => Math.max(0, g - w[i] - l[i] - sv[i])), 0);
+        /* 이닝 = 정수 아웃카운트 배분 (경기당 이닝 상한 — 선발 8이닝 · 불펜 3.5이닝) → 연도별 ip 는 .0/.3/.7 */
+        const avgIpPerGp = totalGp > 0 ? (Number(b.ip) || 0) / totalGp : 0;
+        const ipCapPerGp = avgIpPerGp >= 2 ? 8 : 3.5;
+        const totalOuts = Math.max(0, Math.round((Number(b.ip) || 0) * 3));   /* 이닝 → 정수 아웃카운트 (반드시 정수 분배 */
+        const outs = allocYearlyTotal(totalOuts, gp.map(g => Math.max(0.5, g * jit(0.16))), gp.map(g => Math.round(g * 3 * ipCapPerGp)), totalOuts >= n ? 1 : 0);
+        /* 자책점은 이닝과 독립적으로 ±34% 굴곡 → ERA 가 해마다 ±0.7~1.4 오르내린다 (합산 = block.er) */
+        const er = allocYearlyTotal(Math.round(Number(b.er) || 0), outs.map(o => Math.max(0.4, o * jit(0.34))), outs.map(o => Math.max(1, Math.round(o * 0.6))), 0);
+        const k = allocYearlyTotal(Math.round(Number(b.k) || 0), outs.map(o => Math.max(0.3, o * jit(0.22))), outs, 0);          /* K <= 아웃카운트 */
+        const pbb = allocYearlyTotal(Math.round(Number(b.pbb) || 0), outs.map(o => Math.max(0.3, o * jit(0.28))), outs.map(o => Math.max(1, Math.round(o * 0.5))), 0);
+        const ph = allocYearlyTotal(Math.round(Number(b.ph) || 0), outs.map(o => Math.max(0.3, o * jit(0.26))), outs.map(o => Math.max(1, o)), 0);
         for (let i = 0; i < n; i++) {
             rows.push(yearlyRowToObj([end - n + 1 + i, gp[i], w[i], l[i], sv[i], hld[i], outsToIp(outs[i]), er[i], k[i], pbb[i], ph[i]], true, teamId || ''));
         }
@@ -11065,6 +11208,7 @@ function seedVirtualYearlyStats(p, block, years, endYear, salt, teamId) {
     const isPitcher = isPitcherPos(p.pos);
     const rows = splitYearlyBlock(block, years, isPitcher, stableRndFn(p, 'yearlySplit|' + (salt || 'virtual')), endYear || 2026, teamId || '');
     if (!rows.length) return 0;
+    p.yearlyRealism20261229 = '2026-12-29';   /* 새 분배(굴곡·아웃카운트)로 생성됨 — 재분할 마이그레이션 건너뜀 */
     return mergeYearlyStats(p, rows);
 }
 /* 외국인·아시아쿼터 22명 careerStats = 실제 연도별 합 + 올 시즌(seasonStats) — 이닝은 아웃카운트 기반으로 정확히 합산 */
@@ -16364,6 +16508,13 @@ function applyParodyYearlyStats20261229Migration(g) {
             if (!hasCurRow) v -= Number(s[k]) || 0;
             prior[k] = Math.max(0, Math.round(v * 10) / 10);
         });
+        /* ⚾ 2026-12-29 이닝 누락 수정 — 연도별 키에 ip 가 없어 prior.ip=0 이 되던 버그 (가상 투수 분할 이닝 0) */
+        if (isPitcher) {
+            let o = Math.round((Number(c.ip) || 0) * 3);
+            ys.forEach(r => { o -= Math.round((Number(r.ip) || 0) * 3); });
+            if (!hasCurRow && (Number(s.gp) || 0) > 0) o -= Math.round((Number(s.ip) || 0) * 3);
+            prior.ip = outsToIp(Math.max(0, o));
+        }
         if (!((Number(prior.gp) || 0) > 0)) return;
         let years;
         if (p.isForeign) years = Math.max(1, (Number(p.foreignTenure) || 2) - 1);
@@ -16373,6 +16524,123 @@ function applyParodyYearlyStats20261229Migration(g) {
         }
         const rows = splitYearlyBlock(prior, years, isPitcher, stableRndFn(p, 'yearlySplit|mig20261229'), 2026, '');
         if (rows.length) { mergeYearlyStats(p, rows); changed += 1; }
+    }));
+    return changed;
+}
+
+/* 🏠 2026-12-29 강민허(강민호) 롯데→삼성 FA 이적 고증 — PARODY_TRANSFER_ORIGINS 의 원소속을 구세이브에도 1회 반영 (멱등)
+   · 이미 저장된 hasTransferred=false 를 맵 기준으로 다시 맞춘다 — 원클럽맨 아님(구단 영구결번 제외) · 리그 명예의 전당 자격은 유지
+   · 현재 구단이 원소속과 같으면 건드리지 않는다 · 외국인·아마추어 제외 · Math.random 0 */
+function applyParodyTransferOriginsSync20261229(g) {
+    if (!g || typeof PARODY_TRANSFER_ORIGINS === 'undefined') return 0;
+    g.parodyTransferOriginsSync20261229Applied = '2026-12-29';
+    /* 🔄 2026-12-30 V2 — 누락 이적생 46명 + 구단ID 정정 3명을 이미 V1 이 적용된 구세이브에도 1회 더 반영한다 */
+    g.parodyTransferOriginsSyncV2_20261230 = '2026-12-30';
+    let fixed = 0;
+    (g.teams || []).forEach(t => {
+        if (!t || !Array.isArray(t.roster)) return;
+        t.roster.forEach(p => {
+            if (!p || p.isForeign || p.isAmateur || !p.name) return;
+            const prior = PARODY_TRANSFER_ORIGINS[p.name];
+            if (!prior || prior === t.id) return;
+            if (p.originTeamId === prior && p.hasTransferred === true && p.oneClubMan === false) return;
+            p.originTeamId = prior;
+            p.hasTransferred = true;
+            p.oneClubMan = false;
+            fixed += 1;
+        });
+    });
+    return fixed;
+}
+
+/* 🌱 2026-12-29 신고선수(육성선수) 가짜 프로 통산 제거 — 미입단 devPlayers 풀 1회 정리 (멱등)
+   · 고교·대학 미지명 · 독립리그 · 방송 야구 · 사회인야구 · 군 전역 트라이아웃 신고선수는 프로 1군 경력이 없다
+   · markets.devPlayers 에 남아 있고 어떤 구단 로스터에도 없는(아직 계약 전) 선수만 비운다
+   · 이미 입단해 2027~ 실제 경기 기록을 쌓은 선수는 건드리지 않는다 · Math.random 0 */
+function applyDevPlayerCareerReset20261229(g) {
+    if (!g) return 0;
+    g.devPlayerCareerReset20261229Applied = '2026-12-29';
+    const dev = (g.markets && Array.isArray(g.markets.devPlayers)) ? g.markets.devPlayers : [];
+    const rosterIds = {};
+    (g.teams || []).forEach(t => { (t && Array.isArray(t.roster) ? t.roster : []).forEach(p => { if (p && p.id) rosterIds[p.id] = true; }); });
+    let cleared = 0;
+    dev.forEach(p => {
+        if (!p || !p.isDevPlayer) return;
+        if (p.id && rosterIds[p.id]) return;               /* 이미 입단 — 실제 기록 보호 */
+        const hasCareer = Number(p.careerStats && p.careerStats.gp) > 0;
+        const hasYearly = Array.isArray(p.yearlyStats) && p.yearlyStats.length > 0;
+        if (!hasCareer && !hasYearly) return;
+        p.careerStats = createEmptyStats();
+        p.yearlyStats = [];
+        p.yearsPro = 0;
+        cleared += 1;
+    });
+    return cleared;
+}
+
+/* ⚾ 📅 2026-12-29 가상 선수 연도별 기록 리얼리즘 재분할 — 구세이브 1회 (멱등)
+   · 지난 분할(±14% 균등)은 ERA 3.75~3.81 · 타율 .231~.232 '복사기' 기록과 .5 이닝을 만들었다
+   · 실제 KBO 연도별 기록(PARODY_YEARLY_STATS_2026)이 있는 276명은 절대 건드리지 않는다
+   · 대상 = 2026 이하 연도별 행이 있는 가상·생성 선수 (실데이터 없는 2년차+ 외국인 포함)
+     → 2027+ 행은 그대로 보존하고, 2026 이하 행만 prior(careerStats − 2027+ 행 − 올 시즌)로 다시 분할
+   · careerStats.ip 도 아웃카운트로 정규화 (.5 → .0/.3/.7)
+   · Math.random 0회 (stableRndFn 결정적 해시) · 2028+ 세이브 스킵 */
+function applyYearlyStatsRealism20261229Migration(g) {
+    if (!g) return 0;
+    g.yearlyStatsRealism20261229Applied = '2026-12-29';
+    const yearNow = Number(g.year) || 2027;
+    if (yearNow > 2027) return 0;
+    const lists = [];
+    (g.teams || []).forEach(t => { if (t && Array.isArray(t.roster)) lists.push(t.roster); });
+    const mk = g.markets || {};
+    ['fa', 'secondDraft', 'released', 'devPlayers'].forEach(k => { if (Array.isArray(mk[k])) lists.push(mk[k]); });
+    let changed = 0;
+    lists.forEach(list => list.forEach(p => {
+        if (!p || !p.name || p.isAmateur) return;
+        if (Object.prototype.hasOwnProperty.call(PARODY_YEARLY_STATS_2026, p.name)) return;   /* 실제 276명 보호 */
+        if (p.yearlyRealism20261229 === '2026-12-29') return;                              /* 이미 새 분배로 생성됨 */
+        if (p.isDevPlayer && !(p.careerStats && (Number(p.careerStats.gp) || 0) > 0)) return;
+        const ys = Array.isArray(p.yearlyStats) ? p.yearlyStats.filter(r => r && Number(r.y) > 0) : [];
+        const oldPre = ys.filter(r => Number(r.y) <= 2026);
+        if (!oldPre.length) return;
+        const c = p.careerStats || {};
+        const s = p.seasonStats || {};
+        const isPitcher = isPitcherPos(p.pos);
+        const keys = isPitcher ? yearlyPitchKeys() : yearlyBatKeys();
+        const post = ys.filter(r => Number(r.y) > 2026);
+        const hasCurRow = post.some(r => Number(r.y) === yearNow);
+        const prior = createEmptyStats();
+        keys.forEach(k => {
+            let v = Number(c[k]) || 0;
+            post.forEach(r => { v -= Number(r[k]) || 0; });
+            if (!hasCurRow) v -= Number(s[k]) || 0;
+            prior[k] = Math.max(0, Math.round(v * 10) / 10);
+        });
+        if (isPitcher) {
+            let o = Math.round((Number(c.ip) || 0) * 3);
+            post.forEach(r => { o -= Math.round((Number(r.ip) || 0) * 3); });
+            if (!hasCurRow && (Number(s.gp) || 0) > 0) o -= Math.round((Number(s.ip) || 0) * 3);
+            prior.ip = outsToIp(Math.max(0, o));
+        }
+        if (!((Number(prior.gp) || 0) > 0)) return;
+        let years;
+        if (p.isForeign) years = Math.max(1, (Number(p.foreignTenure) || 2) - 1);
+        else {
+            const age = Number(p.age) || 21;
+            years = age <= 23 ? Math.max(1, Math.min(18, age - 20)) : Math.max(1, Math.min(17, age - 21));
+        }
+        const rows = splitYearlyBlock(prior, years, isPitcher, stableRndFn(p, 'yearlySplit|realism20261229'), 2026, '');
+        if (!rows.length) return;
+        p.yearlyStats = rows.concat(post).sort((a, b) => (Number(a.y) || 0) - (Number(b.y) || 0));
+        p.yearlyRealism20261229 = '2026-12-29';
+        if (isPitcher) {
+            /* 통산 이닝을 아웃카운트 기준으로 정규화 — 이전 .5 등 소수 기록 정리 */
+            let outs = rows.reduce((a, r) => a + Math.round((Number(r.ip) || 0) * 3), 0);
+            post.forEach(r => { outs += Math.round((Number(r.ip) || 0) * 3); });
+            if (!hasCurRow && (Number(s.gp) || 0) > 0) outs += Math.round((Number(s.ip) || 0) * 3);
+            p.careerStats.ip = outsToIp(outs);
+        }
+        changed += 1;
     }));
     return changed;
 }
@@ -16938,6 +17206,13 @@ function normalizeGame(g) {
     if (!g.teamStreak || typeof g.teamStreak !== 'object') g.teamStreak = { result: '', n: 0 };
     if (typeof g.teamStreak.n !== 'number' || !isFinite(g.teamStreak.n)) g.teamStreak.n = 0;
     if (typeof g.teamStreak.result !== 'string') g.teamStreak.result = '';
+    /* 📅 2026-12-30 3연전 시리즈 상태 — 시즌 중 구세이브에 없거나 다른 해 것이면 안전하게 재생성/정리 */
+    if (g.phase === 'SEASON') {
+        if (g.seriesState && (typeof g.seriesState !== 'object' || Number(g.seriesState.year) !== Number(g.year))) g.seriesState = null;
+        if (typeof ensureSeasonSeriesState === 'function') { try { ensureSeasonSeriesState(g); } catch (e) {} }
+    } else if (g.seriesState && Number(g.seriesState.year) !== Number(g.year)) {
+        g.seriesState = null;
+    }
     /* 🏟️ 라이브 중계 — 진행 중(RUNNING) 상태만 이어받고, 이미 끝난 경기·손상된 상태는 버린다 */
     const lm = g.liveMatch;
     const lmOk = !!(lm && lm.status === 'RUNNING' && Array.isArray(lm.order && lm.order.a) && Array.isArray(lm.order && lm.order.b)
@@ -16954,6 +17229,8 @@ function normalizeGame(g) {
     if (!g.markets) g.markets = { secondDraft: [], released: [], devPlayers: [], fa: [], foreign: [] };
     if (!Array.isArray(g.markets.devPlayers)) g.markets.devPlayers = [];
     ['secondDraft', 'released', 'fa', 'foreign'].forEach(k => { if (!Array.isArray(g.markets[k])) g.markets[k] = []; });
+    /* ✈️ 2026-12-30 외국인 영입 시장 보정 — 경쟁 구단에서 내 팀 제외 · 신규 상한(14.0억) 초과 협상 클램프 (멱등) */
+    if (typeof normalizeForeignMarkets20261230 === 'function') normalizeForeignMarkets20261230(g);
     if (typeof g.compDeferred !== 'number') g.compDeferred = 0;
     if (typeof g.secondDraftPicksThisYear !== 'number' || !isFinite(g.secondDraftPicksThisYear)) g.secondDraftPicksThisYear = 0;
     if (typeof g.winterHighCampDone !== 'boolean') g.winterHighCampDone = !!g.winterCampDone;
@@ -17429,9 +17706,22 @@ function normalizeGame(g) {
     /* 🎂 전성기 최고 OVR — 36세+ 에이징 커브 S급 저점 방어 판정 기준 (구세이브 호환) */
     if (!g.peakOvrSeed2027) { ensurePeakOvrAll(g, true); g.peakOvrSeed2027 = '2026-12-24'; }
     else ensurePeakOvrAll(g, false);
+    /* 🏠 2026-12-30 원클럽맨 전수 감사 — 누락 이적생 46명 + 구단ID 정정 3명을 구세이브에도 1회 반영 (V2 키 · 멱등)
+       · V1(강민허 1명)만 반영된 구세이브도 V2 키가 없으므로 새 맵 전체를 한 번 더 동기화한다 */
+    if (g.parodyTransferOriginsSyncV2_20261230 !== '2026-12-30' || g.parodyTransferOriginsSync20261229Applied !== '2026-12-29') {
+        g.parodyTransferOriginsSync20261229Count = applyParodyTransferOriginsSync20261229(g);
+    }
     /* ⚾ 📅 2026-12-29 실제 KBO 연도별 기록 주입 + 가상 선수 연도별 분할 — 모든 로스터·계약 마이그레이션 뒤에 1회 (2028+ 스킵 · 멱등) */
     if (g.parodyYearlyStats20261229Applied !== '2026-12-29') {
         g.parodyYearlyStats20261229Changed = applyParodyYearlyStats20261229Migration(g);
+    }
+    /* ⚾ 📅 2026-12-29 가상 선수 연도별 기록 리얼리즘 재분할 — 구세이브 1회 (실데이터 276명 보호 · .5 이닝 정리 · 멱등) */
+    if (g.yearlyStatsRealism20261229Applied !== '2026-12-29') {
+        g.yearlyStatsRealism20261229Changed = applyYearlyStatsRealism20261229Migration(g);
+    }
+    /* 🌱 2026-12-29 신고선수(육성선수) 가짜 프로 통산 제거 — 미입단 devPlayers 풀 1회 정리 (멱등) */
+    if (g.devPlayerCareerReset20261229Applied !== '2026-12-29') {
+        g.devPlayerCareerReset20261229Count = applyDevPlayerCareerReset20261229(g);
     }
     return g;
 }
@@ -18117,6 +18407,12 @@ function generateDevPlayersPool() {
         p.squad = 2;
         p.isAmateur = false;
         p.isDevPlayer = true;
+        /* 🌱 2026-12-29 승진님 — 고교·대학 미지명 · 독립리그 · 방송 야구 · 사회인야구 · 군 전역 트라이아웃 신고선수는
+           프로 1군 경력이 없다. createPlayer 안에서 seedCareerStats 가 가상 프로 통산·연도별 기록을 넣어 버리므로
+           여기서 통산·연도별 기록을 비우고 프로 연차도 0 으로 되돌린다 (입단 후 2027~ 실제 기록부터 쌓인다) */
+        p.careerStats = createEmptyStats();
+        p.yearlyStats = [];
+        p.yearsPro = 0;
         p.devBackground = bg.tag;
         p.originTag = bg.tag;
         out.push(p);
@@ -18284,7 +18580,8 @@ function generateOffseasonMarkets(pendingFa) {
         const p = createPlayer({ pos, age: 26 + Math.floor(Math.random() * 6), ovr, pot: ovr + 3, isForeign: true });
         p.forOffer = {
             askSalary: r1(clamp(5.0 + (ovr - 74) * 0.55, 4.5, FOREIGN_RULES.newPlayerCap)),
-            rival: getTeamAlias(TEAMS_DB[(i + 3) % TEAMS_DB.length]),
+            /* ✈️ 2026-12-30 경쟁 구단에서 내 팀 제외 — rivals(TEAMS_DB 에서 userTeamId 제외)에서만 추첨 */
+            rival: getTeamAlias(rivals[i % rivals.length].id),
             overseas: ovr >= 86 ? 'MLB 40인 로스터 오퍼' : 'NPB 1군 오퍼'
         };
         foreign.push(p);
@@ -20388,15 +20685,30 @@ function closeFaDeal(p, d, note) {
     game.publicOpinion = Math.min(100, game.publicOpinion + 4);
 
     const total = faTotal(d, team);
-    addLog(`🎉 [FA 계약 체결] ${d.rival}와의 경쟁을 뚫고 ${p.name}(${POS_LABEL[p.pos]} · OVR ${p.ovr})을 ${d.years}년 총 ${total}억(첫해 현금 ${firstYearCost}억)에 영입! ${note}`, 'CHAMP');
-    showToast(`${p.name} FA 영입 성공!`, 'success');
+    /* 🏠 2026-12-30 FA 원소속팀 잔류 판별 — 내부 FA 거절 후 재계약 · 방출 후 재영입 · originId === 우리 팀 */
+    const isRetained = !!(d.isInternalRejected || d.isReleased || (d.originId && d.originId === team.id));
+    if (isRetained) {
+        addLog(`♻️ [FA 잔류] ${d.rival}의 오퍼를 뚫고 우리 구단 FA ${p.name}(${POS_LABEL[p.pos]} · OVR ${p.ovr}) 잔류 확정 — ${d.years}년 총 ${total}억(첫해 현금 ${firstYearCost}억) · ${note}`, 'CHAMP');
+        showToast(`${p.name} FA 잔류 확정!`, 'success');
+    } else {
+        addLog(`🎉 [FA 계약 체결] ${d.rival}와의 경쟁을 뚫고 ${p.name}(${POS_LABEL[p.pos]} · OVR ${p.ovr})을 ${d.years}년 총 ${total}억(첫해 현금 ${firstYearCost}억)에 영입! ${note}`, 'CHAMP');
+        showToast(`${p.name} FA 영입 성공!`, 'success');
+    }
     sfx('sign');
-    /* 📰 입단 인터뷰 — FA 영입 직후 구단 뉴스 */
-    clubNewsSigning('FA', p, { years: d.years, total: total, rival: d.rival });
+    /* 📰 입단 인터뷰 — FA 영입/잔류 직후 구단 뉴스 (잔류는 전용 헤드라인·코멘트) */
+    clubNewsSigning('FA', p, { years: d.years, total: total, rival: d.rival, isRetained: isRetained, fromTeamId: isRetained ? team.id : (d.originId || '') });
     renderCurrentTab();
 
-    if (d.isInternalRejected || d.isReleased) {
+    if (isRetained) {
         addLog(`♻️ [내부 FA 재계약] 우리 구단 소속이었던 FA이므로 보상 절차가 발생하지 않습니다.`, 'INFO');
+        /* 🎙️ 2026-12-30 FA 잔류 기자회견 — [영입 발표 기자회견]이 아니라 [FA 잔류 기자회견] 전용 질문·답변 */
+        if (typeof requestGmInterview === 'function') {
+            requestGmInterview('SIGNING', {
+                kind: 'FA', isRetained: true, pid: p.id, name: p.name,
+                posLabel: POS_LABEL[p.pos] || p.pos, ovr: p.ovr, grade: d.grade,
+                years: d.years, total: total
+            });
+        }
         return;
     }
     /* 🛡️ FA 보상 자동 보호 — 당해 연도 외부 FA 영입 선수는 보호선수 명단과 무관하게 보상선수 지명 대상에서 자동 제외 */
@@ -20464,7 +20776,11 @@ function isFaCompAutoProtected(p, year) {
     if (!p) return false;
     if (p.isForeign) return true;
     if ((Number(p.militaryMonths) || 0) > 0) return true;
-    return Number(p.faAutoProtectYear) === Number(year);
+    if (Number(p.faAutoProtectYear) === Number(year)) return true;
+    /* 🛡️ 2026-12-30 구세이브 안전망 — 신인 드래프트 지명 연도가 스토브 연도 바로 전 해이고 1군 경력이 없으면 보호
+       (예전 세이브에 faAutoProtectYear = 지명 연도 로 저장된 신인이 첫 스토브리그에서 풀리는 버그 방지) */
+    if (Number(p.draftedYear) > 0 && Number(p.draftedYear) >= Number(year) - 1 && (Number(p.yearsPro) || 0) === 0) return true;
+    return false;
 }
 
 function openCompensationChoice(p, d) {
@@ -21123,6 +21439,8 @@ function rescoutForeignMarket() {
     /* 2회차부터 후보 수준이 내려간다 — 해외스카우트 등급이 −3~+4 로 하락폭을 줄여 준다 */
     const drop = r1(Math.max(0, (dispatchNo - 1) * FOREIGN_RESCOUT.ovrStep - Math.max(0, gradeAdj) * 0.35));
     const pool = [];
+    /* ✈️ 2026-12-30 경쟁 구단에서 내 팀 제외 */
+    const rivals = TEAMS_DB.filter(t => t.id !== game.userTeamId);
     for (let i = 0; i < FOREIGN_RESCOUT.candidates; i++) {
         const isPitcher = i < 5;
         const pos = isPitcher ? 'SP' : ['RF', 'LF', '1B'][i % 3];
@@ -21131,7 +21449,7 @@ function rescoutForeignMarket() {
         const p = createPlayer({ pos, age: 26 + Math.floor(Math.random() * 6), ovr, pot: ovr + 3, isForeign: true });
         p.forOffer = {
             askSalary: r1(clamp(5.0 + (ovr - 74) * 0.55, 4.5, FOREIGN_RULES.newPlayerCap)),
-            rival: getTeamAlias(TEAMS_DB[(i + 3) % TEAMS_DB.length]),
+            rival: getTeamAlias(rivals[i % rivals.length].id),
             overseas: ovr >= 86 ? 'MLB 40인 로스터 오퍼' : 'NPB 1군 오퍼'
         };
         pool.push(p);
@@ -21689,10 +22007,56 @@ function foreignNegState(p) {
             result: ''
         };
     }
+    /* 🛡️ 구세이브에 상한 초과(예: 14.7억)로 저장된 협상도 안전하게 14.0억 이내로 클램프 */
+    clampForeignNegToCap(p.neg);
     return p.neg;
 }
 function foreignNegSalary(neg) { return r1((Number(neg.ask) || 0) + (Number(neg.extra) || 0)); }
 function foreignNegCost(neg) { return r1(foreignNegSalary(neg) + (Number(neg.bonus) || 0)); }
+
+/* ✈️🛡️ 2026-12-30 신규 외국인 계약 상한(FOREIGN_RULES.newPlayerCap = 14.0억) 소프트락 수정
+   · salary + bonus 가 상한을 넘지 않도록 "남은 여유분까지만" 정확히 클램프한다 (10분의 1억 단위 정수 연산)
+   · 예: 연봉 13.3억 + 계약금 1.2억 → 계약금을 0.7억까지만 남겨 총 14.0억 (13.3 + 0.7)
+   · 계약금 → 보장 연봉 추가분(extra) → 요구액(ask) 순으로 깎아 상한 이내로 맞춘다 · Math.random 0 */
+function clampForeignNegToCap(neg) {
+    if (!neg) return false;
+    const cap10 = Math.round((Number(FOREIGN_RULES.newPlayerCap) || 14.0) * 10);
+    let ask10 = Math.round((Number(neg.ask) || 0) * 10);
+    let extra10 = Math.round((Number(neg.extra) || 0) * 10);
+    let bonus10 = Math.round((Number(neg.bonus) || 0) * 10);
+    if (ask10 + extra10 + bonus10 <= cap10) return false;
+    bonus10 = Math.max(0, Math.min(bonus10, cap10 - ask10 - extra10));
+    if (ask10 + extra10 + bonus10 > cap10) extra10 = Math.max(0, cap10 - ask10 - bonus10);
+    if (ask10 + extra10 + bonus10 > cap10) ask10 = Math.max(0, cap10 - extra10 - bonus10);
+    neg.ask = ask10 / 10;
+    neg.extra = extra10 / 10;
+    neg.bonus = bonus10 / 10;
+    return true;
+}
+
+/* ✈️ 2026-12-30 구세이브 외국인 시장 정리 — normalizeGame 에서 호출 (멱등 · Math.random 0)
+   · 경쟁 구단(rival)이 우리 팀이면 다른 구단으로 교체
+   · 신규 상한(14.0억)을 넘는 희망액·협상 상태(예: 14.7억)는 14.0억 이내로 클램프 */
+function normalizeForeignMarkets20261230(g) {
+    if (!g || !g.markets || !Array.isArray(g.markets.foreign)) return 0;
+    const userAlias = getTeamAlias(g.userTeamId);
+    const rivals = TEAMS_DB.filter(t => t.id !== g.userTeamId);
+    const cap = Number(FOREIGN_RULES.newPlayerCap) || 14.0;
+    let fixed = 0;
+    g.markets.foreign.forEach((p, i) => {
+        if (!p || !p.forOffer) return;
+        let changed = false;
+        if (p.forOffer.rival === userAlias) {
+            const alt = rivals.length ? rivals[(i + 2) % rivals.length] : null;
+            if (alt && alt.alias !== userAlias) { p.forOffer.rival = alt.alias; changed = true; }
+        }
+        const ask = Number(p.forOffer.askSalary);
+        if (isFinite(ask) && ask > cap) { p.forOffer.askSalary = r1(cap); changed = true; }
+        if (p.neg) { if (clampForeignNegToCap(p.neg)) changed = true; }
+        if (changed) fixed += 1;
+    });
+    return fixed;
+}
 /* 최종 수용 확률 — 호감도·제시액·인내심·해외스카우트 등급의 합산 */
 function foreignNegOdds(p, neg) {
     const scout = (typeof COACH_FX !== 'undefined' && COACH_FX.forScout && COACH_FX.forScout.prob[coachGrade('forScout')]) || 0;
@@ -21809,13 +22173,18 @@ function foreignNegApply(p, key) {
 
     if (neg.stage === 1) {
         if (key === 'SALARY') {
+            const costBefore = foreignNegCost(neg);
             neg.extra = r1(neg.extra + FOREIGN_NEG_RULES.salaryStep);
             neg.rapport += 14;
-            out.message = `보장 연봉을 ${FOREIGN_NEG_RULES.salaryStep.toFixed(1)}억 올렸습니다. 에이전트의 표정이 풀립니다.`;
+            const capped = clampForeignNegToCap(neg);
+            const added = r1(foreignNegCost(neg) - costBefore);
+            out.message = `보장 연봉을 ${added.toFixed(1)}억 올렸습니다. 에이전트의 표정이 풀립니다.`
+                + ((capped && added < FOREIGN_NEG_RULES.salaryStep - 0.001) ? ` (신규 상한 ${FOREIGN_RULES.newPlayerCap.toFixed(1)}억 도달)` : '');
         } else if (key === 'VISION') {
             neg.vision = true;
             neg.rapport += FOREIGN_NEG_RULES.visionRapport;
             neg.ask = r1(Math.max(3.5, neg.ask - FOREIGN_NEG_RULES.visionAskCut));
+            clampForeignNegToCap(neg);
             out.message = '"1선발·중심타선 보장이라면 이야기가 달라집니다." 요구액이 살짝 내려갔습니다.';
         } else if (key === 'INCENTIVE') {
             neg.incentive = r1(neg.incentive + FOREIGN_NEG_RULES.incentiveValue);
@@ -21828,20 +22197,26 @@ function foreignNegApply(p, key) {
         /* 2턴 — 에이전트가 경쟁 오퍼를 들고 요구액을 올린다 */
         neg.pressure = r1(0.6 + Math.random() * 0.6);
         neg.ask = r1(neg.ask + neg.pressure);
+        clampForeignNegToCap(neg);
         neg.stage = 2;
         return out;
     }
 
     if (neg.stage === 2) {
         if (key === 'BONUS') {
+            const costBefore = foreignNegCost(neg);
             neg.bonus = r1(neg.bonus + FOREIGN_NEG_RULES.bonusStep);
             neg.rapport += 13;
             neg.ask = r1(Math.max(3.5, neg.ask - 0.4));
-            out.message = `계약금 ${FOREIGN_NEG_RULES.bonusStep.toFixed(1)}억을 얹었습니다. 에이전트가 고개를 끄덕입니다.`;
+            const cappedBonus = clampForeignNegToCap(neg);
+            const addedBonus = r1(foreignNegCost(neg) - costBefore);
+            out.message = `계약금 ${(cappedBonus ? addedBonus : FOREIGN_NEG_RULES.bonusStep).toFixed(1)}억을 얹었습니다. 에이전트가 고개를 끄덕입니다.`
+                + ((cappedBonus && addedBonus < FOREIGN_NEG_RULES.bonusStep - 0.001) ? ` (신규 상한 ${FOREIGN_RULES.newPlayerCap.toFixed(1)}억 도달)` : '');
         } else if (key === 'COMPROMISE') {
             neg.extra = r1(neg.extra + FOREIGN_NEG_RULES.compromiseStep);
             neg.ask = r1(Math.max(3.5, neg.ask - FOREIGN_NEG_RULES.compromiseAskCut));
             neg.rapport += 7;
+            clampForeignNegToCap(neg);
             out.message = '보장액을 절충했습니다 — 총액은 거의 그대로, 인상분만 흡수했습니다.';
         } else if (key === 'HOLD') {
             neg.rapport += FOREIGN_NEG_RULES.holdRapport;
@@ -21870,15 +22245,20 @@ function foreignNegApply(p, key) {
         neg.ask = r1(neg.ask + FOREIGN_NEG_RULES.withdrawAskUp);
         neg.rapport = Math.max(0, neg.rapport - 15);
         neg.extra = 0; neg.bonus = 0; neg.incentive = 0; neg.vision = false; neg.pressure = 0;
+        clampForeignNegToCap(neg);
         neg.stage = 1; neg.done = false;
         out.message = `철수했습니다. ${p.name}은(는) 시장에 남았지만 요구액이 ${FOREIGN_NEG_RULES.withdrawAskUp.toFixed(1)}억 올랐습니다.`;
         addLog(`🚪 [용병 협상 철수] ${p.name} — 요구액 ${money(neg.ask)} · 에이전트 신뢰 하락`, 'INFO');
         return out;
     }
     if (key === 'PUSH') {
+        const costBefore = foreignNegCost(neg);
         neg.extra = r1(neg.extra + FOREIGN_NEG_RULES.pushStep);
         neg.rapport += FOREIGN_NEG_RULES.pushRapport;
-        out.message = `마지막으로 ${FOREIGN_NEG_RULES.pushStep.toFixed(1)}억을 더 얹어 승부했습니다.`;
+        const cappedPush = clampForeignNegToCap(neg);
+        const addedPush = r1(foreignNegCost(neg) - costBefore);
+        out.message = `마지막으로 ${addedPush.toFixed(1)}억을 더 얹어 승부했습니다.`
+            + ((cappedPush && addedPush < FOREIGN_NEG_RULES.pushStep - 0.001) ? ` (신규 상한 ${FOREIGN_RULES.newPlayerCap.toFixed(1)}억 도달)` : '');
     } else if (key !== 'ACCEPT') {
         out.message = '이 국면에서 고를 수 없는 선택입니다.';
         return out;
@@ -21892,6 +22272,8 @@ function openForeignNegotiation(id) {
     const p = (game.markets.foreign || []).find(x => x.id === id);
     if (!p) return;
     const neg = foreignNegState(p);
+    /* 🛡️ 2026-12-30 구세이브에 상한 초과(14.7억 등)로 저장된 협상도 창을 열 때 14.0억 이내로 클램프 */
+    clampForeignNegToCap(neg);
     const cost = foreignNegCost(neg);
     const blockNow = foreignSigningBlock(team, p, cost);
     if (!blockNow && game.phase === 'SEASON' && foreignReplacementsUsedOf(team) >= foreignReplaceLimit()) {
@@ -21922,7 +22304,7 @@ function openForeignNegotiation(id) {
                     <div class="flex items-center gap-1 shrink-0">${dots}</div>
                 </div>
                 <div class="text-[11px] text-slate-300 leading-snug">${stageNotes[neg.stage - 1]}</div>
-                <div class="text-[11px] text-slate-300">누적 제시 <b class="text-sky-300">${money(cost)}</b> <span class="text-slate-500">(연봉 ${money(salary)}${neg.bonus ? ` + 계약금 ${money(neg.bonus)}` : ''})</span>${cost >= FOREIGN_RULES.newPlayerCap ? ' <span class="text-rose-300 font-bold">(신규 상한 ${FOREIGN_RULES.newPlayerCap.toFixed(1)}억 도달)</span>' : ''}</div>
+                <div class="text-[11px] text-slate-300">누적 제시 <b class="text-sky-300">${money(cost)}</b> <span class="text-slate-500">(연봉 ${money(salary)}${neg.bonus ? ` + 계약금 ${money(neg.bonus)}` : ''})</span>${cost >= FOREIGN_RULES.newPlayerCap ? ` <span class="text-rose-300 font-bold">(신규 상한 ${FOREIGN_RULES.newPlayerCap.toFixed(1)}억 도달)</span>` : ''}</div>
                 <div class="grid grid-cols-2 gap-x-2 gap-y-1 text-[10px]">
                     <div class="text-slate-400">호감도 <b class="text-emerald-400">${Math.min(100, Math.round(neg.rapport))}%</b></div>
                     <div class="text-slate-400">예상 성공률 <b class="${oddsPct >= 50 ? 'text-emerald-300' : (oddsPct >= 30 ? 'text-amber-300' : 'text-rose-300')}">${oddsPct}%</b></div>
@@ -22795,6 +23177,8 @@ const CLUB_NEWS_MAX = 40;
 
 const CLUB_NEWS_TAGS = {
     SIGNING: { icon: '✍️', label: 'FA 영입',      chip: 'chip-gold' },
+    RETAIN:  { icon: '🏠', label: 'FA 잔류',      chip: 'chip-green' },
+    SERIES:  { icon: '🧹', label: '3연전',        chip: 'chip-sky' },
     FOREIGN: { icon: '🌎', label: '외국인',       chip: 'chip-sky' },
     RENEW:   { icon: '🤝', label: '재계약',       chip: 'chip-green' },
     MLB:     { icon: '🇺🇸', label: 'MLB 진출',     chip: 'chip-rose' },
@@ -22890,6 +23274,13 @@ const CLUB_JOIN_QUOTES_RENEW = [
     '"한국에서 더 많은 추억을 만들고 싶었습니다. 결정해 주셔서 감사합니다."'
 ];
 
+/* 🏠 2026-12-30 FA 원소속팀 잔류 전용 멘트 — 타 팀 영입("유니폼을 입게 되어") 문구가 뜨지 않도록 분리 */
+const CLUB_JOIN_QUOTES_RETAIN = [
+    '"다시 {team} 유니폼을 입고 뛰게 되어 기쁩니다. 계속 이 팀에서 우승에 도전하겠습니다!"',
+    '"팬 여러분과 다시 함께할 수 있어 감사합니다. 이 팀에서 끝까지 최선을 다하겠습니다."',
+    '"{team}에서 더 오래 함께하기로 했습니다. 약속한 목표를 꼭 이루겠습니다!"'
+];
+
 const CLUB_JOIN_QUOTES_DRAFT = [
     '"지명해 주셔서 감사합니다. 1군에서 꼭 기회를 잡겠습니다!"',
     '"2차 드래프트로 새 기회를 얻었습니다. 이 자리를 놓치지 않겠습니다."'
@@ -22906,8 +23297,9 @@ const CLUB_PERSONA_LINES = {
     LOYAL: ' 익숙한 팀을 떠나는 결정은 쉽지 않았지만 새 도전을 선택했습니다.'
 };
 
-function clubNewsPickJoinQuote(tier, kind) {
+function clubNewsPickJoinQuote(tier, kind, isRetained) {
     if (kind === 'FOREIGN' || kind === 'RENEW') return pickOne(kind === 'RENEW' ? CLUB_JOIN_QUOTES_RENEW : CLUB_JOIN_QUOTES_FOREIGN);
+    if (isRetained) return pickOne(CLUB_JOIN_QUOTES_RETAIN);
     if (kind === 'DRAFT2') return pickOne(CLUB_JOIN_QUOTES_DRAFT);
     if (kind === 'TRADE') return pickOne(CLUB_JOIN_QUOTES_TRADE);
     return pickOne(CLUB_JOIN_QUOTES[tier] || CLUB_JOIN_QUOTES.B);
@@ -22924,21 +23316,26 @@ function clubNewsSigning(kind, p, info) {
     if (!game || !p) return null;
     const team = getUserTeam();
     if (!team) return null;
+    const info2 = info || {};
+    /* 🏠 2026-12-30 FA 원소속팀 잔류(isRetained) 또는 fromTeamId === 우리 팀이면 잔류 전용 멘트 */
+    const isRetained = kind === 'FA' && (info2.isRetained === true || (info2.fromTeamId && info2.fromTeamId === team.id));
     const tier = clubNewsTierOf(p.ovr);
     const posLabel = POS_LABEL[p.pos] || p.pos || '선수';
-    let quote = clubNewsPickJoinQuote(tier, kind).replace(/\{team\}/g, team.name);
-    if (kind === 'FA' && p.faPersonality && CLUB_PERSONA_LINES[p.faPersonality]) {
+    let quote = clubNewsPickJoinQuote(tier, kind, isRetained).replace(/\{team\}/g, team.name);
+    if (!isRetained && kind === 'FA' && p.faPersonality && CLUB_PERSONA_LINES[p.faPersonality]) {
         quote = quote.replace(/"$/, CLUB_PERSONA_LINES[p.faPersonality] + '"');
     }
     const goal = clubNewsGoalLine();
-    const head = {
-        FA: `${team.name}, FA ${p.name} 영입 — "${goal}" 선언`,
-        FOREIGN: `${team.name}, 새 외국인 선수 ${p.name} 입단`,
-        RENEW: `${team.name}, ${p.name}과 재계약 완료`,
-        DRAFT2: `${team.name}, 2차 드래프트에서 ${p.name} 지명`,
-        TRADE: `${team.name}, ${p.name} 트레이드 영입`
-    }[kind] || `${team.name}, ${p.name} 영입`;
-    const tag = { FA: 'SIGNING', FOREIGN: 'FOREIGN', RENEW: 'RENEW', DRAFT2: 'DRAFT', TRADE: 'TRADE' }[kind] || 'SIGNING';
+    const head = isRetained
+        ? `${team.name}, FA ${p.name} 잔류 확정`
+        : ({
+            FA: `${team.name}, FA ${p.name} 영입 — "${goal}" 선언`,
+            FOREIGN: `${team.name}, 새 외국인 선수 ${p.name} 입단`,
+            RENEW: `${team.name}, ${p.name}과 재계약 완료`,
+            DRAFT2: `${team.name}, 2차 드래프트에서 ${p.name} 지명`,
+            TRADE: `${team.name}, ${p.name} 트레이드 영입`
+        }[kind] || `${team.name}, ${p.name} 영입`);
+    const tag = isRetained ? 'RETAIN' : ({ FA: 'SIGNING', FOREIGN: 'FOREIGN', RENEW: 'RENEW', DRAFT2: 'DRAFT', TRADE: 'TRADE' }[kind] || 'SIGNING');
     const e = pushClubNews({
         tag: tag,
         headline: head,
@@ -23106,6 +23503,67 @@ function clubNewsAfterUserGame(log, ctx) {
     const post = clubNewsPostGame(log, ctx);
     if (post) clubNewsStreak(log, streak);
     return post;
+}
+
+/* ---------------------------- 📅 3연전 시리즈 결과 ---------------------------- */
+/* 🧹 스윕·😰 피스윕은 항상, 📈 위닝·📉 루징은 가끔(고정 해시 2회 중 1회) 구단 뉴스로 발행한다. */
+const CLUB_SERIES_QUOTES_SWEEP = [
+    '"3경기 내내 집중력을 잃지 않았습니다. 선수들이 시리즈를 완벽하게 풀어냈습니다."',
+    '"마운드와 타선이 한 박자씩 맞아떨어졌습니다. 싹쓸이 승리, 선수들이 자랑스럽습니다."'
+];
+const CLUB_SERIES_QUOTES_PISS = [
+    '"3연전 내내 흐름을 잡지 못했습니다. 팬들에게 죄송하고, 다음 시리즈에서 반드시 반전하겠습니다."',
+    '"세 경기 모두 상대에게 주도권을 넘기고 말았습니다. 냉정하게 돌아보겠습니다."'
+];
+const CLUB_SERIES_QUOTES_WINNING = [
+    '"시리즈를 가져왔다는 점이 중요합니다. 이 흐름을 다음 주까지 이어가겠습니다."'
+];
+const CLUB_SERIES_QUOTES_LOSING = [
+    '"시리즈는 내줬지만 얻은 것도 있습니다. 부족한 부분을 보완해 다시 나서겠습니다."'
+];
+
+function clubNewsSeriesResult(team, opp, st, opts) {
+    if (!game || !team || !opp || !st) return null;
+    const w = Math.max(0, Number(st.wins) || 0);
+    const l = Math.max(0, Number(st.losses) || 0);
+    const d = Math.max(0, Number(st.draws) || 0);
+    const res = (typeof classifySeriesResult === 'function') ? classifySeriesResult(w, l, d) : null;
+    if (!res || res.key === 'DRAW') return null;
+    /* 위닝·루징은 가끔만 발행 — 시리즈 번호·연도·구단으로 고정 해시 */
+    const force = !!(opts && opts.force);
+    if (!force && res.key !== 'SWEEP' && res.key !== 'PISS') {
+        const h = (typeof stableHash32 === 'function') ? stableHash32(`seriesNews|${game.year}|${st.seriesNo || 0}|${team.id}`) : 0;
+        if ((h % 2) !== 0) return null;
+    }
+    const oppName = opp.name || opp.alias || '상대';
+    const mgrName = (typeof managerInfo === 'function' && managerInfo().name) || '감독';
+    const rec = `${w}승 ${l}패${d ? ' ' + d + '무' : ''}`;
+    let head = '', quote = '', tone = res.tone || 'info';
+    if (res.key === 'SWEEP') {
+        head = `🧹 [스윕] ${team.name}, ${oppName} 상대 3연전 싹쓸이!`;
+        quote = pickOne(CLUB_SERIES_QUOTES_SWEEP);
+        tone = 'success';
+    } else if (res.key === 'PISS') {
+        head = `😰 [피스윕] ${team.name}, ${oppName} 상대 3연전 전패 충격`;
+        quote = pickOne(CLUB_SERIES_QUOTES_PISS);
+        tone = 'danger';
+    } else if (res.key === 'WINNING') {
+        head = `📈 [위닝시리즈] ${team.name}, ${oppName} 상대 3연전 위닝 달성`;
+        quote = pickOne(CLUB_SERIES_QUOTES_WINNING);
+        tone = 'success';
+    } else {
+        head = `📉 [루징시리즈] ${team.name}, ${oppName} 상대 3연전 루징`;
+        quote = pickOne(CLUB_SERIES_QUOTES_LOSING);
+        tone = 'warn';
+    }
+    return pushClubNews({
+        tag: 'SERIES',
+        headline: head,
+        quote: quote,
+        speaker: mgrName + ' 감독',
+        role: `3연전 ${st.seriesNo || ''}번째 시리즈 · ${rec}`,
+        tone: tone
+    });
 }
 
 /* ---------------------------- 부상 속보 ---------------------------- */
@@ -23921,6 +24379,47 @@ function buildGmInterviewModel(type, rawCtx) {
     if (t === 'SIGNING') {
         const isForeign = c.kind === 'FOREIGN';
         const who = c.name || '새 선수';
+        /* 🏠 2026-12-30 FA 잔류(isRetained) — 타 팀 영입 문구 대신 [FA 잔류 기자회견] 전용 질문·답변 */
+        const isRetained = !isForeign && (c.isRetained === true || (c.fromTeamId && team && c.fromTeamId === team.id));
+        if (isRetained) {
+            model.meta = Object.assign({}, meta, { label: 'FA 잔류 기자회견', title: 'FA 잔류', icon: '🏠' });
+            const rqs = [
+                `"${who} 선수가 FA 시장을 떠나 ${c.teamName}에 잔류를 확정했습니다. 어떤 의미입니까?"`,
+                `"${koJosa(who, '과(와)')} 재계약하며 핵심 선수 잔류를 이끌어냈습니다. 배경을 말씀해 주십시오."`
+            ];
+            model.question = clubNewsStablePick(rqs, 'q|' + seed);
+            const rPosTxt = c.posLabel ? ` · ${c.posLabel}` : '';
+            const rOvrTxt = (c.ovr != null && c.ovr !== '') ? ` · OVR ${c.ovr}` : '';
+            model.contextHtml = `<span class="chip chip-green">🏠 FA 잔류 확정${c.grade ? ' · ' + encodeText(c.grade) + '급' : ''}</span>`
+                + `<span class="chip">${encodeText(who)}${encodeText(rPosTxt)}${encodeText(rOvrTxt)}</span>`
+                + `<span class="chip chip-gold">오래 함께한 프랜차이즈 스타</span>`;
+            model.options = [
+                {
+                    stance: 'BOLD', tag: '① 패기·목표 선언형', tone: 'success',
+                    answer: `${koJosa(who, '은(는)')} ${c.teamName}의 핵심 선수입니다. 잔류 확정으로 ${koJosa(c.goal, '을(를)')} 향한 우승 도전에 큰 힘이 되겠습니다!`,
+                    headline: `🎙️ [FA 잔류 기자회견] ${c.teamName}, ${who} 잔류 확정 — "핵심 선수 잔류, 우승 도전 계속"`,
+                    effects: { publicOpinion: 3, gmTrust: 0 }
+                },
+                {
+                    stance: 'PRUDENT', tag: '② 내실·신중·육성형', tone: 'info',
+                    answer: `오래 함께한 프랜차이즈 스타의 잔류는 팀에 큰 의미가 있습니다. 서두르지 않고 전력의 뼈대를 차분히 유지하겠습니다.`,
+                    headline: `🎙️ [FA 잔류 기자회견] ${c.teamName}, ${who} 잔류 확정 — "오래 함께한 프랜차이즈 스타, 전력 뼈대 유지"`,
+                    effects: { gmTrust: 2, publicOpinion: -1, loyalty: 1 }
+                },
+                {
+                    stance: 'FANS', tag: '③ 팬·선수단 신뢰형', tone: 'success',
+                    answer: `팬 여러분께서 ${who} 선수의 잔류를 가장 반겨주실 것입니다. 선수단과 팬이 함께 더 높이 가겠습니다.`,
+                    headline: `🎙️ [FA 잔류 기자회견] ${c.teamName}, ${who} 잔류 확정 — "팬과 선수단이 함께"`,
+                    effects: { publicOpinion: 1, gmTrust: 1, loyalty: 2 }
+                }
+            ];
+            model.defaultOption = {
+                stance: 'DEFAULT', tone: 'info',
+                answer: `${koJosa(who, '이(가)')} ${c.teamName}에 남기로 했습니다. 핵심 선수 잔류 확정에 팬 여러분의 응원 부탁드립니다.`,
+                headline: `🎙️ [FA 잔류 기자회견] ${c.teamName}, ${who} 잔류 확정 — "핵심 선수 잔류 확정"`
+            };
+            return model;
+        }
         const kindTxt = isForeign ? (c.asian ? '아시아쿼터' : '외국인 선수') : 'FA';
         const qs = isForeign ? [
             `"새 ${c.asian ? '아시아쿼터' : '외국인 선수'} ${who} 영입을 확정했습니다. 기대치를 말씀해 주십시오."`,
@@ -27462,13 +27961,224 @@ function bullpenProtectsStreak(tacId, postseasonMode) {
     return tacId === 'ROTATION' || tacId === 'REBUILD_DEV';
 }
 
-/* 경기일 하나 — 10개 구단 5경기. 우리 구단 경기는 문자중계 로그로 남긴다. */
+/* =====================================================================
+   📅 3연전 시리즈 일정(2026-12-30) — 144경기 = 24주 × 주 6경기 = 48시리즈(3연전 3경기 × 2시리즈/주)
+   ---------------------------------------------------------------------
+   · 주 1~3경기 = 시리즈 A, 4~6경기 = 시리즈 B. 상대 9구단을 고르게(한 시즌 5~6시리즈) 만나고 홈/원정은 번갈아 배정.
+   · 10구단 서클 메서드(라운드 로빈 9라운드)를 5사이클+3라운드로 돌려 48시리즈를 만들고,
+     해마다 라운드 순서를 3칸씩 돌려 3시즌이면 9구단 각각 16시리즈(48경기)로 정확히 같아진다.
+   · 홈/원정 배정은 직전 시리즈와 번갈아(같은 홈·원정 반복 최소화) + 시즌 24홈/24원정 밸런스를 맞추는 결정적 그리디.
+   · 결정적 해시(stableHash32)만 사용 — Math.random 소비 0 · 같은 해·같은 구단 순서면 항상 같은 일정
+   ===================================================================== */
+const SEASON_SERIES_COUNT = 48;
+const SERIES_GAMES = 3;
+let __seriesScheduleCache = null;
+
+function seriesCirclePairs(r) {
+    const pairs = [[0, (r % 9) + 1]];
+    for (let k = 1; k <= 4; k++) pairs.push([((r + k) % 9) + 1, ((r + 9 - k) % 9) + 1]);
+    return pairs;
+}
+
+/* 시즌 시리즈 일정 — rounds[s] = [{ homeId, awayId } × 5] (모든 구단이 시리즈마다 1경기) */
+function buildSeasonSeriesSchedule(year) {
+    const ids = (typeof TEAMS_DB !== 'undefined') ? TEAMS_DB.map(t => t.id) : [];
+    if (ids.length !== 10) return [];
+    const N = 10;
+    const shift = (((Number(year) || 2027) % 3) * 3) % 9;
+    const last = new Array(N).fill(0);
+    const homeCount = new Array(N).fill(0);
+    const rounds = [];
+    for (let s = 0; s < SEASON_SERIES_COUNT; s++) {
+        const cyc = Math.floor(s / 9), r0 = s % 9;
+        const r = (r0 + shift + ((cyc % 2) * 4)) % 9;
+        const pairs = seriesCirclePairs(r);
+        const target = (s + 1) / 2;
+        const out = [];
+        for (let pi = 0; pi < pairs.length; pi++) {
+            const a = pairs[pi][0], b = pairs[pi][1];
+            const base = (typeof stableHash32 === 'function') ? (stableHash32(`series|${year}|${s}|${a}|${b}`) % 2) : 0;
+            let bestOpt = 0, bestPen = 1e9;
+            for (let opt = 0; opt < 2; opt++) {
+                const ha = opt === 0 ? 1 : -1;   /* opt 0 = a 홈 */
+                const hb = -ha;
+                let pen = 0;
+                if (last[a] === ha) pen += 1.0;
+                if (last[b] === hb) pen += 1.0;
+                pen += 2.0 * (Math.abs(homeCount[a] + (ha === 1 ? 1 : 0) - target) + Math.abs(homeCount[b] + (hb === 1 ? 1 : 0) - target));
+                if (opt === base) pen -= 0.02;
+                if (pen < bestPen - 1e-9 || (Math.abs(pen - bestPen) <= 1e-9 && opt < bestOpt)) { bestPen = pen; bestOpt = opt; }
+            }
+            const hi = bestOpt === 0 ? a : b, ai = bestOpt === 0 ? b : a;
+            last[hi] = 1; last[ai] = -1;
+            homeCount[hi] += 1;
+            out.push({ homeId: ids[hi], awayId: ids[ai] });
+        }
+        rounds.push(out);
+    }
+    return rounds;
+}
+
+function getSeasonSeriesSchedule(year) {
+    const y = Number(year) || 2027;
+    const key = String(y) + '|' + ((typeof TEAMS_DB !== 'undefined') ? TEAMS_DB.map(t => t.id).join(',') : '');
+    if (__seriesScheduleCache && __seriesScheduleCache.key === key) return __seriesScheduleCache.rounds;
+    const rounds = buildSeasonSeriesSchedule(y);
+    __seriesScheduleCache = { key: key, rounds: rounds };
+    return rounds;
+}
+
+function seriesWeekIndexAt(g) {
+    const gg = g || game;
+    if (!gg) return 0;
+    const m = Math.max(3, Number(gg.seasonMonth) || 3);
+    const w = Math.max(1, Number(gg.seasonWeek) || 1);
+    return Math.min(23, ((m - 3) * 4) + (w - 1));
+}
+
+function seriesGamesPlayedInWeekAt(g) {
+    const gg = g || game;
+    const n = Number(gg && gg.weekGamesPlayed);
+    if (!isFinite(n)) return 0;
+    return clamp(Math.round(n), 0, SEASON_WEEK_GAMES);
+}
+
+/* 지금 치를 경기가 속한 시리즈 인덱스(0~47) — 주 1~3경기 = 시리즈 A, 4~6경기 = 시리즈 B */
+function currentSeriesIndexAt(g) {
+    const slot = seriesGamesPlayedInWeekAt(g);
+    return Math.max(0, Math.min(SEASON_SERIES_COUNT - 1, seriesWeekIndexAt(g) * 2 + (slot < SERIES_GAMES ? 0 : 1)));
+}
+
+/* 3연전 결과 판정 — 3승 스윕(+2) · 2승1패/2승1무 위닝(+1) · 1승2패/1승2무 등 루징(-1) · 0승3패 피스윕(-2) · 1승1패1무 등 무승부(0) */
+function classifySeriesResult(wins, losses, draws) {
+    const w = Math.max(0, Number(wins) || 0);
+    const l = Math.max(0, Number(losses) || 0);
+    const d = Math.max(0, Number(draws) || 0);
+    if (w === 3) return { key: 'SWEEP', label: '🧹 스윕!', opinion: 2, tone: 'success' };
+    if (l === 3) return { key: 'PISS', label: '피스윕', opinion: -2, tone: 'danger' };
+    if (w === 2) return { key: 'WINNING', label: '위닝시리즈', opinion: 1, tone: 'success' };
+    /* 1승1패1무 · 0승0패3무 = 무승부 시리즈 (여론 변동 0) */
+    if ((w === 1 && l === 1 && d === 1) || (w === 0 && l === 0)) return { key: 'DRAW', label: '무승부 시리즈', opinion: 0, tone: 'info' };
+    /* 1승2패 · 1승2무 · 0승2패1무 등 = 루징시리즈 */
+    if (w === 1 || l >= 1) return { key: 'LOSING', label: '루징시리즈', opinion: -1, tone: 'warn' };
+    return { key: 'DRAW', label: '무승부 시리즈', opinion: 0, tone: 'info' };
+}
+
+/* 우리 구단의 이번 시리즈 대진 — { homeId, awayId } */
+function userSeriesPairingAt(g, seriesIndex) {
+    const gg = g || game;
+    if (!gg) return null;
+    const sch = getSeasonSeriesSchedule(gg.year);
+    const round = sch[seriesIndex] || [];
+    for (let i = 0; i < round.length; i++) {
+        if (round[i].homeId === gg.userTeamId || round[i].awayId === gg.userTeamId) return round[i];
+    }
+    return null;
+}
+
+/* game.seriesState 안전 생성/복원 — 구세이브에 없거나 다른 시리즈 상태면 최근 로그로 이번 시리즈 진행 상황을 재구성한다 */
+function ensureSeasonSeriesState(gOpt) {
+    const gg = gOpt || game;
+    if (!gg) return null;
+    const userTeamId = gg.userTeamId;
+    const sIdx = currentSeriesIndexAt(gg);
+    const slot = seriesGamesPlayedInWeekAt(gg) % SERIES_GAMES;
+    const pair = userSeriesPairingAt(gg, sIdx);
+    if (!pair) return null;
+    const oppId = pair.homeId === userTeamId ? pair.awayId : pair.homeId;
+    const home = pair.homeId === userTeamId;
+    let st = gg.seriesState;
+    const valid = !!(st && typeof st === 'object' && Number(st.year) === Number(gg.year) && Number(st.index) === sIdx && st.oppId === oppId);
+    if (!valid) {
+        st = {
+            year: Number(gg.year) || 2027, index: sIdx, seriesNo: sIdx + 1,
+            oppId: oppId, home: home, gameNo: slot + 1,
+            wins: 0, losses: 0, draws: 0, done: false, resultKey: '', resultLabel: '', opinionDelta: 0
+        };
+        /* 최근 로그에서 이번 시리즈에 이미 치른 경기 결과를 복원 (구세이브 호환) */
+        (Array.isArray(gg.recentGames) ? gg.recentGames : []).forEach(l => {
+            if (!l || Number(l.year) !== Number(gg.year) || Number(l.seriesNo) !== (sIdx + 1)) return;
+            const isA = l.aId === userTeamId;
+            if (!isA && l.bId !== userTeamId) return;
+            const mine = isA ? l.a : l.b, opp = isA ? l.b : l.a;
+            if (mine > opp) st.wins += 1; else if (mine < opp) st.losses += 1; else st.draws += 1;
+        });
+        const played = st.wins + st.losses + st.draws;
+        st.gameNo = Math.min(SERIES_GAMES, played + 1);
+        st.done = played >= SERIES_GAMES;
+        if (st.done) {
+            const res = classifySeriesResult(st.wins, st.losses, st.draws);
+            st.resultKey = res.key; st.resultLabel = res.label; st.opinionDelta = res.opinion;
+        }
+        gg.seriesState = st;
+    }
+    return st;
+}
+
+/* 시리즈 경기 하나를 마친 뒤 호출 — 승/패/무 누적 · 3차전 종료 시 결과 판정 + 여론 반영 + 구단 뉴스 발행 */
+function applyUserSeriesGameResult(log, opts) {
+    const gg = (opts && opts.gameObj) ? opts.gameObj : game;
+    if (!gg || !log) return null;
+    const userTeam = (gg.teams || []).find(t => t && t.id === gg.userTeamId);
+    if (!userTeam) return null;
+    const isA = log.aId === userTeam.id;
+    if (!isA && log.bId !== userTeam.id) return null;
+    const st = ensureSeasonSeriesState(gg);
+    if (!st) return null;
+    const mine = isA ? log.a : log.b, oppScore = isA ? log.b : log.a;
+    /* 이 경기가 이미 반영됐으면(같은 seriesGameNo 를 두 번 세지 않는다) 건너뛴다 */
+    if (Number(log.seriesGameNo) === Number(st.gameNo) && !st.done) {
+        if (mine > oppScore) st.wins += 1; else if (mine < oppScore) st.losses += 1; else st.draws += 1;
+        st.lastGameNoCounted = Number(log.seriesGameNo);
+    }
+    const played = st.wins + st.losses + st.draws;
+    let seriesDone = false;
+    let res = null;
+    if (played >= SERIES_GAMES && !st.done) {
+        res = classifySeriesResult(st.wins, st.losses, st.draws);
+        st.done = true; st.resultKey = res.key; st.resultLabel = res.label; st.opinionDelta = res.opinion;
+        if (res.opinion) {
+            const before = Number(gg.publicOpinion);
+            const base = isFinite(before) ? before : 60;
+            gg.publicOpinion = Math.max(20, Math.min(100, base + res.opinion));
+        }
+        st.resultNote = `3연전 ${res.label} (${st.wins}승 ${st.losses}패${st.draws ? ' ' + st.draws + '무' : ''})`;
+        const oppTeam = (gg.teams || []).find(t => t && t.id === st.oppId);
+        gg.lastSeriesResult = {
+            year: st.year, seriesNo: st.seriesNo, oppId: st.oppId, oppAlias: oppTeam ? oppTeam.alias : '', home: st.home,
+            wins: st.wins, losses: st.losses, draws: st.draws, resultKey: res.key, resultLabel: res.label, opinionDelta: res.opinion
+        };
+        seriesDone = true;
+        /* 📰 구단 뉴스 — 스윕/피스윕(및 가끔 위닝/루징) 헤드라인 */
+        if (!(opts && opts.skipSeriesNews) && oppTeam && typeof clubNewsSeriesResult === 'function') {
+            try { clubNewsSeriesResult(userTeam, oppTeam, st, opts); } catch (e) {}
+        }
+    } else if (!st.done) {
+        st.gameNo = Math.min(SERIES_GAMES, played + 1);
+    }
+    return { state: st, done: seriesDone, result: res };
+}
+
+/* 경기일 하나 — 10개 구단 5경기(3연전 일정표의 오늘 1라운드). 우리 구단 경기는 문자중계 로그로 남긴다. */
 function playSeasonGameDay() {
     let userLog = null;
-    const shuffled = game.teams.slice().sort(() => Math.random() - 0.5);
-    for (let i = 0; i + 1 < shuffled.length; i += 2) {
-        const tA = shuffled[i];
-        const tB = shuffled[i + 1];
+    const round = getSeasonSeriesSchedule(game.year)[currentSeriesIndexAt(game)] || [];
+    const byId = {};
+    game.teams.forEach(t => { byId[t.id] = t; });
+    let pairs = [];
+    let st = null;
+    const schedOk = round.length === 5 && round.every(pr => byId[pr.homeId] && byId[pr.awayId] && pr.homeId !== pr.awayId);
+    if (schedOk) {
+        st = ensureSeasonSeriesState(game);
+        for (let i = 0; i < round.length; i++) pairs.push({ tA: byId[round[i].awayId], tB: byId[round[i].homeId] });
+    } else {
+        /* 안전 폴백 — 10구단 일정이 없을 때만 예전처럼 랜덤 페어링 */
+        const shuffled = game.teams.slice().sort(() => Math.random() - 0.5);
+        for (let i = 0; i + 1 < shuffled.length; i += 2) pairs.push({ tA: shuffled[i], tB: shuffled[i + 1] });
+    }
+    for (let pi = 0; pi < pairs.length; pi++) {
+        const tA = pairs[pi].tA;
+        const tB = pairs[pi].tB;
         /* 🏟️ 홈구장(tB) 파크 팩터 — 기록에도 같은 계수를 적용한다 · 상성 매치업을 위해 상대 구단(opp)을 넘긴다 */
         const parkOptA = { park: parkProfileOf(tB), opp: tB };
         const parkOptB = { park: parkProfileOf(tB), opp: tA };
@@ -27477,7 +28187,13 @@ function playSeasonGameDay() {
         if (userGame) {
             const detail = simulateGameDetailed(tA, tB, true);
             rA = detail.a; rB = detail.b;
-            const log = makeGameLog(tA, tB, detail, { stageLabel: '정규시즌' });
+            const seriesGameNo = st ? Number(st.gameNo) || 1 : 0;
+            const extra = { stageLabel: seriesGameNo ? `3연전 ${seriesGameNo}차전` : '정규시즌' };
+            if (st) {
+                extra.seriesNo = st.seriesNo; extra.seriesGameNo = seriesGameNo;
+                extra.seriesOppId = st.oppId; extra.seriesHome = st.home;
+            }
+            const log = makeGameLog(tA, tB, detail, extra);
             game.recentGames.unshift(log);
             if (game.recentGames.length > 10) game.recentGames.length = 10;
             userLog = log;
@@ -27498,8 +28214,11 @@ function playSeasonGameDay() {
     game.rotationIndex = ((Number(game.rotationIndex) || 0) + 1) % rotationSizeOf();
     if (game.springBuffGamesLeft > 0) game.springBuffGamesLeft -= 1;
     if (game.exhibitionBuffGamesLeft > 0) game.exhibitionBuffGamesLeft -= 1;
-    /* 📰 경기 후 인터뷰 · 연승/연패 뉴스 */
-    if (userLog) clubNewsAfterUserGame(userLog, {});
+    /* 📰 경기 후 인터뷰 · 연승/연패 뉴스 + 📅 3연전 시리즈 결과 판정 */
+    if (userLog) {
+        clubNewsAfterUserGame(userLog, { stageLabel: userLog.stageLabel });
+        applyUserSeriesGameResult(userLog);
+    }
     return userLog;
 }
 
@@ -28423,6 +29142,10 @@ function openRegularSeasonOpening(opts) {
     game.seasonMonth = 3;
     game.seasonWeek = 1;
     game.weekGamesPlayed = 0;
+    /* 📅 2026-12-30 3연전 시리즈 상태 초기화 — 개막 첫 시리즈(1번) 대진으로 안전하게 생성 */
+    game.seriesState = null;
+    game.lastSeriesResult = null;
+    if (typeof ensureSeasonSeriesState === 'function') ensureSeasonSeriesState(game);
     game.teams.forEach(t => {
         t.wins = 0;
         t.losses = 0;
@@ -34370,7 +35093,7 @@ function liveAnimSpan(st) {
            배속 2x·4x 에서도(4.4초·3.4초, 배속과 무관한 고정 길이) 화면이 잘리지 않는다 */
         if (st && st.replayIdx == null && st.replay !== true && liveAbs3dMetaOf(st.lastPlay)) {
             const rv = (typeof liveRevealSpan === 'function') ? liveRevealSpan(st) : 0;
-            t = Math.max(t, rv + liveAbs3dDurOf(st.speed) + 0.05);
+            t = Math.max(t, rv + LIVE_ABS3D_LEAD_S + liveAbs3dDurOf(st.speed) + 0.05);
         }
     } catch (e) { t = 1.1; }
     return Math.max(0.6, t);
@@ -34877,17 +35600,30 @@ function liveCommitSeason(st) {
     /* 🏟️ 라이브 중계 경기도 홈 관중 · 티켓 수익에 반영 (홈팀 = tB) */
     if (typeof applyHomeGameAttendance === 'function') applyHomeGameAttendance(tB);
 
-    const log = makeGameLog(tA, tB, liveDetailForLog(st), { stageLabel: '정규시즌', live: true, postseason: false });
+    /* 📅 2026-12-30 3연전 시리즈 일정표 — 이 경기가 속한 시리즈(1~3차전)를 기록 */
+    const sState = (typeof ensureSeasonSeriesState === 'function') ? ensureSeasonSeriesState(game) : null;
+    const seriesNo = sState ? Number(sState.seriesNo) || 0 : 0;
+    const seriesGameNo = sState ? Number(sState.gameNo) || 1 : 0;
+    const stageLbl = seriesGameNo ? `3연전 ${seriesGameNo}차전` : '정규시즌';
+    const logExtra = { stageLabel: stageLbl, live: true, postseason: false };
+    if (sState) {
+        logExtra.seriesNo = seriesNo; logExtra.seriesGameNo = seriesGameNo;
+        logExtra.seriesOppId = sState.oppId; logExtra.seriesHome = sState.home;
+    }
+    const log = makeGameLog(tA, tB, liveDetailForLog(st), logExtra);
     game.recentGames.unshift(log);
     if (game.recentGames.length > 10) game.recentGames.length = 10;
+
+    /* 📰 경기 후 인터뷰 · 연승/연패 뉴스 + 📅 3연전 시리즈 결과 판정
+       (weekGamesPlayed 를 올리기 전에 호출해야 시리즈 인덱스가 맞는다) */
+    clubNewsAfterUserGame(log, { hero: liveHeroOf(st, team.id), walkOff: !!st.walkOff, stageLabel: stageLbl });
+    if (typeof applyUserSeriesGameResult === 'function') applyUserSeriesGameResult(log);
 
     /* 빠른 진행과 똑같은 주간 · 로테이션 부기 */
     game.rotationIndex = ((Number(game.rotationIndex) || 0) + 1) % rotationSizeOf();
     if (game.springBuffGamesLeft > 0) game.springBuffGamesLeft -= 1;
     if (game.exhibitionBuffGamesLeft > 0) game.exhibitionBuffGamesLeft -= 1;
     game.weekGamesPlayed = Math.min(SEASON_WEEK_GAMES, currentWeekGamesPlayed() + 1);
-
-    clubNewsAfterUserGame(log, { hero: liveHeroOf(st, team.id), walkOff: !!st.walkOff });
     /* 😤 선수 불만 · 출전 보장 약속 추적 — 라이브 중계로 치른 경기도 똑같이 반영 (자동 진행 보정 없음) */
     if (typeof afterUserGameComplaints === 'function') afterUserGameComplaints(team);
     game.liveMatch = st;
@@ -35027,11 +35763,22 @@ function startLiveSeasonGame() {
         return null;
     }
     sfx('crowd');
-    const shuffled = game.teams.slice().sort(() => Math.random() - 0.5);
+    /* 📅 2026-12-30 3연전 시리즈 일정표 — 빠른 진행(playSeasonGameDay)과 같은 오늘의 5경기 */
+    const round = (typeof getSeasonSeriesSchedule === 'function') ? (getSeasonSeriesSchedule(game.year)[currentSeriesIndexAt(game)] || []) : [];
+    const byId = {};
+    game.teams.forEach(x => { byId[x.id] = x; });
     const pairs = [];
-    for (let i = 0; i + 1 < shuffled.length; i += 2) {
-        const tA = shuffled[i], tB = shuffled[i + 1];
-        pairs.push({ a: tA, b: tB, user: (tA.id === team.id || tB.id === team.id) });
+    if (round.length === 5 && round.every(pr => byId[pr.homeId] && byId[pr.awayId] && pr.homeId !== pr.awayId)) {
+        round.forEach(pr => {
+            const tA = byId[pr.awayId], tB = byId[pr.homeId];
+            pairs.push({ a: tA, b: tB, user: (tA.id === team.id || tB.id === team.id) });
+        });
+    } else {
+        const shuffled = game.teams.slice().sort(() => Math.random() - 0.5);
+        for (let i = 0; i + 1 < shuffled.length; i += 2) {
+            const tA = shuffled[i], tB = shuffled[i + 1];
+            pairs.push({ a: tA, b: tB, user: (tA.id === team.id || tB.id === team.id) });
+        }
     }
     const mine = pairs.find(p => p.user);
     if (!mine) return null;
@@ -35051,7 +35798,10 @@ function startLiveSeasonGame() {
     });
     const opp = (mine.a.id === team.id) ? mine.b : mine.a;
     livePreviewNewsIfBig(team, opp);
-    const st = liveCreateMatch(mine.a, mine.b, { mode: 'season', stage: '', stageLabel: '정규시즌' });
+    /* 📅 3연전 몇 차전인지 라이브 헤더에 표기 (구세이브에 상태가 없으면 여기서 안전하게 생성) */
+    const sNow = (typeof ensureSeasonSeriesState === 'function') ? ensureSeasonSeriesState(game) : null;
+    const liveStageLbl = (sNow && Number(sNow.gameNo)) ? `3연전 ${Number(sNow.gameNo)}차전` : '정규시즌';
+    const st = liveCreateMatch(mine.a, mine.b, { mode: 'season', stage: '', stageLabel: liveStageLbl });
     game.liveMatch = st;
     openLiveBroadcast();
     return st;
@@ -35131,13 +35881,14 @@ function closeLiveBroadcast() {
 /* ---------------------------- 화면 ---------------------------- */
 /* ---------------------------- 2D 야구장 좌표 ---------------------------- */
 const LIVE_POS_XY = {
-    P: [170, 168], C: [170, 272],
+    /* ⚾ 2026-12-30 마운드 정중앙 교정 — 홈(250)~2루(134) 정중앙 y=192 (1·3루 y=186 라인과 자연스럽게 맞음) */
+    P: [170, 192], C: [170, 272],
     '1B': [250, 186], '2B': [206, 150], SS: [134, 150], '3B': [90, 186],
     LF: [76, 108], CF: [170, 76], RF: [264, 108]
 };
 
 /* 투구 · 베이스 · 송구 지점 (viewBox 0 0 340 306) */
-const LIVE_MOUND_XY = [170, 168];
+const LIVE_MOUND_XY = [170, 192];
 const LIVE_PLATE_XY = [170, 250];
 const LIVE_BASE_XY = { H: [170, 250], '1': [232, 196], '2': [170, 134], '3': [108, 196] };
 const LIVE_BASE_SEQ = ['H', '1', '2', '3', 'H'];
@@ -35145,8 +35896,8 @@ const LIVE_BASE_SEQ = ['H', '1', '2', '3', 'H'];
    정지한 타자 토큰과 이어져 보이고, 타자 토큰이 둘로 겹쳐 보이지 않는다.
    2D 구장은 홈(아래)에서 바라본 시점 — 우타석은 3루 쪽(왼쪽 [148,246]), 좌타석은 1루 쪽(오른쪽 [192,246]) */
 const LIVE_BATTER_BOX_XY = { R: [148, 246], L: [192, 246] };
-/* 투수 릴리스 지점 — 마운드 중심 [170,168] 에서 투구 손 쪽으로 살짝 벗어난다 */
-const LIVE_PITCH_RELEASE_XY = { R: [163, 168], L: [177, 168], U: [156, 170] };
+/* 투수 릴리스 지점 — 마운드 중심 [170,192] 에서 투구 손 쪽으로 살짝 벗어난다 */
+const LIVE_PITCH_RELEASE_XY = { R: [163, 192], L: [177, 192], U: [156, 194] };
 const LIVE_THROW_XY = { '1': [230, 194], '2': [170, 134], '3': [108, 196], H: [170, 252], X: [288, 166] };
 
 /* ⚾ 외야 펜스(담장) — 홈 [170,258] 중심 · 반지름 208 원호 225°~315°(= 좌·우 파울 라인 45°).
@@ -36630,7 +37381,7 @@ function liveActionModelPlay(st) {
         const settle = contact + 0.10 + rollT + settleT;
         const cp = mkChase('C', fposXY.C, [rest], settle, contact);
         if (cp) m.chase = cp;
-        /* 🧤 투수 홈 커버 — 공이 포수 뒤로 빠진 사이 투수가 마운드 [170,168] 에서 홈 [170,252] 로 내려와 받친다 */
+        /* 🧤 투수 홈 커버 — 공이 포수 뒤로 빠진 사이 투수가 마운드 [170,192] 에서 홈 [170,252] 로 내려와 받친다 */
         const pHc = mkChase('P', fposXY.P, [[LIVE_THROW_XY.H[0], LIVE_THROW_XY.H[1]]], settle + 0.20, contact);
         if (pHc) { pHc.base = 'H'; pHc.role = 'cover'; m.covers.push(pHc); }
         m.wild = { type: kind, backstop: first.slice(), rest: rest.slice(), catcher: 'C' };
@@ -37866,7 +38617,7 @@ function liveBreathSvg(m, st) {
             <animate attributeName="opacity" values="0;0.6;0.15;0.55;0.1;0" keyTimes="0;0.1;0.4;0.6;0.85;1" begin="0s" dur="${d}s" fill="freeze"/>
             <animate attributeName="r" values="${r0};${r0 + 14};${r0 + 6};${r0 + 18}" keyTimes="0;0.35;0.65;1" begin="0s" dur="${d}s" fill="freeze"/>
         </circle>`;
-    return ring(170, 168, 13) + ring(box[0], box[1], 9) + ring(170, 168, 20);
+    return ring(LIVE_MOUND_XY[0], LIVE_MOUND_XY[1], 13) + ring(box[0], box[1], 9) + ring(LIVE_MOUND_XY[0], LIVE_MOUND_XY[1], 20);
 }
 
 /* ⚾ 투수 와인드업 · 릴리스 펄스 — 속성 애니메이션만 사용한다
@@ -39092,10 +39843,10 @@ function liveFieldSvg(st) {
         <rect x="185" y="236" width="15" height="22" rx="1.6" fill="none" stroke="#f8fafc" stroke-width="0.8" opacity="0.5"/>
         <rect x="161" y="258.5" width="18" height="7" rx="1.4" fill="none" stroke="#f8fafc" stroke-width="0.6" opacity="0.28"/>
         <!-- 마운드 -->
-        <circle cx="170" cy="168" r="13" fill="rgba(2,6,23,0.22)"/>
-        <circle cx="170" cy="168" r="12" fill="#b27c48" stroke="#6b4422" stroke-width="2"/>
-        <circle cx="170" cy="168" r="12" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="0.7"/>
-        <rect x="165" y="166.5" width="10" height="3" rx="1" fill="#f8fafc"/>
+        <circle cx="170" cy="192" r="13" fill="rgba(2,6,23,0.22)"/>
+        <circle cx="170" cy="192" r="12" fill="#b27c48" stroke="#6b4422" stroke-width="2"/>
+        <circle cx="170" cy="192" r="12" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="0.7"/>
+        <rect x="165" y="190.5" width="10" height="3" rx="1" fill="#f8fafc"/>
         <!-- 홈플레이트 -->
         <polygon points="170,251 175,254.5 175,260 170,263.5 165,260 165,254.5" fill="#f8fafc" stroke="#94a3b8" stroke-width="0.8"/>
         <!-- 펜스 마커 -->
@@ -39480,6 +40231,11 @@ function liveAbs3dDurOf(speed) {
     const sp = liveSpeedNorm(speed);
     return (sp >= 4) ? 3.4 : (sp >= 2 ? 4.4 : 5.6);
 }
+/* ⏱ 판정 가독 유예 — 공이 미트에 닿아 판정(루킹 삼진! · 볼넷!)이 공개된 뒤 0.75초는
+   야구장 + 판정을 그대로 보여 주고, 그 다음 3D ABS 가 부드럽게 페이드인한다.
+   · CSS --abs3d-lead 가 .lb-abs3d 와 내부 애니메이션 전부의 animation-delay 에 적용되어 동기가 어긋나지 않는다
+   · liveAnimSpan(자동 재생 간격)에도 이 유예를 더해 다음 타석으로 조기 절단되지 않는다 */
+const LIVE_ABS3D_LEAD_S = 0.75;
 /* 3D ABS 전용 결정적 해시 — 타석 번호(play.no) 기반이라 Math.random 흐름·시드와 무관 */
 function liveAbs3dHash(pa, salt) {
     let h = (Number(pa) || 0) * 374761393 + (Number(salt) || 1) * 2246822519 + 668265263;
@@ -39743,7 +40499,7 @@ function liveAbs3dHtml(viewSt) {
         const ba = (1 - t) * (1 - t), bb = 2 * (1 - t) * t, bc = t * t;
         const bx = ba * S.x + bb * L.C.x + bc * E.x, by = ba * S.y + bb * L.C.y + bc * E.y, bz = ba * S.z + bb * L.C.z + bc * E.z;
         const delay = Math.round((0.02 + t * 0.28) * 1000) / 1000;
-        beads += `<i class="lb-abs3d-bead${i % 5 === 0 ? ' big' : ''}" style="transform:translate3d(${n1(bx)}px,${n1(by)}px,${n1(bz)}px);animation-delay:calc(var(--abs3d-dur, 5.6s) * ${delay})"></i>`;
+        beads += `<i class="lb-abs3d-bead${i % 5 === 0 ? ' big' : ''}" style="transform:translate3d(${n1(bx)}px,${n1(by)}px,${n1(bz)}px);animation-delay:calc(var(--abs3d-lead, 0s) + var(--abs3d-dur, 5.6s) * ${delay})"></i>`;
     }
     /* 판정 평면 하이라이트 — 스트라이크(통과)는 빨강/로즈 반투명 판, 볼은 벗어난 가장자리 주황 띠 */
     const edgeStyle = (side > 0) ? 'right:0' : 'left:0';
@@ -39809,7 +40565,7 @@ function liveAbs3dHtml(viewSt) {
         </div>`;
 
     const pitchAttr = pitch ? ` data-pitch="${livePitchEscOf(pitch.t)}" data-pkmh="${Math.round(Number(pitch.kmh) || 0)}"` : '';
-    return `<div class="lb-abs3d ${strike ? 'strike' : 'ball'}" data-pa="${Number(meta.pa) || 0}" data-kind="${String(meta.kind || '')}" data-cm="${meta.cm.toFixed(1)}" data-dur="${durStr}" data-variant="${variant}" data-side="${side > 0 ? 'r' : 'l'}"${pitchAttr} data-arc-dx="${L.arc.dx}" data-arc-dy="${L.arc.dy}" style="--abs3d-dur:${durStr}s;--a3-ry:${L.ryDeg}deg;--a3-rx:${L.rxDeg}deg;--a3-sc:${L.sc};--a3-tx:${L.tx}px;--a3-ty:${L.ty}px;--a3-face:${L.faceDeg}deg" aria-hidden="true">
+    return `<div class="lb-abs3d ${strike ? 'strike' : 'ball'}" data-pa="${Number(meta.pa) || 0}" data-kind="${String(meta.kind || '')}" data-cm="${meta.cm.toFixed(1)}" data-dur="${durStr}" data-variant="${variant}" data-side="${side > 0 ? 'r' : 'l'}"${pitchAttr} data-arc-dx="${L.arc.dx}" data-arc-dy="${L.arc.dy}" style="--abs3d-dur:${durStr}s;--abs3d-lead:${LIVE_ABS3D_LEAD_S}s;--a3-ry:${L.ryDeg}deg;--a3-rx:${L.rxDeg}deg;--a3-sc:${L.sc};--a3-tx:${L.tx}px;--a3-ty:${L.ty}px;--a3-face:${L.faceDeg}deg" aria-hidden="true">
         <div class="lb-a3-bg">
             <svg class="lb-a3-sky" viewBox="0 0 400 260" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
                 <defs>
@@ -41607,8 +42363,9 @@ function draftAssign(p, team) {
     p.lineupOrder = 0;
     p.rotationSlot = 0;
     p.manualCallup = false;
-    /* 🛡️ 신인 드래프트 지명(유저·AI 모두) — 당해 연도 FA 보상 자동 보호 태깅 */
-    p.faAutoProtectYear = game.year;
+    /* 🛡️ 신인 드래프트 지명(유저·AI 모두) — 첫 스토브리그(시즌 종료 후 game.year+1)에서도 FA 보상 자동 보호
+       · 8월 지명 시 game.year 는 2027, 시즌 종료 후 스토브리그는 game.year 2028 — 그래서 game.year + 1 로 태깅한다 */
+    p.faAutoProtectYear = game.year + 1;
     team.roster.push(p);
     assignUniqueJerseyNumber(team, p);
     autoAssignLineupAndRotation(team.roster);
@@ -45061,7 +45818,7 @@ function pitchRepertoireBlockHtml(p) {
     const season = pitchRepertoireSeasonOf(p);
     const srcChip = isReal
         ? `<span class="chip chip-sky">📊 투구추적 데이터 기반${season !== 2026 ? ' · ' + season + ' 시즌' : ''}</span>`
-        : '<span class="chip">🎲 가상 구종</span>';
+        : '';
     const body = rows.map(r => {
         const col = pitchKindColorOf(r.t);
         const wh = (r.whiff === null || typeof r.whiff === 'undefined') ? '<span class="text-slate-600">—</span>' : (Number(r.whiff).toFixed(1) + '%');
@@ -45120,6 +45877,10 @@ function openPlayerDetailModal(id, source) {
     const isPitcher = p.pos === 'SP' || p.pos === 'RP';
     const s = p.seasonStats || createEmptyStats();
     const c = p.careerStats || createEmptyStats();
+    /* 🌱 2026-12-29 미입단 신고선수(육성선수) — 아직 프로 팀 소속이 아니라 FA 성향·로열티·원클럽맨 칩을 띄우지 않는다 */
+    const unattachedDev = !!(p.isDevPlayer && !(found && found.team));
+    /* 🏛️ 통산 — 프로 1군 기록이 하나도 없으면 빈 표 대신 한 줄 안내 (신고선수는 배경 태그와 함께) */
+    const careerEmpty = (Number(c.gp) || 0) === 0 && !(Array.isArray(p.yearlyStats) && p.yearlyStats.length);
     const avg = (s.h / Math.max(1, s.ab)).toFixed(3);
     const obp = ((s.h + s.bb) / Math.max(1, s.ab + s.bb)).toFixed(3);
     const ops = (Number(obp) + Number(avg) + (s.hr * 3) / Math.max(1, s.ab)).toFixed(3);
@@ -45202,13 +45963,13 @@ function openPlayerDetailModal(id, source) {
             ${p.postseasonIneligible ? `<div class="p-2 rounded-xl bg-rose-950/50 border border-rose-500/40 text-[10px] text-rose-200 font-bold">🚫 가을야구 출전 불가 — 9월 이후 합류한 외국인·아시아쿼터 선수 (포스트시즌 엔트리·라인업 제외)</div>` : ''}
             ${(militaryChip(p) || (p.retirementPending ? '<div class="p-2 rounded-xl bg-rose-950/50 border border-rose-500/40 text-[10px] text-rose-200">🏥 장기 중상 후유증 — 시즌 종료 시 은퇴를 고려합니다 (${p.age}세)</div>' : '')) ? `<div class="flex flex-wrap gap-1">${militaryChip(p)}${p.retirementPending ? `<span class="chip chip-rose">🏥 은퇴 고려</span>` : ''}</div>` : ''}
 
-            <div class="flex flex-wrap gap-1 text-[10px] text-slate-400">
+            ${unattachedDev ? '' : `<div class="flex flex-wrap gap-1 text-[10px] text-slate-400">
                 <span class="chip" title="FA 협상 성향 — 목표 총액과 인내심에 영향을 줍니다">${faPersonalityOf(p).icon} ${faPersonalityOf(p).label}</span>
                 <span class="chip">🤝 로열티 ${Number(p.loyalty) || 0}%</span>
                 ${(typeof playerIsOneClubMan === 'function') ? (playerIsOneClubMan(found && found.team, p)
                     ? '<span class="chip chip-green" title="원 소속 구단에서만 뛰고 은퇴한 원클럽맨 — 영구결번 헌액 자격">🏠 원클럽맨</span>'
                     : '<span class="chip" title="타 구단을 거친 이적 경력 — 영구결번(원클럽맨) 헌액 대상이 아닙니다">🔄 이적 경력</span>') : ''}
-            </div>
+            </div>`}
             ${(found && found.team && game && found.team.id === game.userTeamId) ? `<button onclick="openJerseyPicker('${p.id}')" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 font-bold text-[11px] cursor-pointer">🔢 등번호 변경 (현재 No.${p.number})</button>` : ''}
             ${(Number(p.psSeries) > 0) ? `<div class="text-[10px] text-slate-400">🍂 가을야구 <b class="text-slate-200">${p.psSeries}시리즈</b> 출전${Number(p.psTitles) > 0 ? ` · 🏆 한국시리즈 우승 <b class="text-amber-300">${p.psTitles}회</b>` : ''}</div>` : ''}
             ${psStatsLineHtml(p)}
@@ -45270,10 +46031,12 @@ function openPlayerDetailModal(id, source) {
 
             <div class="p-2.5 rounded-xl bg-[#070b14] border border-slate-800 text-[10px] space-y-0.5">
                 <div class="font-bold text-sky-300">🏛️ 통산</div>
-                ${isPitcher
-                    ? `<div class="text-slate-300"><b>${Number(c.w) || 0}승 ${Number(c.l) || 0}패 ${Number(c.sv) || 0}세이브 ${Number(c.hld) || 0}홀드</b> · ${Number(c.ip) || 0}이닝 · ERA <b>${cEra}</b> · ${Number(c.k) || 0}K</div>`
-                    : `<div class="text-slate-300"><b>${Number(c.gp) || 0}경기</b> · 타율 <b>${cAvg}</b> · <b>${Number(c.h) || 0}안타</b> · ${Number(c.hr) || 0}홈런 · ${Number(c.rbi) || 0}타점 · ${Number(c.sb) || 0}도루</div>`}
-                ${yearlyStatsTableHtml(p, isPitcher)}
+                ${careerEmpty
+                    ? `<div class="text-slate-400">프로 1군 기록 없음${(p.isDevPlayer || p.devBackground) ? ` (${p.devBackground || '신고선수'})` : ''}</div>`
+                    : `${isPitcher
+                        ? `<div class="text-slate-300"><b>${Number(c.w) || 0}승 ${Number(c.l) || 0}패 ${Number(c.sv) || 0}세이브 ${Number(c.hld) || 0}홀드</b> · ${ipOutsText(c.ip)}이닝 · ERA <b>${cEra}</b> · ${Number(c.k) || 0}K</div>`
+                        : `<div class="text-slate-300"><b>${Number(c.gp) || 0}경기</b> · 타율 <b>${cAvg}</b> · <b>${Number(c.h) || 0}안타</b> · ${Number(c.hr) || 0}홈런 · ${Number(c.rbi) || 0}타점 · ${Number(c.sb) || 0}도루</div>`}
+                ${yearlyStatsTableHtml(p, isPitcher)}`}
             </div>
 
             <div class="flex flex-wrap gap-1">
