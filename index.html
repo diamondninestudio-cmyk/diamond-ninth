@@ -2296,17 +2296,27 @@ option {
 .lb-abs.ball .lb-abs-txt { color: #bae6fd; }
 .lb-abs.idle .lb-abs-txt { color: #64748b; }
 
-/* ---- 🤖 2026-12-28 KBO 2평면 ABS 3단계 시네마틱 리플레이 (진짜 CSS 3D 회전 카메라 + 평면 판정 클로즈업) ----
+/* ---- 🤖 2026-12-29 ABS 2평면 3D 방송 카메라 리플레이 — 정면 → 돌면서 측면 → 측면 판정 정지 ----
+   · 판정(콜아웃·배너)이 먼저 나온 직후, 그 투구가 "어떻게" 통과했는지 보여 주는 3D 리플레이
    · 2D 경기장(.lb-field-wrap) 위에 절대 위치로 겹치는 pointer-events:none 레이어
-   · 1x 4.8초(--abs3d-dur · 2x 3.8초 · 4x 3.0초 — 최소 3.0초 가독 하한):
-     ① 0~28%  3/4 측면 뷰(rotateX(-6deg) rotateY(48deg)) — 투구가 중간면(z=0)·끝면(z=+hd)을 차례로 통과
-     ② 28~58% 포수 시점 정면(rotateX(-1deg) rotateY(0deg))으로 이징 오빗 — 홈플레이트·타자석 위에서 존 경계 확인
-     ③ 58~90% 경계선 클로즈업 판정 카드(.lb-a3-zoom · 평면 크리스프) — 큰 야구공 + 여유(cm) + STRIKE/BALL 배지
+   · 1x 5.6초(--abs3d-dur · 2x 4.4초 · 4x 3.4초 — liveAbs3dDurOf):
+     ① 0~34%   정면(포수·타자 시점 · rotateY(0deg) rotateX(-7deg) scale 1.04) — 공이 투수 쪽(z=-136)에서
+                중간면(z=0) → 끝면(z=+48)을 차례로 통과, 통과 원·평면 하이라이트가 실제 통과 좌표에서 빛난다
+     ② 34~64%  한 번의 연속 이징(cubic-bezier)으로 정면 0° → 거의 완전한 측면(±82°, --a3-ry)까지 오빗하면서
+                통과 지점으로 이동(--a3-tx/--a3-ty) — 공이 있는 쪽으로 돌아 공이 판 뒤에 가려지지 않는다
+                (--a3-sc = 1 — 390px 모바일 뷰 높이 317px 에서 상단 라벨 35px · 하단 HUD 약 70px 를 피해
+                 존 큐브 + 야구공 + 통과 원 전체가 들어가는 크기. CSS scale() 은 2D 라 z 는 그대로다)
+     ③ 64~90%  측면 정지 — 공 + 중간면(반투명 빨강 판)·끝면(반투명 주황 판) 두 판 + 판정 HUD(.lb-a3-hud: 배지·여유 cm 알약·해설)
      ④ 90~100% 자동 페이드아웃
-   · .lb-a3-view(perspective) > .lb-a3-world(preserve-3d · lbAbs3dOrbit) 안에 6면 와이어 큐브 + 3D 야구장 지면(스탠드 리본·홈플레이트·타자석·파울라인)
-     + KBO 판정 평면 2장(중간면 z=0 · 끝면 z=+depth/2) + 궤적 도트·통과 원·야구공을 모두 3D 배치
-   · KBO ABS: 중간면(높이+폭)과 끝면(높이)을 모두 통과/접촉해야 스트라이크. 볼은 중간면에서 존 가장자리 밖으로 벗어난다
-   · 상단 라벨(.lb-abs3d-tag)은 3D 월드 밖이라 카메라가 돌아도 정면 그대로 읽힌다
+   · .lb-a3-view(perspective 820) > .lb-a3-world(preserve-3d · lbAbs3dOrbit) 안에 6면 와이어 큐브 + 3D 야구장 지면(스탠드 리본·홈플레이트·타자석·파울라인)
+     + ABS 2평면 2장(중간면 z=0 · 끝면 z=+depth/2) + 궤적 도트·통과 원·야구공을 모두 3D 배치
+   · ABS 2평면 두 판(.lb-a3-plane.mid / .end)은 판독 유형과 무관하게 항상 온전한 높이의 반투명 판면 + 실선 테두리로 서 있다
+     (중간면 = 빨강 · 끝면 = 주황) — 판정 하이라이트(.lb-abs3d-planehit)는 그 위에 시점에 맞춰 밝아지는 강조 레이어라
+     splitA · splitB · ball 에서도 판이 사라지거나 잘려 보이지 않는다
+   · 통과 좌표와 해설이 일치: 스트라이크 = 공 가장자리가 경계에 cm 만큼 묻힘 · 볼 = 경계와 공 사이 틈이 cm
+     · splitA(중간면 통과·끝면 이탈) · splitB(중간면 이탈·끝면 걸침) 도 data-variant 로 판 하이라이트가 바뀐다
+   · 홈플레이트: 평평한 앞면(2158, 투수 쪽) → 뾰족한 꼭짓점(2242, 포수 쪽) · 파울라인은 꼭짓점 (2600,2242) 에서 정확히 45° 대각선 두 줄(90° 간격)
+   · 상단 라벨(.lb-abs3d-tag) · 하단 HUD(.lb-a3-hud) 는 3D 월드 밖 평면이라 카메라가 돌아도 정면 그대로 읽힌다
    · 배속(1x·2x·4x)에 따라 --abs3d-dur 만 바꾸면 모든 모션이 같은 비율로 스케일된다 */
 .lb-field-wrap { position: relative; display: flex; flex-direction: column; }
 .lb-abs3d-layer { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
@@ -2315,7 +2325,8 @@ option {
     position: absolute; inset: 0; pointer-events: none;
     border-radius: 13px; overflow: hidden;
     --a3-w: 92px; --a3-h: 148px; --a3-d: 96px;
-    animation: lbAbs3dLife var(--abs3d-dur, 4.8s) linear both;
+    --a3-ry: -82deg; --a3-rx: -6deg; --a3-sc: 1; --a3-tx: 0px; --a3-ty: 0px; --a3-face: 82deg;
+    animation: lbAbs3dLife var(--abs3d-dur, 5.6s) linear both;
 }
 .lb-a3-bg {
     position: absolute; inset: 0; z-index: 0; overflow: hidden;
@@ -2326,13 +2337,13 @@ option {
 .lb-a3-sky { position: absolute; left: 0; top: 0; width: 100%; height: 80%; display: block; }
 .lb-a3-view {
     position: absolute; inset: 0; z-index: 1;
-    perspective: 820px; perspective-origin: 50% 28%;
-    -webkit-perspective: 820px; -webkit-perspective-origin: 50% 28%;
+    perspective: 820px; perspective-origin: 50% 50%;
+    -webkit-perspective: 820px; -webkit-perspective-origin: 50% 50%;
 }
 .lb-a3-world {
     position: absolute; left: 50%; top: 50%; width: 0; height: 0;
     transform-style: preserve-3d; -webkit-transform-style: preserve-3d;
-    animation: lbAbs3dOrbit var(--abs3d-dur, 4.8s) linear both;
+    animation: lbAbs3dOrbit var(--abs3d-dur, 5.6s) linear both;
     will-change: transform;
 }
 .lb-a3-ground {
@@ -2362,20 +2373,34 @@ option {
     box-shadow: 0 0 12px rgba(251, 146, 60, 0.32), inset 0 0 14px rgba(251, 146, 60, 0.12);
 }
 .lb-abs3d.ball .lb-a3-face { border-color: rgba(200, 238, 255, 0.92); }
-/* KBO 판정 평면 2장 — 중간면(z=0, 높이+폭 판정) · 끝면(z=+depth/2−1px, 포수 쪽 · 높이 판정)
-   SBS 중계처럼 중간면은 짙은 빨강, 끝면은 밝은 로즈로 구분해 두 판이 또렷하게 겹쳐 보인다 */
+/* ABS 2평면 판정 평면 2장 — 중간면(z=0, 높이+폭 판정) · 끝면(z=+depth/2−1px, 포수 쪽 · 높이 판정)
+   🟥 중간면 · 🟧 끝면 — 두 판 모두 판독 유형과 무관하게 항상 온전한 높이의 반투명 판면 + 실선 테두리로 서 있다.
+   (예전에는 .lb-abs3d-planehit 하이라이트만 판을 칠해, splitA 에서 끝면이 하단 13px 띠만 남아 작은 삼각형처럼 보였다)
+   .lb-abs3d-planehit 는 그 위에 시점에 맞춰 밝아지는 강조 레이어다 — 통과 판은 더 짙게, 벗어난 판은 가장자리 띠만 */
 .lb-a3-plane {
     position: absolute; left: 0; top: 0;
     width: var(--a3-w); height: var(--a3-h);
+    box-sizing: border-box;
     pointer-events: none;
+    border-radius: 2px;
     transform-style: preserve-3d; -webkit-transform-style: preserve-3d;
 }
-.lb-a3-plane.mid { transform: translate(-50%, -50%) translateZ(0px); }
-.lb-a3-plane.end { transform: translate(-50%, -50%) translateZ(calc(var(--a3-d) * 0.5 - 1px)); }
+.lb-a3-plane.mid {
+    transform: translate(-50%, -50%) translateZ(0px);
+    border: 1.5px solid rgba(252, 165, 165, 0.95);
+    background: linear-gradient(165deg, rgba(239, 68, 68, 0.34) 0%, rgba(220, 38, 38, 0.28) 55%, rgba(185, 28, 28, 0.24) 100%);
+    box-shadow: 0 0 12px rgba(239, 68, 68, 0.36), inset 0 0 14px rgba(255, 120, 100, 0.16);
+}
+.lb-a3-plane.end {
+    transform: translate(-50%, -50%) translateZ(calc(var(--a3-d) * 0.5 - 1px));
+    border: 1.5px solid rgba(253, 186, 116, 0.95);
+    background: linear-gradient(165deg, rgba(249, 115, 22, 0.42) 0%, rgba(251, 113, 60, 0.34) 55%, rgba(251, 113, 133, 0.28) 100%);
+    box-shadow: 0 0 12px rgba(249, 115, 22, 0.4), inset 0 0 14px rgba(255, 170, 120, 0.18);
+}
 .lb-abs3d-planehit {
     position: absolute; inset: 0; opacity: 0; pointer-events: none;
     border-radius: 2px;
-    animation: lbAbs3dPlaneMid var(--abs3d-dur, 4.8s) ease-out both;
+    animation: lbAbs3dPlaneMid var(--abs3d-dur, 5.6s) ease-out both;
 }
 .lb-abs3d-planehit.end { animation-name: lbAbs3dPlaneEnd; }
 .lb-abs3d.strike .lb-abs3d-planehit {
@@ -2383,12 +2408,12 @@ option {
     box-shadow: 0 0 16px rgba(249, 115, 22, 0.45), inset 0 0 22px rgba(255, 120, 80, 0.3);
 }
 .lb-abs3d.strike .lb-abs3d-planehit.mid {
-    background: linear-gradient(165deg, rgba(239, 68, 68, 0.66) 0%, rgba(220, 38, 38, 0.62) 55%, rgba(190, 28, 28, 0.58) 100%);
+    background: linear-gradient(165deg, rgba(239, 68, 68, 0.46) 0%, rgba(220, 38, 38, 0.42) 55%, rgba(190, 28, 28, 0.38) 100%);
 }
 .lb-abs3d.strike .lb-abs3d-planehit.end {
-    background: linear-gradient(165deg, rgba(251, 130, 140, 0.46) 0%, rgba(248, 113, 113, 0.4) 55%, rgba(244, 114, 114, 0.34) 100%);
-    border-color: rgba(255, 226, 226, 0.9);
-    box-shadow: 0 0 14px rgba(248, 113, 113, 0.36), inset 0 0 18px rgba(255, 150, 150, 0.24);
+    background: linear-gradient(165deg, rgba(251, 146, 88, 0.34) 0%, rgba(251, 113, 80, 0.3) 55%, rgba(251, 113, 133, 0.26) 100%);
+    border-color: rgba(255, 226, 200, 0.92);
+    box-shadow: 0 0 14px rgba(249, 115, 22, 0.4), inset 0 0 18px rgba(255, 155, 110, 0.22);
 }
 .lb-abs3d.ball .lb-abs3d-planehit {
     top: 0; bottom: 0; left: auto; right: auto; width: 13px;
@@ -2400,9 +2425,35 @@ option {
     background: linear-gradient(180deg, rgba(253, 186, 116, 0.95) 0%, rgba(251, 113, 133, 0.85) 100%);
     box-shadow: 0 0 12px rgba(251, 146, 60, 0.75);
 }
+/* 분리 판정 — splitA(중간면 통과·끝면 이탈): 중간면은 통과(빨강 판) · 끝면은 아래 경계 주황 띠 */
+.lb-abs3d.ball[data-variant="splitA"] .lb-abs3d-planehit.mid {
+    top: 0; bottom: 0; left: 0; right: 0; width: auto;
+    border: 1.6px solid rgba(255, 224, 186, 0.95);
+    background: linear-gradient(165deg, rgba(239, 68, 68, 0.46) 0%, rgba(220, 38, 38, 0.42) 55%, rgba(190, 28, 28, 0.38) 100%);
+    box-shadow: 0 0 16px rgba(249, 115, 22, 0.45), inset 0 0 22px rgba(255, 120, 80, 0.3);
+}
+.lb-abs3d.ball[data-variant="splitA"] .lb-abs3d-planehit.end {
+    top: auto; bottom: 0; left: 0; right: 0; width: auto; height: 13px;
+    background: linear-gradient(90deg, rgba(251, 146, 60, 0.96) 0%, rgba(239, 68, 68, 0.9) 100%);
+    box-shadow: 0 0 14px rgba(249, 115, 22, 0.85);
+}
+/* 분리 판정 — splitB(중간면 이탈·끝면 걸침): 중간면 위 경계 주황 띠 · 끝면은 접촉(로즈 판) */
+.lb-abs3d.ball[data-variant="splitB"] .lb-abs3d-planehit.mid {
+    top: 0; bottom: auto; left: 0; right: 0; width: auto; height: 13px;
+    background: linear-gradient(90deg, rgba(251, 146, 60, 0.96) 0%, rgba(239, 68, 68, 0.9) 100%);
+    box-shadow: 0 0 14px rgba(249, 115, 22, 0.85);
+}
+.lb-abs3d.ball[data-variant="splitB"] .lb-abs3d-planehit.end {
+    top: 0; bottom: 0; left: 0; right: 0; width: auto;
+    border: 1.6px solid rgba(255, 226, 200, 0.92);
+    background: linear-gradient(165deg, rgba(251, 146, 88, 0.34) 0%, rgba(251, 113, 80, 0.3) 55%, rgba(251, 113, 133, 0.26) 100%);
+    box-shadow: 0 0 14px rgba(249, 115, 22, 0.4), inset 0 0 18px rgba(255, 155, 110, 0.22);
+}
 .lb-abs3d-tube {
     position: absolute; left: 0; top: 0; width: 0; height: 0;
     transform-style: preserve-3d; -webkit-transform-style: preserve-3d;
+    /* 궤적 도트는 투구가 통과할 때(0~30%)만 보이고, 카메라가 돌기 시작하면(34~48%) 깨끗하게 사라진다 */
+    animation: lbAbs3dTube var(--abs3d-dur, 5.6s) linear both;
 }
 .lb-abs3d-bead {
     position: absolute; left: 0; top: 0;
@@ -2411,7 +2462,7 @@ option {
     background: rgba(248, 250, 252, 0.92);
     box-shadow: 0 0 6px rgba(248, 250, 252, 0.85);
     opacity: 0;
-    animation: lbAbs3dBead calc(var(--abs3d-dur, 4.8s) * 0.05) linear both;
+    animation: lbAbs3dBead calc(var(--abs3d-dur, 5.6s) * 0.05) linear both;
 }
 .lb-abs3d-bead.big { width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; }
 .lb-abs3d-hit {
@@ -2421,13 +2472,13 @@ option {
     background: radial-gradient(circle at 34% 30%, #fefce8 0%, #fde047 46%, #f59e0b 100%);
     box-shadow: 0 0 12px 2px rgba(253, 224, 71, 0.72), 0 0 0 1.4px rgba(245, 158, 11, 0.95);
     opacity: 0;
-    animation: lbAbs3dHitMid var(--abs3d-dur, 4.8s) ease-out both;
+    animation: lbAbs3dHitMid var(--abs3d-dur, 5.6s) ease-out both;
 }
 .lb-abs3d-hit.end { animation-name: lbAbs3dHitEnd; }
 .lb-abs3d-ball {
     position: absolute; left: 0; top: 0;
     width: 17px; height: 17px; margin: -8.5px 0 0 -8.5px;
-    animation: lbAbs3dBall var(--abs3d-dur, 4.8s) linear both;
+    animation: lbAbs3dBall var(--abs3d-dur, 5.6s) linear both;
     will-change: transform, opacity;
 }
 .lb-abs3d-ball svg { width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 0 4px rgba(248, 250, 252, 0.65)); }
@@ -2444,189 +2495,118 @@ option {
     font-size: 12px; font-weight: 900; letter-spacing: 0.02em; line-height: 1.3;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     box-shadow: 0 0 16px -4px rgba(251, 191, 36, 0.55);
-    animation: lbAbs3dTag var(--abs3d-dur, 4.8s) ease-out both;
+    animation: lbAbs3dTag var(--abs3d-dur, 5.6s) ease-out both;
 }
 .lb-abs3d.ball .lb-abs3d-tag {
     color: #bae6fd; border-color: rgba(56, 189, 248, 0.78);
     box-shadow: 0 0 16px -4px rgba(56, 189, 248, 0.55);
 }
 
-/* ── ③ 경계선 클로즈업 판정 카드 (.lb-a3-zoom) ──
-   · 평면(flat) HTML/SVG 레이어 — 카메라 회전과 무관하게 또렷하게 읽힌다
-   · .lb-a3-zin 이 0.72→1 로 확대되며 들어와 카메라가 경계선으로 파고드는 느낌 (58%→64%)
-   · 존 안쪽 = .lb-a3-zzone · 경계선 = .lb-a3-zline (항상 가로 50%)
-   · 공 = 실척 1cm=14px(지름 104px) — 스트라이크는 안쪽에서 걸침(선에 겹침), 볼은 바깥으로 틈(--a3z-gap) */
-.lb-a3-zoom {
-    position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden;
+/* ── ③ 판정 HUD (.lb-a3-hud) — 3D 월드 밖 평면, 측면 정지(64%)와 함께 아래에서 올라와 배지·여유 cm 알약·
+   해설·2평면 캡션을 보여 준다. 패딩을 줄여 약 70px 높이로 하단에 붙이고, 3D 카메라(liveAbs3dLayoutOf)는
+   존 큐브·야구공·통과 원 전체를 이 HUD 위 밴드(BOT_LIM) 안에 넣어 가리지 않는다 ── */
+.lb-a3-hud {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 4;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    padding: 12px 10px 5px;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(3, 7, 15, 0) 0%, rgba(3, 7, 15, 0.66) 32%, rgba(3, 7, 15, 0.95) 100%);
     opacity: 0;
-    animation: lbAbs3dZoomIn var(--abs3d-dur, 4.8s) linear both;
+    animation: lbAbs3dHud var(--abs3d-dur, 5.6s) linear both;
 }
-.lb-a3-zbg {
-    position: absolute; inset: 0;
-    background:
-        radial-gradient(70% 46% at 50% 6%, rgba(140, 170, 205, 0.28), rgba(10, 20, 36, 0) 70%),
-        linear-gradient(180deg, #0a1626 0%, #13263e 26%, #5c4733 52%, #8d6e4e 72%, #6c5a3c 86%, #3a4529 100%);
-}
-.lb-a3-zbg::before {
-    content: ''; position: absolute; left: -12%; right: -12%; top: 46%; height: 28px;
-    background: rgba(255, 255, 255, 0.5); filter: blur(5px);
-    transform: rotate(-13deg);
-}
-.lb-a3-zbg::after {
-    content: ''; position: absolute; inset: 0;
-    background:
-        radial-gradient(62% 46% at 50% 54%, rgba(8, 14, 24, 0) 40%, rgba(4, 9, 17, 0.6) 100%),
-        linear-gradient(180deg, rgba(4, 9, 17, 0.5) 0%, rgba(4, 9, 17, 0) 22%, rgba(4, 9, 17, 0) 62%, rgba(4, 9, 17, 0.74) 100%);
-}
-.lb-a3-zin {
-    position: absolute; inset: 0;
-    transform-origin: calc(50% + var(--a3z-dir, 1) * 40px) 52%;
-    animation: lbAbs3dZoomPush var(--abs3d-dur, 4.8s) linear both;
-}
-.lb-a3-zzone {
-    position: absolute; top: 0; bottom: 0;
-    background: linear-gradient(180deg, rgba(251, 146, 60, 0.2) 0%, rgba(239, 68, 68, 0.16) 55%, rgba(251, 146, 60, 0.1) 100%);
-}
-.lb-a3-zzone::after {
-    content: ''; position: absolute; inset: 0;
-    background: repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0 2px, rgba(255, 255, 255, 0) 2px 14px);
-}
-.lb-a3-zoom.side-r .lb-a3-zzone { left: 0; width: 50%; box-shadow: inset -18px 0 26px -18px rgba(251, 146, 60, 0.55); }
-.lb-a3-zoom.side-l .lb-a3-zzone { right: 0; width: 50%; box-shadow: inset 18px 0 26px -18px rgba(251, 146, 60, 0.55); }
-.lb-a3-zoom.is-ball .lb-a3-zzone {
-    background: linear-gradient(180deg, rgba(148, 163, 184, 0.16) 0%, rgba(125, 211, 252, 0.12) 55%, rgba(56, 189, 248, 0.08) 100%);
-    box-shadow: none;
-}
-.lb-a3-zline {
-    position: absolute; left: 50%; top: 0; bottom: 0; width: 4px; margin-left: -2px;
-    background: linear-gradient(180deg, #ffffff 0%, #fff7e6 50%, #ffffff 100%);
-    border-radius: 2px;
-    box-shadow: 0 0 12px 2px rgba(255, 214, 150, 0.85), 0 0 32px 8px rgba(251, 146, 60, 0.4);
-}
-.lb-a3-zoom.is-ball .lb-a3-zline {
-    box-shadow: 0 0 12px 2px rgba(186, 230, 253, 0.9), 0 0 32px 8px rgba(56, 189, 248, 0.42);
-}
-.lb-a3-zball {
-    position: absolute; left: var(--a3z-bx, calc(50% + 50px)); top: 52%;
-    width: 104px; height: 104px; margin: -52px 0 0 -52px;
-    z-index: 3;
-    filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.55));
-}
-.lb-a3-zball svg { width: 100%; height: 100%; display: block; overflow: visible; }
-.lb-a3-zoom.is-strike .lb-a3-zball { filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 12px rgba(251, 146, 60, 0.6)); }
-.lb-a3-zgap {
-    position: absolute; left: 50%; top: 52%;
-    width: var(--a3z-gap, 14px); height: 0; margin-top: -1px;
-    border-top: 2px dashed rgba(125, 211, 252, 0.95);
-    z-index: 4;
-    filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.9));
-}
-.lb-a3-zoom.side-l .lb-a3-zgap { transform: scaleX(-1); transform-origin: left center; }
-.lb-a3-zgap::before, .lb-a3-zgap::after {
-    content: ''; position: absolute; top: -6px; width: 2.5px; height: 12px; border-radius: 1px; background: #7dd3fc;
-}
-.lb-a3-zgap::before { left: -1px; }
-.lb-a3-zgap::after { right: -1px; }
-.lb-a3-zflash {
-    position: absolute; left: 50%; top: 52%;
-    width: 56px; height: 56px; margin: -28px 0 0 -28px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(255, 236, 190, 0.95) 0%, rgba(251, 146, 60, 0.62) 34%, rgba(251, 146, 60, 0) 70%);
-    z-index: 4;
-    transform: translateX(calc(var(--a3z-dir, 1) * 4px));
-    mix-blend-mode: screen;
-}
-.lb-a3-ztop {
-    position: absolute; left: 12px; top: 42px; z-index: 5;
-    /* 배지와 문구를 세로로 쌓고 왼쪽 절반(50% 경계선 왼쪽) 안에만 둔다 —
-       우측 문구가 밝은 수직 경계선(.lb-a3-zline, 50%)을 가로지르지 않게 */
-    display: flex; flex-direction: column; align-items: flex-start; gap: 5px;
-    max-width: calc(50% - 20px);
-}
-.lb-a3-zbadge {
-    display: inline-block; padding: 3px 9px 4px; border-radius: 6px;
+.lb-a3-hud-row { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.lb-a3-badge {
+    display: inline-block; padding: 2px 9px 3px; border-radius: 6px;
     font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
     font-size: 12px; font-weight: 900; letter-spacing: 0.1em; line-height: 1.1; color: #fff;
     background: linear-gradient(135deg, #f97316 0%, #dc2626 100%);
     box-shadow: 0 0 14px -2px rgba(249, 115, 22, 0.8);
 }
-.lb-a3-zoom.is-ball .lb-a3-zbadge {
+.lb-abs3d.ball .lb-a3-badge {
     background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
     box-shadow: 0 0 14px -2px rgba(56, 189, 248, 0.8);
 }
-.lb-a3-zcap {
-    display: inline-block; max-width: 100%; box-sizing: border-box;
-    padding: 2px 7px 3px; border-radius: 999px;
-    background: rgba(2, 6, 23, 0.84);
-    border: 1px solid rgba(148, 163, 184, 0.32);
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
-    font-size: 9px; font-weight: 800; line-height: 1.25; color: rgba(232, 238, 246, 0.96); letter-spacing: 0;
+.lb-a3-pill {
+    display: inline-flex; align-items: baseline; gap: 2px;
+    padding: 1px 10px 2px; border-radius: 999px;
+    background: rgba(2, 6, 23, 0.88);
+    border: 1.2px solid rgba(251, 191, 36, 0.72);
+    font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    font-size: 11.5px; font-weight: 900; line-height: 1.25; color: #fde68a; white-space: nowrap;
+}
+.lb-a3-pill b {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums;
+    font-size: 16px; font-weight: 900; letter-spacing: -0.02em; color: #fff7ed;
+}
+.lb-abs3d.ball .lb-a3-pill { border-color: rgba(56, 189, 248, 0.72); color: #bae6fd; }
+.lb-abs3d.ball .lb-a3-pill b { color: #e0f2fe; }
+.lb-a3-caster {
+    max-width: 100%;
+    font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    font-size: 10.5px; font-weight: 800; line-height: 1.3; color: #f8fafc; text-align: center;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+}
+.lb-a3-cap {
+    max-width: 100%;
+    font-size: 8.5px; font-weight: 800; line-height: 1.2; color: rgba(203, 213, 225, 0.92); letter-spacing: 0.01em;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.lb-a3-zfoot {
-    position: absolute; left: 12px; bottom: 10px; z-index: 5;
-    display: flex; align-items: baseline; gap: 3px; color: #fff;
-    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
-}
-.lb-a3-znum {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums;
-    font-size: 30px; font-weight: 900; line-height: 1; letter-spacing: -0.02em; color: #fff7ed;
-}
-.lb-a3-zunit { font-size: 13px; font-weight: 900; color: #ffedd5; }
-.lb-a3-zoom.is-ball .lb-a3-znum, .lb-a3-zoom.is-ball .lb-a3-zunit { color: #e0f2fe; }
 
 @keyframes lbAbs3dLife {
     0% { opacity: 0; }
-    2.5% { opacity: 1; }
+    2% { opacity: 1; }
     90% { opacity: 1; }
     100% { opacity: 0; }
 }
+/* 정면(0~34%) → 오빗+줌인(34~64%) → 측면 초근접 정지(64~100%) — 한 번의 연속 이징 */
 @keyframes lbAbs3dOrbit {
-    0%, 28% { transform: rotateX(-6deg) rotateY(48deg) scale(1); }
-    28% { animation-timing-function: cubic-bezier(0.45, 0, 0.22, 1); }
-    58% { transform: rotateX(-1deg) rotateY(0deg) scale(1); }
-    72%, 100% { transform: rotateX(-1deg) rotateY(0deg) scale(1.3); }
+    0% { transform: translate3d(0px, 0px, 0) rotateX(-7deg) rotateY(0deg) scale(1); }
+    6% { transform: translate3d(0px, 0px, 0) rotateX(-7deg) rotateY(0deg) scale(1.04); }
+    34% { transform: translate3d(0px, 0px, 0) rotateX(-7deg) rotateY(0deg) scale(1.04); animation-timing-function: cubic-bezier(0.58, 0.02, 0.16, 1); }
+    64%, 100% { transform: translate3d(var(--a3-tx), var(--a3-ty), 0) rotateX(var(--a3-rx)) rotateY(var(--a3-ry)) scale(var(--a3-sc)); }
 }
-@keyframes lbAbs3dZoomIn {
-    0%, 58% { opacity: 0; }
-    62% { opacity: 1; }
-    100% { opacity: 1; }
-}
-@keyframes lbAbs3dZoomPush {
-    0%, 58% { transform: scale(0.72); }
-    58% { animation-timing-function: cubic-bezier(0.16, 0.84, 0.3, 1); }
-    64% { transform: scale(1); }
-    90% { transform: scale(1.03); }
-    100% { transform: scale(1.045); }
+@keyframes lbAbs3dHud {
+    0%, 62% { opacity: 0; transform: translateY(10px) scale(0.96); animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+    68%, 100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 @keyframes lbAbs3dBead {
     0% { opacity: 0; }
     100% { opacity: 1; }
 }
+@keyframes lbAbs3dTube {
+    0%, 30% { opacity: 1; }
+    48%, 100% { opacity: 0; }
+}
+/* 야구공·통과 원은 납작한 3D 판이므로 오빗하는 동안 rotateY(--a3-face) 로 카메라를 바라보게 한다 (측면에서 얇게 사라지지 않음) */
 @keyframes lbAbs3dBall {
-    0% { opacity: 0; transform: translate3d(var(--a3-sx), var(--a3-sy), var(--a3-sz)) scale(0.78); }
+    0% { opacity: 0; transform: translate3d(var(--a3-sx), var(--a3-sy), var(--a3-sz)) rotateY(0deg) scale(0.7); }
     2% { opacity: 1; }
-    25%, 100% { opacity: 1; transform: translate3d(var(--a3-ex), var(--a3-ey), var(--a3-ez)) scale(1); }
+    30%, 34% { opacity: 1; transform: translate3d(var(--a3-ex), var(--a3-ey), var(--a3-ez)) rotateY(0deg) scale(1); }
+    34% { animation-timing-function: cubic-bezier(0.58, 0.02, 0.16, 1); }
+    64%, 100% { opacity: 1; transform: translate3d(var(--a3-ex), var(--a3-ey), var(--a3-ez)) rotateY(var(--a3-face)) scale(1); }
 }
 @keyframes lbAbs3dHitMid {
-    0%, 13% { opacity: 0; transform: translate3d(var(--hx), var(--hy), var(--hz)) scale(0.35); }
-    16% { opacity: 1; transform: translate3d(var(--hx), var(--hy), var(--hz)) scale(1.28); }
-    19%, 100% { opacity: 1; transform: translate3d(var(--hx), var(--hy), var(--hz)) scale(1); }
+    0%, 21.2% { opacity: 0; transform: translate3d(var(--hx), var(--hy), var(--hz)) rotateY(0deg) scale(0.35); }
+    23.2% { opacity: 1; transform: translate3d(var(--hx), var(--hy), var(--hz)) rotateY(0deg) scale(1.35); }
+    25%, 34% { opacity: 1; transform: translate3d(var(--hx), var(--hy), var(--hz)) rotateY(0deg) scale(1); }
+    34% { animation-timing-function: cubic-bezier(0.58, 0.02, 0.16, 1); }
+    64%, 100% { opacity: 1; transform: translate3d(var(--hx), var(--hy), var(--hz)) rotateY(var(--a3-face)) scale(1); }
 }
 @keyframes lbAbs3dHitEnd {
-    0%, 19% { opacity: 0; transform: translate3d(var(--hx), var(--hy), var(--hz)) scale(0.35); }
-    22% { opacity: 1; transform: translate3d(var(--hx), var(--hy), var(--hz)) scale(1.28); }
-    25%, 100% { opacity: 1; transform: translate3d(var(--hx), var(--hy), var(--hz)) scale(1); }
+    0%, 28.6% { opacity: 0; transform: translate3d(var(--hx), var(--hy), var(--hz)) rotateY(0deg) scale(0.35); }
+    30.6% { opacity: 1; transform: translate3d(var(--hx), var(--hy), var(--hz)) rotateY(0deg) scale(1.35); }
+    32.5%, 34% { opacity: 1; transform: translate3d(var(--hx), var(--hy), var(--hz)) rotateY(0deg) scale(1); }
+    34% { animation-timing-function: cubic-bezier(0.58, 0.02, 0.16, 1); }
+    64%, 100% { opacity: 1; transform: translate3d(var(--hx), var(--hy), var(--hz)) rotateY(var(--a3-face)) scale(1); }
 }
 @keyframes lbAbs3dPlaneMid {
-    0%, 13% { opacity: 0; }
-    17% { opacity: 1; }
-    22%, 100% { opacity: 0.92; }
+    0%, 21% { opacity: 0; }
+    24.5%, 100% { opacity: 0.92; }
 }
 @keyframes lbAbs3dPlaneEnd {
-    0%, 19% { opacity: 0; }
-    23% { opacity: 1; }
-    28%, 100% { opacity: 0.92; }
+    0%, 28.5% { opacity: 0; }
+    31.5%, 100% { opacity: 0.92; }
 }
 @keyframes lbAbs3dTag {
     0%, 4% { opacity: 0; transform: translate(-50%, 3px); }
@@ -31317,6 +31297,34 @@ function liveResolveAtBat(st) {
                         }
                     }
                 }
+                /* 🧤 2026-12-29 얕은 외야 뜬공 — 결과(경합·텍사스성 안타·직선타)가 모두 정해진 뒤, 남은 평범한 외야
+                   뜬공 아웃만 가장 가까운 내야수(SS·2B·3B·1B)가 내야 흙 바로 뒤 잔디로 뒤로 물러가 잡는 연출로 바꿔 준다.
+                   결과·확률·Math.random 소비는 건드리지 않는다 (liveCsHash 전용).
+                   단, 깊은 뜬공 태그업(홈에서 135 이상) 대상이면 원래 깊이 기준으로 판단한 뒤 손대지 않는다 */
+                if (kind === 'OUT' && !drama.converge && !drama.liner && !drama.hotShot
+                    && (op === 'LF' || op === 'CF' || op === 'RF') && liveCsHash(st, 77) < LIVE_SHALLOW_FLY.share) {
+                    let tagUpEligible = false;
+                    const bs0 = st.bases || [];
+                    if (!bunt && !drama.dive && outsBefore < 2 && bs0[1] && !bs0[2] && Math.hypot(ball[0] - 170, ball[1] - 258) >= 135) {
+                        const tf0 = (bs0[0] && outsBefore < 2) ? dpCut : errCut;
+                        const tr0 = Math.max(0, (outRoll - tf0) / (1 - tf0));
+                        tagUpEligible = tr0 < liveTagUpProb(op, liveRunnerIsFast(st, batSide, bs0[1]));
+                    }
+                    if (!tagUpEligible) {
+                        const origOf = op;
+                        const sf = liveShallowFlySpot(st, origOf);
+                        if (sf) {
+                            ball = sf.spot.slice();
+                            arc = 42;
+                            drama.shallowOf = origOf;
+                            if (liveCsHash(st, 83) < LIVE_SHALLOW_FLY.ifShare) {
+                                op = sf.ifPos; fpos = sf.ifPos;
+                                outLabel = livePosWordOf(sf.ifPos) + ' 얕은 뜬공';
+                                drama.shallowFly = sf.ifPos;
+                            }
+                        }
+                    }
+                }
                 if (kind === 'OUT') {
                     /* 내야 땅볼 아웃에만 송구 아웃 문구 — 외야 뜬공·파울 플라이에는 붙이지 않는다.
                        난수는 조건과 무관하게 1회 뽑아 고정 시드 테스트의 난수 흐름을 유지한다 */
@@ -31329,6 +31337,8 @@ function liveResolveAtBat(st) {
                         /* 강습타구 호수비 — 전용 해설 유지 */
                     } else if (drama.converge) {
                         text = `${batter.name} ${outLabel} 아웃 — ${drama.converge.word} 경합 끝에 ${livePosWordOf(fpos)}가 잡아냈습니다`;
+                    } else if (drama.shallowFly) {
+                        text = `${batter.name} ${outLabel} 아웃 — 뒤로 물러가 잡아냅니다`;
                     } else {
                         text = `${batter.name} ${outLabel}`
                             + ((isGroundOut && throwOutP) ? ` — ${throwName} 송구 아웃` : ' 아웃');
@@ -31336,8 +31346,13 @@ function liveResolveAtBat(st) {
                 }
             }
             /* 🛡️ 호수비 — 안타성 타구를 몸을 날려 잡아냈다 (파울 플라이·직선타 제외)
-               ⚠️ 직선타일지라도 난수 소비(lat 방향)는 예전과 똑같이 한다 — 고정 시드 흐름 보존 */
+               ⚠️ 직선타일지라도 난수 소비(lat 방향)는 예전과 똑같이 한다 — 고정 시드 흐름 보존
+               🧤 2026-12-29 얕은 외야 뜬공(내야수 포구)은 다이빙 호수비로 번지지 않지만, 일반 외야 뜬공이었다면
+                  뽑았을 중견(CF) 방향 난수까지 그대로 소비해 Math.random 흐름을 100% 보존한다 */
             if (!isFoulFly && op !== 'C' && op !== 'P' && Math.random() < 0.06 && kind === 'OUT' && !drama.converge) {
+                if (drama.shallowFly) {
+                    if (drama.shallowOf === 'CF' && liveFielderPlayer(st, fldSide, 'CF')) Math.random();
+                } else {
                 const fp = liveFielderPlayer(st, fldSide, op);
                 if (fp) {
                     const lat = op === 'LF' ? 16 : (op === 'RF' ? -16 : (Math.random() < 0.5 ? 14 : -14));
@@ -31356,6 +31371,7 @@ function liveResolveAtBat(st) {
                         arc = Math.max(18, arc - 14);
                         text = `${batter.name} ${livePosWordOf(op)} 방면 — ${fp.name} 다이빙 캐치!!`;
                     }
+                }
                 }
             }
         }
@@ -31521,7 +31537,7 @@ function liveResolveAtBat(st) {
     /* 🏷️ 깊은 외야 뜬공 태그업 — 2사 미만 · 2루 주자 있고 3루 비어 있을 때,
        좌/중/우익수 앞 깊은 뜬공(홈에서 135 이상)이면 2루 주자가 포구를 확인하고 3루로 달린다 */
     let tagUpMove = null;
-    if (kind === 'OUT' && !bunt && !drama.infieldFly && !drama.foulFly && !drama.liner && outsBefore < 2
+    if (kind === 'OUT' && !bunt && !drama.infieldFly && !drama.foulFly && !drama.liner && !drama.shallowFly && outsBefore < 2
         && basesBefore[1] && !basesBefore[2] && (fpos === 'LF' || fpos === 'CF' || fpos === 'RF')) {
         const flySpot = ball || [170, 200];
         const dHome = Math.hypot(flySpot[0] - 170, flySpot[1] - 258);
@@ -31557,7 +31573,7 @@ function liveResolveAtBat(st) {
        고정 시드 테스트의 난수 흐름을 흔들지 않는다 (깊은 뜬공 태그업과 같은 방식).
        이 분기까지 온 outRoll 은 [advFloor, 1) 위 균등분포다 (3루 주자면 SAC 를 피해 0.36 이상,
        1루 주자면 DP 를 피해 0.22 이상, 아니면 ERR 를 피해 0.05 이상). */
-    if (kind === 'OUT' && !bunt && !drama.infieldFly && !drama.foulFly && !drama.dive && outsBefore < 2
+    if (kind === 'OUT' && !bunt && !drama.infieldFly && !drama.foulFly && !drama.dive && !drama.shallowFly && outsBefore < 2
         && (fpos === '1B' || fpos === '2B' || fpos === 'SS' || fpos === '3B') && /땅볼/.test(outLabel)) {
         const advFloor = basesBefore[2] ? 0.36 : ((basesBefore[0] && outsBefore < 2) ? dpCut : errCut);
         const gRoll = Math.max(0, Math.min(0.999999, (outRoll - advFloor) / (1 - advFloor)));
@@ -33071,6 +33087,12 @@ function liveAnimSpan(st) {
         if (m.exit) spanTok(m.exit.tokens);
         if (m.celebration) spanTok(m.celebration.tokens);
         (m.banners || []).forEach(b => { t = Math.max(t, (Number(b.at) || 0) + (Number(b.dur) || 0)); });
+        /* 🤖 3D ABS 리플레이 — 공개(공이 미트·홈에 닿는 순간) 뒤 리플레이가 끝날 때까지 다음 타석으로 넘어가지 않아
+           배속 2x·4x 에서도(4.4초·3.4초, 배속과 무관한 고정 길이) 화면이 잘리지 않는다 */
+        if (st && st.replayIdx == null && st.replay !== true && liveAbs3dMetaOf(st.lastPlay)) {
+            const rv = (typeof liveRevealSpan === 'function') ? liveRevealSpan(st) : 0;
+            t = Math.max(t, rv + liveAbs3dDurOf(st.speed) + 0.05);
+        }
     } catch (e) { t = 1.1; }
     return Math.max(0.6, t);
 }
@@ -34098,6 +34120,61 @@ const LIVE_LINER = {
 };
 const LIVE_LINER_FLY = { OF: 0.72, IF: 0.62, hot: 0.40, HIT: 0.74 };   /* 기본 비행 시간 배율 — 낮고 빠르게 */
 const LIVE_LINER_ARC = { OF: [12, 16], IF: [12, 16], hot: [7, 10], hit1B: [12, 16], hit2B: [13, 16] };
+/* 🧤 2026-12-29 — 얕은 외야 뜬공(내야 흙 바로 뒤 잔디) — 2026-12-29 승진님:
+   "내야랑 가까운 외야 뜬볼일때는 내야수들이 처리하기도하잖아" · "그런게 전혀없이 외야수들만 수비하구"
+   · 외야 뜬공 아웃 중 share 비율은 내야 흙 경계선(rEdge) 바로 뒤 잔디(내야 흙 +11 ~ +30, 최대 r 142)에 떨어진다
+   · 그중 ifShare 비율은 가장 가까운 내야수(SS·2B·3B·1B)가 뒤로 물러나 잡고, 외야수가 앞으로 달려들어
+     콜플레이하다 22~26px 못 미쳐 비켜 선다 (addShallowFlyYield)
+   · 모두 liveCsHash 로만 뽑는다 — Math.random 흐름·타석 확률·밸런스 불변 */
+const LIVE_SHALLOW_FLY = { share: 0.52, ifShare: 0.56, rExtraMin: 11, rExtraMax: 30, rCap: 142, grassMgn: 10, maxIfDist: 66, yieldGap: 24 };
+/* 얕은 외야 착지점 — 홈 [170,258] 기준 각도(도)와 반지름으로 잡는다. 반환 { spot:[x,y], ifPos, ofPos } (없으면 null) */
+function liveShallowFlySpot(st, ofPos) {
+    let ang;
+    if (ofPos === 'LF') ang = 233 + liveCsHash(st, 78) * 22;              /* 233 ~ 255도 (좌측 라인 안쪽) */
+    else if (ofPos === 'RF') ang = 285 + liveCsHash(st, 79) * 22;         /* 285 ~ 307도 (우측 라인 안쪽) */
+    else {
+        const sd = (liveCsHash(st, 78) < 0.5) ? -1 : 1;
+        ang = 270 + sd * (3 + liveCsHash(st, 79) * 9);                    /* 중견 — 좌우로 살짝 치우쳐 SS/2B 중 한 명이 가깝게 */
+    }
+    const th = ang * Math.PI / 180;
+    const sn = Math.sin(th), cs = Math.cos(th);
+    /* 내야 흙 외야 경계선(liveInfieldOutEdgeY)의 같은 각도 반지름 — x<170: y=304-x · x>=170: y=x-36 */
+    const rEdge = (cs < 0) ? (-124 / (sn + cs)) : (124 / (cs - sn));
+    if (!isFinite(rEdge) || rEdge <= 0) return null;
+    const r0 = rEdge + LIVE_SHALLOW_FLY.rExtraMin;
+    const r1 = Math.min(LIVE_SHALLOW_FLY.rCap, rEdge + LIVE_SHALLOW_FLY.rExtraMax);
+    let rr = r0 + liveCsHash(st, 80) * Math.max(0, r1 - r0);
+    let x = Math.round(170 + cs * rr), y = Math.round(258 + sn * rr);
+    /* 흙 경계 여유(grassMgn) 를 확실히 넘기도록 같은 방향으로 조금씩 더 밀어 올린다 */
+    for (let k = 0; k < 24 && !liveOnOutfieldGrass(x, y, LIVE_SHALLOW_FLY.grassMgn); k++) {
+        rr += 1;
+        x = Math.round(170 + cs * rr); y = Math.round(258 + sn * rr);
+    }
+    if (!liveOnOutfieldGrass(x, y, LIVE_SHALLOW_FLY.grassMgn)) return null;
+    if (!(y < 258 && Math.abs(x - 170) <= (258 - y) - 6)) return null;   /* 파울 라인 안쪽 */
+    if (Math.hypot(x - 170, y - 258) > LIVE_SHALLOW_FLY.rCap) return null;
+    /* 가장 가까운 내야수 — SS · 2B · 3B · 1B (기본 수비 위치 기준) */
+    let ifPos = '', ifD = 1e9;
+    ['SS', '2B', '3B', '1B'].forEach(function(p) {
+        const xy = LIVE_POS_XY[p];
+        const d = Math.hypot(xy[0] - x, xy[1] - y);
+        if (d < ifD) { ifD = d; ifPos = p; }
+    });
+    if (!ifPos || ifD > LIVE_SHALLOW_FLY.maxIfDist) return null;
+    /* 내야수 기본 위치 바로 곁(16px 미만)이면 뒤로 물러나는 동작이 보이지 않으니 일반 외야 뜬공으로 둔다 */
+    if (ifD < 16) return null;
+    return { spot: [x, y], ifPos: ifPos, ofPos: ofPos, r: Math.round(rr * 10) / 10, ang: Math.round(ang * 10) / 10 };
+}
+/* 얕은 외야 뜬공을 내야수가 잡는가 — 모델 공용 판별 (드라마 표식 shallowFly + 내야수 fpos + 외야 잔디 + 얕은 반경) */
+function liveIsShallowInfFly(fpos, spot, dr, bunt) {
+    if (bunt) return false;
+    if (!spot) return false;
+    if (!dr || !dr.shallowFly) return false;
+    if (!(fpos === 'SS' || fpos === '2B' || fpos === '3B' || fpos === '1B')) return false;
+    if (dr.foulFly || dr.infieldFly || dr.buntPopup || dr.liner || dr.hotShot) return false;
+    if (!liveOnOutfieldGrass(spot[0], spot[1], 4)) return false;
+    return Math.hypot(spot[0] - 170, spot[1] - 258) <= LIVE_SHALLOW_FLY.rCap + 4;
+}
 /* 타구 궤적 잔상 — 안타·장타별 색·굵기·추가 잔상 도트 수 */
 const LIVE_HIT_TRAIL = {
     '1B': { color: '#fde68a', glow: 'rgba(253,230,138,0.30)', core: '#fff7cc', w: 2.4, extra: 5 },
@@ -34999,6 +35076,55 @@ function liveActionModelPlay(st) {
             m.converge.push(mv);
         });
     };
+    /* 🧤 2026-12-29 얕은 외야 뜬공 콜플레이 — 내야수(주 수비수)가 뒤로 물러나 잡는 공에 가장 가까운 외야수가
+       앞으로 달려들었다가 포구 순간 비켜 선다 (22~26px 이탈 · 토큰 지름 19px 이상 · 같은 픽셀 겹침 금지).
+       dr.errHow === '충돌' 인 실제 충돌 상황에서만 같은 자리로 달려든다. */
+    const addShallowFlyYield = (spotPt, arriveAt, ofPos) => {
+        if (!spotPt) return;
+        if (!liveOnOutfieldGrass(spotPt[0], spotPt[1], 4)) return;
+        let of = (ofPos && LIVE_OF_POS[ofPos] && fposXY[ofPos]) ? ofPos : '';
+        if (!of) {
+            let bd = 1e9;
+            ['LF', 'CF', 'RF'].forEach(function(p) {
+                if (!fposXY[p]) return;
+                const d = Math.hypot(fposXY[p][0] - spotPt[0], fposXY[p][1] - spotPt[1]);
+                if (d < bd) { bd = d; of = p; }
+            });
+        }
+        if (!of) return;
+        const collide = String(dr.errHow || '') === '충돌';
+        const from = fposXY[of];
+        let target;
+        if (collide) target = [spotPt[0], spotPt[1]];
+        else {
+            const vx = from[0] - spotPt[0], vy = from[1] - spotPt[1];
+            const d = Math.hypot(vx, vy);
+            const off = (d < 0.001) ? LIVE_SHALLOW_FLY.yieldGap : Math.min(LIVE_SHALLOW_FLY.yieldGap, Math.max(4, d - 4));
+            target = (d < 0.001) ? [spotPt[0], spotPt[1] + LIVE_SHALLOW_FLY.yieldGap] : [spotPt[0] + (vx / d) * off, spotPt[1] + (vy / d) * off];
+            const cl = liveClampFairOf(target[0], target[1], LIVE_OF_BACKUP_R, 6);
+            target = [cl[0], cl[1]];
+            /* 비켜 설 자리가 내야 흙으로 밀리면 같은 방향으로 조금 더 물러나 잔디 위에 세운다 */
+            const ul = Math.hypot(vx, vy) || 1;
+            for (let k = 0; k < 20 && !liveOnOutfieldGrass(target[0], target[1], 4); k++) {
+                target[0] += (vx / ul) * 2; target[1] += (vy / ul) * 2;
+            }
+        }
+        const mv = mkChase(of, from, [[target[0], target[1]]], arriveAt, contact);
+        if (!mv) return;
+        /* 주 수비수(내야수 뒤로 물러나 잡기)보다 한 박자 늦게 반응해 달려든다 */
+        if (m.chase && m.chase.rawBegin != null && mv.rawBegin < m.chase.rawBegin + 0.08) {
+            const dist = Math.hypot(target[0] - from[0], target[1] - from[1]);
+            const beginRaw = Math.max(contact + 0.12, m.chase.rawBegin + 0.08);
+            const durRaw = Math.max(0.18, dist / LIVE_FIELD_RUN_SPEED);
+            mv.begin = T(pre + beginRaw);
+            mv.dur = T(durRaw);
+            mv.cruise = (arriveAt - beginRaw) > durRaw + 0.10;
+            mv.rawBegin = beginRaw;
+        }
+        mv.role = 'converge';
+        if (!collide) mv.yieldAt = target.slice();
+        m.converge.push(mv);
+    };
     /* ⚾ 안타 타구 착지·정지 지점 — 야수 글러브 바로 앞이 아닌 빈 잔디에 떨어뜨리고,
        홈에서 이어지는 방향을 살짝 튼 쪽으로 짧게 굴러 멈추게 한다. 난수 없음(결정적). */
     const LIVE_BAG_NUDGE = [LIVE_BASE_XY['2'], LIVE_BASE_XY['1'], LIVE_BASE_XY['3']];
@@ -35632,7 +35758,9 @@ function liveActionModelPlay(st) {
         addOFBackup(fpos, spot, contact + fly + LIVE_HOLD_T + 0.2);
         m.catchAt = T(pre + contact + fly);
     } else if (kind === 'OUT') {
-        const of = (!bunt || dr.buntPopup) && (!!LIVE_OF_POS[fpos] || fpos === 'C' || dr.infieldFly || dr.foulFly || dr.buntPopup || dr.liner === 'IF' || dr.hotShot);
+        /* 🧤 2026-12-29 얕은 외야 뜬공 — 내야수(SS·2B·3B·1B)가 내야 흙 바로 뒤 잔디로 뒤로 물러가 잡는다 */
+        const shallowIf = liveIsShallowInfFly(fpos, spot, dr, bunt);
+        const of = (!bunt || dr.buntPopup) && (!!LIVE_OF_POS[fpos] || fpos === 'C' || dr.infieldFly || dr.foulFly || dr.buntPopup || dr.liner === 'IF' || dr.hotShot || shallowIf);
         if (of) {
             /* 뜬공·라인드라이브 — 포물선으로 야수에게, 포구로 끝 (불필요한 송구 없음)
                단 깊은 외야 뜬공 2루→3루 태그업(dr.tagUp)이 있으면 포구 뒤 3루로 송구 — 깊은 타구는 컷오프 2단 중계 */
@@ -35683,6 +35811,8 @@ function liveActionModelPlay(st) {
                 m.hotShot = { pos: fpos, at: T(pre + arrH) };
             } else if (fpos) m.chase = mkChase(fpos, fposXY[fpos], [spot], contact + fly, contact);
             addConverge(spot, contact + fly);
+            /* 🧤 얕은 외야 뜬공 — 외야수가 앞으로 달려들었다가 내야수 포구 순간 22~26px 못 미쳐 비켜 선다 */
+            if (shallowIf) { m.shallowFly = true; m.catchAt = T(pre + contact + fly); addShallowFlyYield(spot, contact + fly, dr.shallowOf); }
             /* 백업은 주 수비수 추격 토큰이 만들어진 뒤에 — 백업 출발이 주 수비수보다 뒤가 되도록 */
             if (tagUpFly) addOFBackup(fpos, spot, contact + fly + LIVE_HOLD_T + 0.25);
         } else {
@@ -35807,7 +35937,7 @@ function liveActionModelPlay(st) {
     const dpOut2 = T(pre + contact + fly + LIVE_HOLD_T + LIVE_THROW_T);
     if (m.ball) {
         if (kind === 'OUT') {
-            const of = (!bunt || dr.buntPopup) && (!!LIVE_OF_POS[fpos] || fpos === 'C' || dr.infieldFly || dr.foulFly || dr.buntPopup || dr.liner === 'IF' || dr.hotShot);
+            const of = (!bunt || dr.buntPopup) && (!!LIVE_OF_POS[fpos] || fpos === 'C' || dr.infieldFly || dr.foulFly || dr.buntPopup || dr.liner === 'IF' || dr.hotShot || m.shallowFly === true);
             m.outAt = of ? T(pre + contact + fly) : ballEndT;
             /* 인필드 플라이 선언 배너가 끝난 뒤에 OUT! 배너를 띄워 겹침을 피한다 */
             const outBat = m.infieldFly ? Math.round((m.outAt + T(2.4) + 0.04) * 1000) / 1000 : m.outAt;
@@ -38048,18 +38178,145 @@ function liveAbsHtml(st) {
     </div>`;
 }
 
-/* 🤖 2026-12-28 KBO 2평면 ABS 3단계 시네마틱 리플레이 — 진짜 CSS 3D(perspective + preserve-3d) 회전 카메라
-   · 경계선 판정이 공개된 직후에만 내보낸다 — 공개 전 스포일러 차단 · 다음 타석 pending(타구 모션) 중에는 직전 ABS 오버레이를 이어 붙이지 않는다('' 반환)
-   · 1x 4.8초(--abs3d-dur · 2x 3.8초 · 4x 3.0초 — 최소 3.0초 가독 하한):
-     ① 0~28%  3/4 측면 뷰(rotateX(-6deg) rotateY(48deg)) — 투구가 중간면(z=0)·끝면(z=+hd)을 차례로 통과
-     ② 28~58% 포수 시점 정면(rotateX(-1deg) rotateY(0deg))으로 이징 오빗 — 홈플레이트·타자석 위에서 존 경계 확인
-     ③ 58~90% 경계선 클로즈업 판정 카드(.lb-a3-zoom · 평면 크리스프) — 큰 야구공 + 여유(cm) + STRIKE/BALL 배지
+/* 🤖 2026-12-29 ABS 2평면 3D 방송 카메라 리플레이 — 정면 → 돌면서 측면 → 측면 판정 정지
+   · 순서: 판정(콜아웃·배너)이 먼저 나온 직후, 그 투구가 "어떻게" 통과했는지 3D 리플레이가 바로 이어진다
+   · 길이: 1x 5.6초 · 2x 4.4초 · 4x 3.4초 (liveAbs3dDurOf) · 90%~100% 자동 페이드아웃 · pointer-events:none · SMIL 0건
+     ① 0~34%   정면(포수·타자 시점 · rotateY(0deg) rotateX(-7deg) scale 1.04) — 공이 투수 쪽(z=-136)에서
+               중간면(z=0) → 끝면(z=+48)을 차례로 통과 (노란 통과 원 · 평면 하이라이트)
+     ② 34~64%  한 번의 연속 이징(cubic-bezier)으로 정면(0°) → 거의 완전한 측면(±82°)까지 오빗하면서
+               통과 지점으로 화면 이동 — 공이 있는 쪽으로 돌기 때문에 공이 판 뒤에 가려지지 않는다
+     ③ 64~90%  측면 정지 — 공 + 중간면(반투명 빨강 판)·끝면(반투명 주황 판) 두 판 + 판정 HUD(배지 · 여유 cm 알약 · 해설)
+               (HUD 는 약 70px 높이로 하단에 붙고, 카메라 이동량은 존 큐브+공+통과 원 전체를 그 위로 올린다 — 겹침 0)
      ④ 90~100% 자동 페이드아웃
-   · KBO ABS 2평면 판정: 중간면(z=0) — 높이+폭(플레이트 43.18cm+좌우 2cm) · 끝면(z=+depth/2, 포수 쪽) — 높이.
-     두 평면을 모두 통과/접촉해야 스트라이크. 볼은 중간면에서 존 가장자리 바깥으로 벗어난다.
-   · .lb-a3-view(perspective) > .lb-a3-world(preserve-3d · lbAbs3dOrbit) 안에 6면 와이어 큐브·3D 야구장 지면(스탠드 리본·홈플레이트·타자석·파울라인)·판정 평면 2장·궤적 도트·통과 원·야구공을 모두 3D 로 배치
+   · 통과 좌표와 문구가 일치한다 — 스트라이크는 공 가장자리가 중간면 경계에 cm 만큼 묻히고, 볼은 공과 경계 사이
+     틈이 cm 다. 중간면 통과·끝면 이탈(splitA) · 중간면 이탈·끝면 걸침(splitB) 도 실제 통과점으로 그린다
+   · ABS 2평면: 중간면(z=0) = 높이+폭 · 끝면(z=+hd) = 높이 — 둘 다 통과/접촉해야 스트라이크
    · 홈플레이트: 평평한 앞면(2158, 투수 쪽) → 뾰족한 꼭짓점(2242, 포수 쪽) · 파울라인은 꼭짓점 (2600,2242) 에서 정확히 45° 대각선 두 줄(90° 간격)
-   · 상단 라벨(.lb-abs3d-tag)은 3D 월드 밖에 있어 카메라가 돌아도 정면 그대로 읽힌다 — pointer-events:none, SMIL(animateTransform/animateMotion) 0건 */
+   · 상단 라벨(.lb-abs3d-tag) · 하단 HUD(.lb-a3-hud) 는 3D 월드 밖 평면 — 카메라가 돌아도 정면 그대로 읽힌다 */
+function liveAbs3dDurOf(speed) {
+    const sp = liveSpeedNorm(speed);
+    return (sp >= 4) ? 3.4 : (sp >= 2 ? 4.4 : 5.6);
+}
+/* 3D ABS 전용 결정적 해시 — 타석 번호(play.no) 기반이라 Math.random 흐름·시드와 무관 */
+function liveAbs3dHash(pa, salt) {
+    let h = (Number(pa) || 0) * 374761393 + (Number(salt) || 1) * 2246822519 + 668265263;
+    h = Math.imul(h | 0, 2654435761);
+    h ^= h >>> 15;
+    h = Math.imul(h, 2246822519);
+    h ^= h >>> 13;
+    h = Math.imul(h, 3266489917);
+    h ^= h >>> 16;
+    return (h >>> 0) / 4294967296;
+}
+/* 판독 유형 — strike(공이 경계에 묻힘) · ball(공과 경계 사이 틈) · splitA(중간면 통과·끝면 이탈) · splitB(중간면 이탈·끝면 걸침) */
+function liveAbs3dVariantOf(meta) {
+    if (!meta) return { variant: 'strike', side: 1 };
+    if (meta.strike) return { variant: 'strike', side: (Number(meta.nx) >= 0 ? 1 : -1) };
+    const hv = liveAbs3dHash(meta.pa, 11);
+    const variant = (hv < 0.32) ? 'splitA' : (hv < 0.58 ? 'splitB' : 'ball');
+    const side = (variant === 'ball') ? (Number(meta.nx) >= 0 ? 1 : -1) : (liveAbs3dHash(meta.pa, 12) < 0.5 ? -1 : 1);
+    return { variant: variant, side: side };
+}
+/* 중계 해설 — 실제 통과(묻힘·빗나감·분리 판정)와 문구가 100% 일치한다 */
+function liveAbs3dCasterOf(meta, variant) {
+    const cm = Math.max(0, Number(meta && meta.cm) || 0);
+    if (variant === 'splitA') return '중간면은 통과했지만, 끝면에서 살짝 빠졌습니다!';
+    if (variant === 'splitB') return '앞쪽은 벗어났지만 끝면에 살짝 걸쳤네요!';
+    if (meta && meta.strike) return (cm <= 0.4) ? '아, 묻었어요! ABS 존에 묻히면서 지나갑니다!' : 'ABS 존을 통과합니다!';
+    return '아, 살짝 빗나갔어요!';
+}
+function liveAbs3dCaptionOf(meta, variant) {
+    if (variant === 'splitA') return 'ABS 2평면 · 중간면 통과 · 끝면 이탈';
+    if (variant === 'splitB') return 'ABS 2평면 · 중간면 이탈 · 끝면 접촉';
+    return (meta && meta.strike) ? 'ABS 2평면 · 중간면+끝면 통과' : 'ABS 2평면 · 중간면 밖';
+}
+/* 최종(측면) 카메라 위치 — 목표점이 화면 중심(+fy)에 오도록 translate 를 역산 (perspective 820 · origin 50% 50%) */
+function liveAbs3dFrameOf(ryDeg, rxDeg, sc, tgt, fy) {
+    const P = 820;
+    const ry = ryDeg * Math.PI / 180, rx = rxDeg * Math.PI / 180;
+    const x = tgt[0] * sc, y = tgt[1] * sc, z = tgt[2] * sc;
+    const x1 = x * Math.cos(ry) + z * Math.sin(ry);
+    const z1 = -x * Math.sin(ry) + z * Math.cos(ry);
+    const y2 = y * Math.cos(rx) - z1 * Math.sin(rx);
+    const z2 = y * Math.sin(rx) + z1 * Math.cos(rx);
+    const tx = -x1;
+    const ty = (fy * (P - z2)) / P - y2;
+    return { tx: Math.round(tx * 10) / 10, ty: Math.round(ty * 10) / 10 };
+}
+/* 3D 좌표계 — W=92 · H=148 · D=96 (hd=48) · 1cm=1.95px (플레이트 43.18cm+좌우 2cm = 92px) · 야구공 스프라이트 반지름 8.5px */
+function liveAbs3dLayoutOf(meta) {
+    const hw = 46, hh = 74, hd = 48;
+    const PXCM = 1.95, BR = 8.5;
+    const nx = Number(meta.nx) || 0, ny = Number(meta.ny) || 0;
+    const cmV = Math.max(0, Math.min(3, Number(meta.cm) || 0));
+    const gapPx = cmV * PXCM;
+    const vs = liveAbs3dVariantOf(meta);
+    const variant = vs.variant, side = vs.side;
+    const yIn = Math.max(-(hh - BR - 2), Math.min(hh - BR - 2, ny * hh));
+    let M, Q;
+    if (variant === 'strike') {
+        /* 공 가장자리가 중간면 경계를 cm 만큼 묻힌다 → 공 중심은 경계 안쪽 (BR − cm)px */
+        M = { x: side * (hw - (BR - gapPx)), y: yIn, z: 0 };
+        Q = { x: M.x - side * 7, y: M.y + 6, z: hd };
+    } else if (variant === 'splitA') {
+        /* 중간면은 높이·폭 안(통과) · 끝면 아래로 공과 경계 사이 틈이 cm */
+        M = { x: side * (18 + liveAbs3dHash(meta.pa, 13) * 12), y: hh - BR - 0.5, z: 0 };
+        Q = { x: M.x + side * 1.5, y: hh + BR + gapPx, z: hd };
+    } else if (variant === 'splitB') {
+        /* 중간면 위로 cm 벗어남 · 끝면 위 경계에 공이 2.2px 걸침 */
+        M = { x: side * (16 + liveAbs3dHash(meta.pa, 13) * 10), y: -(hh + BR + gapPx), z: 0 };
+        Q = { x: M.x, y: -(hh - BR + 2.2), z: hd };
+    } else {
+        /* 중간면·끝면 모두 옆으로 벗어남 — 공과 경계 사이 틈이 cm */
+        M = { x: side * (hw + BR + gapPx), y: yIn, z: 0 };
+        Q = { x: M.x + side * 7, y: M.y + 6, z: hd };
+    }
+    const vx = (Q.x - M.x) / hd, vy = (Q.y - M.y) / hd;
+    const S = { x: M.x - vx * 136, y: M.y - vy * 136, z: -136 };   /* 투수 손 쪽 출발점 */
+    const E = { x: Q.x + side * 5, y: Q.y, z: hd };                /* 끝면 통과점 — 공이 여기서 멈춘다(판 앞으로 5px) */
+    /* 카메라 — 공이 있는 쪽으로 돌아(±82°) 공이 판 뒤에 가려지지 않는다
+       · --a3-sc 는 CSS scale() 이라 2D(x·y 만 확대) — z 는 그대로다
+       · 390px 모바일 뷰(높이 317px)에서 상단 라벨(35px)·하단 HUD(약 70px) 밖으로 존 큐브·야구공·통과 원이
+         하나도 나가지 않도록 sc=1 로 맞춘다 (HUD 가 공·판을 가리던 버그 수정) */
+    const ryDeg = -side * 82, rxDeg = -6, sc = 1;
+    /* 통과 지점을 가로 중심에 두고(세로는 아래 spanY 로 밴드 안에 맞춘다) */
+    const tgt = [(M.x + Q.x) / 2, ((M.y + Q.y) / 2) * 0.4, hd / 2];
+    const fr = liveAbs3dFrameOf(ryDeg, rxDeg, sc, tgt, 0);
+    const PP = 820, ryR = ryDeg * Math.PI / 180, rxR = rxDeg * Math.PI / 180;
+    /* 3D 점 → 화면 y (뷰 중심 기준) — 월드 변환은 translate3d(tx,ty,0) rotateX(rx) rotateY(ry) scale(sc) */
+    const projY = (wx, wy, wz, ty) => {
+        const x = wx * sc, y = wy * sc, z = wz;
+        const z1 = -x * Math.sin(ryR) + z * Math.cos(ryR);
+        const y2 = y * Math.cos(rxR) - z1 * Math.sin(rxR);
+        const z2 = y * Math.sin(rxR) + z1 * Math.cos(rxR);
+        return ((y2 + ty) * PP) / (PP - z2);
+    };
+    /* 세로 여유 밴드 — 뷰 중심 기준 (뷰 높이 317px: 상단 라벨 8~35px 아래 8px · 하단 HUD 약 70px 위 14px) */
+    const TOP_LIM = -115.5, BOT_LIM = 74.5;
+    /* 화면에 반드시 보여야 하는 것: 존 큐브 8꼭짓점 + 야구공(반지름 9) + 통과 원 2개(반지름 7.5) */
+    const probes = [[-hw, -hh, -hd], [hw, -hh, -hd], [hw, -hh, hd], [-hw, -hh, hd],
+        [-hw, hh, -hd], [hw, hh, -hd], [hw, hh, hd], [-hw, hh, hd],
+        [E.x, E.y, E.z, 9], [M.x, M.y, M.z, 7.5], [Q.x, Q.y, Q.z, 7.5]];
+    const spanY = (ty) => {
+        let a = Infinity, b = -Infinity;
+        for (let i = 0; i < probes.length; i++) {
+            const p = probes[i], r = p[3] || 0, y = projY(p[0], p[1], p[2], ty);
+            if (y - r < a) a = y - r;
+            if (y + r > b) b = y + r;
+        }
+        return [a, b];
+    };
+    let tyL = fr.ty;
+    let sp = spanY(tyL);
+    tyL += ((TOP_LIM + BOT_LIM) / 2 - (sp[0] + sp[1]) / 2);   /* 콘텐츠 전체를 밴드 가운데로 */
+    sp = spanY(tyL);
+    if (sp[0] < TOP_LIM) tyL += (TOP_LIM - sp[0]);            /* 위로 넘치면 아래로 */
+    sp = spanY(tyL);
+    if (sp[1] > BOT_LIM) tyL -= (sp[1] - BOT_LIM);            /* 아래로 넘치면 위로 */
+    const frT = { tx: fr.tx, ty: Math.round(tyL * 10) / 10 };
+    return { hw: hw, hh: hh, hd: hd, PXCM: PXCM, BR: BR, cmV: cmV, gapPx: gapPx, variant: variant, side: side,
+        M: M, Q: Q, S: S, E: E, ryDeg: ryDeg, rxDeg: rxDeg, sc: sc, tgt: tgt, tx: frT.tx, ty: frT.ty, faceDeg: -ryDeg };
+}
 function liveAbs3dHtml(viewSt) {
     if (!viewSt) return '';
     if (viewSt.replayIdx != null || viewSt.replay === true) return '';
@@ -38069,40 +38326,32 @@ function liveAbs3dHtml(viewSt) {
     const meta = liveAbs3dMetaOf(viewSt.lastPlay);
     if (!meta) return '';
     const sp = liveSpeedNorm(viewSt.speed);
-    /* ⏱ 가독 하한 — 배속을 올려도 3단계(측면 → 정면 → 클로즈업 판정)를 다 읽을 수 있게 최소 길이를 보장:
-       1x 4.8초 · 2x 3.8초 · 4x 3.0초 (예전 3.6/1.8/0.9초는 2x·4x 에서 너무 빨리 지나갔다) */
-    const dur = (sp >= 4) ? 3.0 : (sp >= 2 ? 3.8 : 4.8);
+    /* ⏱ 가독 길이 — 1x 5.6초 · 2x 4.4초 · 4x 3.4초 (측면 정지 + 판정 HUD 를 충분히 읽을 수 있게) */
+    const dur = liveAbs3dDurOf(viewSt.speed);
     const durStr = dur.toFixed(1);
     const n1 = (v) => Math.round(v * 10) / 10;
     const strike = !!meta.strike;
-    const nx = Number(meta.nx) || 0, ny = Number(meta.ny) || 0;
-    /* CSS 3D 스테이지 치수(px) — custom.css 의 --a3-w/h/d 와 일치 (W=92 · H=148 · D=96 → hd=48) */
-    const W = 92, H = 148, D = 96, hw = W / 2, hh = H / 2, hd = D / 2;
-    /* KBO ABS 공식 2평면: 중간면(홈플레이트 중앙 · z=0) / 끝면(포수 쪽 플레이트 끝 · z=+hd) */
-    const M = { x: nx * hw, y: ny * hh, z: 0 };          /* 중간면 통과점 — 폭·높이 판정 */
-    const sideSign = (nx >= 0 ? 1 : -1);
-    /* 궤적 기울기: 스트라이크는 존 가장자리를 스치며 안쪽으로(끝면도 존 안), 볼은 바깥으로 점점 벌어지며(중간면·끝면 모두 존 밖) 포수 쪽으로 내려간다 */
-    const dxEnd = strike ? (-sideSign * 8) : (sideSign * 10);
-    const dyEnd = 7;
-    const Q = { x: M.x + dxEnd, y: M.y + dyEnd, z: hd };  /* 끝면 통과점 — 높이 판정 */
-    const vx = dxEnd / hd, vy = dyEnd / hd;                /* z +1px 당 x·y 변화량 */
-    const S = { x: M.x - vx * 136, y: M.y - vy * 136, z: -136 };   /* 투수 손 쪽 출발점(멂 · 위) */
-    const E = { x: M.x + vx * 76, y: M.y + vy * 76, z: 76 };       /* 포수 미트 쪽 — 흰 야구공이 멈추는 자리 */
-    /* 투구 궤적 — 3D 공간에 순서대로 찍히는 도트 28개 (공 도착 25% 에 맞춰 0~25% 에 걸쳐 등장) */
+    const L = liveAbs3dLayoutOf(meta);
+    const W = 92, H = 148, D = 96, hw = L.hw, hh = L.hh, hd = L.hd;
+    const M = L.M, Q = L.Q, S = L.S, E = L.E;
+    const variant = L.variant, side = L.side, cmV = L.cmV;
+    /* 투구 궤적 — 3D 공간에 순서대로 찍히는 도트 28개 (공이 2%→30% 에 S→E 를 지나므로 같은 비율로 등장) */
     const N_BEAD = 28;
     let beads = '';
     for (let i = 0; i < N_BEAD; i++) {
         const t = i / (N_BEAD - 1);
         const bx = S.x + (E.x - S.x) * t, by = S.y + (E.y - S.y) * t, bz = S.z + (E.z - S.z) * t;
-        const delay = Math.round(t * 0.25 * 1000) / 1000;
-        beads += `<i class="lb-abs3d-bead${i % 5 === 0 ? ' big' : ''}" style="transform:translate3d(${n1(bx)}px,${n1(by)}px,${n1(bz)}px);animation-delay:calc(var(--abs3d-dur, 3.6s) * ${delay})"></i>`;
+        const delay = Math.round((0.02 + t * 0.28) * 1000) / 1000;
+        beads += `<i class="lb-abs3d-bead${i % 5 === 0 ? ' big' : ''}" style="transform:translate3d(${n1(bx)}px,${n1(by)}px,${n1(bz)}px);animation-delay:calc(var(--abs3d-dur, 5.6s) * ${delay})"></i>`;
     }
-    /* 판정 평면 하이라이트 — 스트라이크는 중간면·끝면이 빨강/로즈 반투명 판, 볼은 벗어난 옆면 가장자리에 주황 띠 */
-    const edgeStyle = (nx >= 0) ? 'right:0' : 'left:0';
-    const planeStyle = strike ? '' : ` style="${edgeStyle}"`;
+    /* 판정 평면 하이라이트 — 스트라이크(통과)는 빨강/로즈 반투명 판, 볼은 벗어난 가장자리 주황 띠 */
+    const edgeStyle = (side > 0) ? 'right:0' : 'left:0';
+    const planeStyle = (variant === 'ball') ? ` style="${edgeStyle}"` : '';
     const label = 'ABS · ' + meta.verdict;
+    const caster = liveAbs3dCasterOf(meta, variant);
+    const caption = liveAbs3dCaptionOf(meta, variant);
 
-    /* ── ①·② 3D 야구장 지면 SVG (5200×3600) ──
+    /* ── 3D 야구장 지면 SVG (5200×3600) ──
        로컬 (2600, 2200) = 홈플레이트 중앙 = 월드 원점(z=0) 아래. 작은 y = 먼 쪽(투수·외야) = 월드 z 음수.
        · 홈플레이트: 평평한 앞면이 투수 쪽(위·2158), 90° 뾰족한 끝이 포수 쪽(아래·2242)
        · 파울라인: 꼭짓점 (2600,2242) → 왼쪽 (424, 66) · 오른쪽 (4776, 66) — 정확히 45° 대각선 두 줄, 90° 로 벌어진다
@@ -38143,45 +38392,17 @@ function liveAbs3dHtml(viewSt) {
     let adPanels = '';
     for (let ai = 0; ai < 10; ai++) adPanels += `<rect x="${ai * 42 + 2}" y="201" width="38" height="15" rx="1.5" fill="${['#17304d', '#2a2340', '#16382c', '#26313f'][ai % 4]}" opacity="0.85"/>`;
 
-    /* ── ③ 경계선 클로즈업 판정 카드 (평면 크리스프) ──
-       실척: 1cm = 14px → 7.4cm 야구공 지름 = 104px (ZR=52). 경계선은 카드 가로 50% 지점.
-       스트라이크 = 존 안쪽에서 cm 만큼 걸침(공이 경계선에 겹침) · 볼 = 바깥으로 cm 만큼 벗어나 틈이 보인다 */
-    const ZC = 14, ZR = 52;
-    const dir = (nx >= 0) ? 1 : -1;
-    const cmV = Math.max(0, Math.min(3, Number(meta.cm) || 0));
-    const gapPx = Math.min(cmV, 2.2) * ZC;
-    const ballDx = strike ? (ZR - gapPx) : (ZR + gapPx);
-    let seamTicks = '';
-    for (let ss = -1; ss <= 1; ss += 2) {
-        const ax = ss * 19, cx2 = ss * 58;
-        seamTicks += `<path d="M ${ax} -50 Q ${cx2} 0 ${ax} 50" fill="none" stroke="#d11f2c" stroke-width="2.4" stroke-linecap="round"/>`;
-        for (let si = 0; si < 10; si++) {
-            const st = 0.1 + si * 0.0889;
-            const qx = (1 - st) * (1 - st) * ax + 2 * (1 - st) * st * cx2 + st * st * ax;
-            const qy = 50 * (2 * st - 1);
-            const tx = 2 * (1 - 2 * st) * (cx2 - ax), ty = 100;
-            const tl = Math.sqrt(tx * tx + ty * ty) || 1;
-            const nx2 = -ty / tl, ny2 = tx / tl;
-            seamTicks += `<line x1="${n1(qx - nx2 * 4.6)}" y1="${n1(qy - ny2 * 4.6)}" x2="${n1(qx + nx2 * 4.6)}" y2="${n1(qy + ny2 * 4.6)}" stroke="#d11f2c" stroke-width="2.2" stroke-linecap="round"/>`;
-        }
-    }
-    const zoomHtml = `<div class="lb-a3-zoom ${dir > 0 ? 'side-r' : 'side-l'} ${strike ? 'is-strike' : 'is-ball'}" aria-hidden="true" style="--a3z-dir:${dir};--a3z-bx:calc(50% ${dir * ballDx >= 0 ? '+' : '-'} ${n1(Math.abs(dir * ballDx))}px);--a3z-gap:${n1(gapPx)}px">
-            <div class="lb-a3-zbg"></div>
-            <div class="lb-a3-zin">
-                <div class="lb-a3-zzone"></div>
-                <div class="lb-a3-zline"></div>
-                <div class="lb-a3-zball"><svg viewBox="-60 -60 120 120" aria-hidden="true">
-                    <defs><radialGradient id="lbA3zBall" cx="36%" cy="30%" r="74%"><stop offset="0%" stop-color="#ffffff"/><stop offset="52%" stop-color="#f3f6fa"/><stop offset="86%" stop-color="#cfd8e3"/><stop offset="100%" stop-color="#9fadbe"/></radialGradient></defs>
-                    <circle cx="0" cy="0" r="56" fill="url(#lbA3zBall)" stroke="#94a3b8" stroke-width="1.6"/>
-                    ${seamTicks}
-                </svg></div>
-                ${strike ? '<div class="lb-a3-zflash"></div>' : '<div class="lb-a3-zgap"></div>'}
-                <div class="lb-a3-ztop"><span class="lb-a3-zbadge">${strike ? 'STRIKE' : 'BALL'}</span><span class="lb-a3-zcap">${strike ? 'ABS 2평면 · 중간면+끝면 통과' : 'ABS 2평면 · 중간면 밖'}</span></div>
-                <div class="lb-a3-zfoot"><span class="lb-a3-znum">${cmV.toFixed(1)}</span><span class="lb-a3-zunit">cm ${strike ? '걸침' : '벗어남'}</span></div>
+    /* ── ③ 판정 HUD (3D 월드 밖 평면) — 배지 · 여유 cm 알약 · 해설 · 2평면 캡션 ── */
+    const hudHtml = `<div class="lb-a3-hud">
+            <div class="lb-a3-hud-row">
+                <span class="lb-a3-badge">${strike ? 'STRIKE' : 'BALL'}</span>
+                <span class="lb-a3-pill"><b>${cmV.toFixed(1)}</b>cm ${strike ? '걸침' : '벗어남'}</span>
             </div>
+            <div class="lb-a3-caster">${caster}</div>
+            <div class="lb-a3-cap">${caption}</div>
         </div>`;
 
-    return `<div class="lb-abs3d ${strike ? 'strike' : 'ball'}" data-pa="${Number(meta.pa) || 0}" data-kind="${String(meta.kind || '')}" data-cm="${meta.cm.toFixed(1)}" data-dur="${durStr}" style="--abs3d-dur:${durStr}s" aria-hidden="true">
+    return `<div class="lb-abs3d ${strike ? 'strike' : 'ball'}" data-pa="${Number(meta.pa) || 0}" data-kind="${String(meta.kind || '')}" data-cm="${meta.cm.toFixed(1)}" data-dur="${durStr}" data-variant="${variant}" data-side="${side > 0 ? 'r' : 'l'}" style="--abs3d-dur:${durStr}s;--a3-ry:${L.ryDeg}deg;--a3-rx:${L.rxDeg}deg;--a3-sc:${L.sc};--a3-tx:${L.tx}px;--a3-ty:${L.ty}px;--a3-face:${L.faceDeg}deg" aria-hidden="true">
         <div class="lb-a3-bg">
             <svg class="lb-a3-sky" viewBox="0 0 400 260" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
                 <defs>
@@ -38257,7 +38478,7 @@ function liveAbs3dHtml(viewSt) {
                 </div>
             </div>
         </div>
-        ${zoomHtml}
+        ${hudHtml}
     </div>`;
 }
 
