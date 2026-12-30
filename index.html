@@ -11785,6 +11785,12 @@ function computeScoutingReport(p) {
     };
 }
 
+/* 🎯 2군 집중 육성 트랙 VELO(구속/구위 강화) 보너스(km/h) — 직구·변화구 구속이 함께 쓰는 단일 기준 */
+function pitcherVeloBonusOf(p) {
+    const fbTrack = trainingTrackOfPlayer(p);
+    return (fbTrack === 'VELO') ? r1(0.5 + 1.5 * clamp(trainingProgressOfPlayer(p) / 100, 0, 1)) : 0;
+}
+
 /* 🔥 트랙맨 리포트 — 직구 평균/최고 구속(km/h) · 회전수(RPM). 저장 0바이트 결정적 파생 */
 function computePitchMetrics(p) {
     if (!p || !isPitcherPos(p.pos)) return null;
@@ -11821,8 +11827,7 @@ function computePitchMetrics(p) {
     rpm = Math.round(clamp(rpm, 1980, 2700) / 5) * 5;
     /* 🎯 2군 집중 육성 트랙 VELO(구속/구위 강화) — 직구 평균·최고 구속 +0.5~+2.0 km/h (진행도 0~100 비례)
        CTRL(제구/변화구 연마)은 구속 변화 없이 스카우팅 리포트 가중치만 올린다. */
-    const fbTrack = trainingTrackOfPlayer(p);
-    const veloBonus = (fbTrack === 'VELO') ? r1(0.5 + 1.5 * clamp(trainingProgressOfPlayer(p) / 100, 0, 1)) : 0;
+    const veloBonus = pitcherVeloBonusOf(p);
     /* 🔥 실제 직구 구속 앵커(PARODY_FASTBALL_KMH_2027) — 2027 개막(baseAge)엔
        2026 실측 그대로, 나이 들면 자연 하락(31~33세 0.55 · 34~37세 0.85 · 38세+ 1.1 km/h/년).
        앵커가 없거나(가상 뎁스·신인·드래프트) 2026 기록이 없는 선수는 위 결정적 공식 그대로. */
@@ -11850,6 +11855,7 @@ function computePitchMetrics(p) {
      가상·생성·신규 선수 → 포지션/역할별 현실 범위 + stableRndFn(p, 'physique') 결정적 해시 (Math.random 0회)
    · playerPitchRepertoireOf(p): 실투수(PARODY_PITCH_REPERTOIRE_2026[p.name]) → 실제 구종 행 [{t, pct, avg, max, whiff, real:true}]
      미수집·가상·신규 투수 → stableRndFn(p, 'repertoire') + armSlot + 직구 평균 구속(computePitchMetrics) 기반 3~5구종 (real:false)
+     ※ 두 경우 모두 '직구' 행의 avg/max 는 computePitchMetrics(p) 의 avgKmh/maxKmh 와 0.0 km/h 오차로 일치한다(상단 배지 = 단일 소스)
    · pitchMovementOf(p, kind): 구종별 KBO 대표 물리값(IVB/HB · 우투 기준) + 팔각도(OVER/SIDE/SUB) 보정 + 투구 손(좌투는 좌우 반전)
      + 결정적 미세 개인차(stableHash32) → { ivb, hb } (cm). ※ 실제 추적값이 아닌 '추정치' — 화면에 항상 추정치라고 표기한다
    · 모두 읽기 전용 파생 함수 — 선수 객체를 바꾸지 않고 Math.random 을 쓰지 않는다
@@ -11918,12 +11924,34 @@ function playerPitchRepertoireOf(p) {
     if (!p || !isPitcherPos(p.pos)) return [];
     const all = (typeof PARODY_PITCH_REPERTOIRE_2026 !== 'undefined') ? PARODY_PITCH_REPERTOIRE_2026 : null;
     const raw = (all && Object.prototype.hasOwnProperty.call(all, p.name)) ? all[p.name] : null;
+    const pm = computePitchMetrics(p);
+    const pmAvg = (pm && isFinite(pm.avgKmh)) ? Math.round(Number(pm.avgKmh) * 10) / 10 : null;
+    const pmMax = (pm && isFinite(pm.maxKmh)) ? Math.round(Number(pm.maxKmh) * 10) / 10 : null;
     if (Array.isArray(raw) && raw.length) {
+        /* 🔥 실투수 — 상단 직구 평균/최고 배지(computePitchMetrics)를 단일 소스로 삼아 '직구' 행 avg/max 를 그대로 맞춘다.
+           나머지 변화구는 실측값을 보존하고, 2027 개막 앵커 대비 '나이 하락 + VELO 훈련' 변화분만 반영한다(표본 차이 제외 · ±클램프).
+           앵커 없는 실투수는 VELO 훈련분만 반영한다. */
+        const anchor = (typeof PARODY_FASTBALL_KMH_2027 !== 'undefined' && PARODY_FASTBALL_KMH_2027) ? PARODY_FASTBALL_KMH_2027[p.name] : null;
+        let shift = 0;
+        if (pmAvg !== null) {
+            shift = (anchor && isFinite(anchor.avg)) ? (pmAvg - Number(anchor.avg)) : pitcherVeloBonusOf(p);
+            shift = clamp(Math.round(shift * 10) / 10, -3.5, 2.5);
+        }
         const out = [];
         raw.forEach(r => {
             if (!Array.isArray(r) || r.length < 5) return;
+            const t = String(r[0]);
+            let avg = Number(r[2]) || 0, max = Number(r[3]) || 0;
+            if (t === '직구' && pmAvg !== null) {
+                avg = pmAvg;
+                max = (pmMax !== null) ? Math.max(avg, pmMax) : Math.round((avg + 4) * 10) / 10;
+                max = Math.round(max * 10) / 10;
+            } else if (shift !== 0) {
+                avg = Math.round(Math.max(88, avg + shift) * 10) / 10;
+                max = Math.round(Math.max(avg, max + shift) * 10) / 10;
+            }
             out.push({
-                t: String(r[0]), pct: Number(r[1]) || 0, avg: Number(r[2]) || 0, max: Number(r[3]) || 0,
+                t: t, pct: Number(r[1]) || 0, avg: avg, max: max,
                 whiff: (r[4] === null || typeof r[4] === 'undefined') ? null : Number(r[4]), real: true
             });
         });
@@ -11933,8 +11961,7 @@ function playerPitchRepertoireOf(p) {
     const rnd = stableRndFn(p, 'repertoire|20261229');
     const slot = pitcherArmSlotOf(p);
     const style = pitcherPitchStyleOf(p);
-    const pm = computePitchMetrics(p);
-    const fbAvg = (pm && isFinite(pm.avgKmh)) ? Number(pm.avgKmh) : 142;
+    const fbAvg = (pmAvg !== null) ? pmAvg : 142;
     const pool = (PITCH_ARM_POOLS[slot] || PITCH_ARM_POOLS.OVER).slice();
     for (let i = pool.length - 1; i > 0; i--) {   /* 결정적 피셔-예이츠 셔플 */
         const j = Math.floor(rnd() * (i + 1));
@@ -11951,9 +11978,16 @@ function playerPitchRepertoireOf(p) {
     const rounded = pcts.map(v => Math.round(v * 10) / 10);
     rounded[0] = Math.round((rounded[0] + (100 - rounded.reduce((a, b) => a + b, 0))) * 10) / 10;   /* 합계 100.0 보정 */
     const out = kinds.map((k, i) => {
-        const delta = (PITCH_KIND_SPEED_DELTA[k] !== undefined ? PITCH_KIND_SPEED_DELTA[k] : -8) + (rnd() - 0.5) * 1.6;
-        const avg = Math.max(92, Math.round((fbAvg + delta) * 10) / 10);
-        const max = Math.round(avg + (k === '직구' ? 4 : (3 + rnd() * 3)));
+        /* jitter 는 직구에서도 그대로 소비 — 난수 호출 횟수·순서(구종 구성·비율·헛스윙)를 바꾸지 않는다 */
+        const jitter = (rnd() - 0.5) * 1.6;
+        const delta = (PITCH_KIND_SPEED_DELTA[k] !== undefined ? PITCH_KIND_SPEED_DELTA[k] : -8) + jitter;
+        let avg = Math.max(92, Math.round((fbAvg + delta) * 10) / 10);
+        let max = Math.round(avg + (k === '직구' ? 4 : (3 + rnd() * 3)));
+        if (k === '직구') {
+            /* 직구 행 = 상단 배지(pm.avgKmh/pm.maxKmh) 단일 소스 — 지터 0 */
+            avg = Math.round(fbAvg * 10) / 10;
+            max = (pmMax !== null) ? Math.round(Math.max(avg, pmMax) * 10) / 10 : Math.round((avg + 4) * 10) / 10;
+        }
         const wh = Math.round(Math.max(4, (PITCH_KIND_WHIFF[k] || 15) + (rnd() - 0.5) * 8) * 10) / 10;
         return { t: k, pct: rounded[i], avg: avg, max: max, whiff: wh, real: false };
     });
@@ -37610,6 +37644,9 @@ function liveActionModelPlay(st) {
         ];
         m.ball = liveBallParts(parts, P0, T, pre);
         m.ball.fade = true;
+        /* 🎈 원근 스케일 보정 — 홈런 궤적은 담장 밖으로 낮게(제어점 +24px) 그려져 h 정점이 12px 뿐이라
+           실제 탄도(arc 96)에 맞춰 공 본체 스케일이 정점 ~1.6배로 살아나게 게인을 저장한다(궤적 자체는 그대로) */
+        m.ball.perspGain = Math.max(1, Math.min(4, ((Number(arc) || 96) / 2) / 12));
         if (fpos) {
             /* 담장을 향해 물러난다 — 파울폴 판독 번복처럼 타구 지점이 펜스 밖이면 펜스 안쪽으로 당겨 달린다 */
             const chSpot = liveClampFairOf(spot[0], spot[1], LIVE_FIELD_MAX_R, 0);
@@ -37733,7 +37770,10 @@ function liveActionModelPlay(st) {
            글러브를 빗나가 뒤쪽(파울 방향)으로 빠지며 바운드·구르고, 커버 야수가 뒤늦게 쫓아가 줍는다 */
         const errOf = !!LIVE_OF_POS[lp.fpos];
         const wildThrow = !errOf && String(dr.errHow || '') === '송구 실책';
-        hitBatterArrive = T(pre + contact + fly + (wildThrow ? LIVE_HOLD_T + LIVE_THROW_T * 0.95 * 0.92 + 0.15 : 0.34 + 0.05));
+        /* 🌿🎯 2026-12-30 외야 실책(낙구·포구·글러브 튕김) 2단 연출 타이밍 —
+           ② 공이 글러브에 맞고 2회 바운드해 잔디에 멈추는 시간(0.44s) · ③ 외야수 반응 주춤(0.14s) + 뒤늦게 쫓아가 줍는 시간(0.42s) */
+        const ofErrT = 0.44, ofErrDelay = 0.14, ofErrPick = 0.42;
+        hitBatterArrive = T(pre + contact + fly + (wildThrow ? LIVE_HOLD_T + LIVE_THROW_T * 0.95 * 0.92 + 0.15 : (errOf ? ofErrT + ofErrDelay + ofErrPick : 0.34 + 0.05)));
         if (wildThrow) {
             const tgtKey = '1';
             const bag = LIVE_THROW_XY[tgtKey];
@@ -37781,18 +37821,74 @@ function liveActionModelPlay(st) {
                 cover: covPos, reachAt: T(pre + reachBag), restAt: T(pre + ballRest)
             };
             m.banners.push({ text: '⚠️ 송구가 뒤로 빠집니다!', tone: 'rose', at: T(pre + contact + fly + LIVE_HOLD_T + flyT * 0.85), dur: T(1.7) });
+        } else if (errOf) {
+            /* 🌿 외야 실책 — 2단계 낙구·재포구 연출(2026-12-30 승진님 제보 "외야 실책 공이 빨려 들어간다")
+               ① 외야수가 contact→낙구 지점(spot)으로 달려가 contact+fly 에 도착해 포구를 시도한다 (m.chase)
+               ② 공은 spot 에서 글러브를 맞고 옆·바깥 잔디(errSpot)로 2회 바운드하며 ofErrT(0.44s) 만에 멈춘다
+               ③ 외야수는 spot 에서 ofErrDelay(0.14s) 주춤한 뒤 errSpot 으로 뒤늦게 달려가, 공이 멈춘 뒤에 주워 올린다(pickRun) */
+            const relX = spot[0] - 170, relY = spot[1] - 258;
+            const rAng = Math.atan2(relY, relX);
+            const sx = Math.round(spot[0]), sy = Math.round(spot[1]);
+            const erLen = 26 + (((sx + sy) % 7) + 7) % 7;                                   /* 26~32px */
+            const defl = 0.62 + ((((sx * 3 + sy * 5) % 5) + 5) % 5) * 0.07;                /* 0.62~0.90 rad 바깥·옆 방향 */
+            const side0 = ((((sx * 7 + sy * 11) % 2) + 2) % 2 === 0) ? 1 : -1;
+            const errPtOf = (ang) => {
+                const rx0 = Math.max(28, Math.min(312, Math.round(spot[0] + Math.cos(ang) * erLen)));
+                const ry0 = Math.max(82, Math.min(270, Math.round(spot[1] + Math.sin(ang) * erLen)));
+                /* 페어 잔디 · 펜스 안쪽(토큰 반지름 여유) — 외야수가 쫓아갈 수 있는 필드 안으로 한 번 더 클램프
+                   (반올림으로 0.5px 넘지 않게 반지름 1px 여유) */
+                const cl = liveClampFairOf(rx0, ry0, LIVE_FIELD_MAX_R - 1, 3);
+                return [Math.round(cl[0]), Math.round(cl[1])];
+            };
+            let errSpot = errPtOf(rAng + side0 * defl);
+            const dA = Math.hypot(errSpot[0] - spot[0], errSpot[1] - spot[1]);
+            if (dA < 22) {   /* 경계 클램프로 너무 짧아지면 반대쪽으로 꺾어 거리 확보 */
+                const alt = errPtOf(rAng - side0 * defl);
+                if (Math.hypot(alt[0] - spot[0], alt[1] - spot[1]) > dA) errSpot = alt;
+            }
+            const errT = ofErrT;
+            const parts = [
+                { t: LIVE_PITCH_T, seg: pitchSeg, sp: '0.32 0 0.86 0.46' },
+                { t: fly, seg: hitArc(spot, arc), sp: '0.2 0.5 0.6 0.9' },
+                { t: errT, seg: groundSeg(spot, errSpot, 2, 5), sp: '0.3 0 0.8 0.6' }
+            ];
+            m.ball = liveBallParts(parts, P0, T, pre);
+            /* ① 1단계 — 낙구 지점(spot)에 contact+fly 에 정확히 도착 */
+            if (fpos && fposXY[fpos]) m.chase = mkChase(fpos, fposXY[fpos], [spot], contact + fly, contact);
+            /* ③ 2단계 — spot 에서 0.14s 주춤한 뒤 errSpot 으로 뒤늦게 출발해 ofErrPick(0.42s) 뒤 도착 */
+            const pickBegin = contact + fly + ofErrDelay;
+            const pickArrive = contact + fly + ofErrDelay + ofErrPick;
+            if (fpos && fposXY[fpos]) {
+                const pickRun = mkChase(fpos, spot.slice(), [errSpot], pickArrive, pickBegin);
+                if (pickRun) {
+                    pickRun.role = 'pickup';
+                    pickRun.hideUntilBegin = true;
+                    if (m.chase) m.chase.fadeAt = pickRun.begin;   /* 1단계 추격 토큰은 주춤 시작 시 사라지고 2단계 줍기 토큰이 이어받는다 */
+                    m.covers.push(pickRun);
+                }
+            }
+            if (String(dr.errHow || '') === '충돌') {
+                /* 충돌 실책 — 경합 야수들은 공이 떨어지는 지점(spot)에서 주 수비수와 같은 자리로 부딪힌다 */
+                addConverge(spot, contact + fly);
+            } else {
+                addConverge(errSpot, contact + fly + errT);
+            }
+            addOFBackup(fpos, errSpot, contact + fly + errT);
+            m.errDrop = {
+                land: spot.slice(), spot: errSpot.slice(), rollT: T(errT),
+                dropAt: T(pre + contact + fly), pickBegin: T(pre + pickBegin), pickArrive: T(pre + pickArrive), restAt: T(pre + contact + fly + errT)
+            };
         } else {
             const errSpot = [r1(spot[0] + (spot[0] >= 170 ? 22 : -22)), r1(spot[1] + 10)];
             const errT = 0.34;
             const parts = [
                 { t: LIVE_PITCH_T, seg: pitchSeg, sp: '0.32 0 0.86 0.46' },
-                { t: fly, seg: errOf ? hitArc(spot, arc) : groundSeg(P1, spot, 3, hopH, sprayBend(spot, 4)), sp: '0.2 0.5 0.6 0.9' },
+                { t: fly, seg: groundSeg(P1, spot, 3, hopH, sprayBend(spot, 4)), sp: '0.2 0.5 0.6 0.9' },
                 { t: errT, seg: groundSeg(spot, errSpot, 2, 5), sp: '0.3 0 0.8 0.6' }
             ];
             m.ball = liveBallParts(parts, P0, T, pre);
             if (fpos) m.chase = mkChase(fpos, fposXY[fpos], [errSpot], contact + fly + errT, contact);
             addConverge(errSpot, contact + fly + errT);
-            if (errOf) addOFBackup(fpos, errSpot, contact + fly + errT);
         }
     } else if (kind === 'DP' || kind === 'DP1') {
         /* 병살 — 땅볼 포구 → 2루 송구 → 2루 커버 야수의 1루 릴레이 (판독 번복 DP1 도 같은 궤적) */
@@ -38036,7 +38132,7 @@ function liveActionModelPlay(st) {
         const errWild = String(dr.errHow || '') === '송구 실책';
         const errAt = errWild
             ? Math.round((T(pre + contact + fly + LIVE_HOLD_T + LIVE_THROW_T * 0.95 * 0.85) + T(1.7) + 0.02) * 1000) / 1000
-            : T(pre + contact + fly * 0.9);
+            : T(pre + contact + fly + 0.08);
         const errBanner = bunt ? (dr.squeeze ? '⚠️ 스퀴즈 번트 실책!' : '⚠️ 번트 실책!') : '⚠️ 실책!';
         m.banners.push({ text: errBanner, tone: 'rose', at: errAt, dur: T(2.2) });
     } else if (bunt && kind === 'SAC') {
@@ -39521,6 +39617,12 @@ function liveBallPointAt(ball, samples, t) {
     return liveSamplePointAt(samples, liveBallFracAt(ball, t));
 }
 
+/* 🎈 2026-12-30 뜬공·홈런 공 본체 원근 스케일 — 지면 투영 대비 높이 h(px) 만큼 1.000~1.65배로 부드럽게 (h≈0 땅볼 = 1.000) */
+function liveBallPerspScaleOf(h) {
+    const hh = Math.max(0, Number(h) || 0);
+    return 1 + Math.min(0.65, Math.pow(hh / 52, 0.85) * 0.65);
+}
+
 /* keyValues(선형 보간) 평가 — SMIL <animate attributeName="opacity"> values/keyTimes 와 같은 식 */
 function liveSampleValuesOf(values, keyTimes, u) {
     const uu = Math.max(0, Math.min(1, Number(u) || 0));
@@ -39707,8 +39809,19 @@ function liveMotionStart(st) {
             const bDur = Number(ball.dur) || 0;
             const uB = bDur > 0 ? (t - bBegin) / bDur : (t >= bBegin ? 1 : 0);
             const pNow = liveBallPointAt(ball, c.samples, t);
+            /* 🎈 2026-12-30 뜬공·홈런 공 본체 원근 스케일 — 지면 투영점과의 높이 h 만큼 공·글로우를 부드럽게 키운다
+               (땅볼 h≈0 → 1.000 · 정점 h≈48 → ~1.6배 · 착지하면 다시 1.000 으로 매끄럽게 복귀) */
+            let ballSc = 1;
+            if (pNow && c.gndSamples) {
+                const pairSc = liveSamplePairAt(c.samples, c.gndSamples, liveBallFracAt(ball, t));
+                if (pairSc && pairSc.g) {
+                    const hNow = Math.max(0, pairSc.g[1] - pNow[1]);
+                    const gainSc = (ball.perspGain && isFinite(ball.perspGain)) ? ball.perspGain : 1;
+                    ballSc = liveBallPerspScaleOf(hNow * gainSc);
+                }
+            }
             if (pNow) {
-                const tr = `translate(${Math.round(pNow[0] * 10) / 10},${Math.round(pNow[1] * 10) / 10})`;
+                const tr = `translate(${Math.round(pNow[0] * 10) / 10},${Math.round(pNow[1] * 10) / 10}) scale(${ballSc.toFixed(3)})`;
                 setAttr(ballCore, 'transform', tr);
                 setAttr(ballGlow, 'transform', tr);
             }
@@ -46173,7 +46286,7 @@ function pitchRepertoireBlockHtml(p) {
             + `<td class="py-0.5 pl-1 pr-0.5 text-left font-bold text-slate-200 whitespace-nowrap"><span style="display:inline-block;width:7px;height:7px;border-radius:9999px;background:${col};margin-right:4px;vertical-align:1px;"></span>${r.t}</td>`
             + `<td class="py-0.5 px-0.5 text-right tabular-nums text-slate-300">${Number(r.pct).toFixed(1)}%</td>`
             + `<td class="py-0.5 px-0.5 text-right tabular-nums text-slate-300">${Number(r.avg).toFixed(1)}</td>`
-            + `<td class="py-0.5 px-0.5 text-right tabular-nums text-slate-400">${Math.round(Number(r.max))}</td>`
+            + `<td class="py-0.5 px-0.5 text-right tabular-nums text-slate-400">${Number(r.max).toFixed(1)}</td>`
             + `<td class="py-0.5 pl-0.5 pr-1 text-right tabular-nums text-slate-300">${wh}</td>`
             + `</tr>`;
     }).join('');
