@@ -19024,7 +19024,7 @@ function openingCheckHtml(team) {
             ${!exDone ? `<div class="p-2.5 rounded-xl bg-amber-950/40 border border-amber-500/40 text-[11px] text-amber-200 leading-relaxed">
                 ⚠️ 아직 시범경기를 치르지 않았습니다. <b>2월 4단계</b>에 한 번뿐인 기회가 남아 있습니다 —
                 일반 모드는 <b>개막 후 ${EXHIBITION_MODES.NORMAL.powerBuffGames}경기 전력 +${EXHIBITION_MODES.NORMAL.powerBuff}</b>, 유망주 모드는 <b>유망주 OVR +1</b>을 가져갈 수 있습니다.
-                <button onclick="sfx('click'); game.stoveStep=4; renderCurrentTab(); scrollToTop();" class="ml-1 px-2 py-1 rounded-lg bg-amber-500 text-slate-950 font-bold text-[10px] cursor-pointer">4단계로 이동</button>
+                <button onclick="sfx('click'); goToExhibitionPanel();" class="ml-1 px-2 py-1 rounded-lg bg-amber-500 text-slate-950 font-bold text-[10px] cursor-pointer">4단계로 이동</button>
             </div>` : `<div class="p-2.5 rounded-xl bg-emerald-950/30 border border-emerald-500/30 text-[11px] text-emerald-200">✅ 시범경기 완료 — ${EXHIBITION_MODES[exhibitionMode(game.exhibition.mode)].label}</div>`}
             <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-800">
                 <span class="text-[10px] text-slate-500">${(game.springBuffGamesLeft || 0) + (game.exhibitionBuffGamesLeft || 0) > 0
@@ -19753,7 +19753,7 @@ function exhibitionPanelHtml(team) {
     const ex = game.exhibition;
     const done = !!(ex && ex.done);
     return `
-        <div class="panel p-4 space-y-3">
+        <div id="exhibitionPanel" class="panel p-4 space-y-3">
             <div class="flex flex-wrap items-start justify-between gap-2">
                 <div class="min-w-0">
                     <h3 class="font-extrabold text-amber-300 text-base">⚾ 시범경기 (개막 전 ${EXHIBITION_GAMES}경기)</h3>
@@ -19791,6 +19791,26 @@ function exhibitionPanelHtml(team) {
             </div>
         </div>
     `;
+}
+
+/* ⚾ 시범경기 카드(#exhibitionPanel)로 바로 이동 — 개막 확인 모달의 「⚾ 시범경기 치르기」와
+   5단계 개막 점검 배너의 「4단계로 이동」 버튼이 함께 쓴다.
+   · switchTab('stove') 가 renderCurrentTab() 뒤에 scrollToTop() 을 부르므로, 그 동기 호출이 끝난 다음
+     프레임(rAF)에 #exhibitionPanel 로 스크롤하고, 레이아웃이 안정된 뒤 한 번 더 보정한다(상단에 다시 덮이지 않게). */
+function goToExhibitionPanel() {
+    if (typeof closeUniversalModal === 'function' && modalOpen()) closeUniversalModal();
+    game.stoveStep = 4;
+    switchTab('stove');
+    const jump = () => {
+        const el = document.getElementById('exhibitionPanel');
+        if (!el || typeof el.scrollIntoView !== 'function') return;
+        try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+        catch (e) { try { el.scrollIntoView(true); } catch (e2) {} }
+    };
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(jump);
+    else setTimeout(jump, 0);
+    setTimeout(jump, 90);
+    return true;
 }
 
 function runExhibitionSeries(mode) {
@@ -29298,7 +29318,7 @@ function requestRegularSeasonOpening() {
                 <div>🔥 <b class="text-amber-300">유망주 집중 육성</b> — 2군·24세 이하 유망주 OVR +1 · 부상 위험 높음</div>
             </div>
             <div class="grid grid-cols-2 gap-2">
-                <button onclick="closeUniversalModal(); game.stoveStep=4; switchTab('stove');" class="py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-black text-[11px] cursor-pointer">⚾ 시범경기 치르기</button>
+                <button onclick="goToExhibitionPanel();" class="py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-black text-[11px] cursor-pointer">⚾ 시범경기 치르기</button>
                 <button onclick="confirmOpeningWithoutExhibition()" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-[11px] cursor-pointer">그대로 개막</button>
             </div>
         </div>
@@ -38732,23 +38752,44 @@ function livePitchFxSvg(st, m) {
 }
 
 /* 🏏 귀여운 나무 방망이 — 타자 토큰 손에 딱 붙어 rAF(liveMotionStart)가 매 프레임 휘두른다 (SMIL 0 · Math.random 0).
-   · 우타석(dir=1 · 홈 쪽 +x) / 좌타석(dir=-1) 거울 대칭 — 각도는 화면 기준(오른쪽 0° · 시계 방향 +)
+   · 각도 기준: 화면 오른쪽(+x) 0° · 시계 방향 + (SVG rotate). 우타석(dir=1 · 홈 왼쪽 [148,246])은
+     포수 쪽(+y) 어깨 뒤(+110°)에서 홈플레이트를 가로질러(-5°) 투수 쪽(-y) 팔로스루(-105°)로 휘두른다.
+     좌타석(dir=-1 · 홈 오른쪽 [192,246])은 liveBatMirror(180 - a) 로 좌우 대칭 (70° → 185° → 285°).
    · 동작: swing(일반 타격·파울 선행 컷·헛스윙 삼진 풀 스윙) · check(체크스윙 하프 스윙) · bunt(번트) · look(어깨 대기 — 루킹 삼진·볼넷·사구)
-   · 타자가 1루로 뛰기 시작하면(batMv.begin) 방망이를 홱 내려놓고 사라진다 · 공수 교대 스왑(m.transAt) 때도 타자 토큰과 함께 사라진다 */
-const LIVE_BAT_POSE = { wait: -112, contact: -56, follow: -8, check: -82, bunt: -16 };
+   · 스윙 호흡: 로드(테이크백 +12° 코일) → 다운스윙(x² 가속, contact 에서 최고 속도로 홈 통과) →
+     팔로스루(cubic Hermite — contact 속도를 그대로 이어받아 감속 정지) → 여운(hold) → 복귀(settle)
+   · 타자가 1루로 뛰기 시작하면(batMv.begin) 팔로스루에서 살짝 내려놓듯 0.22초 페이드아웃 ·
+     공수 교대 스왑(m.transAt) 때도 타자 토큰과 함께 0.16초 페이드아웃한다 */
+const LIVE_BAT_POSE = { wait: 110, contact: -5, follow: -105, check: 25, bunt: -22 };
+/* 스윙 호흡(1x 초 · 배속 sp 로 나눠 쓴다) — back·peak 는 contact 전, follow 는 contact 후 */
+const LIVE_BAT_SWING = { back: 0.24, peak: 0.12, follow: 0.10, hold: 0.18, settle: 0.26, coil: 12 };
+const LIVE_BAT_DROP_T = 0.22;        /* 1루로 출발할 때 배트를 내려놓는 페이드아웃(1x) */
+const LIVE_BAT_SWAP_FADE_T = 0.16;   /* 공수 교대 스왑 때 타자 토큰과 함께 사라지는 시간(1x) */
 function liveBatMirror(dir, a) { return dir > 0 ? a : (180 - a); }
+/* 손 위치 보정 — 주어진 각도(기본: 스윙 contact 각도)에서 배트 배럴 중간(r≈15)이 홈플레이트 [170,250] 를 정확히 가로지르게 */
+function liveBatHandAtContact(dir, hx, hy, angDeg) {
+    const hit = liveBatMirror(dir, (angDeg == null ? LIVE_BAT_POSE.contact : angDeg)) * Math.PI / 180;
+    const x = LIVE_PLATE_XY[0] - 15 * Math.cos(hit) - (Number(hx) || 0);
+    const y = LIVE_PLATE_XY[1] - 15 * Math.sin(hit) - (Number(hy) || 0);
+    return (isFinite(x) && isFinite(y)) ? { x: x, y: y } : { x: 0, y: 0 };
+}
 function liveBatEase(kind, u) {
     const x = Math.max(0, Math.min(1, Number(u) || 0));
     if (kind === 'in') return x * x;
     if (kind === 'out') { const v = 1 - x; return 1 - v * v; }
     if (kind === 'inout') return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+    if (kind === 'smooth') return x * x * (3 - 2 * x);
     return x;
 }
 /* t(초 · m 시각) 에서 방망이 자세 { x, y, ang, op } — info 는 liveParseCuteBat() 가 만든 것 */
 function liveBatPoseAt(info, t) {
     const dir = (info && info.dir < 0) ? -1 : 1;
     const back = liveBatMirror(dir, LIVE_BAT_POSE.wait);
+    const hx = Number(info && info.hx) || 0, hy = Number(info && info.hy) || 0;
     let ang = back, op = 1, dx = 0, dy = 0;
+    /* 내려놓는 회전 방향 — 스윙 뒤에는 팔로스루와 같은 방향으로 이어 회전(역행 없음),
+       번트·체크·대기 뒤에는 배트 끝이 앞아래로 떨어지는 방향 */
+    let dropTurn = dir * 26;
     const evs = (info && info.events) || [];
     for (let i = 0; i < evs.length; i++) {
         const ev = evs[i], nx = evs[i + 1];
@@ -38759,40 +38800,67 @@ function liveBatPoseAt(info, t) {
         if (ev.type === 'swing') {
             const hit = liveBatMirror(dir, LIVE_BAT_POSE.contact);
             const fol = liveBatMirror(dir, LIVE_BAT_POSE.follow);
-            const cFrac = Math.max(0.05, Math.min(0.9, (Number(ev.contact) - Number(ev.begin)) / dur));
-            if (t < ev.begin + dur) {
-                const u = (t - ev.begin) / dur;
-                ang = (u < cFrac) ? (back + (hit - back) * liveBatEase('in', u / cFrac))
-                    : (hit + (fol - hit) * liveBatEase('out', (u - cFrac) / Math.max(0.01, 1 - cFrac)));
-            } else if (t < ev.begin + dur + hold) {
-                ang = fol;
+            const tC = Number(ev.contact);
+            const coilRaw = Number(ev.coil);
+            const coilAng = (isFinite(coilRaw) ? coilRaw : 0) * (dir > 0 ? 1 : -1);
+            const tPeak = (ev.coilAt != null && isFinite(Number(ev.coilAt))) ? Number(ev.coilAt) : (tC - LIVE_BAT_SWING.peak);
+            const tEnd = Number(ev.begin) + dur;            /* 팔로스루 끝 */
+            const peak = back + coilAng;
+            const hc = liveBatHandAtContact(dir, hx, hy);
+            dropTurn = -dir * 26;
+            if (t < tPeak) {
+                /* 로드(테이크백) — 어깨 대기 → 살짝 뒤로 코일링 (양끝 속도 0 · cosine 급 inout) */
+                const u = Math.max(0, Math.min(1, (t - ev.begin) / Math.max(0.01, tPeak - ev.begin)));
+                ang = back + coilAng * liveBatEase('inout', u);
+            } else if (t < tC) {
+                /* 다운스윙 — 코일 정점(속도 0)에서 가속해 contact 에서 최고 속도로 홈을 가로지른다 (x²) */
+                const u = Math.max(0, Math.min(1, (t - tPeak) / Math.max(0.01, tC - tPeak)));
+                const k = u * u;
+                ang = peak + (hit - peak) * k;
+                dx = hc.x * k; dy = hc.y * k;
+            } else if (t < tEnd) {
+                /* 팔로스루 — contact 의 속도를 그대로 이어받아(cubic Hermite) 팔로우 각도에서 0 속도로 멈춘다 */
+                const u = Math.max(0, Math.min(1, (t - tC) / Math.max(0.01, tEnd - tC)));
+                const v0 = 2 * (hit - peak) * (tEnd - tC) / Math.max(0.01, tC - tPeak);
+                const h00 = 2 * u * u * u - 3 * u * u + 1, h10 = u * u * u - 2 * u * u + u, h01 = -2 * u * u * u + 3 * u * u;
+                ang = hit * h00 + v0 * h10 + fol * h01;
+                dx = hc.x; dy = hc.y;
+            } else if (t < tEnd + hold) {
+                ang = fol; dx = hc.x; dy = hc.y;
             } else {
-                ang = fol + (back - fol) * liveBatEase('inout', (t - ev.begin - dur - hold) / settle);
+                const k = liveBatEase('inout', (t - tEnd - hold) / settle);
+                ang = fol + (back - fol) * k;
+                dx = hc.x * (1 - k); dy = hc.y * (1 - k);
             }
         } else if (ev.type === 'check') {
             const chk = liveBatMirror(dir, LIVE_BAT_POSE.check);
-            if (t < ev.begin + dur) ang = back + (chk - back) * liveBatEase('out', (t - ev.begin) / dur);
+            if (t < ev.begin + dur) ang = back + (chk - back) * liveBatEase('inout', (t - ev.begin) / dur);
             else if (t < ev.begin + dur + hold) ang = chk;
             else ang = chk + (back - chk) * liveBatEase('inout', (t - ev.begin - dur - hold) / settle);
         } else if (ev.type === 'bunt') {
             const bun = liveBatMirror(dir, LIVE_BAT_POSE.bunt);
+            const hb = liveBatHandAtContact(dir, hx, hy, LIVE_BAT_POSE.bunt);
             let k;
-            if (t < ev.begin + dur) k = liveBatEase('out', (t - ev.begin) / dur);
+            if (t < ev.begin + dur) k = liveBatEase('inout', (t - ev.begin) / dur);
             else if (t < ev.begin + dur + hold) k = 1;
             else k = 1 - liveBatEase('inout', (t - ev.begin - dur - hold) / settle);
-            ang = back + (bun - back) * k; dx = dir * 3.2 * k; dy = -0.6 * k;
+            ang = back + (bun - back) * k; dx = hb.x * k; dy = hb.y * k;
         }
         break;
     }
-    /* 타자가 1루로 뛰기 시작 → 방망이를 내려놓고 사라진다 */
+    /* 타자가 1루로 뛰기 시작 → 팔로스루에서 살짝 내려놓듯 부드럽게 사라진다 */
     if (info && info.dropAt >= 0 && t >= info.dropAt) {
-        const k = Math.max(0, Math.min(1, (t - info.dropAt) / Math.max(0.05, info.dropDur || 0.14)));
-        op = 1 - k; dy += 5 * k; ang += dir * 26 * k;
+        const k = Math.max(0, Math.min(1, (t - info.dropAt) / Math.max(0.05, info.dropDur || LIVE_BAT_DROP_T)));
+        const e = liveBatEase('smooth', k);
+        op = 1 - e; dy += 6 * e; ang += dropTurn * e;
     }
-    /* 공수 교대 스왑 시작 — 타자 토큰과 함께 사라진다 */
-    if (info && info.fadeAt >= 0 && t >= info.fadeAt) op = 0;
+    /* 공수 교대 스왑 시작 — 타자 토큰과 함께 부드럽게 사라진다 */
+    if (info && info.fadeAt >= 0 && t >= info.fadeAt) {
+        const k = Math.max(0, Math.min(1, (t - info.fadeAt) / Math.max(0.04, info.fadeDur || LIVE_BAT_SWAP_FADE_T)));
+        op = Math.min(op, 1 - liveBatEase('smooth', k));
+    }
     return {
-        x: Math.round((Number(info.hx) + dx) * 100) / 100, y: Math.round((Number(info.hy) + dy) * 100) / 100,
+        x: Math.round((hx + dx) * 100) / 100, y: Math.round((hy + dy) * 100) / 100,
         ang: Math.round(ang * 10) / 10, op: op
     };
 }
@@ -38816,17 +38884,23 @@ function liveCuteBatSvg(st, m) {
         mode = looking ? 'look' : 'swing';
     } else if (kind === 'BB' || kind === 'HBP') mode = 'look';
     const r3 = (v) => Math.round(Number(v) * 1000) / 1000;
-    const contact = r3((Number(m.ball.begin) || 0) + LIVE_PITCH_T / sp);
+    /* 공이 홈플레이트에 실제로 닿는 시각 — 타격·번트 투구는 ball.begin + LIVE_PITCH_T 에 끝나고,
+       삼진·볼넷·사구 투구만 같은 경로에 0.10초가 더 붙어 포수 미트로 들어간다(위 공 파트와 같은 정의) */
+    const pitchLinger = (kind === 'K' || kind === 'BB' || kind === 'HBP') ? 0.10 : 0;
+    const contact = r3((Number(m.ball.begin) || 0) + (LIVE_PITCH_T + pitchLinger) / sp);
     const events = [];
-    /* 풀 스윙 — 임팩트(contact) 전 0.16초에 출발해 contact 순간 홈 앞을 쓸고, 이어서 팔로스루로 감긴다
-       (타구가 되면 타자 토큰이 contact 에 1루로 뛰기 시작하므로 스윙은 그 전에 어깨 대기 → 임팩트까지 보인다) */
-    if (m.foul && !lp.bunt) {
-        const fc = r3(Number(m.foul.contactAt) || 0);
-        events.push({ type: 'swing', begin: r3(Math.max(0, fc - 0.16 / sp)), contact: fc, dur: r3(0.30 / sp), hold: r3(0.08 / sp), settle: r3(0.22 / sp) });
-    }
-    if (mode === 'swing') events.push({ type: 'swing', begin: r3(Math.max(0, contact - 0.16 / sp)), contact: contact, dur: r3(0.30 / sp), hold: r3(0.10 / sp), settle: r3(0.26 / sp) });
-    else if (mode === 'check') events.push({ type: 'check', begin: r3(Math.max(0, contact - 0.02 / sp)), contact: contact, dur: r3(0.20 / sp), hold: r3(0.34 / sp), settle: r3(0.24 / sp) });
-    else if (mode === 'bunt') events.push({ type: 'bunt', begin: r3(Math.max(0, contact - 0.20 / sp)), contact: contact, dur: r3(0.22 / sp), hold: r3(0.55 / sp), settle: r3(0.25 / sp) });
+    const SW = LIVE_BAT_SWING;
+    const swingEv = (c) => ({
+        type: 'swing', begin: r3(Math.max(0, c - SW.back / sp)), coilAt: r3(Math.max(0, c - SW.peak / sp)),
+        contact: c, dur: r3((SW.back + SW.follow) / sp), hold: r3(SW.hold / sp), settle: r3(SW.settle / sp), coil: SW.coil
+    });
+    /* 풀 스윙 — contact 0.24초 전 로드(테이크백)로 살짝 코일링 → 가속 → contact 순간 홈플레이트를 가로지르고
+       팔로스루로 감긴 뒤 여운 → 어깨 대기로 복귀. 파울 선행 컷은 짧은 투구의 임팩트(fc)에 한 번,
+       실제 타석은 contact 에 한 번 더 스윙이 그려진다 (타구가 되면 타자 토큰이 contact 에 1루로 뛰기 시작) */
+    if (m.foul && !lp.bunt) events.push(swingEv(r3(Number(m.foul.contactAt) || 0)));
+    if (mode === 'swing') events.push(swingEv(contact));
+    else if (mode === 'check') events.push({ type: 'check', begin: r3(Math.max(0, contact - 0.12 / sp)), contact: contact, dur: r3(0.18 / sp), hold: r3(0.34 / sp), settle: r3(0.24 / sp) });
+    else if (mode === 'bunt') events.push({ type: 'bunt', begin: r3(Math.max(0, contact - 0.30 / sp)), contact: contact, dur: r3(0.20 / sp), hold: r3(0.55 / sp), settle: r3(0.25 / sp) });
     events.sort((a, b) => a.begin - b.begin);
     const batMv = (m.moves || []).find(mv => mv && mv.batter);
     const dropAt = batMv ? r3(Number(batMv.begin) || 0) : -1;
@@ -38835,7 +38909,7 @@ function liveCuteBatSvg(st, m) {
     const hy = Math.round((box[1] - 3.2) * 10) / 10;
     const waitAng = Math.round(liveBatMirror(dir, LIVE_BAT_POSE.wait) * 10) / 10;
     return `
-        <g class="lb-cute-bat" data-mode="${mode}" data-dir="${dir}" data-hx="${hx}" data-hy="${hy}" data-drop="${dropAt}" data-fade="${fadeAt}" data-dropdur="${r3(0.14 / sp)}" data-ev='${JSON.stringify(events)}' transform="translate(${hx} ${hy}) rotate(${waitAng})" opacity="1" pointer-events="none">
+        <g class="lb-cute-bat" data-mode="${mode}" data-dir="${dir}" data-hx="${hx}" data-hy="${hy}" data-drop="${dropAt}" data-fade="${fadeAt}" data-dropdur="${r3(LIVE_BAT_DROP_T / sp)}" data-fadedur="${r3(LIVE_BAT_SWAP_FADE_T / sp)}" data-ev='${JSON.stringify(events)}' transform="translate(${hx} ${hy}) rotate(${waitAng})" opacity="1" pointer-events="none">
             <circle cx="0.4" cy="0" r="2.3" fill="#6b4226" stroke="#3b2413" stroke-width="0.9"/>
             <rect x="1.4" y="-1.55" width="7.2" height="3.1" rx="1.5" fill="#4a2c16" stroke="#2f1b0d" stroke-width="0.6"/>
             <line x1="2.6" y1="-1.45" x2="2.6" y2="1.45" stroke="#9a6a3d" stroke-width="0.55" opacity="0.85"/>
@@ -38853,12 +38927,15 @@ function liveParseCuteBat(el) {
     evs = (evs || []).filter(e => e && isFinite(Number(e.begin)) && isFinite(Number(e.dur)));
     const num = (k, d) => { const v = Number(el.getAttribute(k)); return isFinite(v) ? v : d; };
     const dropAt = num('data-drop', -1), fadeAt = num('data-fade', -1);
+    const dropDur = Math.max(0.05, num('data-dropdur', LIVE_BAT_DROP_T));
+    const fadeDur = Math.max(0.04, num('data-fadedur', LIVE_BAT_SWAP_FADE_T));
     let endT = 0;
     evs.forEach(ev => { endT = Math.max(endT, Number(ev.begin) + Number(ev.dur) + (Number(ev.hold) || 0) + (Number(ev.settle) || 0)); });
-    if (dropAt >= 0) endT = Math.max(endT, dropAt + Math.max(0.05, num('data-dropdur', 0.14)));
+    if (dropAt >= 0) endT = Math.max(endT, dropAt + dropDur);
+    if (fadeAt >= 0) endT = Math.max(endT, fadeAt + fadeDur);
     return {
         events: evs, dir: num('data-dir', 1), hx: num('data-hx', 0), hy: num('data-hy', 0),
-        dropAt: dropAt, dropDur: Math.max(0.05, num('data-dropdur', 0.14)), fadeAt: fadeAt, endT: endT
+        dropAt: dropAt, dropDur: dropDur, fadeAt: fadeAt, fadeDur: fadeDur, endT: endT
     };
 }
 
@@ -38886,13 +38963,16 @@ function liveSwingArcSvg(st, m) {
     const dFollow = `M${fx0} ${fy0} Q${fcx} ${fcy} ${fx1} ${fy1}`;
     const pitchDur = Math.round((LIVE_PITCH_T / sp) * 1000) / 1000;
     const contact = Math.round(((Number(m.ball.begin) || 0) + pitchDur) * 1000) / 1000;
-    const swBegin = Math.max(0, Math.round((contact - 0.05 / sp) * 1000) / 1000);
-    const swDur = Math.round((0.30 / sp) * 1000) / 1000;
+    /* 스윙 호 시각을 배트 스윙(LIVE_BAT_SWING)과 같은 박자로 맞춘다 — 다운스윙 시작(contact - peak)부터
+       팔로스루 끝(contact + follow)까지 호가 그려지고, 충격파·스파크는 contact 에 동시에 터진다 */
+    const swBegin = Math.max(0, Math.round((contact - LIVE_BAT_SWING.peak / sp) * 1000) / 1000);
+    const swDur = Math.round(((LIVE_BAT_SWING.peak + LIVE_BAT_SWING.follow) / sp) * 1000) / 1000;
     const fadeDur = Math.round((0.52 / sp) * 1000) / 1000;
     const sparkDur = Math.round((0.26 / sp) * 1000) / 1000;
     const ringDur = Math.round((0.42 / sp) * 1000) / 1000;
     const rayDur = Math.round((0.24 / sp) * 1000) / 1000;
-    const fBegin = Math.round((swBegin + 0.06 / sp) * 1000) / 1000;
+    const fBegin = contact;
+    const followDur = Math.round((LIVE_BAT_SWING.follow / sp) * 1000) / 1000;
     let rays = '';
     for (let i = 0; i < 8; i++) {
         const a = (Math.PI * 2 * i) / 8 + 0.32;
@@ -38933,7 +39013,7 @@ function liveSwingArcSvg(st, m) {
         </path>
         <path class="lb-swing-follow" d="${dFollow}" fill="none" stroke="#fff7cc" stroke-width="1.5" stroke-linecap="round" opacity="0" stroke-dasharray="92" stroke-dashoffset="92">
             <animate attributeName="opacity" values="0;0.8;0" keyTimes="0;0.25;1" begin="${fBegin}s" dur="${fadeDur}s" fill="freeze"/>
-            <animate attributeName="stroke-dashoffset" values="92;0" begin="${fBegin}s" dur="${Math.round((0.22 / sp) * 1000) / 1000}s" fill="freeze"/>
+            <animate attributeName="stroke-dashoffset" values="92;0" begin="${fBegin}s" dur="${followDur}s" fill="freeze"/>
         </path>
         <g class="lb-impact-burst" pointer-events="none">
             <circle class="lb-impact-flash" cx="170" cy="249" r="11" fill="#fff7cc" opacity="0">
@@ -39589,8 +39669,8 @@ function liveMotionStart(st) {
         if (!swingCore && !swingGlow) return null;
         const contact = Math.round(((Number(m.ball.begin) || 0) + LIVE_PITCH_T / sp) * 1000) / 1000;
         return {
-            swBegin: Math.max(0, contact - 0.05 / sp),
-            swDur: Math.max(0.02, 0.30 / sp),
+            swBegin: Math.max(0, contact - LIVE_BAT_SWING.peak / sp),
+            swDur: Math.max(0.02, (LIVE_BAT_SWING.peak + LIVE_BAT_SWING.follow) / sp),
             fadeDur: Math.max(0.05, 0.52 / sp)
         };
     })();
