@@ -33692,21 +33692,26 @@ function liveResolveAtBat(st) {
         }
     }
 
-    /* ⚾ 체크스윙 연출 타이밍 — 체크스윙 배너가 풀카운트·만루·파울·숨 고르기 배너와 겹치지 않게
-       빌드업 배너가 모두 끝난 뒤에 시작하도록 pre(투구 전 대기)에 체크스윙 구간을 덧붙인다 */
+    /* ⚾ 체크스윙 연출 타이밍 — 2026-12-30 수정: 투구가 먼저! 공이 홈을 지나 포수 미트에 닿은 직후부터
+       체크스윙 어필·VR 판독 시퀀스를 이어 붙인다 (기존에는 투구 전 pre 구간에 시퀀스가 붙어 공을 던지기도 전에 끝났다).
+       · pre 에는 빌드업(파울 선행 컷 · 풀카운트 · 숨 고르기)만 남긴다 (csPre = 0)
+       · csStart 는 타석 시작 기준 절대 시각(1x 초) — 빌드업 배너가 아직 떠 있으면 그 뒤로 미룬다 */
     if (cs && drama.cs !== cs) {
         drama.cs = cs;
         const preBase = (drama.foul ? LIVE_FOUL_PRE_T : 0) + (drama.full ? LIVE_FULL_T : 0) + (drama.breath ? (Number(drama.breathT) || 0.45) : 0);
         const preBannerEnd = Math.max(
             drama.foul ? 0.50 : 0,
-            drama.full ? 1.50 : 0,
-            drama.charge ? 1.70 : 0,
-            drama.breath ? Math.max(0.2, Number(drama.breathT) || 0.45) : 0
+            drama.full ? 1.52 : 0,
+            drama.charge ? 1.73 : 0,
+            drama.breath ? (0.06 + (drama.foul ? Math.min(Math.max(0.2, Number(drama.breathT) || 0.45), 0.30) : Math.max(0.2, Number(drama.breathT) || 0.45))) : 0
         );
-        const csStart = Math.round((Math.max(preBase, preBannerEnd) + 0.06) * 100) / 100;
-        const csSeqDur = cs.vrRequested ? (2.04 + 1.15) : 0.95;
+        const mittAt = preBase + LIVE_PITCH_T + 0.18;   /* 투구가 홈을 지나 포수 미트에 닿는 순간 */
+        const csStart = Math.round(Math.max(mittAt + 0.02, preBannerEnd + 0.06) * 100) / 100;
+        const csSeqDur = cs.vrRequested ? (2.04 + 1.15) : 1.00;
         drama.csStart = csStart;
-        drama.csPre = Math.round(Math.max(0, csStart + csSeqDur - preBase) * 100) / 100;
+        drama.csSeqDur = csSeqDur;
+        drama.csEnd = Math.round((csStart + csSeqDur) * 100) / 100;
+        drama.csPre = 0;
     }
 
     const vrFinal = vr || vrAssist || null;
@@ -33915,6 +33920,8 @@ function liveRevealSpan(st) {
         if (m.chase) t = Math.max(t, (Number(m.chase.begin) || 0) + (Number(m.chase.dur) || 0));
         if (m.pivot) t = Math.max(t, (Number(m.pivot.begin) || 0) + (Number(m.pivot.dur) || 0));
         (m.covers || []).forEach(cv => { t = Math.max(t, (Number(cv.begin) || 0) + (Number(cv.dur) || 0)); });
+        /* ⏱ 체크스윙 시퀀스(어필 → VR → 판정)가 끝나기 전에는 결과를 공개하지 않는다 — 판독 중 스포일러 방지 */
+        if (m.csSeq && m.csSeq.end) t = Math.max(t, m.csSeq.end);
         return Math.max(0.16, t);
     } catch (e) { return 1.1; }
 }
@@ -34946,10 +34953,10 @@ function liveCuePlay(st) {
     if (st.cuePa === lp.no) return false;
     st.cuePa = lp.no;
     const sp = liveSpeedNorm(st.speed);
-    const csPreS = (lp.drama && lp.drama.csPre) ? Number(lp.drama.csPre) : 0;
+    /* ⏱ 2026-12-30 — 체크스윙 시퀀스는 투구·포구 뒤(dr.csStart)로 이동했으므로 preS 에는 빌드업 구간만 넣는다 */
     /* M7 — 풀카운트·만루·클러치의 숨 고르기(breathT) 구간까지 preS 에 넣어 효과음이 0.20~0.45s 빨리 울리지 않게 한다 */
     const breathS = (lp.drama && lp.drama.breath) ? Math.max(0.2, Number(lp.drama.breathT) || 0.45) : 0;
-    const preS = ((lp.drama && lp.drama.foul) ? LIVE_FOUL_PRE_T : 0) + ((lp.drama && lp.drama.full) ? LIVE_FULL_T : 0) + breathS + csPreS;
+    const preS = ((lp.drama && lp.drama.foul) ? LIVE_FOUL_PRE_T : 0) + ((lp.drama && lp.drama.full) ? LIVE_FULL_T : 0) + breathS;
     const at = (preS + LIVE_PITCH_T) / sp;   /* 타격 순간 */
     const kind = lp.kind;
     const dr = lp.drama || {};
@@ -34996,6 +35003,7 @@ function liveCuePlay(st) {
         if (dr.clean) { playCrowdMurmur({ delay: at + 0.4, dur: 1.3, gain: 0.05 }); playCrowdClap({ delay: at + 0.6, dur: 1.2, gain: 0.04, beats: 8 }); }
         if (dr.breath) playCrowdMurmur({ delay: 0, dur: Math.max(0.2, (Number(dr.breathT) || 0.45) / sp), gain: 0.028 });
         if (dr.cs) {
+            /* csStart 는 이제 투구·미트 도달 뒤의 절대 시각 — 어필·VR 효과음을 실제 배너 시각에 맞춘다 */
             const csAt = (Number(dr.csStart) || 0) / sp;
             playCrowdMurmur({ delay: csAt + 0.08, dur: 0.7, gain: 0.05 });
             if (dr.cs.vrRequested) playReviewSting({ delay: csAt + 1.04, gain: 0.05 });
@@ -36590,6 +36598,8 @@ function livePlaySpanOf(m) {
     (m.covers || []).forEach(cv => { t = Math.max(t, (Number(cv.begin) || 0) + (Number(cv.dur) || 0)); });
     (m.converge || []).concat(m.backups || []).forEach(cg => { t = Math.max(t, (Number(cg.begin) || 0) + (Number(cg.dur) || 0)); });
     if (m.bench) t = Math.max(t, (Number(m.bench.at) || 0) + 0.6);
+    /* ⚾ 체크스윙 판독이 끝나기 전에 공수 교대·퇴장 전환이 시작되지 않게 */
+    if (m.csSeq && m.csSeq.end) t = Math.max(t, m.csSeq.end);
     return Math.round(t * 1000) / 1000;
 }
 
@@ -36941,10 +36951,15 @@ function liveActionModelPlay(st) {
         return (dx * pullDir > 0) ? 'pull' : 'oppo';
     };
     const contact = LIVE_PITCH_T;
-    const csPre = dr.cs ? Math.max(0, Number(dr.csPre) || 0) : 0;
-    const pre = (dr.foul ? LIVE_FOUL_PRE_T : 0) + (dr.full ? LIVE_FULL_T : 0) + (dr.breath ? (Number(dr.breathT) || 0.45) : 0) + csPre;
+    /* ⚾ 2026-12-30 — pre 는 빌드업(파울 선행 컷·풀카운트·숨 고르기)만. 체크스윙 시퀀스는 투구 뒤로 분리한다 */
+    const pre = (dr.foul ? LIVE_FOUL_PRE_T : 0) + (dr.full ? LIVE_FULL_T : 0) + (dr.breath ? (Number(dr.breathT) || 0.45) : 0);
     m.pre = T(pre);
     if (dr.breath) m.breath = { dur: T(Number(dr.breathT) || 0.45) };
+    /* ⚾ 체크스윙 시퀀스 시각 — 어필(0.05s) → VR 요청(+1.02s) → 최종 판정(+2.04s) · 마지막 배너 종료 = csStart + csSeqDur */
+    const csAtRaw = dr.cs ? Math.max(0, Number(dr.csStart) || 0) : 0;
+    const csSeqDur = dr.cs ? (Number(dr.csSeqDur) || (dr.cs.vrRequested ? (2.04 + 1.15) : 1.00)) : 0;
+    const csEndRaw = dr.cs ? (csAtRaw + csSeqDur) : 0;
+    if (dr.cs) m.csSeq = { at: T(csAtRaw), end: T(csEndRaw), verdict: T(csAtRaw + (dr.cs.vrRequested ? 2.04 : 0.05)) };
 
     /* 야수 추격 — 공이 그 자리에 닿는 바로 그 순간 도착하도록 시작 시각을 역산한다 */
     const mkChase = (pos, from, wps, arrive, startAt) => {
@@ -37409,10 +37424,15 @@ function liveActionModelPlay(st) {
         /* L2 — 볼넷·사구의 타자 트로트는 타격 순간(contact)이 아니라 투구가 포수 글러브에 도달하는 순간에 시작한다.
            ⚾ 2026-12-28 — 미트 도달 직후 쑥 튀어나가던 것을 한 박자 늦춰(볼넷 contact+0.32 · 사구 contact+0.35) 걸어가게 한다 */
         const trotKind = (kind === 'BB' || kind === 'HBP');
-        liveMovesFx(m, lp, T(pre + contact + (kind === 'K' ? 0 : (trotKind ? (kind === 'HBP' ? LIVE_WALK_TROT_HBP_DELAY : LIVE_WALK_TROT_DELAY) : 0.10))), st, trotKind ? { walkTrot: true } : null);
-        /* ⚾ 삼진 아웃 배너 — 공이 홈플레이트를 통과해 스트라이크가 선언되는 순간 */
-        if (kind === 'K') m.banners.push({ text: '삼진 OUT!', tone: 'rose', at: T(pre + contact + 0.04), dur: T(0.95) });
-        else if (kind === 'BB' && dr.cs) m.banners.push({ text: '⚾ 볼넷!', tone: 'sky', at: T(pre + contact + 0.04), dur: T(0.95) });
+        /* ⚾ 2026-12-30 — 체크스윙이 걸린 K/BB·사구는 어필·판독이 끝난 뒤(csEnd) 판정 배너와 발걸음(트로트)이 나온다 */
+        const csDone = !!dr.cs;
+        const trotAt = (csDone && trotKind) ? T(csEndRaw + 0.06)
+            : T(pre + contact + (kind === 'K' ? 0 : (trotKind ? (kind === 'HBP' ? LIVE_WALK_TROT_HBP_DELAY : LIVE_WALK_TROT_DELAY) : 0.10)));
+        liveMovesFx(m, lp, trotAt, st, trotKind ? { walkTrot: true } : null);
+        /* ⚾ 삼진 아웃 · 볼넷 배너 — 공이 홈플레이트를 통과해 판정이 선언되는 순간(체크스윙은 최종 판정 뒤) */
+        const resAt = csDone ? T(csEndRaw + 0.02) : T(pre + contact + 0.04);
+        if (kind === 'K') m.banners.push({ text: '삼진 OUT!', tone: 'rose', at: resAt, dur: T(0.95) });
+        else if (kind === 'BB') m.banners.push({ text: '⚾ 볼넷!', tone: 'sky', at: resAt, dur: T(0.95) });
         liveDramaFx(m, st, lp, dr, T(pre + contact + 0.30));
         return m;
     }
@@ -38261,7 +38281,7 @@ function liveDramaFx(m, st, lp, dr, at) {
     if (dr.headshot) {
         m.banners.push({ text: '🟥 헤드샷 — 투수 즉시 퇴장!', tone: 'rose', at: Math.round((at + 0.12) * 1000) / 1000, dur: m.T(2.8) });
     }
-    /* ⚾ 체크스윙 배너 — pre(빌드업) 구간에 시간순으로 차례로: 체크스윙! → (VR 요청) → 최종 판정 */
+    /* ⚾ 체크스윙 배너 — 투구·포구 뒤(dr.csStart · 2026-12-30 부터) 시간순으로 차례로: 체크스윙! → (VR 요청) → 최종 판정 */
     if (dr.cs) {
         const cs = dr.cs;
         const csAt = Number(dr.csStart) || 0;
@@ -38711,13 +38731,145 @@ function livePitchFxSvg(st, m) {
         </circle>${glovePop}`;
 }
 
+/* 🏏 귀여운 나무 방망이 — 타자 토큰 손에 딱 붙어 rAF(liveMotionStart)가 매 프레임 휘두른다 (SMIL 0 · Math.random 0).
+   · 우타석(dir=1 · 홈 쪽 +x) / 좌타석(dir=-1) 거울 대칭 — 각도는 화면 기준(오른쪽 0° · 시계 방향 +)
+   · 동작: swing(일반 타격·파울 선행 컷·헛스윙 삼진 풀 스윙) · check(체크스윙 하프 스윙) · bunt(번트) · look(어깨 대기 — 루킹 삼진·볼넷·사구)
+   · 타자가 1루로 뛰기 시작하면(batMv.begin) 방망이를 홱 내려놓고 사라진다 · 공수 교대 스왑(m.transAt) 때도 타자 토큰과 함께 사라진다 */
+const LIVE_BAT_POSE = { wait: -112, contact: -56, follow: -8, check: -82, bunt: -16 };
+function liveBatMirror(dir, a) { return dir > 0 ? a : (180 - a); }
+function liveBatEase(kind, u) {
+    const x = Math.max(0, Math.min(1, Number(u) || 0));
+    if (kind === 'in') return x * x;
+    if (kind === 'out') { const v = 1 - x; return 1 - v * v; }
+    if (kind === 'inout') return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+    return x;
+}
+/* t(초 · m 시각) 에서 방망이 자세 { x, y, ang, op } — info 는 liveParseCuteBat() 가 만든 것 */
+function liveBatPoseAt(info, t) {
+    const dir = (info && info.dir < 0) ? -1 : 1;
+    const back = liveBatMirror(dir, LIVE_BAT_POSE.wait);
+    let ang = back, op = 1, dx = 0, dy = 0;
+    const evs = (info && info.events) || [];
+    for (let i = 0; i < evs.length; i++) {
+        const ev = evs[i], nx = evs[i + 1];
+        if (t < ev.begin) break;
+        if (nx && t >= nx.begin) continue;
+        const dur = Math.max(0.02, Number(ev.dur) || 0.02);
+        const hold = Math.max(0, Number(ev.hold) || 0), settle = Math.max(0.05, Number(ev.settle) || 0.2);
+        if (ev.type === 'swing') {
+            const hit = liveBatMirror(dir, LIVE_BAT_POSE.contact);
+            const fol = liveBatMirror(dir, LIVE_BAT_POSE.follow);
+            const cFrac = Math.max(0.05, Math.min(0.9, (Number(ev.contact) - Number(ev.begin)) / dur));
+            if (t < ev.begin + dur) {
+                const u = (t - ev.begin) / dur;
+                ang = (u < cFrac) ? (back + (hit - back) * liveBatEase('in', u / cFrac))
+                    : (hit + (fol - hit) * liveBatEase('out', (u - cFrac) / Math.max(0.01, 1 - cFrac)));
+            } else if (t < ev.begin + dur + hold) {
+                ang = fol;
+            } else {
+                ang = fol + (back - fol) * liveBatEase('inout', (t - ev.begin - dur - hold) / settle);
+            }
+        } else if (ev.type === 'check') {
+            const chk = liveBatMirror(dir, LIVE_BAT_POSE.check);
+            if (t < ev.begin + dur) ang = back + (chk - back) * liveBatEase('out', (t - ev.begin) / dur);
+            else if (t < ev.begin + dur + hold) ang = chk;
+            else ang = chk + (back - chk) * liveBatEase('inout', (t - ev.begin - dur - hold) / settle);
+        } else if (ev.type === 'bunt') {
+            const bun = liveBatMirror(dir, LIVE_BAT_POSE.bunt);
+            let k;
+            if (t < ev.begin + dur) k = liveBatEase('out', (t - ev.begin) / dur);
+            else if (t < ev.begin + dur + hold) k = 1;
+            else k = 1 - liveBatEase('inout', (t - ev.begin - dur - hold) / settle);
+            ang = back + (bun - back) * k; dx = dir * 3.2 * k; dy = -0.6 * k;
+        }
+        break;
+    }
+    /* 타자가 1루로 뛰기 시작 → 방망이를 내려놓고 사라진다 */
+    if (info && info.dropAt >= 0 && t >= info.dropAt) {
+        const k = Math.max(0, Math.min(1, (t - info.dropAt) / Math.max(0.05, info.dropDur || 0.14)));
+        op = 1 - k; dy += 5 * k; ang += dir * 26 * k;
+    }
+    /* 공수 교대 스왑 시작 — 타자 토큰과 함께 사라진다 */
+    if (info && info.fadeAt >= 0 && t >= info.fadeAt) op = 0;
+    return {
+        x: Math.round((Number(info.hx) + dx) * 100) / 100, y: Math.round((Number(info.hy) + dy) * 100) / 100,
+        ang: Math.round(ang * 10) / 10, op: op
+    };
+}
+/* 타자 손 위치에 붙는 아기자기한 나무 방망이 SVG — rAF 가 매 프레임 transform·opacity 를 갱신한다(SMIL 0) */
+function liveCuteBatSvg(st, m) {
+    const kind = String(m.kind || '');
+    if (!m.ball || !kind) return '';
+    if (['WP', 'PB', 'CS', 'PKO'].indexOf(kind) >= 0) return '';
+    const lp = st.lastPlay || {};
+    const dr = lp.drama || {};
+    const walkoff = !!(m.bench && m.bench.kind === 'walkoff');
+    if ((m.exit || m.celebration) && !walkoff) return '';   /* 퇴장·우승 세리머니 — 타자 토큰이 없다 */
+    const sp = liveSpeedNorm(m.sp);
+    const box = liveBatterBoxXY(st);
+    const dir = box[0] < 170 ? 1 : -1;
+    let mode = 'swing';
+    if (lp.bunt) mode = 'bunt';
+    else if (dr.cs) mode = 'check';
+    else if (kind === 'K') {
+        const looking = (lp.abs && lp.abs.looking === true) || !!(lp.pitch && lp.pitch.outcome === 'LOOK_K');
+        mode = looking ? 'look' : 'swing';
+    } else if (kind === 'BB' || kind === 'HBP') mode = 'look';
+    const r3 = (v) => Math.round(Number(v) * 1000) / 1000;
+    const contact = r3((Number(m.ball.begin) || 0) + LIVE_PITCH_T / sp);
+    const events = [];
+    /* 풀 스윙 — 임팩트(contact) 전 0.16초에 출발해 contact 순간 홈 앞을 쓸고, 이어서 팔로스루로 감긴다
+       (타구가 되면 타자 토큰이 contact 에 1루로 뛰기 시작하므로 스윙은 그 전에 어깨 대기 → 임팩트까지 보인다) */
+    if (m.foul && !lp.bunt) {
+        const fc = r3(Number(m.foul.contactAt) || 0);
+        events.push({ type: 'swing', begin: r3(Math.max(0, fc - 0.16 / sp)), contact: fc, dur: r3(0.30 / sp), hold: r3(0.08 / sp), settle: r3(0.22 / sp) });
+    }
+    if (mode === 'swing') events.push({ type: 'swing', begin: r3(Math.max(0, contact - 0.16 / sp)), contact: contact, dur: r3(0.30 / sp), hold: r3(0.10 / sp), settle: r3(0.26 / sp) });
+    else if (mode === 'check') events.push({ type: 'check', begin: r3(Math.max(0, contact - 0.02 / sp)), contact: contact, dur: r3(0.20 / sp), hold: r3(0.34 / sp), settle: r3(0.24 / sp) });
+    else if (mode === 'bunt') events.push({ type: 'bunt', begin: r3(Math.max(0, contact - 0.20 / sp)), contact: contact, dur: r3(0.22 / sp), hold: r3(0.55 / sp), settle: r3(0.25 / sp) });
+    events.sort((a, b) => a.begin - b.begin);
+    const batMv = (m.moves || []).find(mv => mv && mv.batter);
+    const dropAt = batMv ? r3(Number(batMv.begin) || 0) : -1;
+    const fadeAt = (m.swap && m.transAt != null) ? r3(Number(m.transAt) || 0) : -1;
+    const hx = Math.round((box[0] + dir * 7.4) * 10) / 10;
+    const hy = Math.round((box[1] - 3.2) * 10) / 10;
+    const waitAng = Math.round(liveBatMirror(dir, LIVE_BAT_POSE.wait) * 10) / 10;
+    return `
+        <g class="lb-cute-bat" data-mode="${mode}" data-dir="${dir}" data-hx="${hx}" data-hy="${hy}" data-drop="${dropAt}" data-fade="${fadeAt}" data-dropdur="${r3(0.14 / sp)}" data-ev='${JSON.stringify(events)}' transform="translate(${hx} ${hy}) rotate(${waitAng})" opacity="1" pointer-events="none">
+            <circle cx="0.4" cy="0" r="2.3" fill="#6b4226" stroke="#3b2413" stroke-width="0.9"/>
+            <rect x="1.4" y="-1.55" width="7.2" height="3.1" rx="1.5" fill="#4a2c16" stroke="#2f1b0d" stroke-width="0.6"/>
+            <line x1="2.6" y1="-1.45" x2="2.6" y2="1.45" stroke="#9a6a3d" stroke-width="0.55" opacity="0.85"/>
+            <line x1="6.6" y1="-1.45" x2="6.6" y2="1.45" stroke="#9a6a3d" stroke-width="0.55" opacity="0.85"/>
+            <path d="M7.4 -1.5 L11.4 -2.55 C13.8 -3.15 18.2 -3.1 20.3 -2.35 C22.5 -1.6 22.8 1.6 20.5 2.35 C18.2 3.1 13.8 3.15 11.4 2.55 L7.4 1.5 Z" fill="#f3c57b" stroke="#8a5524" stroke-width="0.95" stroke-linejoin="round"/>
+            <path d="M12.2 -1.35 C15.2 -1.95 18.2 -1.8 20.1 -1.15" fill="none" stroke="#ffe4b0" stroke-width="0.9" stroke-linecap="round" opacity="0.9"/>
+            <circle cx="4.4" cy="0" r="1.85" fill="#ffd9b3" stroke="#b07848" stroke-width="0.65"/>
+        </g>`;
+}
+/* rAF 용 방망이 메타 읽기 */
+function liveParseCuteBat(el) {
+    if (!el || typeof el.getAttribute !== 'function') return null;
+    let evs = [];
+    try { evs = JSON.parse(el.getAttribute('data-ev') || '[]') || []; } catch (e) { evs = []; }
+    evs = (evs || []).filter(e => e && isFinite(Number(e.begin)) && isFinite(Number(e.dur)));
+    const num = (k, d) => { const v = Number(el.getAttribute(k)); return isFinite(v) ? v : d; };
+    const dropAt = num('data-drop', -1), fadeAt = num('data-fade', -1);
+    let endT = 0;
+    evs.forEach(ev => { endT = Math.max(endT, Number(ev.begin) + Number(ev.dur) + (Number(ev.hold) || 0) + (Number(ev.settle) || 0)); });
+    if (dropAt >= 0) endT = Math.max(endT, dropAt + Math.max(0.05, num('data-dropdur', 0.14)));
+    return {
+        events: evs, dir: num('data-dir', 1), hx: num('data-hx', 0), hy: num('data-hy', 0),
+        dropAt: dropAt, dropDur: Math.max(0.05, num('data-dropdur', 0.14)), fadeAt: fadeAt, endT: endT
+    };
+}
+
 /* 🏏 타격 스윙 아크 · 임팩트 스파크/충격파 링 — 배트가 홈을 쓸고 지나가는 호(팔로스루 포함)가 그려졌다 사라지고,
    타격 순간(contact) 홈플레이트 타석에 스파크·충격파 링·방사형 섬광이 퍼져 치는 손맛을 살린다 */
 function liveSwingArcSvg(st, m) {
     const kind = String(m.kind || '');
-    if (!m.ball || !kind) return '';
-    if (['K', 'BB', 'HBP', 'WP', 'PB', 'CS', 'PKO'].indexOf(kind) >= 0) return '';
-    if (st.lastPlay && st.lastPlay.bunt) return '';
+    const batSvg = liveCuteBatSvg(st, m);
+    if (!m.ball || !kind) return batSvg;
+    if (['K', 'BB', 'HBP', 'WP', 'PB', 'CS', 'PKO'].indexOf(kind) >= 0) return batSvg;
+    if (st.lastPlay && st.lastPlay.bunt) return batSvg;
     const sp = liveSpeedNorm(m.sp);
     const box = liveBatterBoxXY(st);
     const dir = box[0] < 170 ? 1 : -1;
@@ -38770,7 +38922,7 @@ function liveSwingArcSvg(st, m) {
             <animate attributeName="stroke-dashoffset" values="92;0" begin="${fFollow}s" dur="${Math.round((0.22 / sp) * 1000) / 1000}s" fill="freeze"/>
         </path>`;
     }
-    return `${foulArc}
+    return `${batSvg}${foulArc}
         <path class="lb-swing-glow" d="${d}" fill="none" stroke="rgba(253,230,138,0.34)" stroke-width="5.4" stroke-linecap="round" opacity="0" stroke-dasharray="86" stroke-dashoffset="86">
             <animate attributeName="opacity" values="0;0.7;0" keyTimes="0;0.3;1" begin="${swBegin}s" dur="${fadeDur}s" fill="freeze"/>
             <animate attributeName="stroke-dashoffset" values="86;0" begin="${swBegin}s" dur="${swDur}s" fill="freeze"/>
@@ -39443,6 +39595,10 @@ function liveMotionStart(st) {
         };
     })();
 
+    /* ---- 🏏 귀여운 나무 방망이 ---- */
+    const batEl = q1('.lb-cute-bat');
+    const batInfo = batEl ? liveParseCuteBat(batEl) : null;
+
     /* 전체 모션 끝 시각 */
     let endT = 0;
     if (m.ball) endT = Math.max(endT, (Number(m.ball.begin) || 0) + (Number(m.ball.dur) || 0));
@@ -39450,6 +39606,7 @@ function liveMotionStart(st) {
     if (m.foul) endT = Math.max(endT, (Number(m.foul.swingBegin) || 0) + (Number(m.foul.swingFadeDur) || 0.52));
     tokens.forEach(tk => { endT = Math.max(endT, tk.begin + tk.dur); });
     if (swingInfo) endT = Math.max(endT, swingInfo.swBegin + swingInfo.fadeDur);
+    if (batInfo) endT = Math.max(endT, batInfo.endT);
     if (!m.ball && !tokens.length && !foulSamples && !swingInfo && !(m.ball && m.ball.path)) return 0;
 
     const nowFn = () => (typeof performance !== 'undefined' && performance && typeof performance.now === 'function') ? performance.now() : Date.now();
@@ -39616,6 +39773,13 @@ function liveMotionStart(st) {
                 setAttr(swingGlow, 'stroke-dashoffset', String((swingGlowLen * (1 - sProg)).toFixed(1)));
                 setAttr(swingGlow, 'opacity', String(Math.max(0, liveSampleValuesOf([0, 0.6, 0], [0, 0.3, 1], sU)).toFixed(2)));
             }
+        }
+
+        /* ---- 🏏 귀여운 나무 방망이: 어깨 대기 → 풀 스윙/하프 스윙/번트 → 내려놓고 사라짐 ---- */
+        if (batInfo) {
+            const bp = liveBatPoseAt(batInfo, t);
+            setAttr(batEl, 'transform', `translate(${bp.x} ${bp.y}) rotate(${bp.ang})`);
+            setAttr(batEl, 'opacity', bp.op <= 0.001 ? '0' : String(Math.round(bp.op * 100) / 100));
         }
 
         if (t <= c.endT + 0.25) {
