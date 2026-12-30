@@ -2366,10 +2366,13 @@ option {
     will-change: transform;
 }
 .lb-a3-ground {
-    position: absolute; left: 0; top: 0; width: 5200px; height: 3600px;
+    /* ⚙️ 2026-12-30 GPU 경량화 — 5200×3600 대형 레이어를 절반 해상도(2600×1800)로 래스터하고 scale(2)로 같은 월드 크기를 덮는다.
+       페이드아웃(90~100%)에 거대 레이어가 내려가며 모바일 WebView GPU가 버벅이던 문제 방지(면적 1/4) */
+    position: absolute; left: 0; top: 0; width: 2600px; height: 1800px;
     transform-origin: 0 0;
-    transform: translate3d(-2600px, 86px, -2200px) rotateX(90deg);
+    transform: translate3d(-2600px, 86px, -2200px) rotateX(90deg) scale(2);
     pointer-events: none;
+    contain: layout paint;
     backface-visibility: hidden; -webkit-backface-visibility: hidden;   /* 첫 프레임 래스터 깜빡임 완화 */
 }
 .lb-a3-ground svg { width: 100%; height: 100%; display: block; }
@@ -2502,11 +2505,14 @@ option {
 .lb-abs3d-ball {
     position: absolute; left: 0; top: 0;
     width: 17px; height: 17px; margin: -8.5px 0 0 -8.5px;
+    border-radius: 50%;
+    /* ⚙️ 2026-12-30 — svg 의 CSS filter: drop-shadow(매 프레임 필터 래스터) 대신 원형 box-shadow 로 같은 은은한 빛무리 */
+    box-shadow: 0 0 5px rgba(248, 250, 252, 0.6);
     animation: lbAbs3dBall var(--abs3d-dur, 5.6s) linear both;
     animation-delay: var(--abs3d-lead, 0s);
     will-change: transform, opacity;
 }
-.lb-abs3d-ball svg { width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 0 4px rgba(248, 250, 252, 0.65)); }
+.lb-abs3d-ball svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .lb-abs3d-tag {
     position: absolute; left: 50%; top: 8px; z-index: 3;
     transform: translateX(-50%);
@@ -2598,6 +2604,9 @@ option {
     0% { opacity: 0; }
     7% { opacity: 1; }
     90% { opacity: 1; }
+    /* ⚙️ 2026-12-30 페이드아웃 안정화 — 90→98% 한 번에 부드럽게 0으로 내려가고 마지막 2%는 완전히 투명한 상태로 마무리한다
+       (종료 경계에서 화면이 남은 채 레이어가 내려가며 번쩍이던 현상 방지) */
+    98% { opacity: 0; }
     100% { opacity: 0; }
 }
 /* 정면(0~34%) → 오빗+줌인(34~64%) → 측면 초근접 정지(64~100%) — 한 번의 연속 이징 */
@@ -3299,6 +3308,43 @@ option {
 .lb-final-call-title { font-size: 10px; font-weight: 900; color: #fde68a; }
 .lb-final-call-line { margin-top: 2px; font-size: 10px; font-weight: 800; color: #fff7ed; line-height: 1.45; word-break: keep-all; }
 .lb-final-call-line2 { font-size: 9px; font-weight: 700; color: #e0f2fe; }
+
+/* ---- 🔄 「3아웃 · 이닝 교대」 배너 — 3아웃 공수 교대 때 경기장 위에 잠깐 뜨는 방송 리본 ----
+   · .lb-field-wrap(2D 경기장) 위 절대 위치 레이어 — pointer-events:none · z-index 4(ABS 3D 레이어보다 위)
+   · 상단 패딩 46px: 경기장 SVG 안의 배너 기둥(TOP 12~36) 바로 아래 · 중견수 토큰(약 104px)보다 위 — 필드 중앙을 가리지 않는다
+   · CSS @keyframes 만 사용(SMIL 0건) — 지연(--hs-delay)·길이(--hs-dur)는 liveHalfSwapBannerHtml 이
+     공수 교대(m.transAt)·마지막 SVG 배너 종료에 맞춰 배속별로 계산해 인라인 변수로 넘긴다
+   · 0~14% 페이드인 → 80%까지 유지 → 100% 페이드아웃 · fill both 라 끝난 뒤에는 완전히 투명한 상태로 머문다 */
+.lb-halfswap-layer {
+    position: absolute; inset: 0; pointer-events: none; z-index: 4;
+    display: flex; justify-content: center; align-items: flex-start;
+    padding: 46px 10px 0; box-sizing: border-box;
+}
+.lb-halfswap-layer:empty { display: none; }
+.lb-halfswap {
+    display: inline-flex; flex-direction: column; align-items: center; gap: 1px;
+    max-width: 100%;
+    padding: 5px 16px 6px;
+    border-radius: 999px;
+    border: 1.4px solid rgba(251, 191, 36, 0.85);
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.95) 0%, rgba(2, 6, 23, 0.95) 100%);
+    box-shadow: 0 0 0 1px rgba(2, 6, 23, 0.65), 0 6px 18px -6px rgba(0, 0, 0, 0.75), 0 0 16px -4px rgba(251, 191, 36, 0.55);
+    font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    opacity: 0;
+    animation: lbHalfSwapBanner var(--hs-dur, 1.4s) linear var(--hs-delay, 0s) both;
+    will-change: opacity, transform;
+}
+.lb-hs-main {
+    font-size: 13px; font-weight: 900; letter-spacing: 0.02em; line-height: 1.25;
+    color: #fde68a; white-space: nowrap; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7);
+}
+.lb-hs-sub { font-size: 9px; font-weight: 800; letter-spacing: 0.01em; line-height: 1.2; color: #cbd5e1; white-space: nowrap; }
+@keyframes lbHalfSwapBanner {
+    0% { opacity: 0; transform: translateY(-8px) scale(0.92); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+    14% { opacity: 1; transform: translateY(0) scale(1); }
+    80% { opacity: 1; transform: translateY(0) scale(1); animation-timing-function: ease-in; }
+    100% { opacity: 0; transform: translateY(-5px) scale(0.97); }
+}
 
 /* ---- 🏆 제니 우승 브리핑 — 구단 우승콜 카드 (.sec-card 는 라이트 모드에서도 다크 유지) ---- */
 .sec-kscall {
@@ -35089,6 +35135,9 @@ function liveAnimSpan(st) {
         if (m.exit) spanTok(m.exit.tokens);
         if (m.celebration) spanTok(m.celebration.tokens);
         (m.banners || []).forEach(b => { t = Math.max(t, (Number(b.at) || 0) + (Number(b.dur) || 0)); });
+        /* 🔄 「3아웃 · 이닝 교대」 배너 — 자동 재생도 배너가 끝난 뒤 다음 타석으로 넘어간다 */
+        const hsb = (typeof liveHalfSwapBannerModel === 'function') ? liveHalfSwapBannerModel(st, null) : null;
+        if (hsb) t = Math.max(t, hsb.delay + hsb.dur);
         /* 🤖 3D ABS 리플레이 — 공개(공이 미트·홈에 닿는 순간) 뒤 리플레이가 끝날 때까지 다음 타석으로 넘어가지 않아
            배속 2x·4x 에서도(4.4초·3.4초, 배속과 무관한 고정 길이) 화면이 잘리지 않는다 */
         if (st && st.replayIdx == null && st.replay !== true && liveAbs3dMetaOf(st.lastPlay)) {
@@ -39879,8 +39928,10 @@ function liveFieldSvg(st) {
 }
 
 function liveBsoDots(n, max, cls) {
+    /* 켜지는 점 개수는 0..max 로 클램프 — 아웃카운트는 야구처럼 항상 2칸(0·1·2아웃)만 쓴다 */
+    const k = Math.max(0, Math.min(max, Number(n) || 0));
     let s = '';
-    for (let i = 0; i < max; i++) s += `<span class="lb-dot ${cls} ${i < n ? 'on' : ''}"></span>`;
+    for (let i = 0; i < max; i++) s += `<span class="lb-dot ${cls} ${i < k ? 'on' : ''}"></span>`;
     return s;
 }
 
@@ -39988,7 +40039,7 @@ function liveScoreboardHtml(st) {
                 <div class="lb-count">
                     <span class="lb-bso"><i class="lb-k">B</i>${liveBsoDots(st.balls, 3, 'ball')}</span>
                     <span class="lb-bso"><i class="lb-k">S</i>${liveBsoDots(st.strikes, 2, 'strike')}</span>
-                    <span class="lb-bso"><i class="lb-k">O</i>${liveBsoDots(st.outs, (Number(st.outs) >= 3 ? 3 : 2), 'out')}</span>
+                    <span class="lb-bso"><i class="lb-k">O</i>${liveBsoDots(Math.min(2, Number(st.outs) || 0), 2, 'out')}</span>
                 </div>
             </div>
             <div class="lb-team ${batSide === 'b' ? 'bat' : ''}">
@@ -40001,6 +40052,50 @@ function liveScoreboardHtml(st) {
             </div>
         </div>
         ${liveLinescoreHtml(st)}`;
+}
+
+/* 🔄 「3아웃 · 이닝 교대」 배너 — 3아웃으로 반이닝이 넘어갈 때 경기장 위에 잠깐 뜨는 방송 리본.
+   · st.halfSwap 이 활성이고 경기가 진행 중(RUNNING)일 때만 — 경기 종료(FINAL)·끝내기·다시보기에는 안 뜬다
+   · 시각: 3아웃 타구·송구·주루·OUT! 배너가 모두 끝나고 공수 교대(m.transAt)가 시작될 무렵에 페이드인
+     (그 타석의 마지막 SVG 배너가 끝나는 시각보다 먼저 뜨지 않는다 — 스포일러·겹침 방지) · 배속으로 나눈 초를 CSS 변수로 넘긴다
+   · 서브 문구: 직전 반이닝(st.halfSnap) → 바뀐 반이닝(st.halfSwap) · halfSnap 이 없으면(안전 폴백) 메인 문구만
+   · CSS @keyframes 만 사용(SMIL 0건) · Math.random 미사용(난수 흐름·경기 결과 영향 0) */
+function liveHalfSwapBannerModel(st, replay) {
+    if (!st || replay || st.replayIdx != null) return null;
+    if (st.status !== 'RUNNING') return null;
+    const sw = st.halfSwap;
+    if (!sw) return null;
+    /* 필드와 같은 3아웃 스냅샷 상태(직전 반이닝)로 판정 — 공개 전(pending)·공개 후 모두 같은 값이 나온다 */
+    const f = liveDisplayState(st);
+    if (!f || !f.halfSwap) return null;
+    if (f.halfSwap.half !== f.half || Number(f.halfSwap.inning) !== Number(f.inning)) return null;
+    const sp = liveSpeedNorm(st.speed);
+    let delay = 0;
+    try {
+        const m = liveActionModel(f);
+        const at = (m && m.swap && m.transAt != null) ? Number(m.transAt) : 0;
+        let bEnd = 0;
+        ((m && m.banners) || []).forEach(b => { bEnd = Math.max(bEnd, (Number(b.at) || 0) + (Number(b.dur) || 0)); });
+        const guard = Math.round(0.1 / sp * 100) / 100;
+        delay = Math.max(at, bEnd > 0 ? bEnd - guard : 0);
+    } catch (e) { delay = 0; }
+    delay = Math.max(0, Math.round(delay * 100) / 100);
+    const dur = Math.round((1.4 / sp) * 100) / 100;   /* 배속에 정확히 반비례 — 1x 1.4s · 2x 0.7s · 4x 0.35s */
+    const halfWord = (h) => (h === 'TOP' ? '초' : '말');
+    const hs = st.halfSnap;
+    let sub = '';
+    if (hs && Number(hs.inning) > 0 && (hs.half === 'TOP' || hs.half === 'BOT')) {
+        const nextInn = Number(sw.inning) || Number(st.inning) || Number(hs.inning);
+        const nextHalf = (sw.half === 'TOP' || sw.half === 'BOT') ? sw.half : st.half;
+        sub = `${Number(hs.inning)}회${halfWord(hs.half)} 종료 → ${nextInn}회${halfWord(nextHalf)}`;
+    }
+    return { delay: delay, dur: dur, sub: sub, inning: Number(sw.inning) || 0, half: String(sw.half || '') };
+}
+function liveHalfSwapBannerHtml(st, replay) {
+    const b = liveHalfSwapBannerModel(st, replay);
+    if (!b) return '';
+    const sub = b.sub ? `<span class="lb-hs-sub">${b.sub}</span>` : '';
+    return `<div class="lb-halfswap" role="status" aria-live="polite" data-inning="${b.inning}" data-half="${b.half}" style="--hs-delay:${b.delay}s;--hs-dur:${b.dur}s"><span class="lb-hs-main">3아웃 · 이닝 교대</span>${sub}</div>`;
 }
 
 function liveParkBarHtml(st) {
@@ -40349,13 +40444,15 @@ function liveAbs3dArcOf(pitch) {
     const dy = Math.round(Math.max(-6, Math.min(8, -(ivb - 4) * 0.42)) * 10) / 10;
     return { dx: dx, dy: dy };
 }
-/* 판독 유형 — strike(공이 경계에 묻힘) · ball(공과 경계 사이 틈) · splitA(중간면 통과·끝면 이탈) · splitB(중간면 이탈·끝면 걸침) */
+/* 판독 유형 — strike(공이 경계에 묻힘) · ball(공과 경계 사이 틈) · splitA(중간면 통과·끝면 이탈) · splitB(중간면 이탈·끝면 걸침)
+   ※ 좌우(side)는 판독 유형과 무관하게 항상 실제 통과 방향(meta.nx = 2D ABS 존 dotX 의 부호)을 그대로 쓴다 —
+      splitA/splitB 에서 해시 난수로 좌우를 따로 뽑던 탓에 2D ABS 존(오른쪽)과 3D ABS(왼쪽)가 엇갈리던 버그 수정(2026-12-30) */
 function liveAbs3dVariantOf(meta) {
     if (!meta) return { variant: 'strike', side: 1 };
-    if (meta.strike) return { variant: 'strike', side: (Number(meta.nx) >= 0 ? 1 : -1) };
+    const side = (Number(meta.nx) >= 0 ? 1 : -1);
+    if (meta.strike) return { variant: 'strike', side: side };
     const hv = liveAbs3dHash(meta.pa, 11);
     const variant = (hv < 0.32) ? 'splitA' : (hv < 0.58 ? 'splitB' : 'ball');
-    const side = (variant === 'ball') ? (Number(meta.nx) >= 0 ? 1 : -1) : (liveAbs3dHash(meta.pa, 12) < 0.5 ? -1 : 1);
     return { variant: variant, side: side };
 }
 /* 중계 해설 — 실제 통과(묻힘·빗나감·분리 판정)와 문구가 100% 일치한다 */
@@ -40671,6 +40768,8 @@ function liveBroadcastSlots(st) {
         field: liveFieldSvg(fieldSt),
         /* 🤖 3D ABS 입체 존 리플레이 — 필드 위에 절대 위치로 깔리는 pointer-events:none 오버레이(슬롯은 필드와 별도) */
         abs3d: liveAbs3dHtml(viewSt),
+        /* 🔄 「3아웃 · 이닝 교대」 배너 — 3아웃 공수 교대(st.halfSwap) 때만 필드 위에 뜨는 리본 */
+        halfswap: liveHalfSwapBannerHtml(st, replaySt),
         replay: liveReplayBarHtml(st),
         /* 🧱 고정 슬롯 — lb-callout 은 콜아웃 유무와 무관하게 항상 같은 높이(2줄 고정, 빈 슬롯은 투명 placeholder)라
            타석이 바뀌어도 구장 SVG·카드가 위아래로 출렁이지 않는다 */
@@ -40693,6 +40792,7 @@ function liveBroadcastHtml(st) {
         <div id="lbSlotMeta" class="lb-slot">${sl.meta}</div>
         <div class="lb-field-wrap">
             <div id="lbSlotField" class="lb-slot">${sl.field}</div>
+            <div id="lbSlotHalfSwap" class="lb-halfswap-layer">${sl.halfswap}</div>
             <div id="lbSlotAbs3d" class="lb-abs3d-layer">${sl.abs3d}</div>
         </div>
         <div id="lbSlotReplay" class="lb-slot">${sl.replay}</div>
@@ -40764,6 +40864,7 @@ function renderLiveBroadcast() {
         try {
             const rSt = (typeof liveReplayState === 'function') ? liveReplayState(st) : null;
             __liveRefSlots.lbSlotAbs3d = liveAbs3dHtml(rSt ? st : livePlayViewState(st));
+            __liveRefSlots.lbSlotHalfSwap = liveHalfSwapBannerHtml(st, rSt);
         } catch (e) {}
         fieldFresh = true;
     } else {
@@ -40781,6 +40882,7 @@ function renderLiveBroadcast() {
             put('lbSlotScore', slots.score);
             put('lbSlotKSCall', slots.kcall);
             put('lbSlotMeta', slots.meta);
+            put('lbSlotHalfSwap', slots.halfswap);
             const fsig = liveFieldSigOf(st);
             if (fsig !== __liveRefFieldSig) {
                 /* 🐛 같은 다시보기를 또 누르면 HTML 문자열은 같아도(슬롯 캐시가 건너뜀) 경기장 SVG 를 새로 붙인다 —
@@ -40815,6 +40917,7 @@ function renderLiveBroadcast() {
             try {
                 const rSt2 = (typeof liveReplayState === 'function') ? liveReplayState(st) : null;
                 __liveRefSlots.lbSlotAbs3d = liveAbs3dHtml(rSt2 ? st : livePlayViewState(st));
+                __liveRefSlots.lbSlotHalfSwap = liveHalfSwapBannerHtml(st, rSt2);
             } catch (e) {}
             fieldFresh = true;
         }
