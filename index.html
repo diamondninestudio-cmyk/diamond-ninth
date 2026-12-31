@@ -220,6 +220,7 @@ textarea{resize:vertical}
 .hover\:bg-amber-600\/80:hover{background-color:rgb(217 119 6 / 0.8)}
 .hover\:bg-cyan-500:hover{background-color:rgb(6 182 212)}
 .hover\:bg-cyan-600:hover{background-color:rgb(8 145 178)}
+.hover\:bg-emerald-400:hover{background-color:rgb(52 211 153)}
 .hover\:bg-emerald-500:hover{background-color:rgb(16 185 129)}
 .hover\:bg-emerald-600:hover{background-color:rgb(5 150 105)}
 .hover\:bg-emerald-700:hover{background-color:rgb(4 120 87)}
@@ -469,6 +470,7 @@ textarea{resize:vertical}
 .top-4{top:1rem}
 .tracking-\[0\.22em\]{letter-spacing:0.22em}
 .tracking-\[0\.25em\]{letter-spacing:0.25em}
+.tracking-\[0\.2em\]{letter-spacing:0.2em}
 .tracking-tight{letter-spacing:-0.025em}
 .tracking-wider{letter-spacing:0.05em}
 .transform{transform:translate(var(--tw-translate-x,0), var(--tw-translate-y,0)) rotate(var(--tw-rotate,0)) scale(var(--tw-scale-x,1), var(--tw-scale-y,1))}
@@ -1525,6 +1527,11 @@ option {
     bottom: calc(16px + env(safe-area-inset-bottom));
     pointer-events: none;
 }
+/* 🧹 2026-12-31 토스트 한 번에 1개 · 탭하면 즉시 닫힘 — 컨테이너는 pointer-events:none 이라 토스트 자체가 탭을 받는다 */
+#toastContainer > div {
+    pointer-events: auto;
+    cursor: pointer;
+}
 
 /* ---------- 모달 ---------- */
 #universalModal {
@@ -2310,6 +2317,30 @@ option {
     font-size: 8.5px; font-weight: 800; line-height: 1.2; color: #cbd5e1; white-space: nowrap;
 }
 .lb-abs-pitch i { display: inline-block; width: 5px; height: 5px; border-radius: 999px; flex: 0 0 auto; }
+/* 🧹 2026-12-31 승진님 피드백 — 라이브 상단 한 줄: 왼쪽 구장 이름 칩(nowrap·flex:0 0 auto) + 오른쪽 ABS 판정 바(flex:1 1 auto·min-width:0) */
+.lb-absrow {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+.lb-absrow .lb-abs {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+.lb-absrow .lb-park {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    justify-content: center;
+    padding: 0 8px;
+    min-height: 26px;
+    font-size: 9px;
+    max-width: 48%;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+.lb-absrow .lb-park .lb-park-ic { font-size: 9.5px; }
+.lb-absrow .lb-park .lb-park-dome { font-size: 9px; line-height: 1; }
 
 /* ---- 🤖 2026-12-29 ABS 2평면 3D 방송 카메라 리플레이 — 정면 → 돌면서 측면 → 측면 판정 정지 ----
    · 판정(콜아웃·배너)이 먼저 나온 직후, 그 투구가 "어떻게" 통과했는지 보여 주는 3D 리플레이
@@ -2836,6 +2867,23 @@ option {
 .lb-park.cold { border-color: rgba(56, 189, 248, 0.45); }
 .lb-park.cold .lb-park-txt { color: #7dd3fc; }
 .lb-park.mid .lb-park-txt { color: #cbd5e1; }
+/* 🧹 2026-12-31 라이브 「증축 공사 중」 큰 바(.lb-park-exp) 제거 — 공사 중 안내는 팀 정보 모달 → 홈구장 카드 배지만 */
+/* 🏗️ 구장 증축 건의 배너 · 모달 카드 (스토브 대시보드 최상단) */
+.stad-exp-offer {
+    border: 1px solid rgba(251, 191, 36, 0.55);
+    background: linear-gradient(135deg, rgba(120, 53, 15, 0.45), rgba(14, 21, 36, 0.92));
+}
+.stad-exp-bar {
+    height: 6px;
+    border-radius: 99px;
+    background: #1e293b;
+    overflow: hidden;
+}
+.stad-exp-bar > i {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, #f59e0b, #fde68a);
+}
 /* 👔 감독 데일리 라인업 바 — 오늘의 휴식·타순 조정·플래툰 한 줄(줄바꿈 허용) */
 .lb-lineupbar {
     display: flex;
@@ -3652,6 +3700,182 @@ option {
     color: #cbd5e1; font-size: 10.5px; font-weight: 800; cursor: pointer;
 }
 .gm-iv-skip:hover { background: #273449; border-color: rgba(245, 185, 66, 0.4); color: #fcd34d; }
+
+/* =====================================================================
+   🏟️ 2026-12-31 구장 마스코트·배경 — 아주 잔잔한 CSS 미세 모션
+   · 순수 CSS @keyframes (transform · opacity 만) — SMIL 0 · blur 0 · Math.random 0
+   · 기존 transform="translate(...)" 를 가진 <g> 는 그대로 두고, 안쪽 자식 <g class="lb-anim-*">
+     래퍼에만 모션을 건다 (transform-box: fill-box; transform-origin: center) — 위치가 튀지 않는다
+   · 주기 3.3~8초 · 폭 0.8~2px / ±2~5° — 응원석 라벨·선수·공보다 시선을 빼앗지 않는다
+   · @media (prefers-reduced-motion: reduce) 에서 전부 끈다
+   ===================================================================== */
+.lb-anim-bread, .lb-anim-eagle, .lb-anim-flag, .lb-anim-lion, .lb-anim-lion-cub,
+.lb-anim-dino, .lb-anim-yacht, .lb-anim-gull, .lb-anim-hrz-car, .lb-anim-flag-sw, .lb-anim-fw {
+    transform-box: fill-box;
+    transform-origin: center;
+}
+/* ── 소품(마스코트·조형물) — 쪼금쪼금 귀엽게 ── */
+.lb-anim-bread { animation: lbAnimBreadBob 3.8s ease-in-out infinite; }
+@keyframes lbAnimBreadBob {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-1.8px); }
+}
+.lb-anim-eagle { animation: lbAnimEagle 4.2s ease-in-out infinite; }
+@keyframes lbAnimEagle {
+    0%, 100% { transform: translateY(0.6px) rotate(-3deg); }
+    50% { transform: translateY(-2px) rotate(3deg); }
+}
+.lb-anim-flag { animation: lbAnimFlag 3.4s ease-in-out infinite; }
+.lb-anim-flag-b { animation-duration: 3.9s; animation-delay: -1.3s; }
+@keyframes lbAnimFlag {
+    0%, 100% { transform: rotate(-5deg); }
+    50% { transform: rotate(5deg); }
+}
+.lb-anim-lion { animation: lbAnimLion 4.4s ease-in-out infinite; }
+@keyframes lbAnimLion {
+    0%, 100% { transform: translateY(0px) rotate(-4deg); }
+    50% { transform: translateY(-1px) rotate(4deg); }
+}
+.lb-anim-lion-cub { animation: lbAnimLionCub 3.3s ease-in-out infinite; }
+@keyframes lbAnimLionCub {
+    0%, 100% { transform: translateY(0px) rotate(3.5deg); }
+    50% { transform: translateY(-1px) rotate(-3.5deg); }
+}
+.lb-anim-dino { animation: lbAnimDino 4.6s ease-in-out infinite; }
+@keyframes lbAnimDino {
+    0%, 100% { transform: rotate(-3deg); }
+    50% { transform: rotate(3deg); }
+}
+.lb-anim-yacht { animation: lbAnimYacht 3.9s ease-in-out infinite; }
+@keyframes lbAnimYacht {
+    0%, 100% { transform: translateY(0.4px) rotate(-2deg); }
+    50% { transform: translateY(-1.5px) rotate(2deg); }
+}
+.lb-anim-hrzone-ring { animation: lbAnimHrRing 3.8s ease-in-out infinite; }
+@keyframes lbAnimHrRing {
+    0%, 100% { opacity: 0.55; }
+    50% { opacity: 1; }
+}
+.lb-anim-hrz-car { animation: lbAnimHrzCar 3.4s ease-in-out infinite; }
+@keyframes lbAnimHrzCar {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-0.8px); }
+}
+.lb-anim-flag-sw { animation: lbAnimFlagSw 3.6s ease-in-out infinite; }
+@keyframes lbAnimFlagSw {
+    0%, 100% { transform: rotate(-5deg); }
+    50% { transform: rotate(5deg); }
+}
+/* ── 소보루빵 김 모락모락 ── */
+.lb-anim-steam .lb-bread-steam { animation: lbAnimSteam 3.4s ease-in-out infinite; }
+.lb-anim-steam .lb-bread-steam:nth-child(2) { animation-duration: 3.9s; animation-delay: -1.2s; }
+.lb-anim-steam .lb-bread-steam:nth-child(3) { animation-duration: 3.1s; animation-delay: -2.3s; }
+@keyframes lbAnimSteam {
+    0% { opacity: 0; transform: translateY(0.8px); }
+    35% { opacity: 0.72; }
+    70% { opacity: 0.4; }
+    100% { opacity: 0; transform: translateY(-2.4px); }
+}
+/* ── 부산 갈매기 4마리 — 각기 다른 주기·지연 ── */
+.lb-anim-gull { animation: lbAnimGull 4.4s ease-in-out infinite; }
+.lb-anim-gull-2 { animation-duration: 3.7s; animation-delay: -0.9s; }
+.lb-anim-gull-3 { animation-duration: 5.1s; animation-delay: -2.1s; }
+.lb-anim-gull-4 { animation-duration: 4s; animation-delay: -3s; }
+@keyframes lbAnimGull {
+    0%, 100% { transform: translateY(0.6px) rotate(-4deg); }
+    50% { transform: translateY(-2px) rotate(4deg); }
+}
+/* ── 등대 불빛 — 은은한 깜빡 ── */
+.lb-lighthouse-halo { animation: lbAnimLhHalo 5.6s ease-in-out infinite; }
+.lb-lighthouse-lamp { animation: lbAnimLhLamp 5.6s ease-in-out infinite; }
+@keyframes lbAnimLhHalo {
+    0%, 100% { opacity: 0.12; }
+    50% { opacity: 0.4; }
+}
+@keyframes lbAnimLhLamp {
+    0%, 100% { opacity: 0.62; }
+    50% { opacity: 1; }
+}
+/* ── 배경 — 별·달 반짝임 ── */
+.lb-backdrop > .lb-star { animation: lbAnimTwinkle 5.2s ease-in-out infinite; }
+.lb-backdrop > .lb-star:nth-of-type(2) { animation-duration: 6.4s; animation-delay: -1.6s; }
+.lb-backdrop > .lb-star:nth-of-type(3) { animation-duration: 4.6s; animation-delay: -3.1s; }
+.lb-backdrop > .lb-star:nth-of-type(4) { animation-duration: 7s; animation-delay: -0.7s; }
+.lb-backdrop > .lb-star:nth-of-type(5) { animation-duration: 5.8s; animation-delay: -4.2s; }
+.lb-backdrop > .lb-star:nth-of-type(6) { animation-duration: 6.8s; animation-delay: -2.4s; }
+.lb-backdrop > .lb-star:nth-of-type(7) { animation-duration: 4.9s; animation-delay: -3.8s; }
+@keyframes lbAnimTwinkle {
+    0%, 100% { opacity: 0.45; }
+    50% { opacity: 1; }
+}
+.lb-moon { animation: lbAnimMoon 7s ease-in-out infinite; }
+@keyframes lbAnimMoon {
+    0%, 100% { opacity: 0.72; }
+    50% { opacity: 1; }
+}
+/* ── 배경 — 바다 물결(창원·부산·인천) 잔잔히 좌우로 ── */
+.lb-backdrop > .lb-wave { animation: lbAnimWave 5.6s ease-in-out infinite; }
+.lb-backdrop > .lb-wave:nth-of-type(2n) { animation-duration: 7s; animation-delay: -1.8s; }
+.lb-backdrop > .lb-wave:nth-of-type(3n) { animation-duration: 6.2s; animation-delay: -3.4s; }
+@keyframes lbAnimWave {
+    0%, 100% { transform: translateX(-2px); }
+    50% { transform: translateX(2px); }
+}
+/* ── 배경 — 서울(잠실) 스카이라인 창문 불빛 · 초고층 타워 항공등 ── */
+.lb-backdrop-city > .lb-win-light { animation: lbAnimWindow 7.4s ease-in-out infinite; }
+.lb-backdrop-city > .lb-win-light:nth-of-type(4n+1) { animation-duration: 8s; animation-delay: -2.4s; }
+.lb-backdrop-city > .lb-win-light:nth-of-type(4n+3) { animation-duration: 6.6s; animation-delay: -4.9s; }
+@keyframes lbAnimWindow {
+    0%, 100% { opacity: 0.45; }
+    50% { opacity: 1; }
+}
+.lb-tower-beacon { animation: lbAnimBeacon 4.8s ease-in-out infinite; }
+@keyframes lbAnimBeacon {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 1; }
+}
+.lb-tower-win { animation: lbAnimTowerWin 7s ease-in-out infinite; }
+@keyframes lbAnimTowerWin {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 0.95; }
+}
+/* ── 배경 — 돔구장 실내 조명 점 아주 느린 밝기 호흡 ── */
+.lb-dome-light { animation: lbAnimDomeLight 6.4s ease-in-out infinite; }
+.lb-dome-light:nth-of-type(4n) { animation-delay: -2s; }
+.lb-dome-light:nth-of-type(8n+2) { animation-delay: -4.4s; }
+@keyframes lbAnimDomeLight {
+    0%, 100% { opacity: 0.72; }
+    50% { opacity: 1; }
+}
+.lb-dome-light-halo { animation: lbAnimDomeHalo 6.4s ease-in-out infinite; }
+@keyframes lbAnimDomeHalo {
+    0%, 100% { opacity: 0.16; }
+    50% { opacity: 0.3; }
+}
+/* ── 🎆 대전 밤하늘 불꽃놀이 3발 — 잠깐 터졌다 사그라드는 잔잔한 불꽃 (최대 opacity 0.62 · 아담한 크기) ──
+   필드 SVG 는 타석마다 다시 그려져 CSS 애니메이션이 그때마다 시작된다 → 첫 타석 모션(앞 ~1.5초)이 끝난 뒤
+   차례로(1.5s · 2.7s · 4.0s) 터지도록 시작 위상을 맞춤 · 이후 6.6/7.4/6.1초 주기로 번갈아 터짐 */
+.lb-anim-fw { opacity: 0; animation: lbAnimFirework 6.6s ease-out infinite; animation-delay: -2.2s; }
+.lb-anim-fw-2 { animation-duration: 7.4s; animation-delay: -1.45s; }
+.lb-anim-fw-3 { animation-duration: 6.1s; animation-delay: 0.6s; }
+@keyframes lbAnimFirework {
+    0%, 56% { opacity: 0; transform: scale(0.3); }
+    64% { opacity: 0.62; transform: scale(0.68); }
+    74% { opacity: 0.58; transform: scale(1); }
+    88% { opacity: 0; transform: scale(1.05); }
+    100% { opacity: 0; transform: scale(0.3); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .lb-anim-bread, .lb-anim-eagle, .lb-anim-flag, .lb-anim-flag-b, .lb-anim-lion, .lb-anim-lion-cub,
+    .lb-anim-dino, .lb-anim-yacht, .lb-anim-hrzone-ring, .lb-anim-hrz-car, .lb-anim-flag-sw,
+    .lb-anim-steam .lb-bread-steam, .lb-anim-gull, .lb-anim-fw,
+    .lb-lighthouse-halo, .lb-lighthouse-lamp,
+    .lb-backdrop > .lb-star, .lb-moon, .lb-backdrop > .lb-wave,
+    .lb-backdrop-city > .lb-win-light, .lb-tower-beacon, .lb-tower-win,
+    .lb-dome-light, .lb-dome-light-halo {
+        animation: none !important;
+    }
+}
 
 /* =====================================================================
    ☀️ 라이트 모드 — html.theme-light (localStorage 'bd27_theme' = 'light')
@@ -5010,18 +5234,122 @@ const FA_OPTION_CAP_MAX = 35;
    goalTier: REBUILD(리빌딩) / WILDCARD(5위 경쟁·가을야구) / TOP3(3강·PO 직행) / CHAMPION(우승·KS 진출)
    ===================================================================== */
 const TEAMS_DB = [
-    { id: 'TWINS', name: '서울 쌍둥이', alias: '쌍둥이', krAlias: '쌍둥이', city: '서울', park: '잠실구장', stadium: '잠실구장', dim: '좌우 100m / 중앙 125m', parkType: 'PITCHER', parkFactor: 0.92, hrFactor: 0.80, hitFactor: 0.98, capStyle: 'AGGRESSIVE', payrollTier: 'BIG', capTargetPct: 0.985, isRegional: false, color: '#dc2626', uniform: { p: '#111827', a: '#dc2626' }, acq: 110, forB: 26, ops: 27, desc: '빅마켓 우승 후보 · 캡에 붙은 연봉 총액', difficulty: 'EASY', styleTag: '빅마켓 왕조형', goalTier: 'CHAMPION' },
+    { id: 'TWINS', name: '서울 쌍둥이', alias: '쌍둥이', krAlias: '쌍둥이', city: '서울', park: '잠실주경기장', stadium: '잠실주경기장', dim: '좌우 95m(임시) / 중앙 124m', parkType: 'NEUTRAL', parkTrait: '', parkFactor: 1.00, hrFactor: 1.00, hitFactor: 1.00, capStyle: 'AGGRESSIVE', payrollTier: 'BIG', capTargetPct: 0.985, isRegional: false, color: '#dc2626', uniform: { p: '#111827', a: '#dc2626' }, acq: 110, forB: 26, ops: 27, desc: '빅마켓 우승 후보 · 캡에 붙은 연봉 총액', difficulty: 'EASY', styleTag: '빅마켓 왕조형', goalTier: 'CHAMPION' },
     { id: 'TIGERS', name: '광주 호랭이', alias: '호랭이', krAlias: '호랭이', city: '광주', park: '광주구장', stadium: '광주구장', dim: '좌우 99m / 중앙 121m', parkType: 'NEUTRAL', parkFactor: 1.00, hrFactor: 1.00, hitFactor: 1.00, capStyle: 'AGGRESSIVE', payrollTier: 'BIG', capTargetPct: 1.004, isRegional: true, color: '#e11d48', uniform: { p: '#dc2626', a: '#0f172a' }, acq: 106, forB: 25, ops: 26, desc: '전통의 명가 · 캡 초과 직전의 화력 투자', difficulty: 'EASY', styleTag: '전통 명가 화력형', goalTier: 'TOP3' },
     { id: 'LANDERS', name: '인천 랜딩스', alias: '랜딩스', krAlias: '랜딩스', city: '인천', park: '인천구장', stadium: '인천구장', dim: '좌우 95m / 중앙 120m', parkType: 'HITTER', parkFactor: 1.06, hrFactor: 1.15, hitFactor: 1.02, capStyle: 'AGGRESSIVE', payrollTier: 'BIG', capTargetPct: 0.945, isRegional: false, color: '#e11d48', uniform: { p: '#be123c', a: '#0f172a' }, acq: 115, forB: 27, ops: 27, desc: '홈런 군단 · 타자 친화 구장', difficulty: 'NORMAL', styleTag: '홈런 군단 돌격형', goalTier: 'TOP3' },
     { id: 'LIONS', name: '대구 사자스', alias: '사자스', krAlias: '사자스', city: '대구', park: '대구구장', stadium: '대구구장', dim: '좌우 99.5m·좌우중 107m / 중앙 122.5m', parkType: 'HITTER', parkFactor: 1.08, hrFactor: 1.18, hitFactor: 1.03, capStyle: 'CONSERVATIVE', payrollTier: 'MID', capTargetPct: 0.856, isRegional: true, color: '#2563eb', uniform: { p: '#2563eb', a: '#f8fafc' }, acq: 76, forB: 31, ops: 29, desc: '합리적 캡 운영 · 장타의 파크', difficulty: 'EASY', styleTag: '합리적 육성형', goalTier: 'CHAMPION' },
     { id: 'WIZ', name: '수원 마법사', alias: '마법사', krAlias: '마법사', city: '수원', park: '수원구장', stadium: '수원구장', dim: '좌우 98m / 중앙 120m', parkType: 'NEUTRAL', parkFactor: 1.00, hrFactor: 1.00, hitFactor: 1.00, capStyle: 'BALANCED', payrollTier: 'MID', capTargetPct: 0.842, isRegional: false, color: '#ef4444', uniform: { p: '#1e293b', a: '#ef4444' }, acq: 69, forB: 32, ops: 28, desc: '투수 육성 명가 · 탄탄한 선발 뎁스', difficulty: 'NORMAL', styleTag: '투수 육성 명가형', goalTier: 'CHAMPION' },
-    { id: 'BEARS', name: '서울 곰돌이', alias: '곰돌이', krAlias: '곰돌이', city: '서울', park: '잠실구장', stadium: '잠실구장', dim: '좌우 100m / 중앙 125m', parkType: 'PITCHER', parkFactor: 0.92, hrFactor: 0.80, hitFactor: 0.98, capStyle: 'CONSERVATIVE', payrollTier: 'MID', capTargetPct: 0.796, isRegional: false, color: '#3b82f6', uniform: { p: '#1e3a8a', a: '#ef4444' }, acq: 64, forB: 33, ops: 28, desc: '화수분 야구 · 투수 친화 대형구장', difficulty: 'NORMAL', styleTag: '짠물 가성비형', goalTier: 'WILDCARD' },
+    { id: 'BEARS', name: '서울 곰돌이', alias: '곰돌이', krAlias: '곰돌이', city: '서울', park: '잠실주경기장', stadium: '잠실주경기장', dim: '좌우 95m(임시) / 중앙 124m', parkType: 'NEUTRAL', parkTrait: '', parkFactor: 1.00, hrFactor: 1.00, hitFactor: 1.00, capStyle: 'CONSERVATIVE', payrollTier: 'MID', capTargetPct: 0.796, isRegional: false, color: '#3b82f6', uniform: { p: '#1e3a8a', a: '#ef4444' }, acq: 64, forB: 33, ops: 28, desc: '화수분 야구 · 투수 친화 대형구장', difficulty: 'NORMAL', styleTag: '짠물 가성비형', goalTier: 'WILDCARD' },
     { id: 'EAGLES', name: '대전 독수리', alias: '독수리', krAlias: '독수리', city: '대전', park: '대전구장', stadium: '대전구장', dim: '좌 99m·우 95m(8m 몬스터월) / 중앙 122m', parkType: 'NEUTRAL', parkTrait: 'MONSTER_WALL', parkFactor: 1.00, hrFactor: 1.00, hitFactor: 1.00, capStyle: 'AGGRESSIVE', payrollTier: 'MID', capTargetPct: 0.872, isRegional: true, color: '#ea580c', uniform: { p: '#ea580c', a: '#111827' }, acq: 82, forB: 31, ops: 29, desc: '신구장 시대 · 과감한 리빌딩 돌파', difficulty: 'NORMAL', styleTag: '신구장 돌격형', goalTier: 'TOP3' },
     { id: 'GIANTS', name: '부산 갈매기', alias: '갈매기', krAlias: '갈매기', city: '부산', park: '부산구장', stadium: '부산구장', dim: '좌우 95.8m(4.8m 성담장) / 중앙 120.5m', parkType: 'NEUTRAL', parkTrait: 'HIGH_WALL', parkFactor: 1.00, hrFactor: 1.00, hitFactor: 1.00, capStyle: 'BALANCED', payrollTier: 'MID', capTargetPct: 0.814, isRegional: true, color: '#38bdf8', uniform: { p: '#0f294a', a: '#e11d48' }, acq: 70, forB: 33, ops: 30, desc: '구도 부산 · 뜨거운 열기와 응원', difficulty: 'HARD', styleTag: '구도 열정 재건형', goalTier: 'REBUILD' },
     { id: 'DINOS', name: '창원 티라노', alias: '티라노', krAlias: '티라노', city: '창원', park: '창원구장', stadium: '창원구장', dim: '좌우 101m / 중앙 122m', parkType: 'NEUTRAL', parkFactor: 1.00, hrFactor: 1.00, hitFactor: 1.00, capStyle: 'CONSERVATIVE', payrollTier: 'SMALL', capTargetPct: 0.658, isRegional: true, color: '#0284c7', uniform: { p: '#1d4ed8', a: '#eab308' }, acq: 49, forB: 35, ops: 27, desc: '데이터 야구 · 효율적 프런트 운영', difficulty: 'NORMAL', styleTag: '데이터 효율형', goalTier: 'WILDCARD' },
     /* 2026-12-22 승진님 확정 — 구단명 '고척 뽀빠이' → '고척 영웅단' (alias·krAlias '영웅단') */
     { id: 'HEROES', name: '고척 영웅단', alias: '영웅단', krAlias: '영웅단', city: '고척', park: '고척구장', stadium: '고척구장', dim: '좌우 99m(돔·피로↓) / 중앙 122m', parkType: 'NEUTRAL', parkTrait: 'DOME', parkFactor: 1.00, hrFactor: 1.00, hitFactor: 1.00, capStyle: 'SMALL_MARKET', payrollTier: 'SMALL', capTargetPct: 0.702, isRegional: false, color: '#9f1239', uniform: { p: '#881337', a: '#f8fafc' }, acq: 40, forB: 36, ops: 25, desc: '유망주 사관학교 · 캡 여유·현금은 빠듯', difficulty: 'HARD', styleTag: '리빌딩 육성형', goalTier: 'REBUILD' }
 ];
+
+/* =====================================================================
+   🏟️ 신구장 · 돔구장 연도별 전환 타임라인 (2026-12-31 기준) — STADIUM_TIMELINE (단일 소스)
+   · 2027 기본값은 TEAMS_DB 에 이미 반영 — 서울 쌍둥이(TWINS)·서울 곰돌이(BEARS) 는 2027년부터 잠실주경기장(임시 대체야구장)
+   · 각 구단의 단계는 'fromYear(그 해)부터 적용' 이며, 그 해에 마지막으로 시작된 단계가 그 연도의 구장이다.
+       - TWINS · BEARS : 2027~2031 잠실주경기장 → 2032~ 잠실돔구장 (폐쇄형 돔 · parkTrait 'DOME')
+       - LANDERS        : 2027 인천구장 → 2028~ 청라돔구장 (스타필드 청라 멀티스타디움 · 2028 상반기 개장 · 'DOME')
+       - GIANTS         : 2027~2033 부산구장 → 2034~ 북항돔구장 (2026-12-31 문체부 후보지 선정 · 2034 준공 목표 · 'DOME')
+   · 잠실주경기장 — 기존 잠실(좌우 100m·중앙 125m·HR×0.80) 대비 좌우 5m·중앙 1m 축소 + 서울시 펜스 높이 보완 검토를 반영해
+     중립 구장(parkFactor 1.00 · HR×1.00 · 안타×1.00)으로 둔다 — 기존 투수친화(0.80)보다 홈런·장타 체감이 늘어난다. 돔이 아니므로 우천 취소·우천 휴식이 그대로 적용된다.
+   · 신축 돔구장 3곳(잠실돔구장·청라돔구장·북항돔구장)은 '실제 규격 미정으로 게임 표준치 적용' — 좌우 98~99m · 중앙 121~122m 의
+     중립 돔 표준 규격으로 둔다. 청라돔구장만 SSG(인천 랜딩스)의 타자친화 정체성을 살짝 살려 HR×1.05 · 안타×1.01(타자친화 · parkFactor 1.02).
+   · capacity(관중석 정원) — 홈 관중 산식(stadiumCapacityOf) 이 team.stadiumCapacity 로 읽는다.
+     잠실주경기장 18,000석(주요 경기·PS 확장 여지) · 잠실돔구장 30,673석 · 청라돔구장 23,000석 · 북항돔구장 40,000석(국내 최대).
+   · newsKey 가 있는 단계는 개장 시즌에 STADIUM_OPENING_NEWS 축하 기사를 1회 발행한다 (2028 청라 · 2032 잠실돔 · 2034 북항돔).
+   ===================================================================== */
+const STADIUM_TIMELINE = {
+    TWINS: [
+        { id: 'JAMSIL_MAIN_2027', fromYear: 2027, stadium: '잠실주경기장', dim: '좌우 95m(임시) / 중앙 124m', parkType: 'NEUTRAL', parkTrait: '', parkFactor: 1.00, hrFactor: 1.00, hitFactor: 1.00, capacity: 18000 },
+        { id: 'JAMSIL_DOME_2032', fromYear: 2032, stadium: '잠실돔구장', dim: '좌우 99m(돔·피로↓) / 중앙 122m', parkType: 'NEUTRAL', parkTrait: 'DOME', parkFactor: 1.00, hrFactor: 1.00, hitFactor: 1.00, capacity: 30673, newsKey: 'JAMSIL_DOME_2032' }
+    ],
+    BEARS: [
+        { id: 'JAMSIL_MAIN_2027', fromYear: 2027, stadium: '잠실주경기장', dim: '좌우 95m(임시) / 중앙 124m', parkType: 'NEUTRAL', parkTrait: '', parkFactor: 1.00, hrFactor: 1.00, hitFactor: 1.00, capacity: 18000 },
+        { id: 'JAMSIL_DOME_2032', fromYear: 2032, stadium: '잠실돔구장', dim: '좌우 99m(돔·피로↓) / 중앙 122m', parkType: 'NEUTRAL', parkTrait: 'DOME', parkFactor: 1.00, hrFactor: 1.00, hitFactor: 1.00, capacity: 30673, newsKey: 'JAMSIL_DOME_2032' }
+    ],
+    LANDERS: [
+        { id: 'INCHEON_2027', fromYear: 2027, stadium: '인천구장', dim: '좌우 95m / 중앙 120m', parkType: 'HITTER', parkTrait: '', parkFactor: 1.06, hrFactor: 1.15, hitFactor: 1.02, capacity: 23000 },
+        { id: 'CHEONGNA_DOME_2028', fromYear: 2028, stadium: '청라돔구장', dim: '좌우 98m(돔·피로↓) / 중앙 121m', parkType: 'HITTER', parkTrait: 'DOME', parkFactor: 1.02, hrFactor: 1.05, hitFactor: 1.01, capacity: 23000, newsKey: 'CHEONGNA_DOME_2028' }
+    ],
+    GIANTS: [
+        { id: 'BUSAN_2027', fromYear: 2027, stadium: '부산구장', dim: '좌우 95.8m(4.8m 성담장) / 중앙 120.5m', parkType: 'NEUTRAL', parkTrait: 'HIGH_WALL', parkFactor: 1.00, hrFactor: 1.00, hitFactor: 1.00, capacity: 22758 },
+        { id: 'BUSAN_PORT_DOME_2034', fromYear: 2034, stadium: '북항돔구장', dim: '좌우 99m(돔·피로↓) / 중앙 122m', parkType: 'NEUTRAL', parkTrait: 'DOME', parkFactor: 1.00, hrFactor: 1.00, hitFactor: 1.00, capacity: 40000, newsKey: 'BUSAN_PORT_DOME_2034' }
+    ]
+};
+
+/* 🏟️ 신구장 개장 축하 기사 문구 — 45_clubnews.js announceStadiumOpening 이 {teams} 를 구단명으로 채워 발행한다.
+   (연도 전환에서 newsKey 당 1회 · Math.random 없음 · 기사 id 고정) */
+const STADIUM_OPENING_NEWS = {
+    CHEONGNA_DOME_2028: {
+        year: 2028,
+        stadium: '청라돔구장',
+        headline: '🏟️ [2028 신구장 개장] {teams}, 청라돔구장 시대 개막 — 23,000석 폐쇄형 돔',
+        quote: '"스타필드 청라 멀티스타디움과 연계된 23,000석 돔구장이 문을 열었습니다. 비가 와도 우천 취소 없이 지붕 아래에서 야구를 즐길 수 있게 됐습니다. 타자친화 구장의 매력을 살짝 남긴 새 홈구장에서 홈런 군단의 새로운 시대가 시작됩니다."',
+        speaker: '인천 랜딩스 프런트',
+        role: '2028 신구장 개장 발표',
+        tone: 'success',
+        logLine: '우천 취소 없는 돔구장 · 23,000석 · 타자친화'
+    },
+    JAMSIL_DOME_2032: {
+        year: 2032,
+        stadium: '잠실돔구장',
+        headline: '🏟️ [2032 신구장 개장] {teams}, 잠실돔구장 시대 개막 — 30,673석 폐쇄형 돔',
+        quote: '"지붕 아래에서 펼쳐지는 서울 더비! 30,673석 폐쇄형 돔구장 잠실돔구장이 마침내 문을 열었습니다. 비가 와도 우천 취소가 없고 돔 피로도까지 줄어드는 새 홈구장에서 쌍둥이와 곰돌이의 새로운 시대가 시작됩니다."',
+        speaker: '리그 사무국',
+        role: '2032 신구장 개장 공식 발표',
+        tone: 'success',
+        logLine: '우천 취소 없는 폐쇄형 돔 · 30,673석 · 잠실시대 2막'
+    },
+    BUSAN_PORT_DOME_2034: {
+        year: 2034,
+        stadium: '북항돔구장',
+        headline: '🏟️ [2034 신구장 개장] {teams}, 북항돔구장 시대 개막 — 국내 최대 40,000석 폐쇄형 돔',
+        quote: '"부산 바다를 품은 국내 최대 40,000석 돔구장이 북항에 우뚝 섰습니다. 비가 와도 우천 취소가 없는 쾌적한 관람 환경에서 갈매기의 뜨거운 응원이 지붕을 가득 채웁니다."',
+        speaker: '부산 갈매기 프런트',
+        role: '2034 신구장 개장 발표',
+        tone: 'success',
+        logLine: '국내 최대 40,000석 돔구장 · 우천 취소 없는 쾌적한 야구'
+    }
+};
+
+/* =====================================================================
+   🏗️ 구장 증축 이벤트 규칙 — STADIUM_EXPANSION_RULES (2026-12-31 · FM식 구장 증축)
+   · 발동: 연도 전환(스토브리그) 판정 — STADIUM_TIMELINE 에 앞으로 남은 신구장·돔 전환이 없는 구단이 아래 3가지를 모두 채우면
+       ① 관중: 최근 3시즌 연속 홈 평균 점유율 minFillRate 이상 (시즌 관중 / (시즌 홈경기 수 × 그 시즌 실제 수용 인원))
+       ② 성적: 최근 3시즌 연속 가을야구(최종 순위 rankMax=5위 이내)  또는  최근 3시즌 내 한국시리즈 우승 1회 + 3시즌 평균 승률 champWinPctMin(.550) 이상
+       ③ 재정: 운영예산(opsBudget)에서 증축비 cost 를 내고도 최소 안전 예산 minBudgetAfter 이상이 남을 것
+     → 유저 구단: 스토브리그에 「🏗️ 구장 증축 건의」 제안(모달 + 대시보드 카드에서 [증축 승인] / [보류] 선택)
+     → AI 구단: 조건 달성 + 재정 여유 시 자동 승인 (뉴스·로그 발행)
+   · 공사(1시즌): 경기는 홈구장에서 정상 진행 · 일부 구역 통제로 수용 인원 × (1 - cutRatio) = -12% (정수 반올림) → 그해 관중·티켓 수익 감소
+   · 완공: 다음 해 개막(연도 전환)에 영구 +addSeats(3,000석) · 이후 cooldownYears(5년) 쿨다운 · 구단당 최대 maxTimes(2회 · +6,000석) · 절대 상한 maxCapacity(32,000석)
+   · 비용(cost 12.0억) 근거: OPS_BUDGET_BANDS(BIG 21~35 · MID 23~37 · SMALL 21~33억)에서 매 시즌 +3억씩 밴드 상한까지 성장하는 운영예산과
+       시즌 티켓 수익(실측 관중 50~100만명 × 1.1~1.4만원 × revScale 0.08 ≈ 4~10억/시즌) · 고강도 캠프 2.5억 · 해외 스카우트 1.5억/회 · 감독 연봉 0.8~8억 대비
+       12.0억은 '한 해를 걸고 결단하는 큰 지출' — 차감 후 5.0억 이상이 남아야 하므로 운영예산 17억 이상인 구단만 승인할 수 있다(성장 상한 35억의 1/3 수준).
+   · 관중 점유율 기준(minFillRate 0.70) 근거: 당초 합의안 88% 는 실제 applyHomeGameAttendance 산식(기본 0.56 + (승률-0.5)×0.55 ± 노이즈 · 주말 1.12 / 주중 0.88)
+       에서 AI 구단은 144승 전승(82.9%)으로도 도달 불가, 유저도 만렙 인기(팬여론 100·응원단 5·신뢰도 100) + 승률 .70 × 3년이 필요해 사실상 미발동.
+       실측(유저 팬여론 85·응원단 3·신뢰도 70: 승률 .55→71.7% · .65→77.2% · .75→82.3% / AI: .65→64.5% · .75→69.7% · .85→74.8% · 1.00→82.9%)에 맞춰 0.70 으로 보정
+       — AI 는 승률 ~.76(약 110승) 이상이어야 하고, 유저는 인기 높은 왕조 팀이 승률 .60~.70 을 3년 연속 유지하면 도달하는 '왕조급' 이벤트.
+   · Math.random 호출 없음 — 뉴스 id 도 고정(STADEXP_<teamId>_<year>_START|DONE) 이라 난수 흐름을 바꾸지 않는다.
+   ===================================================================== */
+const STADIUM_EXPANSION_RULES = {
+    minFillRate: 0.70,
+    fillStreak: 3,
+    rankMax: 5,
+    champWinPctMin: 0.550,
+    lookbackYears: 3,
+    cost: 12.0,
+    minBudgetAfter: 5.0,
+    addSeats: 3000,
+    maxTimes: 2,
+    maxCapacity: 32000,
+    cooldownYears: 5,
+    cutRatio: 0.12,
+    historyMax: 5
+};
 
 /* =====================================================================
    🏟️ 구장 파크 팩터 — 실제 KBO 구장 특성을 계수로 옮긴다
@@ -5052,10 +5380,10 @@ function parkRunMultiplier(team) {
     const v = 1 + (p.hr - 1) * 0.35 + (p.hit - 1) * 0.5;
     return Math.min(1.15, Math.max(0.85, v));
 }
-/* 라이브 중계 스코어보드 배지 문구 — 예: 「잠실구장 (투수친화 · HR×0.80)」 */
+/* 라이브 중계 스코어보드 배지 문구 — 예: 「잠실주경기장 (중립구장 · HR×1.00)」 · 돔구장은 「 · 🏠 돔」 이 붙는다 */
 function parkBadgeLabel(team) {
     const p = parkProfileOf(team);
-    return `${p.stadium} (${p.label} · HR×${p.hr.toFixed(2)})`;
+    return `${p.stadium} (${p.label} · HR×${p.hr.toFixed(2)}${p.trait === 'DOME' ? ' · 🏠 돔' : ''})`;
 }
 
 /* 난이도 메타 (배지 색 · 라벨) */
@@ -9224,31 +9552,40 @@ function enterFromStudioSplash() {
 }
 
 /* ============================ 공통 UI ============================ */
+/* 🧹 2026-12-31 승진님 피드백 — 「밑에 알림도 계속 뜨는 것도 그렇구」: 토스트는 한 번에 1개 · 1.8초만 · 탭하면 즉시 닫힘 */
+const TOAST_MS = 1800;
+function clearToasts() {
+    const box = document.getElementById('toastContainer');
+    if (!box) return;
+    try {
+        const kids = box.children || [];
+        for (let i = kids.length - 1; i >= 0; i--) {
+            const k = kids[i];
+            if (!k) continue;
+            if (k._toastTimer) { try { clearTimeout(k._toastTimer); } catch (e) {} }
+            if (typeof k.remove === 'function') k.remove();
+            else if (typeof box.removeChild === 'function') box.removeChild(k);
+        }
+    } catch (e) {}
+}
 function showToast(msg, type = 'info') {
     const box = document.getElementById('toastContainer');
     if (!box) return;
     const text = String(msg == null ? '' : msg);
-    /* 🔔 2026-12-30 토스트 중복 방지 — 화면에 같은 문구 토스트가 이미 떠 있으면 새로 쌓지 않고 표시 시간만 갱신 (최대 동시 3개) */
+    /* 🔔 같은 문구 토스트가 이미 떠 있으면 새로 쌓지 않고 표시 시간만 갱신 · 그 밖의 새 토스트는 이전 토스트를 지우고 최신 1개만 표시 */
     try {
         const kids = box.children || [];
         for (let i = 0; i < kids.length; i++) {
             const k = kids[i];
             if (!k || k._toastMsg !== text) continue;
             if (k._toastTimer) { try { clearTimeout(k._toastTimer); } catch (e) {} }
-            k._toastTimer = setTimeout(() => { try { k.remove(); } catch (e) {} }, 3400);
+            k._toastTimer = setTimeout(() => { try { k.remove(); } catch (e) {} }, TOAST_MS);
             if (type === 'success') sfx('ok');
             else if (type === 'danger' || type === 'warn') sfx('warn');
             return;
         }
-        while (kids.length >= 3) {
-            const first = kids[0];
-            if (!first) break;
-            if (first._toastTimer) { try { clearTimeout(first._toastTimer); } catch (e) {} }
-            if (typeof first.remove === 'function') first.remove();
-            else if (typeof box.removeChild === 'function') box.removeChild(first);
-            else break;
-        }
     } catch (e) {}
+    clearToasts();
     const el = document.createElement('div');
     const colors = {
         info: 'bg-slate-800 border-slate-600 text-slate-100',
@@ -9259,8 +9596,13 @@ function showToast(msg, type = 'info') {
     el.className = 'px-4 py-2.5 rounded-xl border text-xs font-bold shadow-xl animate-fade max-w-full ' + (colors[type] || colors.info);
     el.textContent = msg;
     el._toastMsg = text;
+    /* 👆 탭하면 즉시 닫힘 — #toastContainer 는 pointer-events:none 이라 토스트 자체가 포인터를 받는다 (custom.css) */
+    el.onclick = function () {
+        if (el._toastTimer) { try { clearTimeout(el._toastTimer); } catch (e) {} }
+        try { if (typeof el.remove === 'function') el.remove(); } catch (e) {}
+    };
     box.appendChild(el);
-    el._toastTimer = setTimeout(() => { try { el.remove(); } catch (e) {} }, 3400);
+    el._toastTimer = setTimeout(() => { try { el.remove(); } catch (e) {} }, TOAST_MS);
     if (type === 'success') sfx('ok');
     else if (type === 'danger' || type === 'warn') sfx('warn');
 }
@@ -9292,6 +9634,17 @@ function closeUniversalModal(keepBgm) {
     if (game && game.retireModalPending && !modalOpen()) {
         game.retireModalPending = false;
         if (typeof openNextRetireModal === 'function') openNextRetireModal();
+    }
+    /* 🏟️ 대기 중인 구장 증축 완공 축하 모달이 있으면 다른 모달이 모두 닫힌 뒤에 띄운다 */
+    if (game && game.stadiumExpansionCompletePending && !modalOpen()) {
+        const expDone = game.stadiumExpansionCompletePending;
+        game.stadiumExpansionCompletePending = null;
+        if (typeof openStadiumExpansionCompleteModal === 'function') openStadiumExpansionCompleteModal(expDone);
+    }
+    /* 🏗️ 대기 중인 구장 증축 건의(유저 승인/보류 선택)가 있으면 다른 모달이 모두 닫힌 뒤 띄운다 */
+    if (game && game.stadiumExpansionOfferPending && game.pendingStadiumExpansion && !modalOpen()) {
+        game.stadiumExpansionOfferPending = false;
+        if (typeof openStadiumExpansionOfferModal === 'function') openStadiumExpansionOfferModal();
     }
 }
 
@@ -14134,6 +14487,14 @@ function startNewGame(teamId) {
         parkKeonwooContract20261231: '2026-12-31',
         ncWoodford20261231: '2026-12-31',
         heroesHiura20261231: '2026-12-31',
+        /* 🏟️ 2026-12-31 신구장·돔구장 연도별 전환 — 새 게임은 2027 잠실주경기장 기본값(TEAMS_DB) 에서 시작한다 */
+        stadiumUpgrade20261231Applied: '2026-12-31',
+        stadiumNewsDone: [],
+        /* 🏗️ 2026-12-31 구장 증축 이벤트 — 유저 건의 대기(pendingStadiumExpansion) · 모달 1회 표시 플래그 */
+        pendingStadiumExpansion: null,
+        stadiumExpansionOfferPending: false,
+        /* 🏟️ 2026-12-31 유저 구단 증축 완공 축하 모달 대기열 (다른 모달이 닫힌 뒤 표시) */
+        stadiumExpansionCompletePending: null,
         /* 🎂 2027 초기 선수 전성기 최고 OVR(pot 상한) 시드 완료 */
         peakOvrSeed2027: '2026-12-24',
         /* 🌎 2026-12-26 외국인·아시아쿼터 통산 기록 시드 완료 — 새 게임 첫 재로드 때 구세이브 마이그레이션이 중복 실행되지 않게 한다 */
@@ -14166,6 +14527,13 @@ function startNewGame(teamId) {
             /* 🏟️ 팀 시즌 득점·실점 — 팀 정보 모달의 시즌 성적(RS/RA) */
             rs: 0,
             ra: 0,
+            /* 🏗️ 구장 증축 — 누적 증축 좌석·횟수·마지막 완공 연도·공사 상태·시즌별 점유율 이력·시즌 홈경기 수 */
+            stadiumExpansionBonusSeats: 0,
+            stadiumExpansionCount: 0,
+            lastStadiumExpandedYear: 0,
+            stadiumExpansionConstruction: null,
+            stadiumHistory: [],
+            seasonHomeGames: 0,
             roster: []
         })),
         markets: { secondDraft: [], released: [], devPlayers: [], fa: [], foreign: [] },
@@ -14199,6 +14567,8 @@ function startNewGame(teamId) {
     };
 
     game.teams.forEach(t => { t.roster = buildInitialRoster(t); });
+    /* 🏟️ 2027 기본 구장(잠실주경기장 · 인천구장 · 부산구장) 적용 — 연도별 전환의 시작값 */
+    if (typeof applyStadiumUpgradesForYear === 'function') applyStadiumUpgradesForYear(game, game.year, { silent: true });
     /* 🏥 2027 개막 수술·재활 명단 — 개막 IL 11명(문동쥬·엄상배·이지갼·송승긔·김진셩·김도헌·이호셩·김민무·신민현·박한겷·김동웈) + 초기 리햅 시즌 4명(윤영쳘·김광헌·최죵·김영귝) */
     if (typeof applyOpeningRehabPlan === 'function') applyOpeningRehabPlan(game);
     /* 스타 패러디·영구결번 이름을 nameReserve 에 예약한다 (무작위 생성이 그 이름을 쓰지 않도록) */
@@ -17258,6 +17628,264 @@ function applyHeroesHiura20261231Migration(g) {
     return 1;
 }
 
+/* ============================ 🏟️ 2026-12-31 신구장 · 돔구장 연도별 전환 ============================
+   · 데이터 단일 소스 — 20_data.js STADIUM_TIMELINE / STADIUM_OPENING_NEWS
+       TWINS · BEARS : 2027~2031 잠실주경기장(임시) → 2032~ 잠실돔구장 (DOME · 30,673석)
+       LANDERS       : 2027 인천구장 → 2028~ 청라돔구장 (DOME · 타자친화 1.05/1.01 · 23,000석)
+       GIANTS        : 2027~2033 부산구장 → 2034~ 북항돔구장 (DOME · 40,000석)
+   · 연도 전환(finalizeSeasonAndNextYear 의 game.year += 1) 에서 1회 적용 — 시즌 중에는 바뀌지 않는다.
+   · parkTrait 'DOME' 은 기존 우천 중단·강우 콜드게임 면제(55_live.js) 와 피로도 감소(50_season.js · 55_live.js) 에 그대로 연동된다.
+   · Math.random 호출 없음 — 개장 기사 id 도 고정(STADIUMFY_<newsKey>) 이라 난수 흐름을 바꾸지 않는다.
+   ======================================================================================================== */
+function stadiumStageForYear(teamId, year) {
+    const stages = (typeof STADIUM_TIMELINE !== 'undefined' && STADIUM_TIMELINE[teamId]) ? STADIUM_TIMELINE[teamId] : null;
+    if (!stages || !stages.length) return null;
+    const y = Number(year) || 2027;
+    let stage = stages[0];
+    for (let i = 0; i < stages.length; i++) {
+        if (Number(stages[i].fromYear) <= y) stage = stages[i];
+    }
+    return stage;
+}
+/* 구단 객체에 구장 단계를 그대로 입힌다 — 바뀐 필드가 하나라도 있으면 true */
+function applyStadiumStageToTeam(team, stage) {
+    if (!team || !stage) return false;
+    const snap = t => [t.stadium, t.park, t.dim, t.parkType, t.parkTrait || '', t.parkFactor, t.hrFactor, t.hitFactor, t.stadiumCapacity, t.stadiumStageId].join('|');
+    const before = snap(team);
+    team.stadium = stage.stadium;
+    team.park = stage.stadium;
+    team.dim = stage.dim;
+    team.parkType = stage.parkType;
+    team.parkTrait = stage.parkTrait || '';
+    team.parkFactor = stage.parkFactor;
+    team.hrFactor = stage.hrFactor;
+    team.hitFactor = stage.hitFactor;
+    team.stadiumCapacity = stage.capacity;
+    team.stadiumStageId = stage.id;
+    team.stadiumStageFromYear = stage.fromYear;
+    return before !== snap(team);
+}
+/* 연도에 맞는 구장으로 전환 — 멱등 · opts.silent 면 개장 뉴스/로그 없이 상태만 맞춘다 */
+function applyStadiumUpgradesForYear(g, year, opts) {
+    const o = opts || {};
+    const gg = g || (typeof game !== 'undefined' ? game : null);
+    const res = { year: 0, changed: [], opened: [] };
+    if (!gg || !Array.isArray(gg.teams)) return res;
+    const y = Number(year) || Number(gg.year) || 2027;
+    res.year = y;
+    if (!Array.isArray(gg.stadiumNewsDone)) gg.stadiumNewsDone = [];
+    const newsKeys = [];
+    gg.teams.forEach(t => {
+        if (!t) return;
+        const stage = stadiumStageForYear(t.id, y);
+        if (!stage) return;
+        const prevId = t.stadiumStageId || '';
+        const didChange = applyStadiumStageToTeam(t, stage);
+        if (didChange) res.changed.push({ teamId: t.id, stageId: stage.id, stadium: stage.stadium, fromYear: stage.fromYear });
+        /* 개장 뉴스는 newsKey 가 있는 돔구장 개장 단계를 '이번 전환에서' 처음 맞이했을 때만 — 두 구단이 함께 쓰는 구장은 1건으로 합친다 */
+        if (!o.silent && stage.newsKey && prevId !== stage.id && gg.stadiumNewsDone.indexOf(stage.newsKey) < 0 && newsKeys.indexOf(stage.newsKey) < 0) {
+            newsKeys.push(stage.newsKey);
+        }
+    });
+    newsKeys.forEach(key => {
+        gg.stadiumNewsDone.push(key);
+        if (typeof announceStadiumOpening === 'function') announceStadiumOpening(gg, key);
+        res.opened.push(key);
+    });
+    gg.stadiumUpgradesAppliedYear = y;
+    return res;
+}
+/* 구세이브 마이그레이션 — 이미 2027+ 진행 중인 세이브도 현재 연도에 맞는 구장으로 1회 맞춘다 (멱등) */
+function applyJamsilAndDomeUpgrades20261231Migration(g) {
+    if (!g || !Array.isArray(g.teams)) return 0;
+    const res = applyStadiumUpgradesForYear(g, Number(g.year) || 2027, { source: 'migration' });
+    g.stadiumUpgrade20261231Applied = '2026-12-31';
+    g.stadiumUpgrade20261231Count = res.changed.length;
+    return res.changed.length;
+}
+
+/* ============================ 🏗️ 2026-12-31 FM식 구장 증축 이벤트 ============================
+   · 규칙 단일 소스 — 20_data.js STADIUM_EXPANSION_RULES
+   · 흐름 (시즌 종료 finalizeSeasonAndNextYear):
+       recordStadiumSeasonHistory(방금 끝난 시즌 점유율·순위·우승 기록) → game.year += 1 → applyStadiumUpgradesForYear
+       → applyStadiumExpansionsForYear
+         ① 완공 처리: game.year >= completeYear 이면 stadiumExpansionBonusSeats += addSeats · stadiumExpansionCount += 1 ·
+            lastStadiumExpandedYear = year · stadiumExpansionConstruction = null → 🏟️ 구장 증축 완공 뉴스·로그
+         ② 신규 판정: evaluateStadiumExpansionEligibility(team, year) 가 eligible 이면
+            유저 구단 → game.pendingStadiumExpansion 제안(승인/보류는 스토브 UI: 40_stove.js) · AI 구단 → startStadiumExpansion 자동 승인
+   · 수용 인원 단일 소스는 50_season.js stadiumCapacityOf(team) = (기본 정원 + 증축 좌석) × (공사 중이면 1 - cutRatio).
+     team.stadiumCapacity 는 '기본 정원'(STADIUM_TIMELINE 단계 capacity)만 담는다 — applyStadiumStageToTeam 참고.
+   · Math.random 호출 없음 — 모든 판정이 저장 데이터의 결정적 계산이다.
+   ==================================================================================================== */
+function ensureStadiumExpansionFields(team) {
+    if (!team || typeof team !== 'object') return;
+    const R = (typeof STADIUM_EXPANSION_RULES !== 'undefined') ? STADIUM_EXPANSION_RULES : { historyMax: 5 };
+    if (typeof team.stadiumExpansionBonusSeats !== 'number' || !isFinite(team.stadiumExpansionBonusSeats) || team.stadiumExpansionBonusSeats < 0) team.stadiumExpansionBonusSeats = 0;
+    if (typeof team.stadiumExpansionCount !== 'number' || !isFinite(team.stadiumExpansionCount) || team.stadiumExpansionCount < 0) team.stadiumExpansionCount = 0;
+    team.stadiumExpansionCount = Math.floor(team.stadiumExpansionCount);
+    if (typeof team.lastStadiumExpandedYear !== 'number' || !isFinite(team.lastStadiumExpandedYear)) team.lastStadiumExpandedYear = 0;
+    if (typeof team.seasonHomeGames !== 'number' || !isFinite(team.seasonHomeGames) || team.seasonHomeGames < 0) team.seasonHomeGames = 0;
+    if (team.stadiumExpansionConstruction === undefined || team.stadiumExpansionConstruction === null || typeof team.stadiumExpansionConstruction !== 'object') {
+        team.stadiumExpansionConstruction = null;
+    } else {
+        /* 손상된 공사 상태 보정 — 연도·좌석·감축률이 비였으면 기본값으로 채운다 */
+        const c = team.stadiumExpansionConstruction;
+        const sy = Number(c.startYear);
+        const cy = Number(c.completeYear);
+        if (!(sy > 0 && isFinite(sy))) c.startYear = (cy > 0 && isFinite(cy)) ? cy - 1 : 0;
+        if (!(cy > 0 && isFinite(cy))) c.completeYear = c.startYear > 0 ? c.startYear + 1 : 0;
+        if (!(Number(c.addSeats) > 0)) c.addSeats = R.addSeats || 3000;
+        if (!(Number(c.cutRatio) > 0 && Number(c.cutRatio) < 1)) c.cutRatio = R.cutRatio || 0.12;
+        if (!(Number(c.completeYear) > 0)) team.stadiumExpansionConstruction = null;
+    }
+    if (!Array.isArray(team.stadiumHistory)) team.stadiumHistory = [];
+    team.stadiumHistory = team.stadiumHistory.filter(r => r && typeof r === 'object' && Number(r.year) > 0).slice(-R.historyMax);
+}
+/* 앞으로 STADIUM_TIMELINE 에 예정된 신구장·돔 전환이 남아 있는가 — 남아 있으면 증축 대상에서 제외 */
+function hasUpcomingScheduledStadiumStage(teamId, year) {
+    const stages = (typeof STADIUM_TIMELINE !== 'undefined' && STADIUM_TIMELINE[teamId]) ? STADIUM_TIMELINE[teamId] : null;
+    if (!stages || !stages.length) return false;
+    const y = Number(year) || 2027;
+    for (let i = 0; i < stages.length; i++) {
+        if (Number(stages[i].fromYear) > y) return true;
+    }
+    return false;
+}
+/* 공사 중 여부 — year < completeYear (연도 전환에서 completeYear 가 되면 완공 처리로 지워진다) */
+function stadiumExpansionActive(team, year) {
+    const c = team && team.stadiumExpansionConstruction;
+    if (!c || typeof c !== 'object') return false;
+    const y = Number(year) || ((typeof game !== 'undefined' && game) ? Number(game.year) : 0) || 0;
+    const cy = Number(c.completeYear) || 0;
+    return (!cy || y < cy);
+}
+/* 기본 정원 + 완공된 증축 좌석 (공사 중 감축 전) */
+function stadiumExpandedBaseCapacityOf(team) {
+    const base = (typeof stadiumBaseCapacityOf === 'function') ? stadiumBaseCapacityOf(team) : (Number(team && team.stadiumCapacity) || 15000);
+    const bonus = Number(team && team.stadiumExpansionBonusSeats) || 0;
+    return base + (bonus > 0 ? bonus : 0);
+}
+/* 발동 조건 판정 — { eligible, reason, ... } (순수 계산 · 상태 변경 없음) */
+function evaluateStadiumExpansionEligibility(g, team, year) {
+    const R = (typeof STADIUM_EXPANSION_RULES !== 'undefined') ? STADIUM_EXPANSION_RULES : null;
+    const y = Number(year) || Number(g && g.year) || 0;
+    const fail = (reason) => ({ eligible: false, reason: reason });
+    if (!team || !R || !y) return fail('NO_TEAM');
+    ensureStadiumExpansionFields(team);
+    if (team.stadiumExpansionConstruction) return fail('UNDER_CONSTRUCTION');
+    if ((Number(team.stadiumExpansionCount) || 0) >= R.maxTimes) return fail('MAX_TIMES');
+    if (hasUpcomingScheduledStadiumStage(team.id, y)) return fail('SCHEDULED_STAGE');
+    const capNow = stadiumExpandedBaseCapacityOf(team);
+    if (capNow + R.addSeats > R.maxCapacity) return fail('MAX_CAPACITY');
+    const lastY = Number(team.lastStadiumExpandedYear) || 0;
+    if (lastY > 0 && (y - lastY) < R.cooldownYears) return fail('COOLDOWN');
+    /* 최근 3시즌 이력 — y-1 · y-2 · y-3 이 모두 있어야 한다(3년 연속) */
+    const hist = Array.isArray(team.stadiumHistory) ? team.stadiumHistory : [];
+    const rowOf = (yy) => hist.find(r => r && Number(r.year) === yy) || null;
+    const rows = [];
+    for (let k = 1; k <= R.fillStreak; k++) rows.push(rowOf(y - k));
+    if (rows.some(r => !r)) return fail('NO_HISTORY');
+    const minFill = R.minFillRate - 1e-9;
+    if (!rows.every(r => (Number(r.fillRate) || 0) >= minFill)) return fail('FILL');
+    const madePost = rows.every(r => (Number(r.rank) || 99) <= R.rankMax);
+    const champ = rows.some(r => !!r.isChamp);
+    const avgWinPct = rows.reduce((s, r) => s + (Number(r.winPct) || 0), 0) / rows.length;
+    const perfOk = madePost || (champ && avgWinPct >= R.champWinPctMin - 1e-9);
+    if (!perfOk) return fail('PERFORMANCE');
+    const budget = Number(team.opsBudget) || 0;
+    if (budget - R.cost < R.minBudgetAfter - 1e-9) return fail('BUDGET');
+    const fillAvg = rows.reduce((s, r) => s + (Number(r.fillRate) || 0), 0) / rows.length;
+    return {
+        eligible: true, reason: '',
+        fillAvg: Math.round(fillAvg * 1000) / 1000,
+        avgWinPct: Math.round(avgWinPct * 1000) / 1000,
+        madePost: madePost, champ: champ,
+        cost: R.cost, addSeats: R.addSeats, cutRatio: R.cutRatio, completeYear: y + 1
+    };
+}
+/* 증축 승인(공사 착공) — 운영예산 차감 + 공사 상태 설정. 성공하면 true */
+function startStadiumExpansion(g, team, year, opts) {
+    const R = (typeof STADIUM_EXPANSION_RULES !== 'undefined') ? STADIUM_EXPANSION_RULES : null;
+    const gg = g || (typeof game !== 'undefined' ? game : null);
+    if (!gg || !team || !R) return false;
+    const y = Number(year) || Number(gg.year) || 0;
+    if (!y || team.stadiumExpansionConstruction) return false;
+    ensureStadiumExpansionFields(team);
+    if ((Number(team.stadiumExpansionCount) || 0) >= R.maxTimes) return false;
+    if (stadiumExpandedBaseCapacityOf(team) + R.addSeats > R.maxCapacity) return false;
+    const budget = Number(team.opsBudget) || 0;
+    if (budget - R.cost < R.minBudgetAfter - 1e-9) return false;
+    team.opsBudget = r1(budget - R.cost);
+    team.stadiumExpansionConstruction = {
+        startYear: y,
+        completeYear: y + 1,
+        addSeats: R.addSeats,
+        cost: R.cost,
+        cutRatio: R.cutRatio
+    };
+    const isUser = team.id === gg.userTeamId;
+    const cutPct = Math.round(R.cutRatio * 100);
+    const cutSeats = Math.round(stadiumExpandedBaseCapacityOf(team) * R.cutRatio);
+    addLogToGame(gg, `🏗️ [구장 증축 착공] ${team.name}, ${team.stadium || team.park || '홈구장'} 증축 공사 시작 — 운영예산 ${R.cost.toFixed(1)}억 투입 · ${y}시즌 공사 중 수용 -${cutPct}%(${numComma(cutSeats)}석) → ${y + 1}시즌 개막에 +${numComma(R.addSeats)}석 완공`, isUser ? 'CHAMP' : 'INFO');
+    if (typeof announceStadiumExpansionStart === 'function') announceStadiumExpansionStart(gg, team, { year: y, completeYear: y + 1, cost: R.cost, addSeats: R.addSeats, cutRatio: R.cutRatio, cutSeats: cutSeats, isUser: isUser });
+    return true;
+}
+/* 연도 전환에서 구장 증축 완공 → 신규 증축 판정 (AI 자동 · 유저 제안) — 멱등
+   opts.silent: 뉴스·로그 없이 상태만 맞춤 · opts.completeOnly: 완공 처리만 하고 신규 판정은 하지 않음(normalizeGame 로드용) */
+function applyStadiumExpansionsForYear(g, year, opts) {
+    const o = opts || {};
+    const gg = g || (typeof game !== 'undefined' ? game : null);
+    const res = { year: 0, completed: [], offered: null, started: [] };
+    const R = (typeof STADIUM_EXPANSION_RULES !== 'undefined') ? STADIUM_EXPANSION_RULES : null;
+    if (!gg || !Array.isArray(gg.teams) || !R) return res;
+    const y = Number(year) || Number(gg.year) || 2027;
+    res.year = y;
+    gg.teams.forEach(t => { if (t) ensureStadiumExpansionFields(t); });
+    /* ① 완공 — game.year >= completeYear */
+    gg.teams.forEach(t => {
+        const c = t.stadiumExpansionConstruction;
+        if (!c) return;
+        const cy = Number(c.completeYear) || 0;
+        if (!cy || y < cy) return;
+        const add = Number(c.addSeats) || R.addSeats;
+        t.stadiumExpansionBonusSeats = (Number(t.stadiumExpansionBonusSeats) || 0) + add;
+        t.stadiumExpansionCount = (Number(t.stadiumExpansionCount) || 0) + 1;
+        t.lastStadiumExpandedYear = y;
+        t.stadiumExpansionConstruction = null;
+        const capAfter = stadiumExpandedBaseCapacityOf(t);
+        res.completed.push({ teamId: t.id, addSeats: add, year: y, capacity: capAfter });
+        if (!o.silent) {
+            const isUser = t.id === gg.userTeamId;
+            addLogToGame(gg, `🏟️ [구장 증축 완공] ${t.name}, ${t.stadium || t.park || '홈구장'} +${numComma(add)}석 증축 완공! 수용 ${numComma(capAfter)}석${isUser ? ' — 올해부터 늘어난 좌석만큼 관중·티켓 수익이 커집니다' : ''}`, isUser ? 'CHAMP' : 'INFO');
+            if (typeof announceStadiumExpansionComplete === 'function') announceStadiumExpansionComplete(gg, t, { year: y, addSeats: add, capacityBefore: capAfter - add, capacityAfter: capAfter, isUser: isUser });
+        }
+    });
+    if (o.completeOnly) return res;
+    /* ② 신규 판정 — 유저 제안 대기 중이면 유저는 건너뛴다 */
+    const hasPending = !!(gg.pendingStadiumExpansion && typeof gg.pendingStadiumExpansion === 'object');
+    gg.teams.forEach(t => {
+        const isUser = t.id === gg.userTeamId;
+        if (isUser && hasPending) return;
+        const ev = evaluateStadiumExpansionEligibility(gg, t, y);
+        if (!ev.eligible) return;
+        if (isUser) {
+            if (o.silent) return; /* 세이브 로드·마이그레이션에서는 제안을 새로 만들지 않는다 */
+            const offer = {
+                year: y, cost: ev.cost, addSeats: ev.addSeats, cutRatio: ev.cutRatio,
+                completeYear: y + 1, fillAvg: ev.fillAvg, avgWinPct: ev.avgWinPct,
+                madePost: ev.madePost, champ: ev.champ
+            };
+            gg.pendingStadiumExpansion = offer;
+            res.offered = offer;
+            addLogToGame(gg, `🏗️ [구장 증축 건의] ${t.name} — 최근 3시즌 홈 평균 점유율 ${Math.round(ev.fillAvg * 100)}%${ev.madePost ? ' · 3년 연속 가을야구' : ' · 우승 + 3시즌 평균 승률 ' + ev.avgWinPct.toFixed(3)} · 운영예산 ${(Number(t.opsBudget) || 0).toFixed(1)}억. 증축비 ${ev.cost.toFixed(1)}억 승인 여부를 스토브리그에서 결정하세요. (${y}시즌 공사 → ${y + 1}시즌 개막 +${numComma(ev.addSeats)}석)`, 'WARN');
+            return;
+        }
+        /* AI 구단 자동 승인 — 조건·재정(예산 차감 후 안전 예산) 모두 evaluate 에서 확인 */
+        if (startStadiumExpansion(gg, t, y, { source: 'ai' })) res.started.push(t.id);
+    });
+    return res;
+}
+
 /* ============================ ⚾ 2026-12-27 10구단 패러디 280명 투타(hand) 전수 확정 (구세이브 호환) ============================
    · 승진님 제보: 지천이(김지찬) 좌타 · 민허(강민호) 우타가 아닌 랜덤 투타가 뜸 — 280명 중 119명(타자 110 · 투수 9)에
      hand 필드가 없어 createPlayer 가 랜덤 배정하고 있었다.
@@ -17476,6 +18104,8 @@ function normalizeGame(g) {
         if (typeof t.seasonAttendance !== 'number' || !isFinite(t.seasonAttendance)) t.seasonAttendance = 0;
         if (typeof t.seasonTicketRev !== 'number' || !isFinite(t.seasonTicketRev)) t.seasonTicketRev = 0;
         if (typeof t.lastAttendance !== 'number' || !isFinite(t.lastAttendance)) t.lastAttendance = 0;
+        /* 🏗️ 구장 증축 — 구세이브 기본값 (멱등): 증축 좌석·횟수·완공 연도·공사 상태·점유율 이력·시즌 홈경기 수 */
+        ensureStadiumExpansionFields(t);
     });
     if (!Array.isArray(g.draftPool)) g.draftPool = [];
     if (typeof g.draft === 'undefined') g.draft = null;
@@ -17899,6 +18529,18 @@ function normalizeGame(g) {
     if (g.heroesHiura20261231 !== '2026-12-31') {
         g.heroesHiura20261231Count = applyHeroesHiura20261231Migration(g);
     }
+    /* 🏟️ 2026-12-31 신구장 · 돔구장 연도별 전환 — 구세이브 1회(현재 연도 구장으로 맞춤) · 멱등
+       + 매 로드마다 위 TEAMS_DB 구장 동기화 뒤에 현재 연도 단계를 다시 입힌다(개장 뉴스 중복 없음) */
+    if (g.stadiumUpgrade20261231Applied !== '2026-12-31') {
+        g.stadiumUpgrade20261231Count = applyJamsilAndDomeUpgrades20261231Migration(g);
+    }
+    applyStadiumUpgradesForYear(g, Number(g.year) || 2027, { silent: true });
+    /* 🏗️ 2026-12-31 구장 증축 — 구세이브 기본값 + 이미 완공 연도에 들어선 공사만 조용히 완공 처리 (제안·자동 승인 판정은 하지 않는다 · 멱등) */
+    if (typeof g.pendingStadiumExpansion === 'undefined' || (g.pendingStadiumExpansion && typeof g.pendingStadiumExpansion !== 'object')) g.pendingStadiumExpansion = null;
+    if (g.pendingStadiumExpansion && Number(g.pendingStadiumExpansion.year) !== Number(g.year)) g.pendingStadiumExpansion = null;
+    if (typeof g.stadiumExpansionOfferPending !== 'boolean') g.stadiumExpansionOfferPending = false;
+    if (!g.stadiumExpansionCompletePending || typeof g.stadiumExpansionCompletePending !== 'object') g.stadiumExpansionCompletePending = null;
+    applyStadiumExpansionsForYear(g, Number(g.year) || 2027, { silent: true, completeOnly: true });
     /* ⚾ 2026-12-26 10구단 로스터 복원·오류 일괄 정리 (이호셩·최지괼·김헌군·이유창·최주횽·김민무·유준귝·박찬횩·오석쥬·채현웅 / 하재홍·예진웡·노승열 정리 / 김태욘 1B) — 2027 시즌 1회 */
     if (g.rosterRestore20261226 !== '2026-12-26') {
         g.rosterRestore20261226Count = applyRosterRestore20261226Migration(g);
@@ -18210,6 +18852,8 @@ function scrollToTop() {
 }
 
 function switchTab(tab) {
+    /* 🧹 탭 전환 — 이전 탭에서 띄운 하단 토스트가 새 화면에 남지 않게 정리 */
+    if (typeof clearToasts === 'function') clearToasts();
     currentTab = tab;
     document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.className = 'tab-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition cursor-pointer whitespace-nowrap';
@@ -19088,6 +19732,214 @@ function capForecastHtml(team, compact) {
 /* 스토브 5단계 이름 — 스토브 탭 단계 버튼과 대시보드 스토브 바로가기 카드가 함께 쓴다 */
 const STOVE_STEP_LABELS = ['1. 마무리캠프·2차드래프트', '2. FA 머니게임', '3. 외국인·아시아쿼터', '4. 스프링캠프', '5. 트레이드'];
 
+/* ============================ 🏗️ 2026-12-31 구장 증축 건의 — 유저 선택 UI ============================
+   · finalizeSeasonAndNextYear → applyStadiumExpansionsForYear 가 game.pendingStadiumExpansion 을 만들면
+     스토브리그 진입시 모달(openStadiumExpansionOfferModal) + 대시보드/스토브 상단 배너(stadiumExpansionOfferBannerHtml)로 보여 준다.
+   · 역할 — 단장(유저)=건의 · 구단주·이사회=승인/반려
+   · [구단주에 증축 건의] requestStadiumExpansion → 구단주·이사회 심의(stadiumExpansionBoardReview, 결정적 계산 · Math.random 없음)
+       승인 → approveStadiumExpansion(운영예산 차감 + 1시즌 공사 · 결과 토스트 1회)
+       반려 → 비용 차감 없음 · 사유 토스트 1회 · 다음 해 재건의 가능
+   · [보류] deferStadiumExpansion → 다음 해 재판정 (토스트 없음 · 로그만)
+   ================================================================================================= */
+function stadiumExpansionOfferInnerHtml(t, offer) {
+    const R = (typeof STADIUM_EXPANSION_RULES !== 'undefined') ? STADIUM_EXPANSION_RULES : { cost: 12, addSeats: 3000, cutRatio: 0.12, minBudgetAfter: 5 };
+    const cost = Number(offer.cost) || R.cost;
+    const addSeats = Number(offer.addSeats) || R.addSeats;
+    const cutRatio = (Number(offer.cutRatio) > 0 && Number(offer.cutRatio) < 1) ? Number(offer.cutRatio) : R.cutRatio;
+    const cutPct = Math.round(cutRatio * 100);
+    const curCap = (typeof stadiumExpandedBaseCapacityOf === 'function') ? stadiumExpandedBaseCapacityOf(t) : (Number(t && t.stadiumCapacity) || 0);
+    const cutCap = Math.round(curCap * (1 - cutRatio));
+    const afterCap = curCap + addSeats;
+    const year = Number(game.year) || Number(offer.year) || 0;
+    const completeYear = Number(offer.completeYear) || (year + 1);
+    const budget = Number(t.opsBudget) || 0;
+    const after = Math.round((budget - cost) * 10) / 10;
+    const canPay = budget - cost >= R.minBudgetAfter - 1e-9;
+    const fillPct = Math.round((Number(offer.fillAvg) || 0) * 100);
+    const perfLine = offer.madePost ? '3년 연속 가을야구' : ('우승 + 3시즌 평균 승률 ' + (Number(offer.avgWinPct) || 0).toFixed(3));
+    const stadium = (t && (t.stadium || t.park)) || '홈구장';
+    return `
+            <div>
+                <div class="text-[11px] text-slate-300 leading-relaxed">${stadium} — 최근 3시즌 홈 평균 점유율 <b class="text-amber-200">${fillPct}%</b> · ${perfLine} 달성! 팬들이 가득 찬 구장, 더 키울 때가 됐습니다.</div>
+            </div>
+            <div class="grid grid-cols-3 gap-1 text-center text-[10px]">
+                <div class="p-1.5 rounded-lg bg-[#070b14] border border-slate-800"><div class="text-slate-400">증축비</div><div class="font-black text-amber-300 tabular-nums">${cost.toFixed(1)}억</div></div>
+                <div class="p-1.5 rounded-lg bg-[#070b14] border border-slate-800"><div class="text-slate-400">공사 중 수용</div><div class="font-black text-rose-300 tabular-nums">-${cutPct}% (${numComma(cutCap)}석)</div></div>
+                <div class="p-1.5 rounded-lg bg-[#070b14] border border-slate-800"><div class="text-slate-400">완공 후 수용</div><div class="font-black text-emerald-300 tabular-nums">+${numComma(addSeats)}석</div></div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-[#070b14] border border-slate-800 space-y-1 text-[10px] text-slate-400 leading-relaxed">
+                <div>🏗️ <b class="text-white">${year}시즌</b> — 공사 기간 1시즌 · 경기는 ${stadium}에서 정상 진행, 일부 구역 통제로 수용 인원 -${cutPct}% (${numComma(curCap)}석 → ${numComma(cutCap)}석) · 관중·티켓 수익 감소</div>
+                <div>🏟️ <b class="text-white">${completeYear}시즌 개막</b> — 증축 완공 · 영구 <b class="text-emerald-300">+${numComma(addSeats)}석</b> (총 ${numComma(afterCap)}석) · 완공 후 ${R.cooldownYears}년 쿨다운 · 구단당 최대 ${R.maxTimes}회</div>
+            </div>
+            <div class="p-2 rounded-xl bg-[#070b14] border border-slate-800 text-[10px] text-slate-400 leading-relaxed">🏛️ <b class="text-white">구단주·이사회 심의</b> — 승인 기준: 구단주 신뢰 55 이상 · 승인 후 운영예산 ${R.minBudgetAfter.toFixed(1)}억 이상 · 이사회 점수 55점 이상</div>
+            <div class="flex items-center justify-between gap-2 text-[10px]">
+                <span class="text-slate-400">현재 운영예산 <b class="text-amber-300 tabular-nums">${budget.toFixed(1)}억</b> → 승인 시 <b class="${canPay ? 'text-emerald-300' : 'text-rose-300'} tabular-nums">${after.toFixed(1)}억</b></span>
+                <span class="${canPay ? 'text-emerald-300' : 'text-rose-300'} font-bold shrink-0">${canPay ? '증축 건의 가능' : '예산 부족 (최소 ' + R.minBudgetAfter.toFixed(1) + '억 필요)'}</span>
+            </div>`;
+}
+function stadiumExpansionOfferActionsHtml(t, offer) {
+    return `
+            <div class="grid grid-cols-2 gap-2">
+                <button onclick="requestStadiumExpansion()" class="py-2.5 px-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-[12px] cursor-pointer">🏛️ 구단주에 증축 건의</button>
+                <button onclick="deferStadiumExpansion()" class="py-2.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-[12px] cursor-pointer">보류</button>
+            </div>`;
+}
+/* 대시보드·스토브 탭 상단에 붙는 구장 증축 건의 배너 카드 (대기 중이 아니면 빈 문자열) */
+function stadiumExpansionOfferBannerHtml(team) {
+    const offer = (typeof game !== 'undefined' && game && game.pendingStadiumExpansion && typeof game.pendingStadiumExpansion === 'object') ? game.pendingStadiumExpansion : null;
+    if (!offer) return '';
+    const t = team || (typeof getUserTeam === 'function' ? getUserTeam() : null);
+    if (!t) return '';
+    return `
+        <div class="panel stad-exp-offer p-3.5 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                    <h3 class="font-extrabold text-amber-300 text-sm">🏗️ 구장 증축 건의</h3>
+                    <p class="text-[10px] text-amber-200/80 mt-0.5">${game.year} 스토브리그 · 단장이 구단주에게 증축을 건의합니다</p>
+                </div>
+                <span class="chip chip-gold shrink-0">건의 대기</span>
+            </div>
+            ${stadiumExpansionOfferInnerHtml(t, offer)}
+            ${stadiumExpansionOfferActionsHtml(t, offer)}
+        </div>`;
+}
+/* 스토브리그 진입 시 한 번 뜨는 구장 증축 건의 모달 */
+function openStadiumExpansionOfferModal() {
+    const offer = (typeof game !== 'undefined' && game && game.pendingStadiumExpansion && typeof game.pendingStadiumExpansion === 'object') ? game.pendingStadiumExpansion : null;
+    if (!offer) return false;
+    const t = getUserTeam();
+    if (!t) return false;
+    openUniversalModal('🏗️ 구장 증축 건의', `
+        <div class="space-y-3 text-[11px] text-slate-300">
+            <div class="text-center space-y-1">
+                <div class="text-4xl">🏗️</div>
+                <div class="text-[10px] font-black tracking-[0.2em] text-amber-300">STADIUM EXPANSION</div>
+                <h3 class="text-base font-black text-white">${t.stadium || t.park || '홈구장'} 증축 건의</h3>
+            </div>
+            ${stadiumExpansionOfferInnerHtml(t, offer)}
+            ${stadiumExpansionOfferActionsHtml(t, offer)}
+        </div>`);
+    sfx('fanfare');
+    return true;
+}
+/* 🏛️ 2026-12-31 구단주·이사회 심의 — 단장(유저)의 증축 건의를 결정적으로 승인/반려한다 (Math.random 호출 없음)
+   · ① 예산 게이트: opsBudget - cost >= minBudgetAfter(5.0억) — 승인 후 최소 운영예산
+   · ② 신뢰 게이트: game.gmTrust >= 55 (구단주 신뢰)
+   · ③ 이사회 점수(0~100) = 40(건의 자격 충족: 3시즌 점유율·성적) + 신뢰 가점 min(25, max(0, gmTrust - 50))
+                          + 성적 가점(3년 연속 가을야구 +15 · 우승 기반 +5) + 예산 여유 가점 min(20, round((after - minBudgetAfter) × 2))
+     점수 >= 55 → 승인, 아니면 반려. 반려 사유는 1줄 문자열로 돌려준다. */
+function stadiumExpansionBoardReview(team, offer) {
+    const R = (typeof STADIUM_EXPANSION_RULES !== 'undefined') ? STADIUM_EXPANSION_RULES : { cost: 12, minBudgetAfter: 5 };
+    const cost = Number(offer && offer.cost) || R.cost;
+    const minAfter = Number(R.minBudgetAfter) || 5;
+    const budget = Number(team && team.opsBudget) || 0;
+    const after = Math.round((budget - cost) * 10) / 10;
+    const trustRaw = (typeof game !== 'undefined' && game && typeof game.gmTrust !== 'undefined') ? Number(game.gmTrust) : NaN;
+    const gmTrust = isFinite(trustRaw) ? trustRaw : 72;
+    const perfBonus = (offer && offer.madePost) ? 15 : 5;
+    const trustBonus = Math.max(0, Math.min(25, gmTrust - 50));
+    const slackBonus = Math.max(0, Math.min(20, Math.round((after - minAfter) * 2)));
+    const score = 40 + trustBonus + perfBonus + slackBonus;
+    const base = { score: score, gmTrust: gmTrust, after: after, budget: budget, cost: cost, minBudgetAfter: minAfter };
+    if (after < minAfter - 1e-9) {
+        return Object.assign(base, { approve: false, reason: `운영예산 부족 (승인 후 ${after.toFixed(1)}억 · 최소 ${minAfter.toFixed(1)}억)` });
+    }
+    if (gmTrust < 55) {
+        return Object.assign(base, { approve: false, reason: `구단주 신뢰 부족 (신뢰 ${gmTrust} · 기준 55 이상)` });
+    }
+    if (score < 55) {
+        return Object.assign(base, { approve: false, reason: `이사회 점수 부족 (${score}점 · 기준 55점)` });
+    }
+    return Object.assign(base, { approve: true, reason: '' });
+}
+/* 🏟️ [완공 축하 모달] — 새 시즌 개막에 유저 구단 증축이 완공되면 다른 모달이 닫힌 뒤 이어서 띄운다 (하단 토스트 없음) */
+function openStadiumExpansionCompleteModal(info) {
+    const d = (info && typeof info === 'object') ? info : {};
+    const R = (typeof STADIUM_EXPANSION_RULES !== 'undefined') ? STADIUM_EXPANSION_RULES : { addSeats: 3000, cutRatio: 0.12 };
+    const addSeats = Number(d.addSeats) || R.addSeats;
+    const seatsAfter = Number(d.seatsAfter) || 0;
+    const seatsBefore = Number(d.seatsBefore) || Math.max(0, seatsAfter - addSeats);
+    const year = Number(d.year) || Number(game.year) || 0;
+    const stadium = d.stadium || '홈구장';
+    const cutPct = Math.round(((Number(R.cutRatio) > 0 && Number(R.cutRatio) < 1) ? Number(R.cutRatio) : 0.12) * 100);
+    openUniversalModal('🏟️ 구장 증축 완공!', `
+        <div class="space-y-3 text-[11px] text-slate-300">
+            <div class="text-center space-y-1">
+                <div class="text-4xl">🏟️</div>
+                <div class="text-[10px] font-black tracking-[0.2em] text-emerald-300">STADIUM EXPANSION COMPLETE</div>
+                <h3 class="text-base font-black text-white">${stadium} 증축 완공!</h3>
+            </div>
+            <div class="grid grid-cols-3 gap-1 text-center text-[10px]">
+                <div class="p-1.5 rounded-lg bg-[#070b14] border border-slate-800"><div class="text-slate-400">기존 수용</div><div class="font-black text-slate-200 tabular-nums">${numComma(seatsBefore)}석</div></div>
+                <div class="p-1.5 rounded-lg bg-[#070b14] border border-emerald-500/50"><div class="text-slate-400">증축 완공</div><div class="font-black text-emerald-300 tabular-nums">+${numComma(addSeats)}석</div></div>
+                <div class="p-1.5 rounded-lg bg-[#070b14] border border-slate-800"><div class="text-slate-400">새 수용</div><div class="font-black text-white tabular-nums">${numComma(seatsAfter)}석</div></div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-[#070b14] border border-emerald-500/30 space-y-1 text-[10px] text-slate-300 leading-relaxed">
+                <div>🎫 <b class="text-emerald-300">${year}시즌 개막</b> — 1시즌 공사로 줄었던 수용 인원(${numComma(seatsBefore)}석 기준 -${cutPct}%)이 풀리고, 늘어난 <b class="text-white">+${numComma(addSeats)}석</b>만큼 홈 관중과 티켓 수입이 커집니다.</div>
+                <div>🏟️ 좌석이 많이 찰수록 관중·티켓 수익 증가폭도 커집니다.</div>
+            </div>
+            <button onclick="closeUniversalModal()" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-[12px] cursor-pointer">확인</button>
+        </div>`);
+    sfx('fanfare');
+    return true;
+}
+/* [구단주에 증축 건의] — 단장이 건의하면 구단주·이사회가 심의해 승인(공사 착공) 또는 반려한다.
+   결과 안내 토스트는 승인/거부 판정 때 각각 1회만 — 보류·탭 이동·라이브 진입 때는 증축 토스트가 없다. */
+function requestStadiumExpansion() {
+    const offer = (typeof game !== 'undefined' && game && game.pendingStadiumExpansion && typeof game.pendingStadiumExpansion === 'object') ? game.pendingStadiumExpansion : null;
+    if (!offer) return false;
+    const t = getUserTeam();
+    if (!t) return false;
+    const rv = stadiumExpansionBoardReview(t, offer);
+    if (!rv.approve) {
+        /* 반려 — 비용 차감 없음 · 다음 해 재건의 가능 · 구단주 반려 사유 1줄 토스트 */
+        game.pendingStadiumExpansion = null;
+        game.stadiumExpansionOfferPending = false;
+        addLog(`🏛️ [구장 증축 반려] ${t.name} — 구단주·이사회 반려: ${rv.reason} (이사회 점수 ${rv.score}점 · 구단주 신뢰 ${rv.gmTrust})`, 'INFO');
+        closeUniversalModal();
+        showToast(`🏛️ 구장 증축 거부 — ${rv.reason}`, 'info');
+        if (typeof renderCurrentTab === 'function') renderCurrentTab();
+        return false;
+    }
+    return approveStadiumExpansion();
+}
+/* [구단주 승인] — 운영예산 차감 + 1시즌 공사 시작 (다음 해 개막 완공) · 결과 토스트는 이 1회만 */
+function approveStadiumExpansion() {
+    const offer = (typeof game !== 'undefined' && game && game.pendingStadiumExpansion && typeof game.pendingStadiumExpansion === 'object') ? game.pendingStadiumExpansion : null;
+    if (!offer) return false;
+    const t = getUserTeam();
+    if (!t) return false;
+    const R = STADIUM_EXPANSION_RULES;
+    const cost = Number(offer.cost) || R.cost;
+    if ((Number(t.opsBudget) || 0) - cost < R.minBudgetAfter - 1e-9) {
+        if (typeof renderCurrentTab === 'function') renderCurrentTab();
+        return false;
+    }
+    const year = Number(game.year) || Number(offer.year) || 0;
+    const ok = (typeof startStadiumExpansion === 'function') ? startStadiumExpansion(game, t, year, { source: 'user' }) : false;
+    if (!ok) return false;
+    game.pendingStadiumExpansion = null;
+    game.stadiumExpansionOfferPending = false;
+    closeUniversalModal();
+    showToast(`🏛️ 구장 증축 승인! (${year + 1}년 완공)`, 'success');
+    sfx('fanfare');
+    if (typeof renderCurrentTab === 'function') renderCurrentTab();
+    return true;
+}
+/* [보류] — 이번 스토브는 보류(쿨다운 없음). 조건이 유지되면 다음 해 스토브에 다시 건의된다 */
+function deferStadiumExpansion() {
+    const offer = (typeof game !== 'undefined' && game && game.pendingStadiumExpansion && typeof game.pendingStadiumExpansion === 'object') ? game.pendingStadiumExpansion : null;
+    if (!offer) return false;
+    const t = getUserTeam();
+    game.pendingStadiumExpansion = null;
+    game.stadiumExpansionOfferPending = false;
+    addLog(`🏗️ [구장 증축 보류] ${t ? t.name : '우리 구단'} — 이번 스토브리그에서는 구장 증축을 보류했습니다. 조건이 유지되면 다음 해에 다시 재판정합니다.`, 'INFO');
+    closeUniversalModal();
+    /* 🧹 토스트 없음 — 보류는 스토브 로그(🏗️ [구장 증축 보류])로만 기록한다 */
+    if (typeof renderCurrentTab === 'function') renderCurrentTab();
+    return true;
+}
+
 function renderStoveTab(body, team) {
     /* ⚾ 정규시즌 · 🍂 포스트시즌에는 FA·드래프트(스토브리그) 대신 구단 간 1:1 트레이드 창구를 바로 연다.
        7월 31일 마감 전이면 바로 트레이드 가능, 8월 이후·포스트시즌에는 renderTradePanelHtml 이 마감 안내를 보여준다. */
@@ -19143,7 +19995,7 @@ function renderStoveTab(body, team) {
     else stepHtml = renderTradePanelHtml(team);
 
     /* 1단계(마무리 캠프)는 대시보드 최상단에 이미 샐러리캡·예산 카드가 있어 중복 패널을 뺀다 · 2단계 이상은 유지 */
-    body.innerHTML = navHtml + (game.stoveStep === 1 ? '' : renderCapBudgetPanel(team, true)) + stepHtml + (game.stoveStep === 5 ? openingCheckHtml(team) : '');
+    body.innerHTML = navHtml + (game.stoveStep === 1 ? '' : renderCapBudgetPanel(team, true)) + stadiumExpansionOfferBannerHtml(team) + stepHtml + (game.stoveStep === 5 ? openingCheckHtml(team) : '');
 }
 
 /* 5단계 개막 점검 — 하드캡·재계약 예상·시범경기 안내를 개막 버튼 옆에 모은다 */
@@ -23450,7 +24302,9 @@ const CLUB_NEWS_TAGS = {
     ALLSTAR: { icon: '🌟', label: '올스타',       chip: 'chip-gold' },
     INTL:    { icon: '🌏', label: '국제대회',     chip: 'chip-gold' },
     RETIRE:  { icon: '🕊️', label: '은퇴',         chip: 'chip-sky' },
-    GOSSIP:  { icon: '🗞️', label: '가십·요청설',  chip: 'chip-rose' }
+    GOSSIP:  { icon: '🗞️', label: '가십·요청설',  chip: 'chip-rose' },
+    STADIUM: { icon: '🏟️', label: '신구장 개장', chip: 'chip-gold' },
+    STADIUM_EXPAND: { icon: '🏗️', label: '구장 증축', chip: 'chip-gold' }
 };
 
 /* OVR → 인터뷰 톤 등급 (S/A/B/C) */
@@ -23469,7 +24323,7 @@ function pushClubNews(entry) {
     const e = {
         /* entry.id 가 있으면 그대로 쓴다 — 우승 호외처럼 시드 난수 흐름을 흔들면 안 되는 뉴스용 */
         id: (entry && entry.id) ? String(entry.id) : ('N_' + Math.random().toString(36).slice(2, 9) + String(game.clubNews.length)),
-        year: Number(game.year) || 2027,
+        year: (entry && Number(entry.year)) || Number(game.year) || 2027,
         month: Number(game.seasonMonth) || 3,
         week: Number(game.seasonWeek) || 1,
         tag: (entry && CLUB_NEWS_TAGS[entry.tag]) ? entry.tag : 'GAME',
@@ -23490,6 +24344,108 @@ function pushClubNews(entry) {
 
 function clubNewsTagMeta(tag) {
     return CLUB_NEWS_TAGS[tag] || CLUB_NEWS_TAGS.GAME;
+}
+
+/* =====================================================================
+   🏟️ 신구장 · 돔구장 개장 속보 — applyStadiumUpgradesForYear 에서 newsKey 당 1회 호출 (2028 청라 · 2032 잠실돔 · 2034 북항돔)
+   · 문구는 20_data.js STADIUM_OPENING_NEWS (정적 문구 · {teams} 를 생존 구단명으로 치환)
+   · g 가 전역 game 이면 평소 경로(pushClubNews/addLog) 를 쓰고,
+     normalizeGame 마이그레이션처럼 별도의 세이브 객체를 다룰 때는 그 객체에 직접 적재한다
+   · Math.random 호출 없음 — 기사 id 고정(STADIUMFY_<newsKey>) 이라 난수 흐름을 바꾸지 않는다
+   ===================================================================== */
+function pushClubNewsToGame(g, entry) {
+    if (!g) return null;
+    if ((typeof game !== 'undefined') && game === g) return pushClubNews(entry);
+    if (!Array.isArray(g.clubNews)) g.clubNews = [];
+    const e = {
+        id: (entry && entry.id) ? String(entry.id) : ('N_STADIUM_' + g.clubNews.length),
+        year: (entry && Number(entry.year)) || Number(g.year) || 2027,
+        month: Number(g.seasonMonth) || 3,
+        week: Number(g.seasonWeek) || 1,
+        tag: (entry && CLUB_NEWS_TAGS[entry.tag]) ? entry.tag : 'STADIUM',
+        headline: String((entry && entry.headline) || ''),
+        quote: String((entry && entry.quote) || ''),
+        speaker: String((entry && entry.speaker) || ''),
+        role: String((entry && entry.role) || ''),
+        tone: (entry && entry.tone) || 'info'
+    };
+    g.clubNews.unshift(e);
+    if (g.clubNews.length > CLUB_NEWS_MAX) g.clubNews.length = CLUB_NEWS_MAX;
+    return e;
+}
+function addLogToGame(g, text, tag) {
+    if (!g) return;
+    if ((typeof game !== 'undefined') && game === g && typeof addLog === 'function') { addLog(text, tag || 'INFO'); return; }
+    if (!Array.isArray(g.logs)) g.logs = [];
+    const clsMap = { INFO: 'text-slate-300', GOOD: 'text-emerald-400', WARN: 'text-amber-300', BAD: 'text-rose-400', CHAMP: 'text-yellow-300 font-bold' };
+    g.logs.unshift({ year: Number(g.year) || 2027, text: text, cls: clsMap[tag] || clsMap.INFO });
+    if (g.logs.length > 180) g.logs.length = 180;
+}
+function announceStadiumOpening(g, key) {
+    const gg = g || (typeof game !== 'undefined' ? game : null);
+    const info = (typeof STADIUM_OPENING_NEWS !== 'undefined') ? STADIUM_OPENING_NEWS[key] : null;
+    if (!gg || !info) return null;
+    const tenants = (gg.teams || []).filter(t => t && t.stadiumStageId === key).map(t => t.name);
+    const names = tenants.length ? tenants.join(' · ') : (info.stadium || '');
+    const year = Number(info.year) || Number(gg.year) || 0;
+    const isMine = (gg.teams || []).some(t => t && t.stadiumStageId === key && t.id === gg.userTeamId);
+    const headline = String(info.headline || '').replace('{teams}', names).replace('{stadium}', info.stadium || '');
+    const entry = pushClubNewsToGame(gg, {
+        id: 'STADIUMFY_' + key,
+        year: year,
+        tag: 'STADIUM',
+        headline: headline,
+        quote: info.quote || '',
+        speaker: info.speaker || '리그 사무국',
+        role: info.role || '신구장 개장',
+        tone: info.tone || 'success'
+    });
+    if (isMine) addLogToGame(gg, `🏟️ [${year} 신구장 개장] ${names}, ${info.stadium} 시대 개막!${info.logLine ? ' ' + info.logLine : ''}`, 'CHAMP');
+    else addLogToGame(gg, `🏟️ [${year} 신구장 개장] ${names}의 새 홈구장 ${info.stadium} 개장${info.logLine ? ' — ' + info.logLine : ''}`, 'INFO');
+    return entry;
+}
+
+/* =====================================================================
+   🏗️ 구장 증축 착공 · 완공 구단 뉴스 — 30_core.js startStadiumExpansion / applyStadiumExpansionsForYear 가 호출
+   · 유저 구단(우리 구단) 기사만 game.clubNews 에 적재한다(AI 구단은 상황실 로그만) — news id 고정(STADEXP_<teamId>_<year>_START|DONE)
+   · Math.random 호출 없음 — 난수 흐름을 바꾸지 않는다
+   ===================================================================== */
+function announceStadiumExpansionStart(g, team, info) {
+    if (!g || !team || !info || !info.isUser) return null;
+    const id = `STADEXP_${team.id}_${info.year}_START`;
+    if (Array.isArray(g.clubNews) && g.clubNews.some(n => n && n.id === id)) return null;
+    const addSeats = Number(info.addSeats) || 0;
+    const cutPct = Math.round((Number(info.cutRatio) || 0.12) * 100);
+    const cutSeats = Number(info.cutSeats) || 0;
+    const stadium = team.stadium || team.park || '홈구장';
+    return pushClubNewsToGame(g, {
+        id: id,
+        year: Number(info.year) || Number(g.year) || 0,
+        tag: 'STADIUM_EXPAND',
+        headline: `🏗️ [구장 증축 착공] ${team.name}, ${stadium} +${numComma(addSeats)}석 증축 공사 돌입 — ${info.year}시즌 공사 중 수용 -${cutPct}%`,
+        quote: `"${stadium}의 새 좌석 ${numComma(addSeats)}석을 짓기 위한 공사가 시작됩니다. ${info.year}시즌 동안 일부 구역이 통제되어 수용 인원이 약 ${cutPct}%(약 ${numComma(cutSeats)}석) 줄어들지만, 경기는 홈구장에서 정상 진행됩니다. ${info.completeYear}시즌 개막에 새 좌석이 문을 열고 관중·티켓 수익이 늘어납니다."`,
+        speaker: `${team.name} 프런트`,
+        role: '구장 증축 착공 발표',
+        tone: 'info'
+    });
+}
+function announceStadiumExpansionComplete(g, team, info) {
+    if (!g || !team || !info || !info.isUser) return null;
+    const id = `STADEXP_${team.id}_${info.year}_DONE`;
+    if (Array.isArray(g.clubNews) && g.clubNews.some(n => n && n.id === id)) return null;
+    const addSeats = Number(info.addSeats) || 0;
+    const capAfter = Number(info.capacityAfter) || 0;
+    const stadium = team.stadium || team.park || '홈구장';
+    return pushClubNewsToGame(g, {
+        id: id,
+        year: Number(info.year) || Number(g.year) || 0,
+        tag: 'STADIUM_EXPAND',
+        headline: `🏟️ [구장 증축 완공] ${team.name}, ${stadium} +${numComma(addSeats)}석 증축 완공 — 수용 ${numComma(capAfter)}석`,
+        quote: `"${stadium}의 증축 공사가 마침내 끝났습니다. 기존 ${numComma(Number(info.capacityBefore) || 0)}석에 새 좌석 ${numComma(addSeats)}석이 더해져 총 수용 ${numComma(capAfter)}석의 거대한 홈구장으로 다시 태어났습니다. 올 시즌부터 늘어난 좌석만큼 더 많은 팬이 함께하며 관중·티켓 수익도 커집니다."`,
+        speaker: `${team.name} 프런트`,
+        role: '구장 증축 완공 발표',
+        tone: 'success'
+    });
 }
 
 /* ---------------------------- 입단 인터뷰 ---------------------------- */
@@ -25821,11 +26777,30 @@ function applyFuturesHotCallupBonus(p) {
    홈구장 수용 인원 × 팀 성적·팬 여론·응원 열기·주말 여부로 관중을 계산하고,
    티켓 수익을 운영예산에 바로 넣는다 (게임 운영예산 규모에 맞춘 환산).
    50시즌 감사 후 추가: 시즌 내내 운영예산이 지출만 되고 수입이 없던 문제를 해결한다. */
-const STADIUM_CAPACITY = { TWINS: 16000, TIGERS: 20500, LANDERS: 23000, LIONS: 24000, WIZ: 18700, BEARS: 16000, EAGLES: 17000, GIANTS: 22758, DINOS: 17891, HEROES: 16000 };
+/* 🏟️ 연도별 전환 구단(TWINS · BEARS · LANDERS · GIANTS)은 team.stadiumCapacity (20_data.js STADIUM_TIMELINE 의 capacity) 가 우선한다 —
+   아래 표는 2027 기본값(폴백)이다. 잠실주경기장 18,000석 · 잠실돔구장 30,673석 · 청라돔구장 23,000석 · 북항돔구장 40,000석 */
+const STADIUM_CAPACITY = { TWINS: 18000, TIGERS: 20500, LANDERS: 23000, LIONS: 24000, WIZ: 18700, BEARS: 18000, EAGLES: 17000, GIANTS: 22758, DINOS: 17891, HEROES: 16000 };
 const ATTENDANCE_RULES = { baseFill: 0.56, winSwing: 0.55, noise: 0.08, weekdayMult: 0.88, weekendMult: 1.12, weekdayPrice: 11000, weekendPrice: 14000, revScale: 0.08 };
-function stadiumCapacityOf(team) {
+function stadiumBaseCapacityOf(team) {
+    const own = team && Number(team.stadiumCapacity);
+    if (own > 0 && isFinite(own)) return own;
     const cap = STADIUM_CAPACITY[team && team.id];
     return (cap > 0) ? cap : 15000;
+}
+/* 🏗️ 2026-12-31 구장 증축 반영 수용 인원 — 단일 소스
+   · (기본 정원 + 완공된 증축 좌석 stadiumExpansionBonusSeats) × 공사 중이면 (1 - cutRatio) → 정수 반올림
+   · 공사 중 1시즌(🚧)에는 이 값으로 관중·티켓 수입이 실제로 줄고, 완공(next season) 뒤에는 영구 +3,000석으로 오른다 */
+function stadiumCapacityOf(team) {
+    const base = stadiumBaseCapacityOf(team);
+    const bonus = Number(team && team.stadiumExpansionBonusSeats);
+    let cap = base + ((bonus > 0 && isFinite(bonus)) ? bonus : 0);
+    const c = team && team.stadiumExpansionConstruction;
+    if (c && typeof c === 'object' && (typeof stadiumExpansionActive !== 'function' || stadiumExpansionActive(team))) {
+        const cut = Number(c.cutRatio);
+        const ratio = (cut > 0 && cut < 1) ? cut : ((typeof STADIUM_EXPANSION_RULES !== 'undefined') ? STADIUM_EXPANSION_RULES.cutRatio : 0.12);
+        cap = Math.round(cap * (1 - ratio));
+    }
+    return cap;
 }
 function numComma(n) {
     return String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
@@ -25856,6 +26831,7 @@ function applyHomeGameAttendance(team, opts) {
     const r2 = (v) => Math.round(v * 100) / 100;
     team.opsBudget = r2((Number(team.opsBudget) || 0) + revR);
     team.seasonAttendance = (Number(team.seasonAttendance) || 0) + attendance;
+    team.seasonHomeGames = (Number(team.seasonHomeGames) || 0) + 1;   /* 🏗️ 시즌 홈경기 수 — 구장 증축 점유율(관중 / (홈경기 × 수용)) 의 분모 */
     team.seasonTicketRev = r2((Number(team.seasonTicketRev) || 0) + revR);
     team.lastAttendance = attendance;
     team.weekAtt = (Number(team.weekAtt) || 0) + attendance;
@@ -29271,6 +30247,8 @@ function maybeOpenOpeningSalaryGuide(team, opts) {
 
 function openRegularSeasonOpening(opts) {
     if (!game || game.phase === 'FIRED') return false;
+    /* 🏗️ 구장 증축 건의를 스토브리그에서 결정하지 않은 채 개막하면 그 건의는 자동 보류(다음 해 재판정)로 정리한다 */
+    if (game.pendingStadiumExpansion) { game.pendingStadiumExpansion = null; game.stadiumExpansionOfferPending = false; }
     /* 👔 첫해 감독 공석(감독대행) — 초대 감독을 선임하기 전에는 정규시즌을 개막할 수 없다 */
     if (typeof guardManagerBeforeOpening === 'function' && !guardManagerBeforeOpening()) return false;
     const team = getUserTeam();
@@ -29452,6 +30430,7 @@ function openRegularSeasonOpening(opts) {
         /* 🏟️ 홈 관중 · 티켓 수익은 새 시즌에 다시 집계 */
         t.seasonAttendance = 0;
         t.seasonTicketRev = 0;
+        t.seasonHomeGames = 0;   /* 🏗️ 구장 증축 점유율 분모 — 시즌 홈경기 수 새로 집계 */
         t.weekAtt = 0; t.weekTicketRev = 0; t.weekHomeGames = 0;
         t.roster.forEach(p => { p.seasonStats = createEmptyStats(); if (p) { p.complaint = null; p.promise = null; p.exiledFromRotationGp = null; } });
         /* 개막 직전 마지막 점검 — 어떤 구단도 0명 포지션을 안고 시즌을 시작하지 않는다 */
@@ -30833,6 +31812,44 @@ function recordYearlyStatsForSeason(g, year) {
     return added;
 }
 
+/* 🏗️ 2026-12-31 구장 증축 — 시즌별 점유율 이력 적립 (finalizeSeasonAndNextYear 맨 앞, 연도 전환 전)
+   · 점유율 = team.seasonAttendance / (team.seasonHomeGames × 그 시즌 실제 수용 인원 stadiumCapacityOf(team))
+     — 실제 홈경기 수로 나눈 값이고, 공사 중 시즌은 감축된 수용 인원(× 0.88) 기준의 실제 점유율로 기록된다.
+   · 최근 STADIUM_EXPANSION_RULES.historyMax(5)개만 보관 · 같은 연도 중복 적립 방지 · Math.random 없음 */
+function recordStadiumSeasonHistory(g, year, standings, championId) {
+    const gg = g || (typeof game !== 'undefined' ? game : null);
+    if (!gg || !Array.isArray(gg.teams)) return 0;
+    const y = Number(year) || Number(gg.year) || 0;
+    if (!y) return 0;
+    const maxH = (typeof STADIUM_EXPANSION_RULES !== 'undefined') ? STADIUM_EXPANSION_RULES.historyMax : 5;
+    const order = Array.isArray(standings) ? standings : ((typeof getSortedStandings === 'function') ? getSortedStandings() : []);
+    let added = 0;
+    gg.teams.forEach(t => {
+        if (!t) return;
+        if (typeof ensureStadiumExpansionFields === 'function') ensureStadiumExpansionFields(t);
+        if (!Array.isArray(t.stadiumHistory)) t.stadiumHistory = [];
+        if (t.stadiumHistory.some(r => r && Number(r.year) === y)) return;   /* 같은 연도 중복 적립 방지 */
+        const idx = order.findIndex(x => x && x.id === t.id);
+        const rank = idx >= 0 ? idx + 1 : 10;
+        const w = Number(t.wins) || 0, l = Number(t.losses) || 0;
+        const winPct = (w + l > 0) ? (w / (w + l)) : 0;
+        const cap = (typeof stadiumCapacityOf === 'function') ? stadiumCapacityOf(t) : (Number(t.stadiumCapacity) || 0);
+        const hg = Number(t.seasonHomeGames) || 0;
+        const att = Number(t.seasonAttendance) || 0;
+        const fillRate = (hg > 0 && cap > 0) ? Math.max(0, att / (hg * cap)) : 0;
+        t.stadiumHistory.push({
+            year: y,
+            rank: rank,
+            winPct: Math.round(winPct * 1000) / 1000,
+            isChamp: (championId && t.id === championId) ? true : false,
+            fillRate: Math.round(fillRate * 1000) / 1000
+        });
+        if (t.stadiumHistory.length > maxH) t.stadiumHistory = t.stadiumHistory.slice(-maxH);
+        added += 1;
+    });
+    return added;
+}
+
 function finalizeSeasonAndNextYear(championId, ksMvpLabel) {
     const team = getUserTeam();
     /* 📅 연도별 기록 — seasonStats 초기화·로스터 정리보다 먼저, 시즌 종료 시점 그대로 적립한다 */
@@ -30843,6 +31860,8 @@ function finalizeSeasonAndNextYear(championId, ksMvpLabel) {
     game.prevStandings = standings.map(t => t.id);
     /* 🎓 신인 드래프트 지명 순서 — 직전(전년도) 최종 순위 ID 배열을 따로도 저장한다 (8월 현재 순위가 아닌 직전 시즌 순위 역순) */
     game.prevStandingsOrder = standings.map(t => t.id);
+    /* 🏗️ 구장 증축 — 방금 끝난 시즌의 점유율(관중/(홈경기×그 시즌 수용))·최종 순위·승률·우승을 구단별 이력에 적립 (연도 전환 전에!) */
+    recordStadiumSeasonHistory(game, game.year, standings, championId);
     game.slumpAlert = null;
     /* 👀 우승·3강 → AI 구단의 우리 코치 유출 판정 (시즌 1회) */
     maybePoachUserCoach(team, myRank, championId);
@@ -31320,6 +32339,28 @@ function finalizeSeasonAndNextYear(championId, ksMvpLabel) {
 
     game.year += 1;
     game.phase = 'STOVE';
+    /* 🏟️ 신구장 · 돔구장 연도별 전환 — 새 시즌 연도에 맞는 구장으로 1회 전환 (2028 청라돔 · 2032 잠실돔 · 2034 북항돔)
+       시즌 중에는 바뀌지 않는다 · 개장 시즌에는 축하 기사 + 상황실 로그가 함께 올라온다 */
+    if (typeof applyStadiumUpgradesForYear === 'function') applyStadiumUpgradesForYear(game, game.year, { source: 'season' });
+    /* 🏗️ 구장 증축 — ① 공사 완공 처리(game.year >= completeYear → 영구 +3,000석 · 뉴스·로그) ② 신규 증축 판정
+       (AI 자동 승인 · 유저 구단은 pendingStadiumExpansion 제안 → 스토브리그 모달/대시보드 카드에서 승인·보류) */
+    let stadiumExpansionOffered = false;
+    let userExpansionCompleted = null;
+    if (typeof applyStadiumExpansionsForYear === 'function') {
+        const expRes = applyStadiumExpansionsForYear(game, game.year, { source: 'season' });
+        if (expRes && expRes.offered) stadiumExpansionOffered = true;
+        /* 🏟️ 유저 구단 증축이 이번 연도 전환에서 완공됐으면 축하 모달 정보를 만든다 (하단 토스트 없음) */
+        const expDone = (expRes && expRes.completed) ? expRes.completed.filter(x => x.teamId === game.userTeamId)[0] : null;
+        if (expDone) {
+            const addSeats = Number(expDone.addSeats) || 0;
+            const seatsAfter = Number(expDone.capacity) || ((typeof stadiumExpandedBaseCapacityOf === 'function') ? stadiumExpandedBaseCapacityOf(team) : 0);
+            userExpansionCompleted = {
+                teamName: team.name, stadium: team.stadium || team.park || '홈구장',
+                addSeats: addSeats, seatsBefore: seatsAfter - addSeats, seatsAfter: seatsAfter,
+                year: Number(game.year) || 0
+            };
+        }
+    }
     /* 🔥 연투 카운트 새 시즌 초기화 */
     game.teams.forEach(t => { (t.roster || []).forEach(p => { if (p) { p.consecOutings = 0; p.lastOutAbsDay = -1; } }); });
     /* 📩 비시즌(스토브리그)에는 미응답 선제 트레이드 오퍼가 남지 않는다 — 자동 정리 */
@@ -31434,6 +32475,16 @@ function finalizeSeasonAndNextYear(championId, ksMvpLabel) {
     if (retireConsultQueue().length || retireNoticeQueue().length) {
         if (retireModalDeferred) game.retireModalPending = true;
         else if (typeof openNextRetireModal === 'function') openNextRetireModal();
+    }
+    /* 🏗️ 구장 증축 건의 모달 — 시상식·재계약·왕조·은퇴 모달이 모두 닫힌 뒤에 띄운다 (이미 다른 모달이 떠 있으면 closeUniversalModal 이 이어서 연다) */
+    if (stadiumExpansionOffered) {
+        if (modalOpen() || game.retireModalPending) game.stadiumExpansionOfferPending = true;
+        else if (typeof openStadiumExpansionOfferModal === 'function') openStadiumExpansionOfferModal();
+    }
+    /* 🏟️ 구장 증축 완공 축하 모달 — 시상식·재계약·왕조·은퇴·증축 건의 모달이 모두 닫힌 뒤에 띄운다 */
+    if (userExpansionCompleted) {
+        if (modalOpen() || game.retireModalPending || game.stadiumExpansionOfferPending) game.stadiumExpansionCompletePending = userExpansionCompleted;
+        else if (typeof openStadiumExpansionCompleteModal === 'function') openStadiumExpansionCompleteModal(userExpansionCompleted);
     }
 }
 
@@ -33400,7 +34451,7 @@ function liveResolveAtBat(st) {
             arc = 96;
             /* 💥 {선수명} 시즌 {N}호 홈런! ({비거리}m · {타구속도}km/h) — N = 경기 전 시즌 누적 + 이번 경기 홈런(이 타석 포함) */
             hrInfo = liveHrInfoOf(st, batSide, batter, box, ang);
-            text = liveHrLine(hrInfo) + ((parkTrait === 'MONSTER_WALL' && ball[0] > 210) ? ' 8m 몬스터월 돌파!' : '');
+            text = liveHrLine(hrInfo) + ((parkTrait === 'MONSTER_WALL' && ball[0] > 210) ? ' 8m 몬스터월 돌파!' : '') + liveTigersHrZoneHitText(st, ball);
         }
     } else if (roll < pHBP + pBB + pK + pHR + pH) {
         const sub = Math.random();
@@ -36155,6 +37206,8 @@ function startLivePostseasonGame() {
 }
 
 function openLiveBroadcast() {
+    /* 🧹 화면 전환 — 이전 화면의 하단 토스트가 라이브 화면에 남지 않게 정리한 뒤 진입한다 */
+    if (typeof clearToasts === 'function') clearToasts();
     if (!game || !game.liveMatch) {
         showToast('진행 중인 라이브 경기가 없습니다.', 'info');
         return false;
@@ -36165,6 +37218,8 @@ function openLiveBroadcast() {
 }
 
 function closeLiveBroadcast() {
+    /* 🧹 화면 전환 — 라이브 화면의 토스트를 먼저 비운 뒤 닫는다 (아래 「잠시 접었습니다」 안내는 그 뒤에 새로 뜬다) */
+    if (typeof clearToasts === 'function') clearToasts();
     liveStopAuto();
     /* 🎵 한국시리즈 우승 세리머니를 닫고 이동하면 우승 주제가 정지 */
     try { if (typeof bgmStopChampion === 'function') bgmStopChampion(); } catch (e) {}
@@ -39434,6 +40489,19 @@ function liveHrLine(info) {
     return `💥 ${info.name} 시즌 ${info.seasonNo}호 홈런! (${info.dist}m · ${info.ev}km/h)`;
 }
 
+/* 🚗 광주구장(TIGERS 홈) 우중간 홈런존 자동차 직격 중계 멘트 — 순수 텍스트 보너스.
+   타구 착지 좌표(ball)의 방향각만으로 판정한다: 홈(170,258) 기준 279~301°(중견수 270° ↔ 우익선 302° 사이 우중간).
+   Math.random 호출 0 · 경기 결과·기록·밸런스 영향 0 (멘트만 한 줄 덧붙인다) */
+function liveTigersHrZoneHitText(st, ball) {
+    const homeId = st && (st.homeId || st.bId);
+    if (homeId !== 'TIGERS') return '';
+    const bx = Number(ball && ball[0]), by = Number(ball && ball[1]);
+    if (!isFinite(bx) || !isFinite(by)) return '';
+    const deg = (Math.atan2(by - 258, bx - 170) * 180 / Math.PI + 360) % 360;
+    if (deg < 279 || deg > 301) return '';
+    return ' 🚗 우중간 홈런존 자동차 직격! 경품 당첨!';
+}
+
 /* SVG 팝업 — 타구가 담장을 넘는 궤적 근처에 비거리·타구속도·시즌 몇호 말풍선 */
 function liveHrPopupSvg(st, m) {
     const lp = (st && st.lastPlay) || {};
@@ -40193,6 +41261,16 @@ function liveArcPath(r, a0, a1, cx, cy) {
     const sweep = a1 > a0 ? 1 : 0;
     return `M${p0[0]} ${p0[1]} A${r} ${r} 0 ${large} ${sweep} ${p1[0]} ${p1[1]}`;
 }
+/* 호를 nSeg 등분한 꼭짓점을 직선으로 이은 다각형 아치 — 대구구장 팔각형 펜스 육곽에 쓴다 */
+function liveFencePolyD(a0, a1, r, cx, cy, nSeg) {
+    let d = '';
+    for (let i = 0; i <= nSeg; i++) {
+        const a = a0 + (a1 - a0) * i / nSeg;
+        const p = livePolarXY(r, a, cx, cy);
+        d += (i === 0 ? 'M' : 'L') + p[0] + ' ' + p[1];
+    }
+    return d;
+}
 function liveStandBandPath(r0, r1, a0, a1, cx, cy) {
     const o0 = livePolarXY(r1, a0, cx, cy), o1 = livePolarXY(r1, a1, cx, cy);
     const i1 = livePolarXY(r0, a1, cx, cy), i0 = livePolarXY(r0, a0, cx, cy);
@@ -40211,6 +41289,170 @@ function liveLightenHex(hex, amt) {
         return (x < 16 ? '0' : '') + x.toString(16);
     });
     return '#' + ch.join('').toLowerCase();
+}
+/* HEX 두 색을 t(0=hexA, 1=hexB) 만큼 섞는다 — 구단 대표색을 배경에 녹인 딥/파스텔 펜스 톤에 쓴다 */
+function liveMixHex(hexA, hexB, t) {
+    const pa = /^#?([0-9a-fA-F]{6})$/.exec(String(hexA || ''));
+    const pb = /^#?([0-9a-fA-F]{6})$/.exec(String(hexB || ''));
+    if (!pa || !pb) return hexA || '#94a3b8';
+    const k = Math.max(0, Math.min(1, Number(t) || 0));
+    const ch = [0, 2, 4].map(i => {
+        const a = parseInt(pa[1].slice(i, i + 2), 16), b = parseInt(pb[1].slice(i, i + 2), 16);
+        const x = Math.round(a + (b - a) * k);
+        return (x < 16 ? '0' : '') + x.toString(16);
+    });
+    return '#' + ch.join('');
+}
+/* 구장 치수 문자열(dim)에서 좌·중·우 실제 거리(m)를 읽는다 — 예: '좌우 95.8m(4.8m 성담장) / 중앙 120.5m' → { L: 95.8, C: 120.5, R: 95.8 }
+   '좌 99m·우 95m(8m 몬스터월) / 중앙 122m' 처럼 좌우가 다른 구장은 각각 읽는다. */
+function liveParkDimsOf(dim) {
+    const s = String(dim || '');
+    const num = (re) => { const m = re.exec(s); return m ? Number(m[1]) : 0; };
+    const both = num(/좌우\s*([0-9]+(?:\.[0-9]+)?)\s*m/);
+    let L = both, R = both;
+    if (!both) {
+        L = num(/좌\s*([0-9]+(?:\.[0-9]+)?)\s*m/);
+        R = num(/우\s*([0-9]+(?:\.[0-9]+)?)\s*m/);
+    }
+    const C = num(/중앙\s*([0-9]+(?:\.[0-9]+)?)\s*m/);
+    if (!L) L = 95;
+    if (!R) R = 95;
+    if (!C) C = 120;
+    return { L: L, C: C, R: R };
+}
+function liveDimTextOf(v) {
+    const n = Math.round((Number(v) || 0) * 10) / 10;
+    return (n === Math.round(n) ? String(Math.round(n)) : n.toFixed(1)) + 'm';
+}
+/* 🎨 구장별 시그니처 룩 — 잔디 패턴 4종 · 흙 · 외곽 파울존 · 백드롭을 구장마다 뚜렷하게 다르게.
+   ※ 전부 정적 SVG 색/모양 값만 — 게임 로직 · 좌표 · 난수와 무관 (Math.random 0) */
+const LIVE_PARK_LOOKS = {
+    DOME: {
+        backdrop: 'DOME', grass: 'ARTIFICIAL_CHECK',
+        grassTop: '#3fc4a4', grassBot: '#1a9783', grassHi: '#c8fbee', grassLo: '#0f766e',
+        dirtTop: '#caa77c', dirtBot: '#9d7a53', dirtLine: '#8a6a45', dirtHome: '#c7a074', dirtMound: '#cba87d', dirtStroke: '#86643f',
+        bgTop: '#93a7bd', bgMid: '#72869f', bgBot: '#4f6279', track: '#93a3b7', trackEdge: '#eef2f7', nameFill: '#f8fafc'
+    },
+    JAMSIL: {
+        backdrop: 'CITY', grass: 'CLASSIC_STRIPES',
+        grassTop: '#2f9f53', grassBot: '#1b7a3f', grassHi: '#7be08e', grassLo: '#15703a',
+        dirtTop: '#9e7346', dirtBot: '#784e2c', dirtLine: '#8b5a2b', dirtHome: '#a9743f', dirtMound: '#b27c48', dirtStroke: '#6b4422',
+        bgTop: '#161a36', bgMid: '#2c1c2a', bgBot: '#4a2418', track: '#b8563a', trackEdge: '#f6c5ae', nameFill: '#ffe4d6'
+    },
+    DAEGU: {
+        backdrop: 'MOUNTAINS', grass: 'RADIAL_FAN',
+        grassTop: '#34a35a', grassBot: '#1d7f45', grassHi: '#8ceca0', grassLo: '#12703c',
+        dirtTop: '#a5754a', dirtBot: '#7d4d29', dirtLine: '#7d4a26', dirtHome: '#ad7a4c', dirtMound: '#b48050', dirtStroke: '#6b3f21',
+        bgTop: '#132a56', bgMid: '#1c3a6c', bgBot: '#1b3058', track: '#3b62b8', trackEdge: '#bfdbfe', nameFill: '#dbeafe'
+    },
+    DAEJEON: {
+        backdrop: 'HILLS', grass: 'RADIAL_FAN',
+        grassTop: '#35a35c', grassBot: '#1e7e46', grassHi: '#8ceca0', grassLo: '#12703c',
+        dirtTop: '#ab7b4a', dirtBot: '#835426', dirtLine: '#7a4a20', dirtHome: '#b17c49', dirtMound: '#b8844f', dirtStroke: '#6b3f1c',
+        bgTop: '#3a2009', bgMid: '#2c1707', bgBot: '#190c04', track: '#c26a22', trackEdge: '#fdba74', nameFill: '#fed7aa'
+    },
+    BUSAN: {
+        backdrop: 'HARBOR', grass: 'DIAGONAL_STRIPES',
+        grassTop: '#2b9c6a', grassBot: '#187a5a', grassHi: '#7fe6c0', grassLo: '#116b54',
+        dirtTop: '#a67f52', dirtBot: '#80582f', dirtLine: '#7d552d', dirtHome: '#ac8354', dirtMound: '#b38b5c', dirtStroke: '#6b4826',
+        bgTop: '#0f4a60', bgMid: '#0a3348', bgBot: '#05202e', track: '#7fa89c', trackEdge: '#d9f5ea', nameFill: '#ccfbf1'
+    },
+    GWANGJU: {
+        backdrop: 'RIDGES', grass: 'CLASSIC_STRIPES',
+        grassTop: '#2e9c50', grassBot: '#1c773c', grassHi: '#7be08e', grassLo: '#17703a',
+        dirtTop: '#a07046', dirtBot: '#7a4a2a', dirtLine: '#84502a', dirtHome: '#a87444', dirtMound: '#b07c4a', dirtStroke: '#6a4020',
+        bgTop: '#3a1022', bgMid: '#2a0b16', bgBot: '#15050c', track: '#b24a5c', trackEdge: '#fecdd3', nameFill: '#fecdd3'
+    },
+    SUWON: {
+        backdrop: 'FORTRESS', grass: 'CLASSIC_STRIPES',
+        grassTop: '#2b9a52', grassBot: '#1a7540', grassHi: '#7be08e', grassLo: '#166f3c',
+        dirtTop: '#9c7048', dirtBot: '#764c2c', dirtLine: '#82532c', dirtHome: '#a37347', dirtMound: '#ab7a4c', dirtStroke: '#684122',
+        bgTop: '#17213f', bgMid: '#111a33', bgBot: '#080d1c', track: '#a54848', trackEdge: '#fecaca', nameFill: '#c7d2fe'
+    },
+    CHANGWON: {
+        backdrop: 'SEA', grass: 'DIAGONAL_STRIPES',
+        grassTop: '#2a9c7a', grassBot: '#187c66', grassHi: '#7fe8d0', grassLo: '#0f6b5c',
+        dirtTop: '#a08056', dirtBot: '#7b5c38', dirtLine: '#7d5c36', dirtHome: '#a88558', dirtMound: '#b08e60', dirtStroke: '#6a4c2c',
+        bgTop: '#0c3452', bgMid: '#082840', bgBot: '#04182a', track: '#5b9bb0', trackEdge: '#cffafe', nameFill: '#bae6fd'
+    },
+    INCHEON: {
+        backdrop: 'PORT', grass: 'DIAGONAL_STRIPES',
+        grassTop: '#2c9a58', grassBot: '#1a7642', grassHi: '#7be08e', grassLo: '#166f3c',
+        dirtTop: '#9c6f48', dirtBot: '#764a2c', dirtLine: '#80502c', dirtHome: '#a37347', dirtMound: '#ab7a4c', dirtStroke: '#6b4122',
+        bgTop: '#36132a', bgMid: '#26101e', bgBot: '#12060e', track: '#a84a62', trackEdge: '#fecdd3', nameFill: '#fecdd3'
+    }
+};
+/* 🏟️ 구장별 시그니처 시각 테마 — 외야 펜스 · 돔 · 내야석 포인트 컬러 · 잔디/흙/백드롭을 한 곳에서 고른다.
+   · DOME    : 고척돔 · 청라돔 · 잠실돔 · 북항돔 — 밝은 슬레이트 실내 돔 + 흰 아치 리브 + 조명 링 + 민트 인조잔디 격자
+   · CASTLE  : 부산구장 (HIGH_WALL) — 바다빛 파울존 + 높고 묵직한 진한 그린 성담장(총안 이빨 장식) + 대각선 잔디
+   · MONSTER : 대전구장 (MONSTER_WALL) — 앰버 파울존 + 우익수 쪽 높은 주황 몬스터월 + 방사형 잔디
+   · OCTAGON : 대구구장 — 로열 블루 팔각 펜스 + 블루그레이 파울존 + 방사형 잔디
+   · TRACK   : 잠실주경기장 (2027~2031 임시) — 넓은 테라코타 육상 트랙 + 클래식 잔디 줄무늬 + 도시 스카이라인
+   · 그 외   : 광주(TIGERS) · 수원(WIZ) · 창원(DINOS) · 인천(LANDERS) — 홈팀 고유 색감 + 구장별 백드롭
+   ※ 게임 로직 · 좌표 · 난수와 무관한 순수 배경 시각 테마 (난수 호출 없음) */
+function liveStadiumThemeOf(st) {
+    const homeId = (st && (st.homeId || st.bId)) || '';
+    const team = (typeof game !== 'undefined' && game && Array.isArray(game.teams))
+        ? (game.teams.find(x => x && x.id === homeId) || null) : null;
+    const park = (st && st.park && st.park.stadium) ? st.park : parkProfileOf(team || { id: homeId });
+    const trait = park.trait || '';
+    const stadium = park.stadium || (team && team.stadium) || '';
+    const dimStr = (team && team.dim) || '';
+    const teamColor = (team && team.color) || '#60a5fa';
+    const uniform = (team && team.uniform) || { p: teamColor, a: '#f8fafc' };
+    let style = 'DEFAULT';
+    if (trait === 'DOME') style = 'DOME';
+    else if (trait === 'HIGH_WALL' || stadium.indexOf('부산') >= 0) style = 'CASTLE';
+    else if (trait === 'MONSTER_WALL' || stadium.indexOf('대전') >= 0) style = 'MONSTER';
+    else if (homeId === 'LIONS' || stadium.indexOf('대구') >= 0) style = 'OCTAGON';
+    else if (stadium.indexOf('잠실주경기장') >= 0) style = 'TRACK';
+    const dome = trait === 'DOME';
+    let site = 'DEFAULT';
+    if (dome) site = 'DOME';
+    else if (style === 'CASTLE') site = 'BUSAN';
+    else if (style === 'MONSTER') site = 'DAEJEON';
+    else if (style === 'OCTAGON') site = 'DAEGU';
+    else if (style === 'TRACK') site = 'JAMSIL';
+    else if (homeId === 'TIGERS') site = 'GWANGJU';
+    else if (homeId === 'WIZ') site = 'SUWON';
+    else if (homeId === 'DINOS') site = 'CHANGWON';
+    else if (homeId === 'LANDERS') site = 'INCHEON';
+    const look = LIVE_PARK_LOOKS[site] || {
+        backdrop: 'CITY', grass: 'CLASSIC_STRIPES',
+        grassTop: '#2d9b52', grassBot: '#1b763e', grassHi: '#7be08e', grassLo: '#17703a',
+        dirtTop: '#9e7346', dirtBot: '#784e2c', dirtLine: '#8b5a2b', dirtHome: '#a9743f', dirtMound: '#b27c48', dirtStroke: '#6b4422',
+        bgTop: liveMixHex(teamColor, '#0b1220', 0.72), bgMid: liveMixHex(teamColor, '#0b1220', 0.84), bgBot: liveMixHex(teamColor, '#05070d', 0.92),
+        track: liveMixHex(teamColor, '#6b4a32', 0.45), trackEdge: liveLightenHex(teamColor, 0.55), nameFill: '#cbd5e1'
+    };
+    let fence;
+    if (style === 'CASTLE') {
+        fence = { wall: '#062a1b', mid: '#15803d', hi: '#86efac', dot: '#dcfce7', post: '#bbf7d0',
+            monWall: '#7c2d12', monMid: '#f97316', monHi: '#fed7aa' };
+    } else if (style === 'OCTAGON') {
+        /* 대구구장 — 선명한 로열 블루 팔각 외야 펜스 */
+        fence = { wall: '#1e3a8a', mid: '#2563eb', hi: '#dbeafe', dot: '#eff6ff', post: '#93c5fd',
+            monWall: '#7c2d12', monMid: '#f97316', monHi: '#fed7aa' };
+    } else if (style === 'MONSTER') {
+        /* 대전구장 — 우익수 몬스터월은 더 선명한 주황 */
+        fence = { wall: liveMixHex(teamColor, '#04101f', 0.62), mid: liveMixHex(teamColor, '#08131f', 0.18),
+            hi: liveLightenHex(teamColor, 0.52), dot: liveLightenHex(teamColor, 0.82), post: liveLightenHex(teamColor, 0.72),
+            monWall: '#9a3412', monMid: '#fb923c', monHi: '#fff7ed' };
+    } else {
+        fence = { wall: liveMixHex(teamColor, '#04101f', 0.62), mid: liveMixHex(teamColor, '#08131f', 0.18),
+            hi: liveLightenHex(teamColor, 0.52), dot: liveLightenHex(teamColor, 0.82), post: liveLightenHex(teamColor, 0.72),
+            monWall: '#7c2d12', monMid: '#f97316', monHi: '#fed7aa' };
+    }
+    return {
+        homeId: homeId, team: team, park: park, trait: trait, stadium: stadium, dimStr: dimStr,
+        dims: liveParkDimsOf(dimStr), teamColor: teamColor, accent: liveLightenHex(teamColor, 0.28),
+        uniform: uniform, style: style, dome: dome, fence: fence, site: site,
+        backdrop: look.backdrop, grass: look.grass,
+        grassTop: look.grassTop, grassBot: look.grassBot, grassHi: look.grassHi, grassLo: look.grassLo,
+        dirtTop: look.dirtTop, dirtBot: look.dirtBot, dirtLine: look.dirtLine,
+        dirtHome: look.dirtHome, dirtMound: look.dirtMound, dirtStroke: look.dirtStroke,
+        bgTop: look.bgTop, bgMid: look.bgMid, bgBot: look.bgBot,
+        track: look.track, trackEdge: look.trackEdge, nameFill: look.nameFill
+    };
 }
 function liveStadiumTeams(st) {
     const homeSide = (st && st.homeSide === 'a') ? 'a' : 'b';
@@ -40238,11 +41480,15 @@ function liveOutfieldStandsSvg(st) {
     const cx = 170, cy = 258;
     const T = liveStadiumTeams(st);
     const section = (a0, a1, uni, alias, key, labelColor) => {
-        const r0 = 213.5, r1 = 250.5;
-        const rows = [218, 224.5, 231, 237.5, 244, 250];
+        const r0 = 213.5, r1 = 236.5;
+        const rows = [217.4, 222.0, 226.6, 231.2, 235.8];
         let s = `<g class="lb-stand-sec lb-stand-${key}" data-team="${encodeText(alias)}"><title>${encodeText(alias)} 응원 구역 (외야)</title>`;
-        s += `<path d="${liveStandBandPath(r0, r1, a0, a1, cx, cy)}" fill="${uni.p}" opacity="0.15"/>`;
-        s += `<path d="${liveArcPath(r1 + 0.6, a0, a1, cx, cy)}" fill="none" stroke="${uni.p}" stroke-width="1.2" opacity="0.7"/>`;
+        /* 밝은 구장(돔 슬레이트 · 바다빛 · 앰버)에서도 응원석이 묻히지 않게 어두운 바탕 밴드를 먼저 깔고 팀 컬러를 얹는다 — 바깥 반경을 236.5 로 줄여 상단 스카이/호라이즌 백드롭이 보이게 */
+        s += `<path class="lb-stand-base" d="${liveStandBandPath(r0, r1, a0, a1, cx, cy)}" fill="rgba(2,6,23,0.55)"/>`;
+        s += `<path d="${liveStandBandPath(r0, r1, a0, a1, cx, cy)}" fill="${uni.p}" opacity="0.18"/>`;
+        /* 응원석 포인트 컬러 — 홈팀 대표색을 은은하게 섞은 테두리로 구장별 분위기를 살짝 구분한다 */
+        const rim = liveMixHex(labelColor || uni.p, uni.p, 0.45);
+        s += `<path class="lb-stand-rim" d="${liveArcPath(r1 + 0.6, a0, a1, cx, cy)}" fill="none" stroke="${rim}" stroke-width="1.3" opacity="0.78"/>`;
         s += `<path d="${liveArcPath(r0, a0, a1, cx, cy)}" fill="none" stroke="${uni.a}" stroke-width="1" opacity="0.4"/>`;
         rows.forEach((r, i) => {
             const col = (i % 2 === 0) ? uni.a : uni.p;
@@ -40252,7 +41498,7 @@ function liveOutfieldStandsSvg(st) {
         /* 응원석 라벨 — 상단 모서리 라운드에 걸리지 않도록 관중석 밴드 안쪽(r≈237)으로 넣고,
            어두운 명판 위에 팀 대표색 글씨로 ‘한 번만’ 표시한다 (외야·내야 중복 응원석 표기 제거) */
         const mid = (a0 + a1) / 2;
-        const lp = livePolarXY(237, mid, cx, cy);
+        const lp = livePolarXY(227.4, mid, cx, cy);
         const label = `${alias} 응원석`;
         const fs = 5.9, bh = 9.4;
         const bw = Math.round((label.length * fs * 0.96 + 7) * 10) / 10;
@@ -40273,6 +41519,7 @@ function liveInfieldStandsSvg(st) {
     const block = (x, uni, alias, key) => {
         const w = 108, y = 280, h = 19;
         let s = `<g class="lb-stand-sec lb-stand-${key}"><title>${encodeText(alias)} 응원 구역 (내야)</title>`;
+        s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="rgba(2,6,23,0.55)"/>`;
         s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${uni.p}" opacity="0.16" stroke="${uni.p}" stroke-width="0.9" stroke-opacity="0.55"/>`;
         [283.6, 287.8, 292, 296.2].forEach((ry, i) => {
             const col = (i % 2 === 0) ? uni.a : uni.p;
@@ -40281,6 +41528,360 @@ function liveInfieldStandsSvg(st) {
         return s + '</g>';
     };
     return `<g class="lb-infield-stands">${block(3, T.homeUni, T.homeAlias, 'home')}${block(229, T.awayUni, T.awayAlias, 'away')}</g>`;
+}
+
+/* 🎀 1루·3루 파울라인 바깥 계단식 내야 관중석 — 파울존 가장자리의 빈 대각선 띠만 채운다.
+   덕아웃(s 106~160 · d 20~39) · 불펜(중심 d≈68) · 외야 관중석(r≥213.5)과 겹치지 않도록 s 12~94 · d 4.5~30 범위에만 그린다.
+   3루(왼쪽)=원정팀 · 1루(오른쪽)=홈팀 (덕아웃과 같은 좌우 규칙) · 정적 도트만 사용 (난수 없음) */
+function liveFoulStandsSvg(st) {
+    const T = liveStadiumTeams(st);
+    const block = (uni, alias, key, sideLabel) => {
+        const x0 = 12, w = 82, y0 = 4.5, h = 25.5;
+        /* 어두운 유니폼(쌍둥이·곰돌이·갈매기 등)도 배경에 묻히지 않게 바탕·도트를 살짝 밝힌 팀 톤 */
+        const body = liveLightenHex(uni.p, 0.16), edge = liveLightenHex(uni.p, 0.34), dotCol = liveLightenHex(uni.p, 0.26);
+        let s = `<g class="lb-foul-stand-sec lb-foul-${key}" data-team="${encodeText(alias)}"><title>${encodeText(alias)} 응원 구역 (${sideLabel} 파울라인 옆 계단석)</title>`;
+        s += `<rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="6" fill="rgba(2,6,23,0.55)"/>`;
+        s += `<rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="6" fill="${body}" opacity="0.24" stroke="${edge}" stroke-width="0.9" stroke-opacity="0.62"/>`;
+        [y0 + 4.1, y0 + 8.4, y0 + 12.7, y0 + 17, y0 + 21.3].forEach((ry, i) => {
+            const col = (i % 2 === 0) ? uni.a : dotCol;
+            s += `<line class="lb-foul-row" x1="${x0 + 6}" y1="${ry}" x2="${x0 + w - 6}" y2="${ry}" stroke="${col}" stroke-width="2.25" stroke-linecap="round" stroke-dasharray="0.1 ${(4.3 + (i % 2) * 0.5).toFixed(1)}" stroke-dashoffset="${(i * 1.6).toFixed(1)}" opacity="${(i % 2 === 0 ? 0.34 : 0.62).toFixed(2)}"/>`;
+        });
+        /* 계단 통로 두 줄 — 층계를 나누는 아담한 아일 */
+        [x0 + 29, x0 + 55].forEach(ax => {
+            s += `<line x1="${ax}" y1="${y0 + 2.6}" x2="${ax}" y2="${y0 + h - 2.6}" stroke="rgba(2,6,23,0.55)" stroke-width="1.5" stroke-linecap="round"/>`;
+        });
+        return s + '</g>';
+    };
+    return `<g class="lb-foul-stands">`
+        + `<g transform="translate(23 111) rotate(45)">${block(T.awayUni, T.awayAlias, 'away', '3루')}</g>`
+        + `<g transform="translate(340 0) scale(-1 1) translate(23 111) rotate(45)">${block(T.homeUni, T.homeAlias, 'home', '1루')}</g>`
+        + `</g>`;
+}
+
+/* 🏟️ 돔구장 지붕 — 야외 밤하늘 대신 밝은 슬레이트·실버 실내 돔 천장 위에 선명한 화이트 아치 리브(트러스)와 밝은 원형 조명 링을 얹는다.
+   전부 반투명 정적 도형 — 선수·공·글자를 가리지 않도록 opacity 를 조절한다 (SMIL 0 · Math.random 0) */
+function liveDomeRoofSvg(th) {
+    if (!th || !th.dome) return '';
+    const cx = 170, cy = 258;
+    let s = `<g class="lb-dome-roof" pointer-events="none">`;
+    /* 돔 지붕 뒤판 — 밝은 실버·슬레이트 실내 돔 천장 */
+    s += `<path class="lb-dome-shell" d="${liveStandBandPath(236, 430, 196, 344, cx, cy)}" fill="#f1f5f9" opacity="0.30"/>`;
+    /* 천장 패널 밴드 — 밝은 실버와 살짝 어두운 슬레이트가 번갈아 도는 돔 천장 결 */
+    [252, 282, 318, 360].forEach((rr, i) => {
+        s += `<path class="lb-dome-panel" d="${liveStandBandPath(rr, rr + 12 + i * 2, 196, 344, cx, cy)}" fill="${i % 2 === 0 ? '#ffffff' : '#334155'}" opacity="${i % 2 === 0 ? 0.16 : 0.10}"/>`;
+    });
+    /* 아치형 지붕 리브(동심 트러스 곡선) — 선명한 화이트·실버 */
+    [246, 260, 276, 294, 314, 338, 366].forEach((rr, i) => {
+        s += `<path class="lb-dome-rib" d="${liveArcPath(rr, 196, 344, cx, cy)}" fill="none" stroke="${i % 2 === 0 ? '#ffffff' : '#e2e8f0'}" stroke-width="${i === 0 ? 2.0 : 1.3}" opacity="${Math.max(0.36, 0.86 - i * 0.08).toFixed(2)}"/>`;
+    });
+    /* 방사형 트러스 살 — 리브를 이어 주는 가느다란 격자 */
+    for (let a = 200; a <= 340; a += 7.5) {
+        const p0 = livePolarXY(237, a, cx, cy), p1 = livePolarXY(384, a, cx, cy);
+        s += `<line class="lb-dome-truss" x1="${p0[0]}" y1="${p0[1]}" x2="${p1[0]}" y2="${p1[1]}" stroke="#f8fafc" stroke-width="0.9" opacity="${Math.abs(a - 270) < 20 ? 0.62 : 0.42}"/>`;
+    }
+    /* 원형 실내 조명 링 + 밝은 조명 점 (외야 관중석 바깥 고리 바로 위) */
+    s += `<path class="lb-dome-lightring" d="${liveArcPath(241, 224, 316, cx, cy)}" fill="none" stroke="#fef08a" stroke-width="2.2" opacity="0.92"/>`;
+    s += `<path class="lb-dome-lightring2" d="${liveArcPath(241, 224, 316, cx, cy)}" fill="none" stroke="#ffffff" stroke-width="0.8" opacity="0.85"/>`;
+    for (let a = 227; a <= 313.1; a += 4.0) {
+        const p = livePolarXY(241, a, cx, cy);
+        s += `<circle class="lb-dome-light-halo" cx="${p[0]}" cy="${p[1]}" r="4.6" fill="#fde68a" opacity="0.26"/>`;
+        s += `<circle class="lb-dome-light" cx="${p[0]}" cy="${p[1]}" r="1.75" fill="#fffbe6" opacity="0.98"/>`;
+    }
+    return s + '</g>';
+}
+
+/* 🌆 구장별 스카이 백드롭 — 외야 관중석 뒤(상단 y 0~108)에 그리는 정적 실루엣.
+   · CITY(잠실)       : 높은 도시 빌딩 스카이라인 + 초고층 타워 + 창문 불빛
+   · MOUNTAINS(대구)  : 겹겹 푸른 산맥 3겹 + 별·초승달
+   · SEA(창원)        : 남해 수평선 + 파도 + 등대·요트
+   · HARBOR(부산)     : 밤바다 + 현수교 + 등대 + 갈매기
+   · RIDGES(광주)     : 완만한 산 능선 2겹 + 따뜻한 밤하늘
+   · HILLS(대전)      : 야트막한 언덕 + 앰버빛 밤하늘 + 좌중간 하늘의 소보루빵·아기 독수리
+   · FORTRESS(수원)   : 전통 성곽·망루 실루엣 + 언덕
+   · PORT(인천)       : 서해 수평선 + 사장교 실루엣
+   전부 정적 도형 (SMIL 0 · blur 0 · Math.random 0) */
+function liveBackdropSvg(th) {
+    if (!th || th.dome || !th.backdrop || th.backdrop === 'DOME') return '';
+    const kind = th.backdrop;
+    const base = 108;
+    const r1 = (v) => Math.round(v * 10) / 10;
+    const star = (x, y, r, o) => `<circle class="lb-star" cx="${x}" cy="${y}" r="${r || 0.8}" fill="#f8fafc" opacity="${o || 0.8}"/>`;
+    const stars = (list) => list.map(p => star(p[0], p[1], p[2], p[3])).join('');
+    const waves = (list) => list.map(w => `<path class="lb-wave" d="M${w[0]} ${w[1]} q4 -2 8 0 t8 0 t8 0" fill="none" stroke="#bae6fd" stroke-width="${w[3] || 0.8}" stroke-linecap="round" opacity="${w[2] || 0.38}"/>`).join('');
+    const winCols = (x, w, top, col) => {
+        const xs = [r1(x + w * 0.28), r1(x + w * 0.72)];
+        return xs.map(vx => `<line class="lb-win-light" x1="${vx}" y1="${r1(top + 3.4)}" x2="${vx}" y2="${base - 3}" stroke="${col}" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="0.1 3.8" opacity="0.78"/>`).join('');
+    };
+    let s = `<g class="lb-backdrop lb-backdrop-${String(kind).toLowerCase()}" pointer-events="none" clip-path="url(#lbRound)">`;
+    if (kind === 'CITY') {
+        /* 서울 — 높은 도시 빌딩 스카이라인 + 초고층 타워 1개 */
+        s += `<ellipse cx="170" cy="104" rx="210" ry="30" fill="#f59e0b" opacity="0.10"/>`;
+        s += stars([[24, 9, 0.7, 0.7], [58, 14, 0.6, 0.55], [112, 6, 0.7, 0.65], [232, 9, 0.6, 0.6], [318, 8, 0.7, 0.7]]);
+        /* 먼 스카이라인 — 낮고도 푸른 건물 띠 */
+        let farD = 'M-4 108 L-4 62';
+        for (let fx = -4, fi = 0; fx < 344; fx += 13, fi++) { const fy = 62 + ((fi * 7) % 11); farD += ` L${fx + 4} ${fy} L${fx + 4} ${fy + 4} L${fx + 10} ${fy + 4} L${fx + 10} ${fy}`; }
+        farD += ' L344 68 L344 108 Z';
+        s += `<path class="lb-skyline-far" d="${farD}" fill="#12233f"/>`;
+        const city = [
+            [-8, 22, 44, '#1c3359', '#33548a', '#fde68a'], [16, 14, 20, '#25406e', '#3f66a3', '#e0f2fe'],
+            [32, 20, 36, '#1a3055', '#31517f', '#fde68a'], [54, 12, 52, '#213a63', '#3a6098', '#e0f2fe'],
+            [68, 18, 28, '#182c4f', '#2d4b79', '#fde68a'], [88, 14, 46, '#1e365e', '#355684', '#fef3c7'],
+            [104, 14, 16, '#27446f', '#44699f', '#fde68a'], [120, 18, 40, '#1a3055', '#31517f', '#e0f2fe'],
+            [140, 12, 12, '#213a63', '#3a6098', '#fde68a'], [154, 18, 34, '#182c4f', '#2d4b79', '#fef3c7'],
+            [174, 16, 20, '#1e365e', '#355684', '#e0f2fe'], [196, 12, 38, '#213a63', '#3a6098', '#fde68a'],
+            [210, 18, 22, '#1a3055', '#31517f', '#fef3c7'], [230, 12, 48, '#25406e', '#3f66a3', '#e0f2fe'],
+            [244, 16, 26, '#182c4f', '#2d4b79', '#fde68a'], [262, 18, 40, '#1e365e', '#355684', '#fef3c7'],
+            [282, 12, 56, '#213a63', '#3a6098', '#fde68a'], [296, 20, 30, '#182c4f', '#2d4b79', '#e0f2fe'],
+            [318, 14, 44, '#1c3359', '#33548a', '#fde68a'], [334, 14, 50, '#213a63', '#3a6098', '#fef3c7']
+        ];
+        city.forEach((b, i) => {
+            s += `<rect x="${b[0]}" y="${b[2]}" width="${b[1]}" height="${base - b[2]}" rx="1" fill="${b[3]}" stroke="${b[4]}" stroke-width="0.5"/>` + winCols(b[0], b[1], b[2], b[5]);
+            if (i % 4 === 1) s += `<rect x="${r1(b[0] + b[1] / 2 - 0.7)}" y="${b[2] - 3}" width="1.4" height="3.4" fill="${b[4]}"/>`;
+        });
+        /* 초고층 타워 — 뾰족한 안테나 + 붉은 항공등 */
+        s += `<g class="lb-tower"><polygon points="181,108 185,26 188,26 192,108" fill="#27446f" stroke="#5b86c4" stroke-width="0.7"/>`
+            + `<line x1="186.5" y1="26" x2="186.5" y2="1.5" stroke="#cbd5e1" stroke-width="1.2"/>`
+            + `<circle class="lb-tower-beacon" cx="186.5" cy="1.5" r="1.5" fill="#fca5a5"/>`
+            + `<line class="lb-tower-win" x1="186.5" y1="34" x2="186.5" y2="104" stroke="#fde68a" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="0.1 4.2" opacity="0.8"/>`
+            + `<line x1="184.2" y1="40" x2="184.2" y2="100" stroke="#e0f2fe" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="0.1 6" opacity="0.5"/></g>`;
+    } else if (kind === 'MOUNTAINS') {
+        /* 대구 — 겹겹이 펼쳐진 푸른 산맥 3겹 + 별·초승달 */
+        s += stars([[22, 10, 0.9, 0.85], [48, 20, 0.7, 0.7], [92, 8, 0.8, 0.8], [130, 14, 0.7, 0.65], [214, 9, 0.8, 0.8], [252, 12, 0.7, 0.7], [330, 10, 0.8, 0.75]]);
+        s += `<path class="lb-moon" d="M302 8 A8 8 0 1 0 312 19 A6.4 6.4 0 1 1 302 8 Z" fill="#fde68a" opacity="0.95"/>`;
+        s += `<path class="lb-ridge-back" d="M-4 108 L-4 60 Q12 44 28 54 Q48 30 68 46 Q90 22 112 42 Q134 26 156 44 Q178 20 200 40 Q222 26 244 44 Q266 22 288 42 Q310 28 328 44 Q336 40 344 48 L344 108 Z" fill="#3c5f9b" opacity="0.95"/>`;
+        s += `<path class="lb-ridge-back-crest" d="M-4 60 Q12 44 28 54 Q48 30 68 46 Q90 22 112 42 Q134 26 156 44 Q178 20 200 40 Q222 26 244 44 Q266 22 288 42 Q310 28 328 44 Q336 40 344 48" fill="none" stroke="#bfdbfe" stroke-width="0.9" opacity="0.40"/>`;
+        s += `<path class="lb-ridge-mid" d="M-4 108 L-4 72 Q16 58 36 68 Q58 46 82 62 Q106 42 132 60 Q158 44 184 60 Q210 42 236 60 Q262 44 288 60 Q314 48 336 60 L344 64 L344 108 Z" fill="#2a4677"/>`;
+        s += `<path class="lb-ridge-front" d="M-4 108 L-4 84 Q20 72 44 82 Q70 64 98 78 Q126 62 156 78 Q186 64 216 78 Q246 64 276 78 Q306 66 332 78 L344 80 L344 108 Z" fill="#1c3358"/>`;
+    } else if (kind === 'SEA' || kind === 'HARBOR' || kind === 'PORT') {
+        /* 바다 구장 3종 — 수평선·파도 + 각 도시의 랜드마크 */
+        const hy = kind === 'HARBOR' ? 46 : 44;
+        s += stars([[30, 9, 0.8, 0.8], [70, 16, 0.6, 0.6], [148, 8, 0.7, 0.7], [230, 10, 0.7, 0.65], [286, 8, 0.8, 0.8], [332, 16, 0.6, 0.6]]);
+        s += `<rect x="0" y="${hy}" width="340" height="8" fill="#7dd3fc" opacity="0.16"/>`;
+        s += `<rect x="0" y="${hy}" width="340" height="64" fill="${kind === 'HARBOR' ? '#0b3a58' : (kind === 'PORT' ? '#123a5c' : '#0d3a63')}"/>`;
+        s += `<rect x="0" y="${hy + 26}" width="340" height="38" fill="${kind === 'HARBOR' ? '#07263d' : (kind === 'PORT' ? '#0b2844' : '#08294a')}"/>`;
+        s += `<line class="lb-horizon" x1="0" y1="${hy}" x2="340" y2="${hy}" stroke="#7dd3fc" stroke-width="0.9" opacity="0.6"/>`;
+        s += waves([[6, 50, 0.4], [26, 56, 0.34], [58, 50, 0.4], [70, 63, 0.3], [128, 53, 0.36], [150, 60, 0.3], [252, 52, 0.36], [284, 61, 0.3], [312, 54, 0.34]]);
+    }
+    if (kind === 'SEA') {
+        /* 창원 — 작은 등대 + 돛단배 + 귀여운 공룡 조형물 */
+        s += `<g class="lb-lighthouse"><polygon points="20,46 22.6,22 25.4,22 28,46" fill="#f1f5f9" stroke="#94a3b8" stroke-width="0.5"/>`
+            + `<rect x="21.3" y="31" width="5.6" height="3.4" fill="#ef4444"/><rect x="21.7" y="38" width="4.8" height="2.8" fill="#ef4444"/>`
+            + `<rect x="22" y="17.6" width="4" height="4.6" fill="#fde68a" stroke="#b45309" stroke-width="0.5"/>`
+            + `<polygon points="21.4,17.6 24,13 26.6,17.6" fill="#ef4444"/>`
+            + `<circle class="lb-lighthouse-halo" cx="24" cy="19.8" r="6.5" fill="#fde68a" opacity="0.22"/><circle class="lb-lighthouse-lamp" cx="24" cy="19.8" r="1.7" fill="#fef9c3"/></g>`;
+        s += `<g class="lb-yacht"><g class="lb-anim-yacht"><path d="M36 54 L54 54 L50.5 58 L39 58 Z" fill="#f8fafc"/>`
+            + `<line x1="45" y1="54" x2="45" y2="41" stroke="#e2e8f0" stroke-width="1"/>`
+            + `<polygon points="45,42 45,52.5 55,52.5" fill="#e2e8f0" opacity="0.92"/><polygon points="44,44 44,52.5 36.5,52.5" fill="#bae6fd" opacity="0.85"/></g></g>`;
+        s += `<g class="lb-landmark lb-dino-statue" transform="translate(310 55)"><g class="lb-anim-dino">`
+            + `<ellipse cx="-2" cy="13" rx="17" ry="5" fill="#0b3a52" stroke="#3f7d99" stroke-width="0.6"/>`
+            + `<path d="M-14 2 Q-22 4 -24 10 Q-16 8 -10 6 Z" fill="#34d399" stroke="#a7f3d0" stroke-width="0.7"/>`
+            + `<ellipse cx="-2" cy="0" rx="12" ry="8" fill="#34d399" stroke="#a7f3d0" stroke-width="0.8"/>`
+            + `<ellipse cx="-2" cy="3" rx="8" ry="4.4" fill="#6ee7b7" opacity="0.85"/>`
+            + `<path d="M6 -2 Q12 -10 12 -20" fill="none" stroke="#a7f3d0" stroke-width="8.6" stroke-linecap="round"/>`
+            + `<path d="M6 -2 Q12 -10 12 -20" fill="none" stroke="#34d399" stroke-width="6.4" stroke-linecap="round"/>`
+            + `<ellipse cx="14" cy="-22" rx="7" ry="5.6" fill="#34d399" stroke="#a7f3d0" stroke-width="0.8"/>`
+            + `<circle cx="17" cy="-23.4" r="1.1" fill="#0f172a"/><circle cx="17.4" cy="-23.8" r="0.35" fill="#f8fafc"/>`
+            + `<path d="M19 -21.4 Q21.6 -21 21 -19.4" fill="none" stroke="#0f766e" stroke-width="0.7" stroke-linecap="round"/>`
+            + `<rect x="-9" y="5" width="5" height="8" rx="2.2" fill="#34d399" stroke="#a7f3d0" stroke-width="0.6"/>`
+            + `<rect x="1" y="5" width="5" height="8" rx="2.2" fill="#34d399" stroke="#a7f3d0" stroke-width="0.6"/>`
+            + `<polygon points="-9,-7 -7,-12 -5,-7" fill="#a7f3d0"/><polygon points="-4,-8.4 -1.6,-13.4 1,-8.4" fill="#a7f3d0"/><polygon points="2,-7.4 4.4,-11.8 6.6,-7.4" fill="#a7f3d0"/></g></g>`;
+    } else if (kind === 'HARBOR') {
+        /* 부산 — 항구 현수교 + 등대 + 갈매기 */
+        s += `<g class="lb-bridge"><line class="lb-bridge-deck" x1="182" y1="56" x2="344" y2="56" stroke="#cbd5e1" stroke-width="1.8"/>`
+            + `<line x1="248" y1="56" x2="248" y2="16" stroke="#e2e8f0" stroke-width="2.2"/><line x1="310" y1="56" x2="310" y2="16" stroke="#e2e8f0" stroke-width="2.2"/>`
+            + `<line x1="244" y1="30" x2="252" y2="30" stroke="#e2e8f0" stroke-width="1.2"/><line x1="306" y1="30" x2="314" y2="30" stroke="#e2e8f0" stroke-width="1.2"/>`
+            + `<path class="lb-bridge-cable" d="M182 56 Q214 22 248 16 Q279 47 310 16 Q327 38 344 54" fill="none" stroke="#f8fafc" stroke-width="1.2" opacity="0.9"/>`
+            + [[225, 33], [236, 22], [262, 25], [276, 38], [292, 34], [300, 24], [324, 32], [334, 44]].map(h => `<line x1="${h[0]}" y1="${h[1]}" x2="${h[0]}" y2="56" stroke="#e2e8f0" stroke-width="0.6" opacity="0.7"/>`).join('')
+            + [[204, 54], [218, 54], [236, 54], [262, 54], [282, 54], [300, 54], [322, 54], [338, 54]].map(d => `<circle cx="${d[0]}" cy="${d[1]}" r="1" fill="#fde68a"/>`).join('') + `</g>`;
+        s += `<g class="lb-lighthouse"><polygon points="14,48 16.4,25 19,25 21.4,48" fill="#f1f5f9" stroke="#94a3b8" stroke-width="0.5"/>`
+            + `<rect x="15.2" y="33" width="5" height="3.2" fill="#0ea5e9"/><rect x="15.6" y="40" width="4.2" height="2.6" fill="#0ea5e9"/>`
+            + `<rect x="15.8" y="20.8" width="3.8" height="4.2" fill="#fde68a" stroke="#b45309" stroke-width="0.5"/>`
+            + `<polygon points="15.2,20.8 17.7,16.6 20.2,20.8" fill="#0ea5e9"/>`
+            + `<circle class="lb-lighthouse-halo" cx="17.7" cy="22.8" r="6" fill="#fde68a" opacity="0.22"/><circle class="lb-lighthouse-lamp" cx="17.7" cy="22.8" r="1.6" fill="#fef9c3"/></g>`;
+        s += [[62, 20, 0.9], [84, 30, 0.8], [104, 16, 0.95], [128, 26, 0.8]].map((g, gi) => `<g class="lb-anim-gull lb-anim-gull-${gi + 1}"><path class="lb-seagull" d="M${g[0]} ${g[1]} q${2.6 * g[2]} -2.6 ${5.2 * g[2]} 0 q${2.6 * g[2]} -2.6 ${5.2 * g[2]} 0" fill="none" stroke="#f8fafc" stroke-width="1.1" stroke-linecap="round" opacity="0.88"/></g>`).join('');
+    } else if (kind === 'PORT') {
+        /* 인천 — 서해 수평선 + 사장교 실루엣 */
+        s += `<g class="lb-bridge"><line class="lb-bridge-deck" x1="150" y1="54" x2="344" y2="54" stroke="#cbd5e1" stroke-width="1.8"/>`
+            + `<polygon points="256,54 262,14 266,14 272,54" fill="none" stroke="#e2e8f0" stroke-width="2"/>`
+            + [[262, 16, 190, 54], [263, 18, 208, 54], [264, 20, 228, 54], [265, 20, 244, 54], [266, 20, 280, 54], [267, 18, 300, 54], [268, 16, 322, 54], [269, 14, 340, 54]].map(c => `<line x1="${c[0]}" y1="${c[1]}" x2="${c[2]}" y2="${c[3]}" stroke="#f1f5f9" stroke-width="0.7" opacity="0.8"/>`).join('')
+            + [[164, 52], [184, 52], [204, 52], [228, 52], [248, 52], [284, 52], [308, 52], [332, 52]].map(d => `<circle cx="${d[0]}" cy="${d[1]}" r="1" fill="#fde68a"/>`).join('') + `</g>`;
+        s += `<g class="lb-yacht"><g class="lb-anim-yacht"><path d="M40 58 L58 58 L54.5 62 L43 62 Z" fill="#f8fafc"/><line x1="49" y1="58" x2="49" y2="45" stroke="#e2e8f0" stroke-width="1"/><polygon points="49,46 49,56.5 58,56.5" fill="#e2e8f0" opacity="0.9"/></g></g>`;
+    } else if (kind === 'RIDGES') {
+        /* 광주 — 완만한 두 겹 산 능선 + 따뜻한 밤하늘 */
+        s += `<ellipse cx="170" cy="98" rx="200" ry="34" fill="#fb923c" opacity="0.16"/>`;
+        s += stars([[20, 10, 0.8, 0.8], [56, 18, 0.6, 0.65], [96, 8, 0.7, 0.7], [128, 16, 0.6, 0.6], [228, 9, 0.7, 0.7], [286, 12, 0.8, 0.75], [330, 8, 0.6, 0.7]]);
+        s += `<path class="lb-ridge-back" d="M-4 108 L-4 66 Q24 48 56 60 Q92 40 128 58 Q166 42 204 58 Q242 40 280 58 Q314 46 344 60 L344 108 Z" fill="#42192c"/>`;
+        s += `<path class="lb-ridge-front" d="M-4 108 L-4 82 Q30 68 66 80 Q104 64 142 78 Q182 66 222 78 Q262 64 300 78 Q324 70 344 78 L344 108 Z" fill="#2c0e1c"/>`;
+    } else if (kind === 'HILLS') {
+        /* 대전 — 야트막한 언덕 + 앰버빛 밤하늘 */
+        s += `<ellipse cx="170" cy="100" rx="200" ry="36" fill="#f59e0b" opacity="0.20"/>`;
+        s += stars([[24, 12, 0.8, 0.8], [64, 8, 0.6, 0.65], [108, 16, 0.7, 0.65], [220, 8, 0.7, 0.7], [280, 10, 0.8, 0.75], [326, 14, 0.6, 0.65]]);
+        s += `<path class="lb-hill-back" d="M-4 108 L-4 72 Q28 58 60 70 Q96 54 132 70 Q170 58 206 70 Q242 56 278 70 Q312 58 344 70 L344 108 Z" fill="#5a3512"/>`;
+        s += `<path class="lb-hill-front" d="M-4 108 L-4 86 Q34 74 72 84 Q112 72 152 84 Q192 74 234 84 Q274 72 312 84 Q330 78 344 82 L344 108 Z" fill="#3a2109"/>`;
+        /* 🥐 대전 좌중간 하늘 — 갓 구운 따끈한 소보루빵(김 모락모락) + 작은 주황빛 독수리 실루엣 (실제 상표·점포명 없음 · 정적 도형) */
+        s += `<g class="lb-daejeon-bread" transform="translate(35 39)">`
+            + `<ellipse cx="0" cy="12.4" rx="15.6" ry="3.3" fill="rgba(2,6,23,0.46)"/>`
+            + `<g class="lb-anim-bread">`
+            + `<path class="lb-bread-body" d="M-15.6 3.4 C-15.8 -4.8 -10.8 -10.8 -3.8 -12.6 C1.2 -13.9 7.4 -13 11 -9.8 C14.6 -6.6 16 -1.6 15.7 3.4 C15.4 8.6 10.6 11.6 3 12 C-4.8 12.4 -12.2 10.4 -14.6 7.2 C-15.3 6.2 -15.6 4.8 -15.6 3.4 Z" fill="#fde9bd" stroke="#b45309" stroke-width="0.9"/>`
+            + `<path class="lb-bread-soboru" d="M-15.2 -0.4 C-15 -7.4 -10.2 -12 -3.6 -13.4 C1.2 -14.4 7.2 -13.6 10.8 -10.6 C14 -7.8 15.4 -4 15.3 -0.4 C13.4 -2.4 11.2 -3 9.1 -1.9 C6.8 -3.3 4.2 -3.3 2 -1.7 C-0.4 -3.3 -3.4 -3.4 -5.8 -1.8 C-8.2 -3.2 -11.2 -3 -13.4 -0.9 Z" fill="#d97706" stroke="#9a3412" stroke-width="0.8"/>`
+            + `<ellipse cx="-6.2" cy="-8.8" rx="5.4" ry="2.2" fill="#fde68a" opacity="0.55" transform="rotate(-16 -6.2 -8.8)"/>`
+            + `<path d="M-2.4 -11.2 L0.2 -7.8 L-2.6 -5.2 M6.4 -9.8 L4.2 -7 L6.8 -4.6 M-9.6 -6.4 L-7.6 -3.8" fill="none" stroke="#fbbf24" stroke-width="0.7" stroke-linecap="round" opacity="0.85"/>`
+            + `<circle cx="-11.8" cy="-2.8" r="0.7" fill="#fbbf24"/><circle cx="-4.4" cy="-7" r="0.55" fill="#fbbf24"/><circle cx="2" cy="-9.6" r="0.65" fill="#fde68a"/><circle cx="10.8" cy="-3.4" r="0.7" fill="#fbbf24"/>`
+            + `<circle cx="-18.8" cy="6.4" r="0.9" fill="#fbbf24" opacity="0.9"/><circle cx="-17.2" cy="9.8" r="0.6" fill="#fde68a" opacity="0.85"/>`
+            + `<circle cx="-5.8" cy="3.6" r="1.45" fill="#3b1a06"/><circle cx="5.8" cy="3.6" r="1.45" fill="#3b1a06"/>`
+            + `<circle cx="-5.3" cy="3.1" r="0.45" fill="#fff7ed"/><circle cx="6.3" cy="3.1" r="0.45" fill="#fff7ed"/>`
+            + `<ellipse cx="-9.8" cy="5.7" rx="2.1" ry="1.35" fill="#fb7185" opacity="0.42"/><ellipse cx="9.8" cy="5.7" rx="2.1" ry="1.35" fill="#fb7185" opacity="0.42"/>`
+            + `<path d="M-2.3 5.5 Q0 8.1 2.3 5.5" fill="none" stroke="#7c2d12" stroke-width="0.95" stroke-linecap="round"/>`
+            + `<g class="lb-anim-steam">`
+            + `<path class="lb-bread-steam" d="M-6.4 -15.4 q-2.4 -2.6 0 -5.2 t0 -5.2" fill="none" stroke="#fef3c7" stroke-width="1.5" stroke-linecap="round" opacity="0.72"/>`
+            + `<path class="lb-bread-steam" d="M0.6 -15.8 q-2.6 -2.9 0 -5.8 t0 -5.8" fill="none" stroke="#fef3c7" stroke-width="1.5" stroke-linecap="round" opacity="0.86"/>`
+            + `<path class="lb-bread-steam" d="M7.6 -15.4 q2.4 -2.6 0 -5.2 t0 -5.2" fill="none" stroke="#fef3c7" stroke-width="1.5" stroke-linecap="round" opacity="0.72"/>`
+            + `</g>`
+            + `</g>`
+            + `<g class="lb-bread-tag"><rect x="-12.5" y="13.6" width="15" height="7.2" rx="3.6" fill="rgba(2,6,23,0.58)" stroke="#fbbf24" stroke-width="0.6"/>`
+            + `<text class="lb-bread-label" x="-5" y="18.9" text-anchor="middle" font-size="5" font-weight="900" fill="#fde68a">빵</text></g>`
+            + `</g>`;
+        s += `<g class="lb-daejeon-eagle" transform="translate(53.5 25.5) scale(0.82)">`
+            + `<g class="lb-anim-eagle">`
+            + `<path class="lb-eagle-silhouette" d="M0 1.6 C-1.4 -0.8 -3.8 -3.2 -8.2 -4.6 C-6 -2.4 -4.2 -0.2 -3.2 1.8 C-3.8 2.8 -3.0 3.8 -1.6 3.7 L-1.2 5.6 L0 4.4 L1.2 5.6 L1.6 3.7 C3 3.8 3.8 2.8 3.2 1.8 C4.2 -0.2 6 -2.4 8.2 -4.6 C3.8 -3.2 1.4 -0.8 0 1.6 Z" fill="#fb923c" stroke="#ffedd5" stroke-width="0.6" stroke-linejoin="round"/>`
+            + `<circle cx="-1.9" cy="-1.7" r="1.9" fill="#fb923c" stroke="#ffedd5" stroke-width="0.5"/>`
+            + `<path d="M-3.3 -2.4 L-6.0 -1.8 Q-5.4 -0.7 -3.2 -0.7 Z" fill="#fef3c7" stroke="#b45309" stroke-width="0.35" stroke-linejoin="round"/>`
+            + `<circle cx="-2.3" cy="-2.1" r="0.48" fill="#fff7ed"/>`
+            + `<path d="M-1.4 0 C-2.6 -1.2 -4.4 -2.6 -6.6 -3.6" fill="none" stroke="#fed7aa" stroke-width="0.65" stroke-linecap="round" opacity="0.9"/>`
+            + `<path d="M1.4 0 C2.6 -1.2 4.4 -2.6 6.6 -3.6" fill="none" stroke="#fed7aa" stroke-width="0.65" stroke-linecap="round" opacity="0.9"/>`
+            + `</g></g>`;
+        /* 🎆 대전 밤하늘 — 아주 작고 잔잔한 불꽃놀이 3발 (정적 SVG 방사선 + CSS @keyframes · SMIL 0 · blur 0 · Math.random 0)
+           관중석 아치 위·조명탑 사이 상단 하늘(소보루빵·독수리·응원석 라벨·몬스터월·거리 표지·조명탑과 겹치지 않는 빈 곳) */
+        [[170, 10.5, 8, 6, '#fbbf24', 1], [230, 17, 7, 6.2, '#fb923c', 2], [310, 31, 6, 7.5, '#fef3c7', 3]].forEach(fw => {
+            const fx = fw[0], fy = fw[1], fn = fw[2], fr = fw[3], fc = fw[4], fi = fw[5];
+            let rays = '';
+            for (let ri = 0; ri < fn; ri++) {
+                const rad = (-90 + ri * (360 / fn)) * Math.PI / 180;
+                const c = Math.cos(rad), sn = Math.sin(rad);
+                rays += `<line x1="${r1(c * 1.6)}" y1="${r1(sn * 1.6)}" x2="${r1(c * fr)}" y2="${r1(sn * fr)}" stroke="${fc}" stroke-width="1.05" stroke-linecap="round"/><circle cx="${r1(c * (fr + 0.9))}" cy="${r1(sn * (fr + 0.9))}" r="0.62" fill="${fc}"/>`;
+            }
+            s += `<g class="lb-firework lb-firework-${fi}" transform="translate(${fx} ${fy})"><g class="lb-anim-fw lb-anim-fw-${fi}">${rays}</g></g>`;
+        });
+    } else if (kind === 'FORTRESS') {
+        /* 수원 — 아담한 전통 성곽(여장)과 망루 + 언덕 */
+        s += stars([[26, 10, 0.8, 0.8], [70, 8, 0.6, 0.6], [116, 14, 0.7, 0.65], [236, 9, 0.7, 0.7], [300, 12, 0.8, 0.75], [330, 20, 0.6, 0.6]]);
+        s += `<path class="lb-moon" d="M318 8 A6.6 6.6 0 1 0 326 17.4 A5.2 5.2 0 1 1 318 8 Z" fill="#fde68a" opacity="0.9"/>`;
+        s += `<path class="lb-hill" d="M-4 108 L-4 76 Q34 58 78 66 Q122 60 156 76 Q184 86 196 108 Z" fill="#1b2a48"/>`;
+        /* 성벽 — 언덕 능선을 따라 여장(총안)이 반복되는 회색 석성 */
+        s += `<path class="lb-fortress-wall" d="M6 72 L30 62 L54 60 L78 64 L104 62 L128 68 L150 78 L150 88 L128 78 L104 72 L78 74 L54 70 L30 72 L6 82 Z" fill="#64748b" stroke="#cbd5e1" stroke-width="0.7"/>`;
+        [8, 20, 34, 46, 60, 72, 86, 98, 112, 124].forEach((mx, i) => { const my = 72 - i * 0.9 - (i > 4 ? (i - 4) * 1.2 : 0); s += `<rect x="${mx}" y="${r1(my - 2.6)}" width="5" height="3.4" fill="#94a3b8" stroke="#cbd5e1" stroke-width="0.4"/>`; });
+        /* 망루(성루) — 팔작지붕 + 붉은 기둥 */
+        s += `<g class="lb-watchtower"><rect x="56" y="44" width="24" height="15" fill="#64748b" stroke="#e2e8f0" stroke-width="0.6"/>`
+            + `<rect x="59" y="47" width="4" height="12" fill="#dc2626"/><rect x="66" y="47" width="4" height="12" fill="#dc2626"/><rect x="73" y="47" width="4" height="12" fill="#dc2626"/>`
+            + `<path d="M50 45 Q56 36 68 35 Q80 36 86 45 L82 43.4 Q68 39 54 43.4 Z" fill="#475569" stroke="#cbd5e1" stroke-width="0.7"/>`
+            + `<rect x="62" y="31" width="12" height="4" rx="1" fill="#64748b" stroke="#e2e8f0" stroke-width="0.5"/>`
+            + `<path d="M57 31.4 Q62 25 68 24 Q74 25 79 31.4 L76 30.4 Q68 27 60 30.4 Z" fill="#334155" stroke="#cbd5e1" stroke-width="0.6"/>`
+            + `<g class="lb-anim-flag-sw"><line x1="68" y1="24" x2="68" y2="18" stroke="#e2e8f0" stroke-width="0.8"/><polygon points="68,18 75,20.4 68,22.8" fill="#fbbf24"/></g></g>`;
+    }
+    /* 대구 — 사자 인형 조형물(외야 관중석 뒤) — 파스텔 블루 얼굴 + 골드 갈기 */
+    if (kind === 'MOUNTAINS') {
+        s += `<g class="lb-landmark lb-lion-statue" transform="translate(74 58)"><g class="lb-anim-lion">`
+            + `<rect x="-11" y="2" width="22" height="8" rx="2" fill="#334155" stroke="#94a3b8" stroke-width="0.6"/>`
+            + `<ellipse cx="0" cy="-8" rx="12" ry="11" fill="#60a5fa" stroke="#dbeafe" stroke-width="0.9"/>`
+            + `<ellipse cx="0" cy="-4" rx="6.4" ry="6" fill="#bfdbfe" opacity="0.9"/>`
+            + [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map(a => { const rad = a * Math.PI / 180; return `<circle cx="${r1(Math.cos(rad) * 13.6)}" cy="${r1(-26 + Math.sin(rad) * 13.6)}" r="3.8" fill="#fbbf24" stroke="#fde68a" stroke-width="0.7"/>`; }).join('')
+            + `<circle cx="-8.6" cy="-37" r="3.6" fill="#fbbf24" stroke="#fde68a" stroke-width="0.7"/><circle cx="8.6" cy="-37" r="3.6" fill="#fbbf24" stroke="#fde68a" stroke-width="0.7"/>`
+            + `<circle cx="0" cy="-26" r="10.6" fill="#93c5fd" stroke="#eff6ff" stroke-width="0.9"/>`
+            + `<ellipse cx="0" cy="-21.4" rx="5.2" ry="4" fill="#e0f2fe"/>`
+            + `<circle cx="-3.9" cy="-27.4" r="1.25" fill="#0f172a"/><circle cx="3.9" cy="-27.4" r="1.25" fill="#0f172a"/>`
+            + `<circle cx="-3.5" cy="-27.8" r="0.4" fill="#f8fafc"/><circle cx="4.3" cy="-27.8" r="0.4" fill="#f8fafc"/>`
+            + `<polygon points="-1.6,-23.4 1.6,-23.4 0,-21.4" fill="#1e3a8a"/>`
+            + `<path d="M-3.4 -20 Q0 -17.4 3.4 -20" fill="none" stroke="#1e3a8a" stroke-width="0.8" stroke-linecap="round"/>`
+            + `<path d="M-7 -41.4 L-5 -44 L-3 -41.6 M3 -41.6 L5 -44 L7 -41.4" fill="none" stroke="#f59e0b" stroke-width="1" stroke-linecap="round"/>`
+            + `</g></g>`;
+        /* 작은 아기 사자 한 마리 (오른쪽 어깨) */
+        s += `<g class="lb-landmark lb-lion-cub" transform="translate(302 74) scale(0.62)"><g class="lb-anim-lion-cub">`
+            + `<ellipse cx="0" cy="-8" rx="12" ry="11" fill="#60a5fa" stroke="#dbeafe" stroke-width="0.9"/>`
+            + [0, 45, 90, 135, 180, 225, 270, 315].map(a => { const rad = a * Math.PI / 180; return `<circle cx="${r1(Math.cos(rad) * 13.4)}" cy="${r1(-26 + Math.sin(rad) * 13.4)}" r="4.4" fill="#fbbf24" stroke="#fde68a" stroke-width="0.7"/>`; }).join('')
+            + `<circle cx="0" cy="-26" r="10.6" fill="#93c5fd" stroke="#eff6ff" stroke-width="0.9"/>`
+            + `<ellipse cx="0" cy="-21.4" rx="5.2" ry="4" fill="#e0f2fe"/>`
+            + `<circle cx="-3.9" cy="-27.4" r="1.25" fill="#0f172a"/><circle cx="3.9" cy="-27.4" r="1.25" fill="#0f172a"/>`
+            + `<polygon points="-1.6,-23.4 1.6,-23.4 0,-21.4" fill="#1e3a8a"/>`
+            + `<path d="M-3.2 -20 Q0 -17.8 3.2 -20" fill="none" stroke="#1e3a8a" stroke-width="0.9" stroke-linecap="round"/></g></g>`;
+    }
+    return s + '</g>';
+}
+
+/* 🚗⚑ 구장별 아기자기한 소품 — 관중석 앞(외야 펜스 바로 뒤)에 놓는 정적 조형물 · 깃발.
+   · TIGERS(광주)  : 우중간 홈런존 미니어처 자동차 전시대 + 작은 '홈런존' 라벨
+   · EAGLES(대전)  : 몬스터월 위 펄럭이는 작은 주황빛 깃발 2개
+   전부 정적 도형 (SMIL 0 · Math.random 0) */
+function liveLandmarkSvg(th) {
+    if (!th || th.dome) return '';
+    let s = `<g class="lb-landmarks" pointer-events="none">`;
+    if (th.site === 'GWANGJU') {
+        /* 우중간(297.5°) 펜스 바로 뒤 — 조명 링 전시대 + 미니어처 승용차 + '홈런존' 라벨 (외야 펜스·스탠드 밖 r≈218) */
+        const p = livePolarXY(218.2, 297.5, 170, 258);
+        s += `<g class="lb-homerunzone" transform="translate(${p[0]} ${p[1]})">`
+            + `<ellipse cx="0" cy="0" rx="15.5" ry="6.4" fill="rgba(2,6,23,0.86)" stroke="#fbbf24" stroke-width="0.8"/>`
+            + `<g class="lb-anim-hrzone-ring">`
+            + `<ellipse cx="0" cy="-2.4" rx="12.5" ry="4.6" fill="#fde68a" opacity="0.20"/>`
+            + `<ellipse cx="0" cy="-2.4" rx="12.5" ry="4.6" fill="none" stroke="#fef08a" stroke-width="0.6" opacity="0.85"/>`
+            + `</g>`
+            + `<g class="lb-hrzone-car" transform="translate(0 -4.6)"><g class="lb-anim-hrz-car">`
+            + `<path d="M-10 1 Q-10.4 -3 -5.8 -3 L-2 -3 L2 -7.4 L7 -7.4 Q9.2 -7.4 10.2 -3 L11.2 -2.2 Q12.2 -1.2 11 1 Z" fill="#f8fafc" stroke="#f59e0b" stroke-width="0.9"/>`
+            + `<path d="M2.2 -6.4 L6.2 -6.4 Q7.8 -6.4 8.4 -3.5 L2.2 -3.5 Z" fill="#bae6fd"/>`
+            + `<path d="M-8.6 -1.2 L-4 -1.2" stroke="#f59e0b" stroke-width="0.8" stroke-linecap="round"/>`
+            + `<circle cx="-5.8" cy="1.6" r="2.1" fill="#0f172a" stroke="#fbbf24" stroke-width="0.7"/><circle cx="-5.8" cy="1.6" r="0.7" fill="#fbbf24"/>`
+            + `<circle cx="6.4" cy="1.6" r="2.1" fill="#0f172a" stroke="#fbbf24" stroke-width="0.7"/><circle cx="6.4" cy="1.6" r="0.7" fill="#fbbf24"/>`
+            + `</g>`
+            + `</g>`
+            + `<g class="lb-hrzone-tag"><rect x="18" y="-4.8" width="24" height="7.6" rx="3.8" fill="#7c2d12" stroke="#fbbf24" stroke-width="0.6"/>`
+            + `<text class="lb-hrzone-label" x="30" y="0.8" text-anchor="middle" font-size="5" font-weight="900" fill="#fef3c7">홈런존</text></g>`
+            + `</g>`;
+    }
+    if (th.site === 'DAEJEON') {
+        /* 몬스터월 위 — 작은 주황빛 깃발 2개 (깃대는 담장 위로 살짝) */
+        [[289.5, 0.95], [303.5, 0.85]].forEach((f, i) => {
+            const p = livePolarXY(214.4, f[0], 170, 258);
+            s += `<g class="lb-flag" transform="translate(${p[0]} ${p[1]}) rotate(${i === 0 ? -14 : 10}) scale(${f[1]})">`
+                + `<g class="lb-anim-flag lb-anim-flag-${i === 0 ? 'a' : 'b'}">`
+                + `<line x1="0" y1="1" x2="0" y2="-13" stroke="#fed7aa" stroke-width="1"/>`
+                + `<path d="M0 -13 L10 -10.4 L0 -7.8 Z" fill="#fb923c" stroke="#ffedd5" stroke-width="0.6"/>`
+                + `<circle cx="0" cy="-13.4" r="1.1" fill="#fde68a"/></g></g>`;
+        });
+    }
+    return s + '</g>';
+}
+
+/* 🌿 잔디 패턴 4종 — 구장마다 확 다르게 깎인 잔디 결 (정적 SVG, clip-path 로 외야 섹터 안에만 그려진다)
+   · ARTIFICIAL_CHECK(돔)      : 밝은 민트 인조잔디 + 또렷한 격자 체크
+   · CLASSIC_STRIPES(잠실·광주·수원): 굵은 클래식 세로 줄무늬
+   · RADIAL_FAN(대구·대전)      : 홈플레이트에서 뻗어 나가는 부채꼴 방사형 컷
+   · DIAGONAL_STRIPES(부산·창원·인천): 대각선 잔디 컷 */
+function liveGrassPatternSvg(th) {
+    const g = (th && th.grass) || 'CLASSIC_STRIPES';
+    let s = `<g class="lb-grass-pattern lb-grass-${String(g).toLowerCase().replace(/_/g, '-')}">`;
+    if (g === 'ARTIFICIAL_CHECK') {
+        for (let ry = 0; ry < 15; ry++) {
+            for (let rx = 0; rx < 13; rx++) {
+                if ((rx + ry) % 2 === 0) s += `<rect x="${rx * 29 - 6}" y="${ry * 22 - 4}" width="29" height="22" fill="${th.grassHi}" opacity="0.17"/>`;
+            }
+        }
+        for (let x = -6; x <= 340; x += 29) s += `<line x1="${x}" y1="0" x2="${x}" y2="306" stroke="${th.grassHi}" stroke-width="0.7" opacity="0.34"/>`;
+        for (let y = -4; y <= 306; y += 22) s += `<line x1="0" y1="${y}" x2="340" y2="${y}" stroke="${th.grassLo}" stroke-width="0.7" opacity="0.32"/>`;
+    } else if (g === 'RADIAL_FAN') {
+        for (let i = 0; i < 12; i++) {
+            const a0 = 225 + i * 7.5, a1 = a0 + 7.5;
+            const p0 = livePolarXY(320, a0, 170, 258), p1 = livePolarXY(320, a1, 170, 258);
+            s += `<path d="M170 258 L${p0[0]} ${p0[1]} A320 320 0 0 1 ${p1[0]} ${p1[1]} Z" fill="${i % 2 === 0 ? th.grassHi : th.grassLo}" opacity="${i % 2 === 0 ? 0.32 : 0.20}"/>`;
+        }
+        s += `<path d="M170 258 L23 111 M170 258 L317 111" stroke="${th.grassHi}" stroke-width="0.6" opacity="0.25"/>`;
+    } else if (g === 'DIAGONAL_STRIPES') {
+        s += `<g transform="rotate(-36 170 153)">`;
+        for (let i = 0; i < 30; i++) s += `<rect x="${i * 24 - 360}" y="-140" width="12" height="760" fill="${i % 2 === 0 ? th.grassHi : th.grassLo}" opacity="${i % 2 === 0 ? 0.34 : 0.20}"/>`;
+        s += `</g>`;
+    } else {
+        /* CLASSIC_STRIPES — 굵은 클래식 세로 줄무늬 (밝은 컷·어두운 컷 교차) */
+        for (let i = 0; i < 14; i++) s += `<rect x="${i * 25 - 6}" y="0" width="12.5" height="306" fill="${i % 2 === 0 ? th.grassHi : th.grassLo}" opacity="${i % 2 === 0 ? 0.36 : 0.22}"/>`;
+        for (let i = 0; i < 14; i++) s += `<rect x="${i * 25 + 9.5}" y="0" width="8" height="306" fill="${th.grassHi}" opacity="0.10"/>`;
+    }
+    return s + '</g>';
 }
 
 /* 1루·3루 덕아웃 — 베이스라인 바깥의 벤치(지붕 스트립 + 벤치 판 + 대기 선수 도트). 1루측=홈팀 · 3루측=원정팀 */
@@ -40299,8 +41900,9 @@ function liveDugoutsSvg(st) {
     return `<g class="lb-dugouts">${dug(96, 226, 45, T.awayUni, '3루', T.awayAlias)}${dug(244, 226, -45, T.homeUni, '1루', T.homeAlias)}</g>`;
 }
 
-/* 조명탑 — 외야 관중석 뒤편 4기(양 코너 대형 2기 + 중앙 2기), 마스트·램프 패널 디테일 */
-function liveFloodlightsSvg() {
+/* 조명탑 — 외야 관중석 뒤편 4기(양 코너 대형 2기 + 중앙 2기), 마스트·램프 패널 디테일. 돔구장은 실내 조명 링이 대신한다 */
+function liveFloodlightsSvg(isDome) {
+    if (isDome) return '';
     const tower = (x, y, w, h) => {
         const n = Math.max(3, Math.round(w / 7));
         let s = `<g class="lb-floodlight" opacity="0.94">`;
@@ -40315,21 +41917,73 @@ function liveFloodlightsSvg() {
     return `<g class="lb-floodlights">${tower(2, 1, 28, 5.4)}${tower(310, 1, 28, 5.4)}${tower(124, 0, 22, 4.8)}${tower(194, 0, 22, 4.8)}</g>`;
 }
 
-/* 외야 펜스 라인 디테일 — 외벽 밴드 + 패딩 상단 레일 + 펜스 포스트 + 거리 표지 */
-function liveFenceDetailSvg() {
+/* 외야 펜스 라인 디테일 — 구장별 시그니처 펜스(성담장 · 몬스터월 · 팔각 아치 · 팀 컬러 띠) + 실제 미터 거리 표지 */
+function liveFenceDetailSvg(st) {
+    const th = liveStadiumThemeOf(st);
     const cx = 170, cy = 258, r = 208;
-    let s = `<g class="lb-fence-detail">`;
-    s += `<path d="${liveArcPath(r, 225, 315, cx, cy)}" fill="none" stroke="#0b2a5b" stroke-width="9.5" opacity="0.92"/>`;
-    s += `<path d="${liveArcPath(r, 225, 315, cx, cy)}" fill="none" stroke="#1d4ed8" stroke-width="5.2"/>`;
-    s += `<path d="${liveArcPath(r, 225, 315, cx, cy)}" fill="none" stroke="#60a5fa" stroke-width="1.4" opacity="0.85"/>`;
-    s += `<path d="${liveArcPath(r, 225, 315, cx, cy)}" fill="none" stroke="#dbeafe" stroke-width="0.9" stroke-dasharray="1.1 6.2" opacity="0.5"/>`;
-    [232, 244, 256, 268, 280, 292, 304].forEach(a => {
-        const p0 = livePolarXY(r - 2, a, cx, cy), p1 = livePolarXY(r + 3, a, cx, cy);
-        s += `<line x1="${p0[0]}" y1="${p0[1]}" x2="${p1[0]}" y2="${p1[1]}" stroke="#bfdbfe" stroke-width="0.8" opacity="0.6"/>`;
-    });
-    [[240, '370ft'], [270, '400ft'], [300, '370ft']].forEach(d => {
-        const p = livePolarXY(r + 1.5, d[0], cx, cy);
-        s += `<text x="${p[0]}" y="${Math.round((p[1] + 2) * 100) / 100}" text-anchor="middle" font-size="5.2" font-weight="900" fill="#dbeafe" opacity="0.9">${d[1]}</text>`;
+    const c = th.fence;
+    const isOct = th.style === 'OCTAGON';
+    const isCastle = th.style === 'CASTLE';
+    const isMonster = th.style === 'MONSTER';
+    /* 대구구장 — 팔각형(각진) 펜스: 호를 4등분한 꼭짓점(r=212)을 직선으로 이어 호(r=208)에 내접시킨다 */
+    const dMain = isOct ? liveFencePolyD(225, 315, 212, cx, cy, 4) : liveArcPath(r, 225, 315, cx, cy);
+    const join = isOct ? ' stroke-linejoin="round"' : '';
+    let s = `<g class="lb-fence-detail" data-stadium-style="${th.style}">`;
+    /* 외벽 밴드(그림자) */
+    s += `<path class="lb-fence-wall" d="${dMain}" fill="none" stroke="${c.wall}" stroke-width="${isCastle ? 16.5 : (isOct ? 12.5 : (isMonster ? 11 : 9.5))}" opacity="0.94"${join}/>`;
+    /* 패딩 몸통 */
+    s += `<path class="lb-fence-body" d="${dMain}" fill="none" stroke="${c.mid}" stroke-width="${isCastle ? 11.4 : (isOct ? 8.4 : (isMonster ? 6.4 : 5.4))}"${join}/>`;
+    /* 상단 하이라이트 레일 */
+    s += `<path class="lb-fence-rail" d="${dMain}" fill="none" stroke="${c.hi}" stroke-width="${isCastle ? 2.2 : (isOct ? 1.9 : 1.4)}" opacity="0.9"${join}/>`;
+    /* 점선 스티치 */
+    s += `<path class="lb-fence-stitch" d="${dMain}" fill="none" stroke="${c.dot}" stroke-width="0.9" stroke-dasharray="1.1 6.2" opacity="0.5"${join}/>`;
+    if (isOct) {
+        /* 팔각 꼭짓점 포스트 — 각진 모서리를 콕 집어 준다 (225·315 는 파울 폴이 대신한다) */
+        [247.5, 270, 292.5].forEach(a => {
+            const p = livePolarXY(212, a, cx, cy);
+            s += `<circle class="lb-fence-corner" cx="${p[0]}" cy="${p[1]}" r="2.5" fill="${c.mid}" stroke="${c.hi}" stroke-width="1"/>`;
+        });
+    } else {
+        [232, 244, 256, 268, 280, 292, 304].forEach(a => {
+            const p0 = livePolarXY(r - 2, a, cx, cy), p1 = livePolarXY(r + 3, a, cx, cy);
+            s += `<line class="lb-fence-post" x1="${p0[0]}" y1="${p0[1]}" x2="${p1[0]}" y2="${p1[1]}" stroke="${c.dot}" stroke-width="0.8" opacity="0.6"/>`;
+        });
+    }
+    if (isCastle) {
+        /* 부산 성담장 — 펜스 바깥 능선을 따라 귀여운 총안(성 이빨) 블록 + 양끝 작은 망루 */
+        for (let a = 231; a <= 309; a += 4.5) {
+            const p0 = livePolarXY(r + 5.4, a, cx, cy), p1 = livePolarXY(r + 8.4, a, cx, cy);
+            s += `<line class="lb-castle-merlon" x1="${p0[0]}" y1="${p0[1]}" x2="${p1[0]}" y2="${p1[1]}" stroke="${c.hi}" stroke-width="2.4" stroke-linecap="round" opacity="0.85"/>`;
+        }
+        [226.5, 313.5].forEach(a => {
+            const p = livePolarXY(r + 1.5, a, cx, cy);
+            s += `<rect class="lb-castle-tower" x="-4.4" y="-4.4" width="8.8" height="8.8" rx="1.8" transform="translate(${p[0]} ${p[1]}) rotate(${(a + 90).toFixed(1)})" fill="#166534" stroke="${c.hi}" stroke-width="1"/>`;
+            s += `<circle cx="${p[0]}" cy="${p[1]}" r="1.5" fill="${c.hi}" opacity="0.9"/>`;
+        });
+        /* 라벨은 중앙 거리 표지(120.5m)와 겹치지 않게 왼쪽 어깨(255°)에 펜스를 따라 기울여 놓는다 */
+        const lp = livePolarXY(205.5, 255, cx, cy);
+        s += `<text class="lb-fence-tag" x="${lp[0]}" y="${Math.round((lp[1] + 2) * 100) / 100}" text-anchor="middle" font-size="5.6" font-weight="900" fill="#dcfce7" stroke="rgba(2,6,23,0.82)" stroke-width="1.7" paint-order="stroke" letter-spacing="0.4" transform="rotate(-15 ${lp[0]} ${lp[1]})">성담장 4.8m</text>`;
+    }
+    if (isMonster) {
+        /* 대전 몬스터월 — 우익수 쪽(288~315°)만 높은 주황 담장으로 강조 */
+        const dR = liveArcPath(r + 1, 288.5, 315, cx, cy);
+        s += `<path class="lb-fence-monster-wall" d="${dR}" fill="none" stroke="${c.monWall}" stroke-width="16.5" opacity="0.96"/>`;
+        s += `<path class="lb-fence-monster-body" d="${dR}" fill="none" stroke="${c.monMid}" stroke-width="11.6"/>`;
+        s += `<path class="lb-fence-monster-rail" d="${dR}" fill="none" stroke="${c.monHi}" stroke-width="2.2" opacity="0.92"/>`;
+        /* 담장 위 작은 이빨 블록 */
+        for (let a = 290.5; a <= 313; a += 3.2) {
+            const p0 = livePolarXY(r + 6.4, a, cx, cy), p1 = livePolarXY(r + 9, a, cx, cy);
+            s += `<line x1="${p0[0]}" y1="${p0[1]}" x2="${p1[0]}" y2="${p1[1]}" stroke="${c.monHi}" stroke-width="2.1" stroke-linecap="round" opacity="0.8"/>`;
+        }
+        /* 라벨은 거리 표지(122m·95m)와 겹치지 않게 그 사이(284.5°)에 펜스를 따라 살짝 기울여 놓는다 */
+        const tp = livePolarXY(203.5, 284.5, cx, cy);
+        s += `<text class="lb-fence-tag" x="${tp[0]}" y="${Math.round((tp[1] + 2) * 100) / 100}" text-anchor="middle" font-size="5.4" font-weight="900" fill="#ffedd5" stroke="rgba(2,6,23,0.85)" stroke-width="1.7" paint-order="stroke" transform="rotate(14.5 ${tp[0]} ${tp[1]})">몬스터월 8m</text>`;
+    }
+    /* 외야 실제 거리 표지 — dim 문자열에서 읽은 미터(m): 좌 · 중앙 · 우 */
+    const dims = th.dims;
+    [[240, dims.L, 'L', '좌익선'], [270, dims.C, 'C', '중앙'], [300, dims.R, 'R', '우익선']].forEach(d => {
+        const p = livePolarXY(r - 2.5, d[0], cx, cy);
+        s += `<text class="lb-park-dim" data-dim="${d[2]}" x="${p[0]}" y="${Math.round((p[1] + 2) * 100) / 100}" text-anchor="middle" font-size="5.9" font-weight="900" fill="#f8fafc" stroke="rgba(2,6,23,0.88)" stroke-width="2" paint-order="stroke" opacity="0.96"><title>${d[3]} 펜스 ${liveDimTextOf(d[1])}</title>${liveDimTextOf(d[1])}</text>`;
     });
     return s + '</g>';
 }
@@ -40337,6 +41991,8 @@ function liveFenceDetailSvg() {
 function liveFieldSvg(st) {
     /* 📸 3아웃 모션 동안에는 반이닝 전환 전 스냅샷(직전 타석의 유니폼·베이스·카운트)으로 그린다 */
     st = liveDisplayState(st);
+    /* 🏟️ 구장별 시그니처 시각 테마 (돔 · 성담장 · 몬스터월 · 팔각 펜스 · 육상 트랙 · 팀 컬러) */
+    const th = liveStadiumThemeOf(st);
     const batSide = liveBattingSide(st);
     const fldSide = liveFieldingSide(st);
     const batUni = st.uni[batSide], fldUni = st.uni[fldSide];
@@ -40373,15 +42029,11 @@ function liveFieldSvg(st) {
             fill="${occ ? '#fbbf24' : '#f8fafc'}" stroke="${occ ? '#b45309' : '#94a3b8'}" stroke-width="1.3">${pulse}</rect>`;
     }).join('');
     const baseLabels = [['1B', 244, 214], ['2B', 170, 118], ['3B', 96, 214], ['H', 150, 266]]
-        .map(l => `<text x="${l[1]}" y="${l[2]}" text-anchor="middle" font-size="7.5" font-weight="800" fill="#cbd5e1" stroke="rgba(2,6,23,0.7)" stroke-width="1.6" paint-order="stroke" opacity="0.92">${l[0]}</text>`).join('');
-    const mowStripes = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map(i =>
-        `<rect x="${i * 25 - 6}" y="0" width="12.5" height="306" fill="#39a463" opacity="${i % 2 === 0 ? 0.42 : 0}"/>`).join('');
-    const mowRings = [110, 160, 205].map(r =>
-        `<path d="M${170 - r} 258 A${r} ${r} 0 0 1 ${170 + r} 258" fill="none" stroke="#eaffea" stroke-width="9" opacity="0.035"/>`).join('');
+        .map(l => `<text x="${l[1]}" y="${l[2]}" text-anchor="middle" font-size="7.5" font-weight="800" fill="#f8fafc" stroke="rgba(2,6,23,0.85)" stroke-width="1.8" paint-order="stroke" opacity="0.94">${l[0]}</text>`).join('');
     const bullpen = (cx) => `
         <g opacity="0.82">
-            <ellipse cx="${cx}" cy="242" rx="13" ry="9" fill="#1f6b3d" stroke="#3f8f5f" stroke-width="0.8"/>
-            <circle cx="${cx}" cy="242" r="4.2" fill="#a9743f" stroke="#6b4422" stroke-width="0.8"/>
+            <ellipse cx="${cx}" cy="242" rx="13" ry="9" fill="${th.grassBot}" stroke="${th.grassHi}" stroke-width="0.8"/>
+            <circle cx="${cx}" cy="242" r="4.2" fill="${th.dirtHome}" stroke="${th.dirtStroke}" stroke-width="0.8"/>
             <rect x="${cx - 1.4}" y="241.4" width="2.8" height="1.2" rx="0.4" fill="#f8fafc"/>
         </g>`;
     /* 🎞️ rAF 잔상 트레일 도트 — liveMotionStart 가 매 프레임 좌표·opacity 를 갱신한다.
@@ -40393,40 +42045,55 @@ function liveFieldSvg(st) {
     <svg class="lb-svg" viewBox="0 0 340 306" role="img" aria-label="2D 야구장 — ${st.aName} vs ${st.bName}">
         <defs>
             <linearGradient id="lbSky" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#040913"/><stop offset="100%" stop-color="#0b1a2b"/>
+                <stop offset="0%" stop-color="${th.bgTop}"/><stop offset="55%" stop-color="${th.bgMid}"/><stop offset="100%" stop-color="${th.bgBot}"/>
             </linearGradient>
+            <linearGradient id="lbDomeBg" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="${th.bgTop}"/><stop offset="55%" stop-color="${th.bgMid}"/><stop offset="100%" stop-color="${th.bgBot}"/>
+            </linearGradient>
+            <radialGradient id="lbDomeTop" cx="50%" cy="0%" r="75%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.34"/><stop offset="55%" stop-color="#e2e8f0" stop-opacity="0.10"/><stop offset="100%" stop-color="#4f6279" stop-opacity="0"/>
+            </radialGradient>
             <linearGradient id="lbGrass" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#2a8f52"/><stop offset="100%" stop-color="#186b3a"/>
+                <stop offset="0%" stop-color="${th.grassTop}"/><stop offset="100%" stop-color="${th.grassBot}"/>
             </linearGradient>
             <linearGradient id="lbDirt" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#a9743f"/><stop offset="100%" stop-color="#7c4f27"/>
+                <stop offset="0%" stop-color="${th.dirtTop}"/><stop offset="100%" stop-color="${th.dirtBot}"/>
             </linearGradient>
             <radialGradient id="lbGlow" cx="50%" cy="66%" r="62%">
-                <stop offset="0%" stop-color="#6ee7a0" stop-opacity="0.14"/>
-                <stop offset="55%" stop-color="#052e16" stop-opacity="0"/>
-                <stop offset="100%" stop-color="#02130a" stop-opacity="0.55"/>
+                <stop offset="0%" stop-color="${th.grassHi}" stop-opacity="0.10"/>
+                <stop offset="55%" stop-color="${th.grassBot}" stop-opacity="0"/>
+                <stop offset="100%" stop-color="#02130a" stop-opacity="${th.dome ? '0.20' : '0.55'}"/>
             </radialGradient>
             <clipPath id="lbSector">
                 <path d="M170 258 L23 111 A208 208 0 0 1 317 111 Z"/>
             </clipPath>
+            <clipPath id="lbRound">
+                <rect x="0" y="0" width="340" height="306" rx="14"/>
+            </clipPath>
         </defs>
-        <rect x="0" y="0" width="340" height="306" rx="14" fill="url(#lbSky)"/>
-        <!-- 🏟️ 경기장 바깥 환경 — 외야·내야 관중석(홈/원정 컬러 응원석 + 정적 관중 도트) + 조명탑 -->
+        <rect x="0" y="0" width="340" height="306" rx="14" fill="url(#${th.dome ? 'lbDomeBg' : 'lbSky'})"/>
+        ${th.dome ? `<rect class="lb-dome-glow" x="0" y="0" width="340" height="306" rx="14" fill="url(#lbDomeTop)"/>` : ''}
+        <!-- 🏙️ 구장별 스카이 백드롭 (외야 관중석 뒤 · 가장 뒷 레이어 — 선수·공·라벨을 가리지 않는다) -->
+        ${liveBackdropSvg(th)}
+        <!-- 🏟️ 경기장 바깥 환경 — (돔 지붕 트러스·조명 링) + 외야·내야·파울라인 관중석 + 조명탑 + 소품 -->
+        ${liveDomeRoofSvg(th)}
         ${liveOutfieldStandsSvg(st)}
         ${liveInfieldStandsSvg(st)}
-        ${liveFloodlightsSvg()}
-        <!-- 외야 잔디 — 잔디 깎기 줄무늬 + 원형 잔디 결 + 안쪽 비네트 -->
+        ${liveFoulStandsSvg(st)}
+        ${liveFloodlightsSvg(th.dome)}
+        ${liveLandmarkSvg(th)}
+        <!-- 외야 잔디 — 구장별 4종 잔디 패턴 + 안쪽 비네트 -->
         <g clip-path="url(#lbSector)">
             <rect x="0" y="0" width="340" height="306" fill="url(#lbGrass)"/>
-            ${mowStripes}
-            ${mowRings}
+            ${liveGrassPatternSvg(th)}
             <rect x="0" y="0" width="340" height="306" fill="url(#lbGlow)"/>
-            <!-- 워닝트랙 (펜스 안쪽 흙 길) -->
-            <path d="M23 111 A208 208 0 0 1 317 111" fill="none" stroke="#7a4b27" stroke-width="24" opacity="0.95"/>
-            <path d="M23 111 A208 208 0 0 1 317 111" fill="none" stroke="#c9955c" stroke-width="1.1" opacity="0.6"/>
+            <!-- 워닝트랙 (펜스 안쪽 흙 길) — 구장별 색감, 잠실주경기장은 넓은 테라코타 육상 트랙 + 흰 레인 -->
+            <path class="lb-warning-track" d="M23 111 A208 208 0 0 1 317 111" fill="none" stroke="${th.track}" stroke-width="${th.style === 'TRACK' ? 33 : (th.style === 'DOME' ? 18 : 24)}" opacity="0.95"/>
+            ${th.style === 'TRACK' ? [0.9865, 0.9697, 0.9529, 0.9351].map(sc => `<path class="lb-track-lane" d="M23 111 A208 208 0 0 1 317 111" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="0.75" transform="translate(170 258) scale(${sc}) translate(-170 -258)"/>`).join('') : ''}
+            <path d="M23 111 A208 208 0 0 1 317 111" fill="none" stroke="${th.trackEdge}" stroke-width="1.1" opacity="0.68"/>
         </g>
         <!-- 펜스 라인 디테일 -->
-        ${liveFenceDetailSvg()}
+        ${liveFenceDetailSvg(st)}
         <!-- 파울 폴 -->
         <circle cx="23" cy="111" r="2.4" fill="#fde047" stroke="#a16207" stroke-width="0.8"/>
         <circle cx="317" cy="111" r="2.4" fill="#fde047" stroke="#a16207" stroke-width="0.8"/>
@@ -40436,9 +42103,9 @@ function liveFieldSvg(st) {
         <line x1="170" y1="258" x2="23" y2="111" stroke="#f8fafc" stroke-width="2" opacity="0.9"/>
         <line x1="170" y1="258" x2="317" y2="111" stroke="#f8fafc" stroke-width="2" opacity="0.9"/>
         <!-- 내야 흙 -->
-        <polygon points="170,258 232,196 170,134 108,196" fill="url(#lbDirt)" stroke="#8b5a2b" stroke-width="9" stroke-linejoin="round"/>
+        <polygon points="170,258 232,196 170,134 108,196" fill="url(#lbDirt)" stroke="${th.dirtLine}" stroke-width="9" stroke-linejoin="round"/>
         <polygon points="170,258 232,196 170,134 108,196" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="1.1" stroke-linejoin="round"/>
-        <circle cx="170" cy="258" r="19" fill="#a9743f" stroke="#6b4422" stroke-width="2"/>
+        <circle cx="170" cy="258" r="19" fill="${th.dirtHome}" stroke="${th.dirtStroke}" stroke-width="2"/>
         <circle cx="170" cy="258" r="19" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="0.8"/>
         <!-- 타자석 · 포수석 라인 -->
         <rect x="140" y="236" width="15" height="22" rx="1.6" fill="none" stroke="#f8fafc" stroke-width="0.8" opacity="0.5"/>
@@ -40446,15 +42113,15 @@ function liveFieldSvg(st) {
         <rect x="161" y="258.5" width="18" height="7" rx="1.4" fill="none" stroke="#f8fafc" stroke-width="0.6" opacity="0.28"/>
         <!-- 마운드 -->
         <circle cx="170" cy="192" r="13" fill="rgba(2,6,23,0.22)"/>
-        <circle cx="170" cy="192" r="12" fill="#b27c48" stroke="#6b4422" stroke-width="2"/>
+        <circle cx="170" cy="192" r="12" fill="${th.dirtMound}" stroke="${th.dirtStroke}" stroke-width="2"/>
         <circle cx="170" cy="192" r="12" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="0.7"/>
         <rect x="165" y="190.5" width="10" height="3" rx="1" fill="#f8fafc"/>
         <!-- 홈플레이트 -->
         <polygon points="170,251 175,254.5 175,260 170,263.5 165,260 165,254.5" fill="#f8fafc" stroke="#94a3b8" stroke-width="0.8"/>
         <!-- 펜스 마커 -->
-        <text x="170" y="64" text-anchor="middle" font-size="7.5" font-weight="900" fill="#93c5fd" letter-spacing="1.5" opacity="0.95">HOMERUN</text>
-        <text x="70" y="134" text-anchor="middle" font-size="7.5" font-weight="900" fill="#93c5fd" transform="rotate(-26 70 134)">2BH</text>
-        <text x="270" y="134" text-anchor="middle" font-size="7.5" font-weight="900" fill="#93c5fd" transform="rotate(26 270 134)">3BH</text>
+        <text x="170" y="64" text-anchor="middle" font-size="7.5" font-weight="900" fill="#93c5fd" stroke="rgba(2,6,23,0.6)" stroke-width="1.8" paint-order="stroke" letter-spacing="1.5" opacity="0.95">HOMERUN</text>
+        <text x="70" y="134" text-anchor="middle" font-size="7.5" font-weight="900" fill="#93c5fd" stroke="rgba(2,6,23,0.6)" stroke-width="1.8" paint-order="stroke" transform="rotate(-26 70 134)">2BH</text>
+        <text x="270" y="134" text-anchor="middle" font-size="7.5" font-weight="900" fill="#93c5fd" stroke="rgba(2,6,23,0.6)" stroke-width="1.8" paint-order="stroke" transform="rotate(26 270 134)">3BH</text>
         <!-- 불펜 · 1루/3루 덕아웃 -->
         ${bullpen(58)}${bullpen(282)}
         ${liveDugoutsSvg(st)}
@@ -40463,7 +42130,7 @@ function liveFieldSvg(st) {
         <!-- 베이스 -->
         ${baseSquares}
         ${baseLabels}
-        <text x="170" y="300" text-anchor="middle" font-size="7.5" font-weight="800" fill="#64748b" letter-spacing="1.2">EPOCH STADIUM</text>
+        <text class="lb-stadium-name" data-stadium='${String(th.stadium || '야구장').replace(/'/g, '')}' x="170" y="300" text-anchor="middle" font-size="7.5" font-weight="900" fill="${th.nameFill}" stroke="rgba(2,6,23,0.55)" stroke-width="1.6" paint-order="stroke" letter-spacing="1.1">${encodeText(th.stadium || '야구장')}</text>
         ${batterTok}
         ${liveRunnerTokensSvg(st, m, batUni)}
         ${liveFielderTokensSvg(st, m, fldUni)}
@@ -40652,17 +42319,18 @@ function liveHalfSwapBannerHtml(st, replay) {
 }
 
 function liveParkBarHtml(st) {
-    /* 🏟️ 홈구장 파크 팩터 배지 — 담장·잔디 특성이 이 경기의 득점·홈런 확률을 좌우한다 */
+    /* 🧹 2026-12-31 승진님 피드백 — 라이브 상단 공간 절약: 왼쪽 아담한 구장 이름 칩(nowrap · flex-shrink:0) + 오른쪽 🤖 ABS 판정 바(flex:1 · min-width:0)를 한 줄로 묶는다.
+       안타×·득점×·HR× 같은 계산 수치는 화면에서 빼고 title 툴팁에만 남긴다. */
     const homeId = st.homeId || st.bId;
     const homeTeam = game && game.teams.find(t => t.id === homeId);
     const park = parkProfileOf(homeTeam || { id: homeId });
     const homeAlias = (homeTeam && homeTeam.alias) || (homeId === st.bId ? st.bAlias : st.aAlias) || '';
     const tone = park.kind === 'HITTER' ? 'hot' : (park.kind === 'PITCHER' ? 'cold' : 'mid');
-    return `<div class="lb-park ${tone}" title="홈팀 ${homeAlias}의 홈구장 계수 — 양 팀에 똑같이 적용됩니다">
-        <span class="lb-park-ic">🏟️</span>
-        <span class="lb-park-txt">${park.stadium || '홈구장'} (${park.label} · HR×${park.hr.toFixed(2)})</span>
-        <span class="lb-park-sub">안타×${park.hit.toFixed(2)} · 득점×${parkRunMultiplier(homeTeam || { id: homeId }).toFixed(2)}</span>
-    </div>`;
+    const dome = park.trait === 'DOME';
+    const runMult = (typeof parkRunMultiplier === 'function') ? parkRunMultiplier(homeTeam || { id: homeId }) : 1;
+    const tip = `홈팀 ${homeAlias}의 홈구장 계수 — 양 팀에 똑같이 적용됩니다 · ${park.stadium || '홈구장'} (${park.label} · HR×${park.hr.toFixed(2)}${dome ? ' · 🏠 돔' : ''}) · 안타×${park.hit.toFixed(2)} · 득점×${runMult.toFixed(2)}`;
+    const chip = `<span class="lb-park ${tone}" title="${tip}"><span class="lb-park-ic">🏟️</span><span class="lb-park-txt">${park.stadium || '홈구장'}</span>${dome ? '<span class="lb-park-dome" aria-label="돔구장">🏠</span>' : ''}</span>`;
+    return `<div class="lb-absrow" title="${tip}">${chip}${liveAbsHtml(st)}</div>`;
 }
 
 /* 💪 가을야구 체력·홈 어드밴티지 바 — 투수진 소모와 로테이션 정비를 한 줄로 (내부 수치 미노출) */
@@ -41317,7 +42985,7 @@ function liveBroadcastSlots(st) {
             <button onclick="sfx('click'); closeLiveBroadcast()" class="lb-x" aria-label="닫기">✕</button>`,
         score: liveScoreboardHtml(viewSt),
         kcall: liveKsChampionBannerHtml(viewSt),
-        meta: `${liveAdvBarHtml(viewSt)}${liveParkBarHtml(viewSt)}${liveLineupBarHtml(viewSt)}${liveAbsHtml(viewSt)}${liveMgrBarHtml(viewSt)}${liveShiftBadgeHtml(fieldSt)}`,
+        meta: `${liveAdvBarHtml(viewSt)}${liveParkBarHtml(viewSt)}${liveLineupBarHtml(viewSt)}${liveMgrBarHtml(viewSt)}${liveShiftBadgeHtml(fieldSt)}`,
         field: liveFieldSvg(fieldSt),
         /* 🤖 3D ABS 입체 존 리플레이 — 필드 위에 절대 위치로 깔리는 pointer-events:none 오버레이(슬롯은 필드와 별도) */
         abs3d: liveAbs3dHtml(viewSt),
@@ -43667,6 +45335,7 @@ function renderOfficeTab(body, team) {
         ${foreignPanelHtml}
         ${asianReplaceHtml}`
         : `${stoveShortcutHtml}
+        ${(typeof stadiumExpansionOfferBannerHtml === 'function') ? stadiumExpansionOfferBannerHtml(team) : ''}
         ${complaintPanelHtml}
         ${(game.manager && game.manager.contractExpired && !game.manager.interim) ? renderManagerExpiredCardHtml() : ''}
         ${capPanelHtml}
@@ -45141,6 +46810,8 @@ function teamKeyPlayers(team) {
     return { batter: batter, pitcher: pitcher, batInSeason: batPlayed.length > 0, pitInSeason: pitPlayed.length > 0 };
 }
 function openTeamManagerModal(teamId) {
+    /* 🧹 모달 전환 — 이전 화면의 하단 토스트가 모달 뒤에 남지 않게 정리 */
+    if (typeof clearToasts === 'function') clearToasts();
     const b = teamManagerBrief(teamId);
     if (!b) return;
     const t = b.team, tac = b.tac, tr = b.trait;
@@ -45176,6 +46847,36 @@ function openTeamManagerModal(teamId) {
                     <div class="p-1.5 rounded-lg bg-[#070b14] border border-slate-800"><div class="text-[9px] text-slate-400">득실차</div><div class="text-[13px] font-black ${sn.diff >= 0 ? 'text-emerald-300' : 'text-rose-300'} tabular-nums">${sn.diff > 0 ? '+' : ''}${sn.diff}</div></div>
                 </div>
                 <div class="text-[9px] text-slate-500">${sn.gp}경기 기준 · 선수 시즌 기록 합산과 실제 경기 결과</div>
+            </div>
+            <div class="p-3 rounded-xl bg-[#070b14] border border-emerald-500/30 space-y-1">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <div class="text-[10px] font-black text-emerald-300">🏟️ 홈구장</div>
+                    <div class="flex items-center gap-1 flex-wrap">
+                        ${t.parkTrait === 'DOME' ? '<span class="chip chip-sky">🏠 돔구장 · 우천 취소 없음 · 피로 감소</span>' : ''}
+                        ${t.parkTrait === 'HIGH_WALL' ? '<span class="chip chip-gold">🧱 성담장</span>' : ''}
+                        ${t.parkTrait === 'MONSTER_WALL' ? '<span class="chip chip-gold">🧱 몬스터월</span>' : ''}
+                    </div>
+                </div>
+                <div class="text-[12px] font-black text-white">${t.stadium || t.park || '-'}</div>
+                <div class="text-[10px] text-slate-400">${t.dim || '-'} · 수용 ${(typeof numComma === 'function') ? numComma((typeof stadiumCapacityOf === 'function') ? stadiumCapacityOf(t) : 0) : '-'}석 · ${parkProfileOf(t).label}</div>
+                ${(() => {
+                    /* 🏗️ 2026-12-31 구장 증축 — 공사 중이면 🚧 증축 공사 중 (수용 -12% · YYYY년 완공) 배지와 완공 후 모습을 안내, 완공됐으면 +3,000석 반영 */
+                    const ec = (t && t.stadiumExpansionConstruction && Number(t.stadiumExpansionConstruction.completeYear) > 0) ? t.stadiumExpansionConstruction : null;
+                    const eActive = !!(ec && (typeof stadiumExpansionActive !== 'function' || stadiumExpansionActive(t)));
+                    const bonus = Number(t && t.stadiumExpansionBonusSeats) || 0;
+                    let out = '';
+                    if (eActive) {
+                        const cutRatio = (Number(ec.cutRatio) > 0 && Number(ec.cutRatio) < 1) ? Number(ec.cutRatio) : 0.12;
+                        const cutPct = Math.round(cutRatio * 100);
+                        const fullCap = (typeof stadiumExpandedBaseCapacityOf === 'function') ? stadiumExpandedBaseCapacityOf(t) : 0;
+                        const addN = Number(ec.addSeats) || 0;
+                        out += `<div class="pt-1"><span class="chip chip-gold">🚧 증축 공사 중 (수용 -${cutPct}% · ${ec.completeYear}년 완공)</span></div>`;
+                        out += `<div class="text-[10px] text-amber-200/90 leading-snug">공사 전 정원 ${numComma(fullCap)}석 → 공사 중 ${numComma(stadiumCapacityOf(t))}석 · ${ec.completeYear}시즌 개막에 +${numComma(addN)}석 완공 (총 ${numComma(fullCap + addN)}석)</div>`;
+                    } else if (bonus > 0) {
+                        out += `<div class="pt-1 flex items-center gap-1 flex-wrap"><span class="chip chip-green">🏗️ 증축 완공 +${numComma(bonus)}석</span><span class="text-[9px] text-slate-500">누적 ${Number(t.stadiumExpansionCount) || 0}회 증축${Number(t.lastStadiumExpandedYear) ? ' · ' + Number(t.lastStadiumExpandedYear) + '년 완공' : ''}</span></div>`;
+                    }
+                    return out;
+                })()}
             </div>
             <div class="grid grid-cols-2 gap-1.5">
                 ${kp.batter ? `<button onclick="sfx('click'); openPlayerDetailModal('${kp.batter.id}')" class="text-left p-2.5 rounded-xl bg-[#070b14] border border-slate-800 hover:border-amber-400/50 cursor-pointer space-y-0.5">
