@@ -4433,8 +4433,9 @@ const ROSTER_DEPTH_BANDS = {
              (2026-12-23 공식 — 요나탄 페라자와 결별, 계약금 $0.1M·연봉 $0.4M·옵션 $0.3M 총액 $0.8M · 중견수 · 1996년생 30세)
              · 2026 트리플A 78~80경기 타율 .286 12~13홈런 19도루 OPS .908 · 2026 WBC 대만 대표 · 우투우타
      GIANTS  빅터 레이예스 2024~ (4) · 엘빈 로드리게스 2026~ (2) · 제레미 비즐리 2026~ (2)
-     DINOS   에드워드 줄리엔 2027 신규 (1) · 제이슨 알렉산더 2027 신규 (1) · 미정 슬롯 2027 신규 (1)
-     HEROES  라울 알칸타라 2025.5 키움~ (3) · 맷 데이비슨 2024 NC~중도 이적 (4) · 미정 슬롯 2027 신규 (1)
+     DINOS   에드워드 줄리엔 2027 신규 (1) · 제이슨 알렉산더 2027 신규 (1) · 제이크 우드포드 2027 신규 (1 — 2026-12-28 NC 공식 · 총액 90만 달러)
+     HEROES  라울 알칸타라 2025.5 키움~ (3) · 맷 데이비슨 2024 NC~중도 이적 (4) · 케스턴 히우 2026.5 대체 합류~ (2)
+             (2026-12-31 반영 — 키움 2027 공식 발표(2026-11-19) 외국인 1투수 + 2야수: 라울 알칸(투수 · 총액 $1.1M 재계약) · 맷 데이비(1B · 총액 $1.1M 재계약) · 케스턴 히우(2B · 총액 $0.8M ≈ 11.0억 신규))
    · 아시아쿼터(2026 경험자 2년차 · 2027 신규 1년차)는 INITIAL_ASIAN_QUOTA 각 항목의 tenure
    ===================================================================== */
 /* =====================================================================
@@ -4476,12 +4477,21 @@ const INITIAL_FOREIGN_SIGNINGS = {
     GIANTS:  { bat: { name: '빅터 레이',   pos: 'RF', style: '호타준족', tenure: 4, hand: '우투양타' }, sp: ['엘빈 로드',    '제레미 비슬'],  spTenure: [2, 2], spProfile: [{ groundBallType: '땅볼형', pitchStyle: '제구형', armSlot: 'OVER' }, { groundBallType: '중립형', pitchStyle: '기교파', armSlot: 'OVER' }],
                /* ⚾ 2026-12-24 투타 고증 — 엘빈 로드리게스(Elvin Rodriguez) 우투우타 · 제레미 비즐리(Jeremy Beasley) 우투우타 */
                spHand: ['우투우타', '우투우타'] },
-    DINOS:   { bat: { name: '에드워드 줄리', pos: '1B', style: '거포형', tenure: 1, hand: '우투좌타' }, sp: ['제이슨 알렉', null],        spTenure: [1, 1], spProfile: [{ groundBallType: '중립형', pitchStyle: '강속구', armSlot: 'OVER' }, { groundBallType: '땅볼형', pitchStyle: '제구형' }],
-               /* ⚾ 2026-12-24 투타 고증 — 제이슨 알렉산더(Jason Alexander) 우투우타 · sp[1] 미정 슬롯(null)은 예전처럼 무작위 */
-               spHand: ['우투우타', null] },
-    HEROES:  { bat: { name: '맷 데이비',   pos: '1B', style: '거포형', tenure: 4, hand: '우투우타' }, sp: ['라울 알칸',    null],        spTenure: [3, 1], spProfile: [{ groundBallType: '중립형', pitchStyle: '강속구', armSlot: 'OVER' }, { groundBallType: '중립형', pitchStyle: '제구형' }],
-               /* ⚾ 2026-12-24 투타 고증 — 라울 알칸타라(Raul Alcantara) 우투우타 · sp[1] 미정 슬롯(null)은 예전처럼 무작위 */
-               spHand: ['우투우타', null] }
+    DINOS:   { bat: { name: '에드워드 줄리', pos: '1B', style: '거포형', tenure: 1, hand: '우투좌타' }, sp: ['제이슨 알렉', '제이크 우드'],   spTenure: [1, 1], spProfile: [{ groundBallType: '중립형', pitchStyle: '강속구', armSlot: 'OVER' }, { groundBallType: '땅볼형', pitchStyle: '강속구', armSlot: 'OVER' }],
+               /* ⚾ 2026-12-24 투타 고증 — 제이슨 알렉산더(Jason Alexander) 우투우타 */
+               /* ✈️ 2026-12-28 NC 공식 — 제이크 우드포드(Jake Woodford · 1996년생 · 2027 시즌 만 31세 · 193cm/97kg · 우투우타 · 총액 90만 달러 = 계약금 14만·연봉 56만·옵션 20만 → 12.3억 · 2027 신규 1년차)
+                  MLB 7시즌 130경기(선발 25) 283⅔이닝 11승 17패 ERA 5.36 · 트리플A 182경기(163선발) ERA 3.92 · 최고 153km/h 평균 149km/h 투심 패스트볼 + 포심·커터·스플리터·스위퍼·커브
+                  패러디명 '제이크 우드' — 기존 sp[1] 미정 슬롯(null · 무작위)을 채워 NC 외국인 4자리(알렉산더·우드포드·줄리엔·토다) 완성 · OVR 82 · 땅볼형 강속구 오버핸드 */
+               spAge: [null, 31], spHand: ['우투우타', '우투우타'], spOvr: [null, 82], spSalary: [null, 12.3] },
+    /* ⚾ 2026-12-31 키움 2027 외국인 1투수 + 2야수 (공식 발표 2026-11-19) — 라울 알칸(투수·재계약) · 맷 데이비(1B·재계약) · 케스턴 히우(2B·신규)
+       · KBO 규정 그대로 외국인 3명 중 투수 1 + 야수 2 (투수/야수 각 최대 2명) · 아시아쿼터 후쿠타니 코즈(RP)는 별도 1명
+       · bat2 는 두 번째 외국인 야수 슬롯 — bat2 가 있는 구단은 sp[1] 무작위 외국인 투수를 만들지 않는다 (다른 9개 구단은 bat2 없음 → 기존 2투수+1야수 유지)
+       · 케스턴 히우 — 1996.8.2생(2027 시즌 만 31세) · 178cm/94kg · 우투우타 · 2B(1B 멀티) · 거포형 · 총액 80만 달러(11.0억) · 2026.5 대체 합류 72경기 .272 13홈런 OPS .811 → 리그 2년차 · OVR 82 / POT 86 */
+    HEROES:  { bat: { name: '맷 데이비',   pos: '1B', style: '거포형', tenure: 4, hand: '우투우타' },
+               bat2: { name: '케스턴 히우', pos: '2B', style: '거포형', tenure: 2, hand: '우투우타', age: 31, ovr: 82, pot: 86, salary: 11.0, subPositions: ['1B'] },
+               sp: ['라울 알칸'],        spTenure: [3], spProfile: [{ groundBallType: '중립형', pitchStyle: '강속구', armSlot: 'OVER' }],
+               /* ⚾ 2026-12-24 투타 고증 — 라울 알칸타라(Raul Alcantara) 우투우타 · 2027은 1투수 2야수라 sp[1] 슬롯 없음 */
+               spHand: ['우투우타'] }
 };
 
 /* =====================================================================
@@ -4564,6 +4574,7 @@ const FOREIGN_TENURE_2027 = (function () {
     Object.keys(INITIAL_FOREIGN_SIGNINGS).forEach(tid => {
         const f = INITIAL_FOREIGN_SIGNINGS[tid] || {};
         if (f.bat && f.bat.name) map[f.bat.name] = { teamId: tid, base: Math.max(1, Number(f.bat.tenure) || 1), role: 'bat' };
+        if (f.bat2 && f.bat2.name) map[f.bat2.name] = { teamId: tid, base: Math.max(1, Number(f.bat2.tenure) || 1), role: 'bat2' };
         (f.sp || []).forEach((nm, i) => {
             if (nm) map[nm] = { teamId: tid, base: Math.max(1, Number((f.spTenure || [])[i]) || 1), role: 'sp' };
         });
@@ -5747,7 +5758,10 @@ const STAR_PARODY_PLAYERS = [
     { teamId: 'DINOS',   name: '김주헝', hand: '우투양타', pos: '3B', age: 24, ovr: 84, pot: 90, militaryExempt: true, style: '거포형', salary: 7.0 },
     /* 뎁스 — 영건 선발 · 우익수 백업 · 안방 유망주 */
     { teamId: 'DINOS',   name: '신민현', pos: 'SP', age: 28, ovr: 74, pot: 78, militaryExempt: true, depth: true, hand: '우투우타', armSlot: 'OVER', groundBallType: '땅볼형', pitchStyle: '제구형' },
-    { teamId: 'DINOS',   name: '박건웅', hand: '우투우타', pos: 'RF', age: 36, ovr: 78, pot: 81, militaryDone: true, style: '교타자' },
+    /* 2026-12-30 NC 박건우 패러디 — 4년 총액 60억 비FA 다년계약(연봉 50억·옵션 10억 · 2028~2031 · 12-29 체결 → 12-30 공식 발표)
+       → 2027 시즌은 기존 6년 100억 FA 계약 마지막 해(연봉 9.0억) · 잔여 5년(2027~2031) · 연봉 9.0억 */
+    { teamId: 'DINOS',   name: '박건웅', hand: '우투우타', pos: 'RF', age: 36, ovr: 78, pot: 81, militaryDone: true, style: '교타자', salary: 9.0,
+      faNote: '2026-12-30 비FA 다년계약 · 4년 총액 60억(연봉 50억 · 옵션 10억 · 2028~2031) · 2027 기존 FA 계약 마지막 해(연봉 9.0억)' },
     { teamId: 'DINOS',   name: '김형전', hand: '우투우타', pos: 'C',  age: 27, ovr: 72, pot: 80, militaryDone: true, depth: true, style: '거포형' },
     /* 뎁스 — 선발 3~5선발 · 불펜 4명 · 내외야 주전 5명 */
     { teamId: 'DINOS',   name: '송명귀', pos: 'SP', age: 26, ovr: 74, pot: 77, militaryDone: true, depth: true, hand: '우투좌타', armSlot: 'SIDE', groundBallType: '중립형', pitchStyle: '제구형' },   /* 2026-12-29 KBO 공식 투타(우투좌타) 정정 */
@@ -5915,7 +5929,7 @@ const STAR_PARODY_CONTRACT_2027 = {
     '나균완': { contractYears: 1, faYears: 7 },   /* GIANTS · 생애 첫 FA */
     '배제상': { contractYears: 1, faYears: 7 },   /* WIZ */
     '주현승': { contractYears: 1, faYears: 7 },   /* EAGLES · 35세 자동 C등급 */
-    '박건웅': { contractYears: 1, faYears: 7 },   /* DINOS */
+    '박건웅': { contractYears: 5, faYears: 7 },   /* DINOS · 2026-12-30 NC 박건우 4년 총액 60억 비FA 다년계약(2028~2031 · 연봉 50억·옵션 10억) → 2027 기존 FA 계약 마지막 해 + 신규 4년 = 잔여 5년(2027~2031) */
     '이우셩': { contractYears: 1, faYears: 7 },   /* DINOS · 입단 14년 만 첫 FA */
     '김인택': { contractYears: 1, faYears: 7 },   /* BEARS */
     '안치흥': { contractYears: 1, faYears: 7 },   /* HEROES · 뮤추얼 옵션 미발동 시 */
@@ -6737,6 +6751,7 @@ const PARODY_YEARLY_STATS_2026 = {
     '이이무라 쇼토':[[2026,34,2,4,6,8,35.3,24,29,6,47]],
     '토다 나츠':[[2026,29,8,11,0,0,145,81,107,52,169]],
     '맷 데이비':[[2024,131,504,154,46,119,39,142,0],[2025,112,386,113,36,97,31,118,1],[2026,124,464,138,28,89,30,128,1]],
+    '케스턴 히우':[[2026,72,276,75,13,43,29,93,2]],   /* 2026 키움 72경기 276타수 75안타 .272 13홈런 43타점 29볼넷 93삼진 2도루 · SLG .460 OBP .351 OPS .811 (2026.5 대체 합류) */
     '라울 알칸':[[2019,27,11,11,0,0,172.7,77,100,27,189],[2020,31,20,2,0,0,198.7,56,182,30,174],[2023,31,13,9,0,0,192,57,162,35,171],[2024,12,2,2,0,0,64.3,34,34,22,58],[2025,19,8,4,0,0,121,44,92,10,125],[2026,25,9,9,0,0,155.7,67,137,19,154]],
 };
 
@@ -6799,6 +6814,7 @@ const PARODY_PROFILE_2026 = {
     '황영목':{h:177,w:80,bt:'우투좌타',school:'충훈고'},
     '정준제':{h:165,w:68,bt:'우투좌타',school:'강릉고'},
     '맷 데이비':{h:190,w:104,bt:'우투우타',school:''},
+    '케스턴 히우':{h:178,w:94,bt:'우투우타',school:''},   /* 2026-12-31 키움 HEROES 외국인 2B (1투수 2야수) — 1996.8.2생 · 178cm/94kg */
     '박쥰순':{h:180,w:80,bt:'우투우타',school:'덕수고'},
     '어준섣':{h:183,w:87,bt:'우투좌타',school:'경기고'},
     '여동윽':{h:180,w:90,bt:'우투우타',school:'대구상원고'},
@@ -7183,6 +7199,7 @@ if (typeof INITIAL_FOREIGN_SIGNINGS !== 'undefined') {
     Object.keys(INITIAL_FOREIGN_SIGNINGS).forEach(tid => {
         const f = INITIAL_FOREIGN_SIGNINGS[tid] || {};
         if (f.bat && f.bat.name && f.bat.style) STAR_PARODY_BAT_STYLE[f.bat.name] = f.bat.style;
+        if (f.bat2 && f.bat2.name && f.bat2.style) STAR_PARODY_BAT_STYLE[f.bat2.name] = f.bat2.style;
         (f.sp || []).forEach((nm, i) => {
             const pf = (f.spProfile || [])[i];
             if (nm && pf) STAR_PARODY_PROFILE[nm] = { armSlot: pf.armSlot || '', groundBallType: pf.groundBallType || '', pitchStyle: pf.pitchStyle || '' };
@@ -12381,6 +12398,8 @@ function autoAssignLineupAndRotation(roster) {
         if (!extra) break;
         extra.pos = 'SP';
         extra.role = 'SP';
+        /* RP→SP 전환 — 불펜 보직·마무리 표시는 선발에게 남기지 않는다 */
+        extra.bullpenRole = ''; extra.isCloser = false;
         sps.push(extra);
     }
     sps.forEach((p, idx) => {
@@ -12388,6 +12407,9 @@ function autoAssignLineupAndRotation(roster) {
         p.pos = 'SP';
         p.role = 'SP';
         p.rotationSlot = idx + 1;
+        /* ⚾ RP→SP 전환(마무리·셋업을 선발로 올린 경우)·구세이브 잔존값 정리 — role SP 투수에게 bullpenRole 이 남으면
+           라이브 중계·선수 정보에 'SP · 마무리'처럼 섞여 보인다 (불펜 투수 보직은 건드리지 않는다) */
+        p.bullpenRole = ''; p.isCloser = false;
     });
 
     /* 1군 불펜(최대 8명) — 불펜은 RP 포지션 선수로 먼저 채운다(뎁스 계단 유지).
@@ -12732,10 +12754,12 @@ function buildInitialRoster(teamMeta) {
     const parodyRp = teamParody.filter(s => s.pos === 'RP').length;
     const parodyBat = teamParody.filter(s => s.pos !== 'SP' && s.pos !== 'RP').length;
 
-    /* ✈️ 초기 외국인 3명 — 2투수 1야수 (리그 공통 상한).
+    /* ✈️ 초기 외국인 3명 — 기본 2투수 1야수, bat2 가 있는 구단(2027 HEROES)은 1투수 2야수 (KBO 규정: 외국인 3명 · 투수/야수 각 최대 2명).
        2027 공식 영입 패러디 이름(INITIAL_FOREIGN_SIGNINGS), 미정 슬롯(null)은 무작위 외국인 이름 */
     const fSign = (typeof INITIAL_FOREIGN_SIGNINGS !== 'undefined' && INITIAL_FOREIGN_SIGNINGS[teamId]) || {};
     const foreignBatPos = (fSign.bat && fSign.bat.pos) || 'RF';
+    /* ⚾ 2026-12-31 두 번째 외국인 야수 슬롯(bat2) — 있으면 sp[1] 무작위 외국인 투수를 만들지 않는다 (HEROES 1투수 2야수) */
+    const fBat2 = (fSign.bat2 && fSign.bat2.name) ? fSign.bat2 : null;
     const fSpNames = Array.isArray(fSign.sp) ? fSign.sp : [];
     const fSpProfile = Array.isArray(fSign.spProfile) ? fSign.spProfile : [];
     /* 🌎 2027 실제 KBO 연차 — 10구단 외국인 · 아시아쿼터 실제 경력(20_data FOREIGN_TENURE_2027)으로 부여.
@@ -12772,6 +12796,7 @@ function buildInitialRoster(teamMeta) {
         if (fSpNames[0]) names.push(fSpNames[0]);
         if (fSpNames[1]) names.push(fSpNames[1]);
         if (fBatName) names.push(fBatName);
+        if (fBat2) names.push(fBat2.name);
         if (asianSpec && asianSpec.name) names.push(asianSpec.name);
         teamParody.forEach(s => { if (s && s.name) names.push(s.name); });
         names.forEach(nm => {
@@ -12792,16 +12817,28 @@ function buildInitialRoster(teamMeta) {
     if (Number(fSpSalary[0]) > 0) fsp0.salary = r1(Number(fSpSalary[0]));
     applyParodyPitcherProfile(pinFixed(fsp0, fSpProfile[0]), fSpProfile[0] || {});
     markName(roster[roster.push(fsp0) - 1]);
-    const fsp1 = createPlayer({ pos: 'SP', age: (Number(fSpAge[1]) || 28), ovr: (Number(fSpOvr[1]) || (83 + Math.floor(Math.random() * 3))), pot: 87, isForeign: true, number: jerseyFor(fSpNames[1] || null), name: fSpNames[1] || null, hand: fSpHand[1] || null });
-    fsp1.foreignTenure = Math.max(1, Number(fSpTenure[1]) || 1);
-    seedCareerStats(fsp1);
-    if (Number(fSpSalary[1]) > 0) fsp1.salary = r1(Number(fSpSalary[1]));
-    applyParodyPitcherProfile(pinFixed(fsp1, fSpProfile[1]), fSpProfile[1] || {});
-    markName(roster[roster.push(fsp1) - 1]);
+    if (!fBat2) {
+        const fsp1 = createPlayer({ pos: 'SP', age: (Number(fSpAge[1]) || 28), ovr: (Number(fSpOvr[1]) || (83 + Math.floor(Math.random() * 3))), pot: 87, isForeign: true, number: jerseyFor(fSpNames[1] || null), name: fSpNames[1] || null, hand: fSpHand[1] || null });
+        fsp1.foreignTenure = Math.max(1, Number(fSpTenure[1]) || 1);
+        seedCareerStats(fsp1);
+        if (Number(fSpSalary[1]) > 0) fsp1.salary = r1(Number(fSpSalary[1]));
+        applyParodyPitcherProfile(pinFixed(fsp1, fSpProfile[1]), fSpProfile[1] || {});
+        markName(roster[roster.push(fsp1) - 1]);
+    }
     const fBat = createPlayer({ pos: foreignBatPos, age: 30, ovr: 83 + Math.floor(Math.random() * 4), pot: 87, isForeign: true, number: jerseyFor(fBatName), name: fBatName, style: foreignBatStyle, hand: fBatHand });
     fBat.foreignTenure = fBatTenure;
     seedCareerStats(fBat);
     markName(roster[roster.push(fBat) - 1]);
+    /* ⚾ bat2 — 2027 HEROES 두 번째 외국인 야수(케스턴 히우 · 2B) — 나이·OVR·연수·연봉·스타일·투타·멀티포지션을 스펙값으로 고정 */
+    if (fBat2) {
+        const fBat2P = createPlayer({ pos: fBat2.pos || 'RF', age: (Number(fBat2.age) || 27), ovr: (Number(fBat2.ovr) || 82), pot: (Number(fBat2.pot) || 86), isForeign: true,
+            number: jerseyFor(fBat2.name), name: fBat2.name, style: fBat2.style || foreignBatStyle, hand: fBat2.hand || null });
+        fBat2P.foreignTenure = Math.max(1, Number(fBat2.tenure) || 1);
+        if (Number(fBat2.salary) > 0) fBat2P.salary = r1(Number(fBat2.salary));
+        if (Array.isArray(fBat2.subPositions) && fBat2.subPositions.length) fBat2P.subPositions = fBat2.subPositions.slice();
+        seedCareerStats(fBat2P);
+        markName(roster[roster.push(fBat2P) - 1]);
+    }
 
     /* 🀄 2027 아시아쿼터 1명 — 외국인 3명과 별도 슬롯(총액 한도 밖) · isForeign + asianQuota · 연봉 3.5억 고정 */
     if (asianSpec) {
@@ -12857,7 +12894,8 @@ function buildInitialRoster(teamMeta) {
         parodyBatCount[s.pos] += 1;
         parodyBestOvr[s.pos] = Math.max(parodyBestOvr[s.pos] || 0, Number(s.ovr) || 0);
     });
-    const weakPositions = new Set(fieldSlots.filter(pos => pos !== foreignBatPos && (parodyBestOvr[pos] || 0) < 70));
+    const foreignBatPositions = [foreignBatPos, fBat2 && fBat2.pos].filter(Boolean);
+    const weakPositions = new Set(fieldSlots.filter(pos => foreignBatPositions.indexOf(pos) < 0 && (parodyBestOvr[pos] || 0) < 70));
     const backupPosPool = fieldSlots
         .filter(pos => !weakPositions.has(pos))
         .sort((a, b) => (parodyBatCount[a] - parodyBatCount[b]) || (fieldSlots.indexOf(a) - fieldSlots.indexOf(b)));
@@ -14092,6 +14130,10 @@ function startNewGame(teamId) {
         realManagers20261224: '2026-12-24',
         kimJuwonContract20261224: '2026-12-24',
         eaglesFairchild20261224: '2026-12-24',
+        /* ⚾ 2026-12-31 KBO 최신 반영 — 새 게임은 STAR_PARODY_PLAYERS·INITIAL_FOREIGN_SIGNINGS 에 이미 반영 (구세이브 마이그레이션 1회 실행 방지) */
+        parkKeonwooContract20261231: '2026-12-31',
+        ncWoodford20261231: '2026-12-31',
+        heroesHiura20261231: '2026-12-31',
         /* 🎂 2027 초기 선수 전성기 최고 OVR(pot 상한) 시드 완료 */
         peakOvrSeed2027: '2026-12-24',
         /* 🌎 2026-12-26 외국인·아시아쿼터 통산 기록 시드 완료 — 새 게임 첫 재로드 때 구세이브 마이그레이션이 중복 실행되지 않게 한다 */
@@ -17124,6 +17166,97 @@ function applyEaglesFairchild20261224Migration(g) {
     if (g.usedNames) { delete g.usedNames['요나단 페라']; g.usedNames['스튜어트 페어'] = true; }
     return 1;
 }
+/* ============================ ⚾ 2026-12-30 NC 박건우 4년 총액 60억 비FA 다년계약 (2028~2031) ============================
+   · DINOS '박건웅' — 2027 시즌은 기존 6년 100억 FA 계약 마지막 해(연봉 9.0억) · 2028~2031 은 신규 4년(연봉 50억·옵션 10억 → 총액 60억)
+   · 게임 계약 모델은 잔여 연수(contractYears = 2027 포함)와 연봉 하나만 쓰므로 contractYears 5 (2027~2031) · salary 9.0억(2027)
+   · 2027 시즌 세이브 1회(parkKeonwooContract20261231) · 2028+ 스킵 · 유저가 체결한 비FA 다년계약 보호 · 멱등 */
+function applyParkKeonwooContract20261231Migration(g) {
+    if (!g || !Array.isArray(g.teams)) return 0;
+    g.parkKeonwooContract20261231 = '2026-12-31';
+    if ((Number(g.year) || 2027) > 2027) return 0;
+    let changed = 0;
+    (g.teams || []).forEach(t => (t.roster || []).forEach(p => {
+        if (!p || p.name !== '박건웅') return;
+        if (hasNonFaMultiYearExtension(p)) return;   /* 체결한 비FA 다년계약 보호 */
+        if (Number(p.contractYears) !== 5) { p.contractYears = 5; changed += 1; }
+        if (Number(p.salary) !== 9.0) { p.salary = 9.0; changed += 1; }
+        const note = '2026-12-30 비FA 다년계약 · 4년 총액 60억(연봉 50억 · 옵션 10억 · 2028~2031) · 2027 기존 FA 계약 마지막 해(연봉 9.0억)';
+        if (p.faNote !== note) { p.faNote = note; changed += 1; }
+    }));
+    return changed;
+}
+/* ============================ ✈️ 2026-12-28 NC 새 외국인 투수 제이크 우드포드 — 총액 90만 달러 ============================
+   · DINOS 무작위 외인 투수 슬롯(sp[1] 미정 null) → '제이크 우드' (31세 · 우투우타 · OVR 82 · 연봉 12.3억 · 리그 1년차 · 땅볼형 강속구 OVER)
+   · 2027 시즌 세이브 1회(ncWoodford20261231) · 2028+ 스킵 · 이미 '제이크 우드'가 있으면 0건 · 멱등 */
+function applyNcWoodford20261231Migration(g) {
+    if (!g || !Array.isArray(g.teams)) return 0;
+    g.ncWoodford20261231 = '2026-12-31';
+    if ((Number(g.year) || 2027) > 2027) return 0;
+    const dinos = (g.teams || []).find(t => t && t.id === 'DINOS');
+    if (!dinos || !Array.isArray(dinos.roster)) return 0;
+    if (dinos.roster.some(x => x && x.name === '제이크 우드')) return 0;
+    const p = dinos.roster.find(x => x && x.isForeign && !x.asianQuota && x.pos === 'SP' && x.name !== '제이슨 알렉');
+    if (!p) return 0;
+    const oldName = p.name;
+    p.name = '제이크 우드';
+    p.pos = 'SP'; p.role = 'SP'; p.lineupPos = 'SP';
+    p.lineupOrder = 0;
+    p.age = 31; p.ovr = 82; p.pot = Math.max(Number(p.pot) || 0, 87);
+    p.hand = '우투우타';
+    p.foreignTenure = 1;
+    p.salary = 12.3;
+    p.contractYears = Math.max(1, Number(p.contractYears) || 1);
+    if (typeof applyParodyPitcherProfile === 'function') applyParodyPitcherProfile(p, { groundBallType: '땅볼형', pitchStyle: '강속구', armSlot: 'OVER' });
+    if (g.usedNames) { delete g.usedNames[oldName]; g.usedNames['제이크 우드'] = true; }
+    if (typeof autoAssignLineupAndRotation === 'function') autoAssignLineupAndRotation(dinos.roster);
+    return 1;
+}
+/* ============================ ⚾ 2026-12-31 키움 히어로즈 2027 외국인 1투수 + 2야수 — 케스턴 히우 ============================
+   · 키움 공식 발표(2026-11-19): 투수 라울 알칸(총액 110만 달러 재계약) · 1B 맷 데이비(총액 110만 달러 재계약) · 2B 케스턴 히우(총액 80만 달러 ≈ 11.0억 신규)
+   · 케스턴 히우 — 2027 시즌 만 31세 · 178cm/94kg · 우투우타 · 2B(1B 멀티) · 거포형 · 2026.5 대체 합류 72경기 .272 13홈런 OPS .811 → 리그 2년차 · OVR 82 / POT 86
+   · 구세이브: HEROES 의 sp[1] 슬롯 무작위 생성 외국인 투수 1명을 케스턴 히우(2B)로 교체 (라울 알칸 · 맷 데이비 · 후쿠타니 코즈는 그대로)
+   · 2027 시즌 세이브 1회(heroesHiura20261231) · 2028+ 스킵 · 이미 케스턴 히우가 있으면 0건 · 멱등
+   · 유저가 직접 교체·영입한 외인 보호: 외국인 야수가 2명 이상이거나(추가 영입) 1군에 2번째 외국인 투수가 없거나 2명 이상이면 건드리지 않고,
+     대상 투수가 sp[1] 자동 생성 기본값(28세 · OVR 83~85 · POT 87 · 1년차)이 아니어도 건드리지 않는다 */
+function applyHeroesHiura20261231Migration(g) {
+    if (!g || !Array.isArray(g.teams)) return 0;
+    g.heroesHiura20261231 = '2026-12-31';
+    if ((Number(g.year) || 2027) > 2027) return 0;
+    const heroes = (g.teams || []).find(t => t && t.id === 'HEROES');
+    if (!heroes || !Array.isArray(heroes.roster)) return 0;
+    if (heroes.roster.some(x => x && x.name === '케스턴 히우')) return 0;
+    const core = heroes.roster.filter(x => x && x.isForeign && !x.asianQuota);
+    const raul = core.find(x => x.name === '라울 알칸');
+    const bats = core.filter(x => !isPitcherPos(x.pos));
+    if (!raul || bats.length !== 1) return 0;   /* 라울 알칸이 없거나 외국인 야수가 이미 2명(추가 영입)이면 슬롯 구성이 바뀐 것 → 보호 */
+    const cands = core.filter(x => isPitcherPos(x.pos) && x.name !== '라울 알칸');
+    if (cands.length !== 1) return 0;
+    const p = cands[0];
+    const ovr = Number(p.ovr) || 0;
+    /* sp[1] 자동 생성 기본값 확인 — 다르면 유저가 직접 영입·교체한 외인으로 보고 보호한다 */
+    if ((Number(p.foreignTenure) || 1) !== 1 || Number(p.age) !== 28 || ovr < 83 || ovr > 85 || Number(p.pot) !== 87) return 0;
+    const oldName = p.name;
+    p.name = '케스턴 히우';
+    p.pos = '2B'; p.role = 'BAT'; p.lineupPos = '2B'; p.playPos = '2B'; p.playPosManual = false;
+    p.lineupOrder = 0; p.rotationSlot = 0;
+    p.bullpenRole = ''; p.isCloser = false;
+    p.subPositions = ['1B']; p.posExp = {};
+    p.age = 31; p.ovr = 82; p.pot = 86;
+    p.hand = '우투우타'; p.style = '거포형';
+    p.foreignTenure = 2;
+    p.salary = 11.0;
+    p.contractYears = Math.max(1, Number(p.contractYears) || 1);
+    /* 투수 성향이 남지 않게 정리하고, 투수 기록으로 쌓인 올 시즌·통산 기록은 새 선수 기준으로 다시 시드한다 */
+    delete p.fixedProfile;
+    p.armSlot = ''; p.groundBallType = ''; p.pitchStyle = '';
+    p.seasonStats = createEmptyStats();
+    p.careerStats = createEmptyStats();
+    if (Array.isArray(p.yearlyStats)) p.yearlyStats = [];
+    seedCareerStats(p);
+    if (g.usedNames) { delete g.usedNames[oldName]; g.usedNames['케스턴 히우'] = true; }
+    if (typeof autoAssignLineupAndRotation === 'function') autoAssignLineupAndRotation(heroes.roster);
+    return 1;
+}
 
 /* ============================ ⚾ 2026-12-27 10구단 패러디 280명 투타(hand) 전수 확정 (구세이브 호환) ============================
    · 승진님 제보: 지천이(김지찬) 좌타 · 민허(강민호) 우타가 아닌 랜덤 투타가 뜸 — 280명 중 119명(타자 110 · 투수 9)에
@@ -17138,12 +17271,15 @@ function applyParodyHand20261227Migration(g) {
     if (typeof STAR_PARODY_PLAYERS === 'undefined') return 0;
     const hmap = {};
     STAR_PARODY_PLAYERS.forEach(s => { if (s && s.name && s.hand) hmap[s.name] = s.hand; });
-    if (typeof INITIAL_FOREIGN_SIGNINGS !== 'undefined') {
-        Object.keys(INITIAL_FOREIGN_SIGNINGS).forEach(tid => {
-            const b = (INITIAL_FOREIGN_SIGNINGS[tid] || {}).bat;
-            if (b && b.name && b.hand) hmap[b.name] = b.hand;
-        });
-    }
+        if (typeof INITIAL_FOREIGN_SIGNINGS !== 'undefined') {
+            Object.keys(INITIAL_FOREIGN_SIGNINGS).forEach(tid => {
+                const f = INITIAL_FOREIGN_SIGNINGS[tid] || {};
+                const b = f.bat;
+                if (b && b.name && b.hand) hmap[b.name] = b.hand;
+                const b2 = f.bat2;
+                if (b2 && b2.name && b2.hand) hmap[b2.name] = b2.hand;
+            });
+        }
     if (typeof INITIAL_ASIAN_QUOTA !== 'undefined') {
         Object.keys(INITIAL_ASIAN_QUOTA).forEach(tid => {
             const a = INITIAL_ASIAN_QUOTA[tid] || {};
@@ -17460,6 +17596,9 @@ function normalizeGame(g) {
         if (typeof p.bullpenRole !== 'string' || (p.bullpenRole && !BULLPEN_ROLES[p.bullpenRole])) {
             p.bullpenRole = p.isCloser ? 'CL' : '';
         }
+        /* ⚾ 2026-12-31 선발(SP)에 남은 불펜 보직 정리 — RP→SP 전환 뒤 bullpenRole·isCloser 가 그대로 남아
+           라이브 중계·선수 정보에 'SP · 마무리'처럼 섞여 보이던 구세이브를 정리한다 (불펜 RP 투수 보직은 절대 건드리지 않는다) */
+        if (p.role === 'SP' && (p.bullpenRole || p.isCloser)) { p.bullpenRole = ''; p.isCloser = false; }
         /* ⚾ 2026-12-19 · 투수 성향·투구폼 3층 프로필 — 예전 세이브에 없으면 결정론적으로 배정 */
         if (isPitcherPos(p.pos)) ensurePitcherTendency(p);
     }));
@@ -17747,6 +17886,18 @@ function normalizeGame(g) {
     /* ✈️ 2026-12-24 한화 새 외국인 타자 스튜어트 페어차일드 — 요나단 페라 → 스튜어트 페어 (구세이브 2027 시즌 1회) */
     if (g.eaglesFairchild20261224 !== '2026-12-24') {
         g.eaglesFairchild20261224Count = applyEaglesFairchild20261224Migration(g);
+    }
+    /* ⚾ 2026-12-30 NC 박건우 4년 총액 60억 비FA 다년계약 — 박건웅 contractYears 5 · 연봉 9.0억 (구세이브 2027 시즌 1회) */
+    if (g.parkKeonwooContract20261231 !== '2026-12-31') {
+        g.parkKeonwooContract20261231Count = applyParkKeonwooContract20261231Migration(g);
+    }
+    /* ✈️ 2026-12-28 NC 새 외국인 투수 제이크 우드포드 — 무작위 외인 투수 슬롯 → 제이크 우드 (구세이브 2027 시즌 1회) */
+    if (g.ncWoodford20261231 !== '2026-12-31') {
+        g.ncWoodford20261231Count = applyNcWoodford20261231Migration(g);
+    }
+    /* ⚾ 2026-12-31 키움 2027 외국인 1투수 + 2야수 — HEROES 무작위 외인 투수 → 케스턴 히우(2B) (구세이브 2027 시즌 1회) */
+    if (g.heroesHiura20261231 !== '2026-12-31') {
+        g.heroesHiura20261231Count = applyHeroesHiura20261231Migration(g);
     }
     /* ⚾ 2026-12-26 10구단 로스터 복원·오류 일괄 정리 (이호셩·최지괼·김헌군·이유창·최주횽·김민무·유준귝·박찬횩·오석쥬·채현웅 / 하재홍·예진웡·노승열 정리 / 김태욘 1B) — 2027 시즌 1회 */
     if (g.rosterRestore20261226 !== '2026-12-26') {
@@ -28089,12 +28240,14 @@ function buildSeasonSeriesSchedule(year) {
     const last = new Array(N).fill(0);
     const homeCount = new Array(N).fill(0);
     const rounds = [];
+    const roundIdx = [];   /* 24/24 보정용 — 시리즈별 [{ home, away } × 5] (구단 인덱스) */
     for (let s = 0; s < SEASON_SERIES_COUNT; s++) {
         const cyc = Math.floor(s / 9), r0 = s % 9;
         const r = (r0 + shift + ((cyc % 2) * 4)) % 9;
         const pairs = seriesCirclePairs(r);
         const target = (s + 1) / 2;
         const out = [];
+        const outIdx = [];
         for (let pi = 0; pi < pairs.length; pi++) {
             const a = pairs[pi][0], b = pairs[pi][1];
             const base = (typeof stableHash32 === 'function') ? (stableHash32(`series|${year}|${s}|${a}|${b}`) % 2) : 0;
@@ -28113,8 +28266,51 @@ function buildSeasonSeriesSchedule(year) {
             last[hi] = 1; last[ai] = -1;
             homeCount[hi] += 1;
             out.push({ homeId: ids[hi], awayId: ids[ai] });
+            outIdx.push({ home: hi, away: ai });
         }
         rounds.push(out);
+        roundIdx.push(outIdx);
+    }
+    /* ⚖️ 홈/원정 24/24 보정 (2026-12-31) — 그리디가 마지막 시리즈에서 23/25 로 갇히는 해(year % 3 !== 0: 2028·2029 등 20개 연도)를
+       24/24 로 되돌린다. 홈이 1 많은 구단이 홈으로 나선 시리즈의 상대가 홈이 1 적은 구단이면 그 시리즈의 홈/원정만 맞바꾼다.
+       후보가 여럿이면 '연속 같은 홈/원정'이 가장 적게 늘어나는 시리즈를 고른다 — 결정적(stableHash 기반 배정을 그대로 두고 인덱스 순으로만 고름) · Math.random 0 */
+    const seriesAltCost = () => {
+        const prev = new Array(N).fill(0), run = new Array(N).fill(0);
+        let same = 0, runMax = 0;
+        for (let s = 0; s < roundIdx.length; s++) {
+            for (let j = 0; j < roundIdx[s].length; j++) {
+                const pr = roundIdx[s][j];
+                const sides = [[pr.home, 1], [pr.away, -1]];
+                for (let k = 0; k < 2; k++) {
+                    const t = sides[k][0], ha = sides[k][1];
+                    if (prev[t] === ha) { same += 1; run[t] += 1; } else { run[t] = 1; prev[t] = ha; }
+                    if (run[t] > runMax) runMax = run[t];
+                }
+            }
+        }
+        return same * 100 + runMax;
+    };
+    for (let guard = 0; guard < 20; guard++) {
+        let overN = 0;
+        for (let i = 0; i < N; i++) if (homeCount[i] > 24) overN = 1;
+        if (!overN) break;
+        let best = null;
+        for (let s = 0; s < roundIdx.length; s++) {
+            for (let j = 0; j < roundIdx[s].length; j++) {
+                const pr = roundIdx[s][j];
+                if (homeCount[pr.home] <= 24 || homeCount[pr.away] >= 24) continue;
+                roundIdx[s][j] = { home: pr.away, away: pr.home };
+                const cost = seriesAltCost();
+                roundIdx[s][j] = pr;
+                if (!best || cost < best.cost) best = { cost: cost, s: s, j: j };
+            }
+        }
+        if (!best) break;   /* 맞바꿀 시리즈가 없으면 그대로 둔다 (현 페어링 구조에서는 항상 존재) */
+        const pr = roundIdx[best.s][best.j];
+        roundIdx[best.s][best.j] = { home: pr.away, away: pr.home };
+        rounds[best.s][best.j] = { homeId: ids[pr.away], awayId: ids[pr.home] };
+        homeCount[pr.home] -= 1;
+        homeCount[pr.away] += 1;
     }
     return rounds;
 }
