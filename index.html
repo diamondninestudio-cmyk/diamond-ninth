@@ -47,6 +47,7 @@ textarea{resize:vertical}
 .bg-amber-500\/20{background-color:rgb(245 158 11 / 0.2)}
 .bg-amber-600{background-color:rgb(217 119 6)}
 .bg-amber-700\/70{background-color:rgb(180 83 9 / 0.7)}
+.bg-amber-800\/80{background-color:rgb(146 64 14 / 0.8)}
 .bg-amber-950{background-color:rgb(69 26 3)}
 .bg-amber-950\/30{background-color:rgb(69 26 3 / 0.3)}
 .bg-amber-950\/40{background-color:rgb(69 26 3 / 0.4)}
@@ -62,6 +63,7 @@ textarea{resize:vertical}
 .bg-emerald-600{background-color:rgb(5 150 105)}
 .bg-emerald-700{background-color:rgb(4 120 87)}
 .bg-emerald-800{background-color:rgb(6 95 70)}
+.bg-emerald-800\/80{background-color:rgb(6 95 70 / 0.8)}
 .bg-emerald-900\/50{background-color:rgb(6 78 59 / 0.5)}
 .bg-emerald-900\/70{background-color:rgb(6 78 59 / 0.7)}
 .bg-emerald-950{background-color:rgb(2 44 34)}
@@ -218,6 +220,7 @@ textarea{resize:vertical}
 .hover\:bg-amber-400:hover{background-color:rgb(251 191 36)}
 .hover\:bg-amber-500:hover{background-color:rgb(245 158 11)}
 .hover\:bg-amber-600\/80:hover{background-color:rgb(217 119 6 / 0.8)}
+.hover\:bg-amber-700:hover{background-color:rgb(180 83 9)}
 .hover\:bg-cyan-500:hover{background-color:rgb(6 182 212)}
 .hover\:bg-cyan-600:hover{background-color:rgb(8 145 178)}
 .hover\:bg-emerald-400:hover{background-color:rgb(52 211 153)}
@@ -4207,6 +4210,77 @@ html.theme-light .sr-svg .sr-score { fill: #b45309; }
 }
 .ploc-panel svg { display: block; }
 
+/* 🕖 2027-01-01 라이브 경기 시간대 칩 — 평일 저녁(달) / 주말 낮(해) */
+.lb-gametime {
+    flex: 0 0 auto;
+    font-size: 9px;
+    font-weight: 800;
+    line-height: 1;
+    padding: 3px 6px;
+    border-radius: 999px;
+    white-space: nowrap;
+    letter-spacing: -0.2px;
+}
+.lb-gametime.night { color: #c7d2fe; background: rgba(49, 46, 129, 0.55); border: 1px solid rgba(129, 140, 248, 0.45); }
+.lb-gametime.day { color: #78350f; background: rgba(253, 224, 71, 0.92); border: 1px solid rgba(245, 158, 11, 0.75); }
+/* 📐 확장된 파울존 띠 · 주말 낮 하늘 해/구름 */
+.lb-foul-zone { opacity: 0.95; }
+.lb-day-sky .lb-cloud { opacity: 0.86; }
+
+/* 🗂️ 2027-01-01 국제대회 기록 · 시상식 기록 아코디언 (한 줄 요약 + 클릭 펼침) — .bp-help 톤과 통일 */
+.hist-fold {
+    border-radius: 12px;
+    background: #070b14;
+    border: 1px solid #1e293b;
+    padding: 7px 9px;
+    font-size: 10px;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+}
+.hist-fold.border-amber-500\/50 { border-color: rgba(245, 158, 11, 0.5); }
+.hist-fold.border-emerald-500\/30 { border-color: rgba(16, 185, 129, 0.3); }
+.hist-fold > summary.hist-sum {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    max-width: 100%;
+    font-size: 10px;
+    font-weight: 700;
+    color: #cbd5e1;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+.hist-fold > summary.hist-sum::-webkit-details-marker { display: none; }
+.hist-fold > summary.hist-sum::after {
+    content: "▾";
+    margin-left: auto;
+    padding-left: 4px;
+    flex: 0 0 auto;
+    font-size: 9px;
+    color: #64748b;
+    transition: transform 0.2s ease;
+}
+.hist-fold[open] > summary.hist-sum::after { transform: rotate(180deg); }
+.hist-sum-year { flex: 0 0 auto; font-weight: 900; color: #f8fafc; }
+.hist-sum-sep { flex: 0 0 auto; color: #475569; }
+.hist-sum-name { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hist-sum-res { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 900; }
+.hist-body {
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px dashed rgba(100, 116, 139, 0.35);
+    min-width: 0;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+html.theme-light .hist-fold { background: #f1f5f9; border-color: #cbd5e1; }
+html.theme-light .hist-fold > summary.hist-sum { color: #334155; }
+html.theme-light .hist-sum-year { color: #0f172a; }
+
     </style>
 </head>
 <body class="bg-[#070b14] text-slate-100 min-h-screen flex flex-col overflow-x-hidden select-none">
@@ -5903,7 +5977,8 @@ const STAR_PARODY_PLAYERS = [
     { teamId: 'WIZ',     name: '배제상', pos: 'RP', age: 30, ovr: 69, pot: 73, depth: true, hand: '우투좌타', armSlot: 'OVER', groundBallType: '땅볼형', pitchStyle: '제구형' },
     /* 2026-12-21 KT 2루수 김상수(1990.3.23 · 36세 · 우투우타 · 131G 489PA .282 1홈런 41타점 yWAR 2.04) 패러디 김상슈 — 기존 2B 오윤섁 자리 (오윤석은 김상수 영입으로 백업으로 밀림) */
     { teamId: 'WIZ',     name: '김상슈', pos: '2B', age: 36, ovr: 76, pot: 76, depth: true, hand: '우투우타', style: '교타자' },
-    { teamId: 'WIZ',     name: '김만혁', hand: '우투좌타', pos: 'LF', age: 31, ovr: 79, pot: 81, depth: true, style: '교타자' },
+    { teamId: 'WIZ',     name: '김만혁', hand: '우투좌타', pos: 'LF', age: 31, ovr: 79, pot: 81, depth: true, style: '교타자', salary: 4.5, contractYears: 4,
+      faNote: '2026-12-31 KT 공식 발표 FA 잔류 · 4년 최대 20억(계약금 8억 · 연봉 합계 10억 · 인센티브 2억 · 2027~2030) · 보장 18억 연평균 4.5억 / 최대 연평균 5.0억' },
     /* 2026-12-22 승진님 확정 등급 조정 — 문상천 80/80 → 77/78 */
     /* 2026-12-23 정합성 — 문상철(문상천) 2026-11-30 보류선수 제외(은퇴 · 10/22 선언 → 1군 보조 타격 코치) → 실제 KT 2027 신인드래프트 2라운드 15순위 최지만(1991.5.19 · 35세 · 우투좌타 · MLB 8시즌 67홈런 · 울산 웨일즈 퓨처스 .328 2홈런 · 1B/DH · 전시근로역) 패러디 '최지맨' */
     { teamId: 'WIZ',     name: '최지맨', pos: 'DH', age: 35, ovr: 78, pot: 80, depth: true, hand: '우투좌타', style: '거포형' },
@@ -6336,7 +6411,7 @@ const STAR_PARODY_CONTRACT_2027 = {
     '손동헌': { contractYears: 2, faYears: 5 },   /* 손동현 나이 보정 전 계약·FA 보존 (25세 기준 cy2/fa5) */
     '전용쥬': { contractYears: 2, faYears: 6 },   /* 전용주 나이 보정 전 계약·FA 보존 (26세 기준 cy2/fa6) */
     '한승쥬': { contractYears: 2, faYears: 4 },   /* 한승주 나이 보정 전 계약·FA 보존 (24세 기준 cy2/fa4) */
-    '김만혁': { contractYears: 1, faYears: 8 },   /* 김민혁 나이 보정 전 계약·FA 보존 (30세 기준 cy1/fa8) */
+    '김만혁': { contractYears: 4, faYears: 0 },   /* 김민혁 · 2026-12-31 14:04 KT 공식 발표 FA 잔류 4년 최대 20억(계약금 8억·연봉 합계 10억·인센티브 2억·2027~2030 / 보장 18억 연평균 4.5억·최대 연평균 5.0억) → 4년 계약 뒤 재자격(faYears 0) */
     '장진햑': { contractYears: 1, faYears: 8 },   /* 장진혁 나이 보정 전 계약·FA 보존 (32세 기준 cy1/fa8) */
     '최승룡': { contractYears: 2, faYears: 6 },   /* 최승용 나이 보정 전 계약·FA 보존 (26세 기준 cy2/fa6) */
     '이병허': { contractYears: 1, faYears: 8 },   /* 이병헌 나이 보정 전 계약·FA 보존 (36세 기준 cy1/fa8) */
@@ -7817,9 +7892,13 @@ const AI_MIL_EARLY = {
     depthMin: 2          /* 같은 포지션 가용 선수(복무 중 제외)가 이 이하로 떨어지면 제외 */
 };
 
-/* 📋 로스터 상한 — 1군 28 + 2군 최대 37 = 65명 (KBO 등록선수 65명 고증)
-   (58명이면 11R 드래프트 지명 110명 중 유저 구단 잔류가 5.7명/시즌으로 줄어 후반 라운드가 사라진다) */
-const ROSTER_HARD_CAP = 65;
+/* 📋 로스터 상한 (2027-01-01 승진님 요청 — 68명 + 등번호 없는 육성선수 15명 = 최대 83명으로 확장)
+   · 정식 등록 선수(등번호 보유) 상한 ROSTER_HARD_CAP = 68명
+   · 초과분은 등번호 없는 육성선수 슬롯 ROSTER_DEV_SLOT_CAP = 15명까지 (총 최대 ROSTER_TOTAL_CAP = 83명)
+   · 등번호 없는 육성선수는 정식 전환(등록) 시 등번호를 부여받는다 */
+const ROSTER_HARD_CAP = 68;
+const ROSTER_DEV_SLOT_CAP = 15;
+const ROSTER_TOTAL_CAP = ROSTER_HARD_CAP + ROSTER_DEV_SLOT_CAP;   /* 83 */
 
 /* 📋 1군 엔트리 등록 상한 (KBO 규정) — 정규시즌 28명 · 9월 확대 엔트리 33명
    확대 엔트리는 팀 정규시즌 경기 수가 115경기에 도달한 뒤(9월 확대 엔트리 구간)부터 적용한다. */
@@ -12202,6 +12281,24 @@ function computePitchMetrics(p) {
        2026 실측 그대로, 나이 들면 자연 하락(31~33세 0.55 · 34~37세 0.85 · 38세+ 1.1 km/h/년).
        앵커가 없거나(가상 뎁스·신인·드래프트) 2026 기록이 없는 선수는 위 결정적 공식 그대로. */
     const fbAnchor = (typeof PARODY_FASTBALL_KMH_2027 !== 'undefined') ? PARODY_FASTBALL_KMH_2027[p.name] : null;
+    /* 🎯 구종 분석 헤드라인 구종 — 실제 구사율 1위가 패스트볼 계열(직구·투심)이면 그 구종을 대표 구속으로 삼는다.
+       (아리엘 호라도·제임스 네얼·페드로 아빌처럼 주구종이 투심이면 상단 배지도 '투심 평균/최고' — 구종 분석 표 1행과 0.0 km/h 일치) */
+    const headline = pitchHeadlineKindOf(p);
+    /* 🎯 주구종이 투심인 투수(아리엘 호라도 등)는 투심 실측을 대표 구속으로 — 그 밖(직구 헤드라인)은 기존 직구 앵커(PARODY_FASTBALL_KMH_2027) 유지 */
+    const useRawHead = (headline.kind === '투심' && headline.rawAvg !== null && isFinite(headline.rawAvg) && headline.rawAvg > 0);
+    const repAnchorAvg = useRawHead ? headline.rawAvg : null;
+    const repAnchorMax = useRawHead ? headline.rawMax : null;
+    if (repAnchorAvg !== null && isFinite(repAnchorAvg) && repAnchorAvg > 0) {
+        const baseAge = Number(fbAnchor && fbAnchor.baseAge) || age;
+        let drop = 0;
+        for (let a = Math.max(baseAge, 29) + 1; a <= age; a++) drop += (a >= 38 ? 1.1 : (a >= 34 ? 0.85 : (a >= 31 ? 0.55 : 0.3)));
+        const aAvg = r1(clamp(repAnchorAvg - drop + veloBonus, 130, 158));
+        const aMax = r1(clamp((repAnchorMax !== null ? repAnchorMax : repAnchorAvg) - drop + veloBonus, aAvg, 163));
+        if (fbAnchor && isFinite(fbAnchor.rpm) && fbAnchor.rpm > 0) {
+            rpm = Math.round(clamp(Number(fbAnchor.rpm) - Math.max(0, age - baseAge) * 12, 1980, 2700) / 5) * 5;
+        }
+        return { avgKmh: aAvg, maxKmh: aMax, rpm: rpm, kind: headline.kind };
+    }
     if (fbAnchor && isFinite(fbAnchor.avg) && isFinite(fbAnchor.max)) {
         const baseAge = Number(fbAnchor.baseAge) || age;
         let drop = 0;
@@ -12211,11 +12308,27 @@ function computePitchMetrics(p) {
         if (isFinite(fbAnchor.rpm) && fbAnchor.rpm > 0) {
             rpm = Math.round(clamp(Number(fbAnchor.rpm) - Math.max(0, age - baseAge) * 12, 1980, 2700) / 5) * 5;
         }
-        return { avgKmh: aAvg, maxKmh: aMax, rpm: rpm };
+        return { avgKmh: aAvg, maxKmh: aMax, rpm: rpm, kind: '직구' };
     }
     const fAvg = r1(clamp(avg + veloBonus, 133, 158));
     const fMax = r1(clamp(maxKmh + veloBonus, fAvg, 163));
-    return { avgKmh: fAvg, maxKmh: fMax, rpm: rpm };
+    return { avgKmh: fAvg, maxKmh: fMax, rpm: rpm, kind: '직구' };
+}
+/* 🎯 대표 패스트볼 구종 판정 — 실제 구종 레퍼토리에서 직구·투심 중 구사율이 더 높은 쪽 (없으면 직구)
+   반환 { kind, rawAvg, rawMax } — rawAvg/rawMax 는 2026 실측(또는 null) */
+function pitchHeadlineKindOf(p) {
+    const all = (typeof PARODY_PITCH_REPERTOIRE_2026 !== 'undefined' && PARODY_PITCH_REPERTOIRE_2026) ? PARODY_PITCH_REPERTOIRE_2026 : null;
+    const raw = (all && p && p.name && Object.prototype.hasOwnProperty.call(all, p.name)) ? all[p.name] : null;
+    if (!Array.isArray(raw) || !raw.length) return { kind: '직구', rawAvg: null, rawMax: null };
+    let row4 = null, pct4 = -1, row2 = null, pct2 = -1;
+    raw.forEach(r => {
+        if (!Array.isArray(r) || r.length < 4) return;
+        if (r[0] === '직구') { row4 = r; pct4 = Number(r[1]) || 0; }
+        if (r[0] === '투심') { row2 = r; pct2 = Number(r[1]) || 0; }
+    });
+    if (row2 && pct2 > pct4) return { kind: '투심', rawAvg: Number(row2[2]), rawMax: Number(row2[3]) };
+    if (row4) return { kind: '직구', rawAvg: Number(row4[2]), rawMax: Number(row4[3]) };
+    return { kind: '직구', rawAvg: null, rawMax: null };
 }
 
 /* =====================================================================
@@ -12225,7 +12338,7 @@ function computePitchMetrics(p) {
      가상·생성·신규 선수 → 포지션/역할별 현실 범위 + stableRndFn(p, 'physique') 결정적 해시 (Math.random 0회)
    · playerPitchRepertoireOf(p): 실투수(PARODY_PITCH_REPERTOIRE_2026[p.name]) → 실제 구종 행 [{t, pct, avg, max, whiff, real:true}]
      미수집·가상·신규 투수 → stableRndFn(p, 'repertoire') + armSlot + 직구 평균 구속(computePitchMetrics) 기반 3~5구종 (real:false)
-     ※ 두 경우 모두 '직구' 행의 avg/max 는 computePitchMetrics(p) 의 avgKmh/maxKmh 와 0.0 km/h 오차로 일치한다(상단 배지 = 단일 소스)
+     ※ 두 경우 모두 대표 패스트볼 구종(직구 또는 주구종 투심) 행의 avg/max 는 computePitchMetrics(p) 의 avgKmh/maxKmh 와 0.0 km/h 오차로 일치한다(상단 배지 = 단일 소스)
    · pitchMovementOf(p, kind): 구종별 KBO 대표 물리값(IVB/HB · 우투 기준) + 팔각도(OVER/SIDE/SUB) 보정 + 투구 손(좌투는 좌우 반전)
      + 결정적 미세 개인차(stableHash32) → { ivb, hb } (cm). ※ 실제 추적값이 아닌 '추정치' — 화면에 항상 추정치라고 표기한다
    · 모두 읽기 전용 파생 함수 — 선수 객체를 바꾸지 않고 Math.random 을 쓰지 않는다
@@ -12298,21 +12411,25 @@ function playerPitchRepertoireOf(p) {
     const pmAvg = (pm && isFinite(pm.avgKmh)) ? Math.round(Number(pm.avgKmh) * 10) / 10 : null;
     const pmMax = (pm && isFinite(pm.maxKmh)) ? Math.round(Number(pm.maxKmh) * 10) / 10 : null;
     if (Array.isArray(raw) && raw.length) {
-        /* 🔥 실투수 — 상단 직구 평균/최고 배지(computePitchMetrics)를 단일 소스로 삼아 '직구' 행 avg/max 를 그대로 맞춘다.
-           나머지 변화구는 실측값을 보존하고, 2027 개막 앵커 대비 '나이 하락 + VELO 훈련' 변화분만 반영한다(표본 차이 제외 · ±클램프).
-           앵커 없는 실투수는 VELO 훈련분만 반영한다. */
-        const anchor = (typeof PARODY_FASTBALL_KMH_2027 !== 'undefined' && PARODY_FASTBALL_KMH_2027) ? PARODY_FASTBALL_KMH_2027[p.name] : null;
-        let shift = 0;
-        if (pmAvg !== null) {
-            shift = (anchor && isFinite(anchor.avg)) ? (pmAvg - Number(anchor.avg)) : pitcherVeloBonusOf(p);
-            shift = clamp(Math.round(shift * 10) / 10, -3.5, 2.5);
-        }
+        /* 🔥 실투수 — 상단 대표 구속 배지(computePitchMetrics)를 단일 소스로 삼아 '헤드라인 구종'(직구 또는 주구종 투심) 행의
+           avg/max 를 그대로 맞춘다(오차 0.0 km/h · 소수 1자리). 나머지 구종은 실측값을 보존하고,
+           헤드라인 실측 대비 '나이 하락 + VELO 훈련' 변화분만 반영한다(표본 차이 제외 · ±클램프). */
+        const headlineKind = (pm && pm.kind) ? pm.kind : '직구';
+        /* 2027 개막(기준 나이 · VELO 0)엔 나머지 구종의 2026 실측값을 그대로 보존하고,
+           나이 하락 + VELO 훈련 변화분(delta)만큼 다른 구종도 함께 이동한다 (앵커-실측 표본 차이는 이동분에 넣지 않는다) */
+        const fbAnc = (typeof PARODY_FASTBALL_KMH_2027 !== 'undefined') ? PARODY_FASTBALL_KMH_2027[p.name] : null;
+        const baseAge = Number(fbAnc && fbAnc.baseAge) || (Number(p.age) || 27);
+        const ageNow = Number(p.age) || 27;
+        let dropAge = 0;
+        for (let a = Math.max(baseAge, 29) + 1; a <= ageNow; a++) dropAge += (a >= 38 ? 1.1 : (a >= 34 ? 0.85 : (a >= 31 ? 0.55 : 0.3)));
+        const veloNow = (typeof pitcherVeloBonusOf === 'function') ? (Number(pitcherVeloBonusOf(p)) || 0) : 0;
+        const shift = clamp(Math.round((-dropAge + veloNow) * 10) / 10, -3.5, 2.5);
         const out = [];
         raw.forEach(r => {
             if (!Array.isArray(r) || r.length < 5) return;
             const t = String(r[0]);
             let avg = Number(r[2]) || 0, max = Number(r[3]) || 0;
-            if (t === '직구' && pmAvg !== null) {
+            if (t === headlineKind && pmAvg !== null) {
                 avg = pmAvg;
                 max = (pmMax !== null) ? Math.max(avg, pmMax) : Math.round((avg + 4) * 10) / 10;
                 max = Math.round(max * 10) / 10;
@@ -13437,19 +13554,115 @@ function pickUniqueJerseyNumber(team, excludeId) {
     let n = JERSEY_RULES.min + Math.floor(Math.random() * span);
     let guard = 0;
     while (used.has(n) && guard++ < 500) n = JERSEY_RULES.min + Math.floor(Math.random() * span);
+    if (used.has(n)) {
+        /* 🔢 난수가 한 값에 붙박인 극단 상황(고정 시드 테스트 등)에서 겹친 번호가 나가지 않게 — 빈 번호를 결정적으로 찾는다 (Math.random 0회) */
+        for (let k = JERSEY_RULES.min; k <= JERSEY_RULES.max; k++) {
+            if (!used.has(k)) return k;
+        }
+        let best = JERSEY_RULES.min, bestCnt = 999;
+        for (let n2 = JERSEY_RULES.min; n2 <= JERSEY_RULES.max; n2++) {
+            let cnt = 0;
+            if (team && Array.isArray(team.roster)) team.roster.forEach(p => { if (p && p.id !== excludeId && hasJerseyNumber(p) && Number(p.number) === n2) cnt++; });
+            if (cnt < bestCnt) { bestCnt = cnt; best = n2; }
+        }
+        return best;
+    }
     return n;
 }
 
 /* 팀에 합류한 선수의 등번호가 없거나, 범위 밖이거나, 겹치면(또는 영구결번 번호면) 새 번호를 부여.
    0번은 정상 등번호 — hasJerseyNumber 로 판정한다 */
+/* 📋 등번호 없는 육성선수 슬롯 판정 — 등번호가 없으면 육성선수(무번호) 슬롯 */
+function isDevSlotPlayer(p) { return !!p && !hasJerseyNumber(p); }
+/* 🪖 2027-01-01 승진님 지적(필수 반영) — 군 복무(군보류) 선수는 KBO 규정상 1군 등록 68명·육성선수 15명 정원에 포함되지 않는다.
+   (군보류 = 군 입대·상무 복무 중 militaryMonths > 0) */
+function isMilitaryHold(p) { return !!p && Number(p.militaryMonths) > 0; }
+/* 🪖 입대 시 등번호 반납 — 군보류 선수는 1군 등록 정원(68명)·등번호 풀(0~99)에서 빠지므로 등번호를 비워 두고, 전역 때 새로 부여한다 */
+function releaseJerseyForMilitary(p) {
+    if (!p) return false;
+    if (hasJerseyNumber(p)) { p.preMilitaryNumber = Number(p.number); p.number = null; return true; }
+    return false;
+}
+function rosterNumberedCount(team, excludeId) {
+    return ((team && team.roster) || []).filter(p => p && p.id !== excludeId && !isMilitaryHold(p) && hasJerseyNumber(p)).length;
+}
+function rosterDevSlotCount(team) {
+    return ((team && team.roster) || []).filter(p => p && !isMilitaryHold(p) && isDevSlotPlayer(p)).length;
+}
+function rosterMilitaryCount(team) {
+    return ((team && team.roster) || []).filter(p => p && isMilitaryHold(p)).length;
+}
+function rosterRegularCount(team) { return rosterNumberedCount(team); }
+function rosterRoomLeft(team) {
+    const regRoom = Math.max(0, ROSTER_HARD_CAP - rosterNumberedCount(team));
+    const devRoom = Math.max(0, ROSTER_DEV_SLOT_CAP - rosterDevSlotCount(team));
+    return regRoom + devRoom;
+}
+function isRosterFull(team) { return rosterRoomLeft(team) <= 0; }
+/* 🪖 군 전역(만기 전역·상무 전역) 선수 판정 — 7/31 이후 정식 등록해도 포스트시즌 출전 가능 예외 대상 */
+function isMilitaryDischargedPlayer(p) {
+    if (!p) return false;
+    if (p.militaryDischarged === true) return true;
+    return /군 전역|전역 트라이아웃/.test(String(p.devBackground || p.originTag || ''));
+}
+/* ⚠️ 로스터 만원 공용 안내 — 유저 구단에 새 선수가 들어오는 모든 경로(FA·드래프트·전역·트레이드·육성/신고·보상·외국인)에서
+   먼저 띄우는 소프트 안내 모달. 진행 자체를 영구 차단하지 않으며(소프트락 0%), headless(모달 미정의) 환경에서는 조용히 상태만 반환한다.
+   · 반환값: 안내가 필요할 만큼 만원이면 true, 아니면 false
+   · opts.allowDevSlotNote: 정식 68명만 차고 무번호 육성 슬롯 여유가 있을 때 "육성 슬롯으로 들어감" 안내 문구 포함 여부(기본 true) */
+function warnUserRosterFullModal(reasonLabel, opts) {
+    const team = (typeof getUserTeam === 'function') ? getUserTeam() : null;
+    if (!team || !Array.isArray(team.roster)) return false;
+    const regular = rosterNumberedCount(team), dev = rosterDevSlotCount(team), mil = rosterMilitaryCount(team);
+    const regularFull = regular >= ROSTER_HARD_CAP;
+    const totalFull = isRosterFull(team);
+    if (!regularFull && !totalFull) return false;
+    const label = String(reasonLabel || '신규 선수 영입');
+    const o = opts || {};
+    if (typeof addLog === 'function') {
+        addLog(`⚠️ [로스터 만원] ${label} 전에 선수단 정리가 필요합니다 — 정식 ${regular}/${ROSTER_HARD_CAP} · 🌱 육성 ${dev}/${ROSTER_DEV_SLOT_CAP} · 🪖 군보류 ${mil}명`, 'WARN');
+    }
+    if (typeof openUniversalModal !== 'function') return true;
+    const devRoom = (ROSTER_DEV_SLOT_CAP - dev);
+    const note = totalFull
+        ? `정식 <b class="text-rose-300">${regular}/${ROSTER_HARD_CAP}</b> · 무번호 육성 <b class="text-rose-300">${dev}/${ROSTER_DEV_SLOT_CAP}</b> · 🪖 군보류 ${mil}명 — <b class="text-rose-300">정원(최대 ${ROSTER_TOTAL_CAP}명)이 모두 찼습니다.</b> 새 선수를 받기 전에 로스터 탭에서 방출·육성 전환으로 자리를 비워 주세요.`
+        : (devRoom > 0 && o.allowDevSlotNote !== false
+            ? `정식 <b class="text-amber-300">${regular}/${ROSTER_HARD_CAP}</b> · 무번호 육성 <b class="text-sky-300">${dev}/${ROSTER_DEV_SLOT_CAP}</b> · 🪖 군보류 ${mil}명 — 정식 자리는 찼지만 <b class="text-sky-300">무번호 육성 슬롯 ${devRoom}자리가 남아</b> 있어, 지금 영입하면 등번호 없는 육성선수로 들어갑니다. <b class="text-amber-300">정식 등록에는 자리 정리가 필요합니다.</b>`
+            : `정식 <b class="text-amber-300">${regular}/${ROSTER_HARD_CAP}</b> · 무번호 육성 <b class="text-amber-300">${dev}/${ROSTER_DEV_SLOT_CAP}</b> · 🪖 군보류 ${mil}명 — 선수단 정리가 필요합니다.`);
+    const html = `<div class="space-y-3 text-[11px] leading-relaxed text-slate-200">
+        <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-400/50 text-amber-100 font-bold">⚠️ 로스터가 가득 차 있습니다 — 선수단 정리가 필요합니다</div>
+        <div class="text-slate-300">${label} 전에 아래 로스터 현황을 확인해 주세요.</div>
+        <div class="p-2.5 rounded-xl bg-[#070b14] border border-slate-800">${note}</div>
+        <div class="grid grid-cols-1 gap-2 pt-1">
+            <button onclick="closeUniversalModal(); switchTab('roster');" class="w-full py-2.5 rounded-xl bg-sky-700 hover:bg-sky-600 text-white font-bold text-[11px] cursor-pointer">로스터 탭에서 정리하기</button>
+            <button onclick="closeUniversalModal()" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-[11px] cursor-pointer">닫기</button>
+        </div>
+    </div>`;
+    try { openUniversalModal('⚠️ 로스터가 가득 차 있습니다 — 선수단 정리가 필요합니다', html); } catch (e) { /* headless */ }
+    return true;
+}
 function assignUniqueJerseyNumber(team, p) {
     if (!team || !p) return p;
     const retired = teamRetiredNumbers(team);
-    if (!hasJerseyNumber(p)) { p.number = pickUniqueJerseyNumber(team, p.id); return p; }
+    const cap = (typeof ROSTER_HARD_CAP === 'number') ? ROSTER_HARD_CAP : 68;
+    const numberedExcl = rosterNumberedCount(team, p.id);
+    const numUsedByOther = (num) => (team.roster || []).some(x => x && x.id !== p.id && hasJerseyNumber(x) && Number(x.number) === Number(num)) || retired.has(Number(num));
+    if (!hasJerseyNumber(p)) {
+        /* 🔢 정식 등록 선수(등번호 보유) 상한 68명(군보류 제외)이 가득 차면 등번호를 주지 않고 육성선수 슬롯(무번호)으로 둔다 */
+        if (numberedExcl >= cap) return p;
+        const pickN = pickUniqueJerseyNumber(team, p.id);
+        if (numUsedByOther(pickN)) { p.number = null; p.isDevSlot = true; return p; }
+        p.number = pickN; return p;
+    }
+    /* 신규 생성 선수(createPlayer 가 임시 번호를 들고 옴)가 정식 정원이 가득 찬 상태로 합류하면 번호를 반납하고 육성선수 슬롯으로 */
+    if (numberedExcl >= cap) { p.number = null; p.isDevSlot = true; return p; }
     const n = Number(p.number);
     const inRange = n >= JERSEY_RULES.min && n <= JERSEY_RULES.max;
     const clash = (team.roster || []).some(x => x && x.id !== p.id && hasJerseyNumber(x) && Number(x.number) === n) || retired.has(n);
-    if (!inRange || clash) p.number = pickUniqueJerseyNumber(team, p.id);
+    if (!inRange || clash) {
+        const pickN2 = pickUniqueJerseyNumber(team, p.id);
+        if (numUsedByOther(pickN2)) { p.number = null; p.isDevSlot = true; return p; }
+        p.number = pickN2;
+    }
     return p;
 }
 
@@ -13546,7 +13759,12 @@ function autoFixJerseyNumbers(team) {
         if (cand === null) {
             for (let k = JERSEY_RULES.min; k <= JERSEY_RULES.max; k++) { if (!kept.has(k)) { cand = k; break; } }
         }
-        if (cand === null) cand = JERSEY_RULES.min;
+        if (cand === null) {
+            /* 🔢 0~99 번호가 모두 소진(군보류 포함 100명+)된 극단 상황 — 중복 번호를 만들지 않고 무번호 육성 슬롯으로 둔다 */
+            p.number = null; p.isDevSlot = true;
+            moved += 1;
+            return;
+        }
         p.number = cand;
         kept.add(cand);
         moved += 1;
@@ -13769,18 +13987,34 @@ function enforceFirstTeamEntryCap(team, opts) {
     return moved;
 }
 
-/* 로스터 상한(ROSTER_HARD_CAP = 65) — 초과분을 저가치·고령 2군 선수부터 정리한다
-   (핵심 주전·선발 로테이션·프랜차이즈 레전드·군 복무 중 선수는 보호) */
+/* 📋 로스터 정리 기준 (2027-01-01 — 68명 + 육성선수 15명 = 최대 83명 확장)
+   ① 정식 등록(등번호 보유) 상한 ROSTER_HARD_CAP = 68명 · 등번호 없는 육성선수 슬롯 ROSTER_DEV_SLOT_CAP = 15명
+   ② 83명까지 가득 찬 상태에서 신규 선수가 들어오면 enforceRosterCap 이 정리한다:
+      · 보호 대상 제외 — 1군 주전(타순 1~9번·선발 로테이션·1군 불펜) · 프랜차이즈 레전드 후보 · 군 복무 중 ·
+        은퇴 면담 대기 · 포수·유격수 최우수 1명 · 포지션 유일 1명 · (옵션) 방금 지명/영입한 선수
+      · 1순위 정리: 등번호 없는 육성선수 (저가치·고령 우선)
+      · 2순위 정리: 2군 선수 (저가치·고령 우선)
+      · 가치 점수 = ovr + max(0, pot − ovr) × 0.4 + (24세 이하 +2) − (34세 이상 −3) */
 function enforceRosterCap(team, opts) {
-    const ROSTER_CAP = (typeof ROSTER_HARD_CAP === 'number') ? ROSTER_HARD_CAP : 65;
-    if (!team || !Array.isArray(team.roster) || team.roster.length <= ROSTER_CAP) return [];
+    const ROSTER_CAP = (typeof ROSTER_HARD_CAP === 'number') ? ROSTER_HARD_CAP : 68;
+    const DEV_CAP = (typeof ROSTER_DEV_SLOT_CAP === 'number') ? ROSTER_DEV_SLOT_CAP : 15;
+    const TOTAL_CAP = ROSTER_CAP + DEV_CAP;
+    if (!team || !Array.isArray(team.roster)) return [];
     const options = opts || {};
+    /* 🪖 군보류(군 복무) 선수는 정원(정식 68 · 육성 15)에 포함하지 않는다 — roster 배열에서는 지우지 않고 그대로 보호 */
+    const numberedActive = rosterNumberedCount(team);
+    const devSlotCount = rosterDevSlotCount(team);
+    const activeTotal = numberedActive + devSlotCount;
+    /* 등번호 없는 육성선수가 15명을 넘거나 활성 총원(정식+육성)이 83명을 넘을 때만 정리한다 */
+    const excess = Math.max(activeTotal - TOTAL_CAP, devSlotCount - DEV_CAP);
+    if (excess <= 0) return [];
     const valueOf = p => p.ovr + Math.max(0, p.pot - p.ovr) * 0.4 + (p.age <= 24 ? 2 : 0) - (p.age >= 34 ? 3 : 0);
     const protect = new Set();
     /* 드래프트 직후 호출이면 방금 지명한 선수는 이번 정리에서 보호한다 */
     (options.protectIds || []).forEach(id => protect.add(id));
     team.roster.forEach(p => {
         if (p.squad === 1 && (p.lineupOrder > 0 || (p.role === 'SP' && p.rotationSlot >= 1 && p.rotationSlot <= rotationSizeOf()))) protect.add(p.id);
+        if (p.squad === 1 && (p.role === 'RP' || p.pos === 'RP')) protect.add(p.id);
         if (isFranchiseLegendCandidate(team, p)) protect.add(p.id);
         /* 🪖 복무 중 선수는 로스터 정리 대상에서 제외 — 계약을 유지한 채 2군에 보존한다 */
         if (Number(p.militaryMonths) > 0) protect.add(p.id);
@@ -13797,13 +14031,14 @@ function enforceRosterCap(team, opts) {
     team.roster.forEach(p => { posCount[p.pos] = (posCount[p.pos] || 0) + 1; });
     const lastOfPos = new Set(team.roster.filter(p => posCount[p.pos] === 1).map(p => p.id));
     lastOfPos.forEach(id => protect.add(id));
+    /* 1순위: 등번호 없는 육성선수 → 2순위: 2군 → 그다음 1군 비보호, 각 그룹 안에서 저가치·고령 우선
+       (군보류는 위 protect 에서 이미 제외됐다) */
+    const cutRank = p => ((isDevSlotPlayer(p) ? 0 : 1) * 2 + (p.squad === 2 ? 0 : 1));
     const candidates = team.roster.filter(p => !protect.has(p.id)).sort((a, b) => {
-        const sa = a.squad === 2 ? 0 : 1;
-        const sb = b.squad === 2 ? 0 : 1;
-        if (sa !== sb) return sa - sb;
+        const ra = cutRank(a), rb = cutRank(b);
+        if (ra !== rb) return ra - rb;
         return valueOf(a) - valueOf(b);
     });
-    const excess = team.roster.length - ROSTER_CAP;
     let cut = candidates.slice(0, excess);
     if (cut.length < excess) {
         /* 보호 선수만 남은 극단 상황에서도 로스터 상한은 지킨다(단, 1군 라인업·선발 슬롯은 건드리지 않음) */
@@ -13823,9 +14058,84 @@ function enforceRosterCap(team, opts) {
     }
     autoAssignLineupAndRotation(team.roster);
     if (!options.silent && game && team.id === game.userTeamId) {
-        addLog(`🧹 [로스터 정리] ${ROSTER_CAP}명 상한에 맞춰 ${cut.length}명과 작별했습니다. (${cut.slice(0, 3).map(p => p.name).join(', ')}${cut.length > 3 ? ' 외' : ''})`, 'INFO');
+        addLog(`🧹 [로스터 정리] 정식 ${ROSTER_CAP}명 + 육성선수 ${DEV_CAP}명(${TOTAL_CAP}명) 상한에 맞춰 ${cut.length}명과 작별했습니다. (${cut.slice(0, 3).map(p => p.name + (isDevSlotPlayer(p) ? '·육성' : '')).join(', ')}${cut.length > 3 ? ' 외' : ''})`, 'INFO');
     }
     return cut;
+}
+/* 🌱 등번호 없는 육성선수 → 정식 등록(전환): 정식 등록 정원(68명)에 자리가 있으면 등번호를 부여한다 */
+function promoteDevSlotPlayer(id) {
+    const team = (typeof getUserTeam === 'function') ? getUserTeam() : null;
+    if (!team || !Array.isArray(team.roster)) return null;
+    const p = team.roster.find(x => x && x.id === id);
+    if (!p) return null;
+    if (!isDevSlotPlayer(p)) return p;
+    /* 📜 KBO 규약 제117조 — 육성선수의 정식(1군) 등록은 매년 5월 1일 이후부터 가능
+       (정규시즌 중 3~4월에는 차단 · 5월 이후·포스트시즌·비시즌 스토브리그는 허용) */
+    if (game && game.phase === 'SEASON' && Number(game.seasonMonth) < 5) {
+        if (typeof showToast === 'function') showToast('📜 KBO 규약 제117조: 육성선수는 5월 1일 이후부터 정식 등록할 수 있습니다.', 'warn');
+        return null;
+    }
+    if (rosterNumberedCount(team, p.id) >= ROSTER_HARD_CAP) {
+        if (typeof showToast === 'function') showToast(`⛔ 정식 등록 정원(${ROSTER_HARD_CAP}명)이 가득 찼습니다 — 2군·방출로 자리를 만든 뒤 정식 등록하세요.`, 'warn');
+        return null;
+    }
+    assignUniqueJerseyNumber(team, p);
+    p.isDevSlot = false;
+    /* 🚫 KBO 리그 규정 제45조 — 7월 31일 마감 이후 정식 등록(8월 이후) 선수는 올해 포스트시즌 출전 불가.
+       단, 군 전역 선수는 예외 (postseasonIneligible 은 새 시즌 전환 시 자동 해제된다) */
+    const lateReg = !!(game && game.phase === 'SEASON' && Number(game.seasonMonth) >= 8 && !isMilitaryDischargedPlayer(p));
+    if (lateReg) p.postseasonIneligible = true;
+    const psNote = lateReg ? ' (7/31 마감 이후 등록 — 올해 포스트시즌 출전 불가)' : '';
+    if (typeof showToast === 'function') showToast(`🔢 ${p.name} — 정식 등록 완료 · 등번호 No.${p.number} 부여${psNote}`, 'success');
+    if (typeof addLog === 'function') addLog(`🔢 [정식 등록] 육성선수 ${p.name}(${POS_LABEL[p.pos] || p.pos}) — 등번호 No.${p.number} 부여 · 정식 등록 선수로 전환했습니다.${psNote}`, lateReg ? 'WARN' : 'GOOD');
+    if (typeof renderCurrentTab === 'function') renderCurrentTab();
+    return p;
+}
+/* 🌱 2027-01-01 승진님 — 반대 방향: 2군 정식 선수 → 등번호 없는 육성선수(무번호) 전환 (등번호 반납)
+   · 유저 구단 2군 · 등번호 보유 · 군 복무 아님 · 육성 슬롯(15명) 여유 있음
+   · 외국인/아시아쿼터 · 프랜차이즈 레전드 후보는 실수 방지로 제외 */
+function demoteToDevSlotPlayer(id) {
+    const team = (typeof getUserTeam === 'function') ? getUserTeam() : null;
+    if (!team || !Array.isArray(team.roster)) return null;
+    const p = team.roster.find(x => x && x.id === id);
+    if (!p) return null;
+    /* 📜 KBO 규약 — 정식선수의 육성선수 전환은 비시즌(스토브리그)에만 가능 (정규시즌·포스트시즌 차단) */
+    if (game && (game.phase === 'SEASON' || game.phase === 'POSTSEASON')) {
+        if (typeof showToast === 'function') showToast('📜 KBO 규약: 정식선수의 육성 전환은 비시즌(스토브리그)에만 가능합니다.', 'warn');
+        return null;
+    }
+    if (p.isForeign || p.asianQuota) {
+        if (typeof showToast === 'function') showToast(`⛔ ${p.name} — 외국인·아시아쿼터 선수는 육성선수로 전환할 수 없습니다.`, 'warn');
+        return null;
+    }
+    if (isMilitaryHold(p)) {
+        if (typeof showToast === 'function') showToast(`🪖 ${p.name} — 군 복무 중인 선수는 육성선수로 전환할 수 없습니다.`, 'warn');
+        return null;
+    }
+    if (p.squad !== 2) {
+        if (typeof showToast === 'function') showToast(`⛔ ${p.name} — 2군 선수만 육성선수로 전환할 수 있습니다 (먼저 2군으로 내려 주세요).`, 'warn');
+        return null;
+    }
+    if (!hasJerseyNumber(p) || isDevSlotPlayer(p)) return p;
+    if (typeof isFranchiseLegendCandidate === 'function' && isFranchiseLegendCandidate(team, p)) {
+        if (typeof showToast === 'function') showToast(`🏛️ ${p.name} — 프랜차이즈 레전드 후보는 육성선수로 전환할 수 없습니다.`, 'warn');
+        return null;
+    }
+    if (rosterDevSlotCount(team) >= ROSTER_DEV_SLOT_CAP) {
+        if (typeof showToast === 'function') showToast(`⛔ 육성선수 슬롯(${ROSTER_DEV_SLOT_CAP}명)이 가득 찼습니다 — 다른 육성선수를 정리한 뒤 전환하세요.`, 'warn');
+        return null;
+    }
+    const oldNo = Number(p.number);
+    p.number = null;
+    p.isDevSlot = true;
+    p.lineupOrder = 0;
+    p.rotationSlot = 0;
+    p.squadLock = 2;
+    p.manualCallup = false;
+    if (typeof showToast === 'function') showToast(`🌱 ${p.name} — 육성선수 전환 완료 · 등번호 No.${oldNo} 반납 (무번호 육성선수)`, 'success');
+    if (typeof addLog === 'function') addLog(`🌱 [육성선수 전환] 2군 정식 선수 ${p.name}(${POS_LABEL[p.pos] || p.pos}) — 등번호 No.${oldNo} 반납 · 등번호 없는 육성선수 슬롯으로 전환했습니다.`, 'INFO');
+    if (typeof renderCurrentTab === 'function') renderCurrentTab();
+    return p;
 }
 
 /* ============================ 재정 ============================ */
@@ -14595,15 +14905,37 @@ function startNewGame(teamId) {
     if (typeof requestGmInterview === 'function') requestGmInterview('INAUGURATION', {});
 }
 
+/* 🧢 주장 자격 — 국내 선수 · 해당 유형(야수/투수) · 🪖 군 복무 중(입대·상무)이면 주장 불가 */
+function captainEligible(p, isPitcher) {
+    if (!p || p.isForeign) return false;
+    const pit = (p.pos === 'SP' || p.pos === 'RP');
+    if (!!pit !== !!isPitcher) return false;
+    if (Number(p.militaryMonths) > 0) return false;
+    return true;
+}
+/* 군 복무 입대 등으로 주장이 자격을 잃으면 즉시 해제한다 (다음 ensureCaptains 에서 재선정) */
+function releaseCaptainIfIneligible(team, p) {
+    if (!p || !game) return false;
+    if (Number(p.militaryMonths) > 0 || p.isForeign) {
+        let cleared = false;
+        if (game.batterCaptainId === p.id) { game.batterCaptainId = null; cleared = true; }
+        if (game.pitcherCaptainId === p.id) { game.pitcherCaptainId = null; cleared = true; }
+        return cleared;
+    }
+    return false;
+}
 function ensureCaptains() {
     const team = getUserTeam();
     if (!team) return;
-    const batters = team.roster.filter(p => !p.isForeign && p.pos !== 'SP' && p.pos !== 'RP');
-    const pitchers = team.roster.filter(p => !p.isForeign && (p.pos === 'SP' || p.pos === 'RP'));
-    if (!batters.some(b => b.id === game.batterCaptainId) && batters.length) {
+    const batters = team.roster.filter(p => captainEligible(p, false));
+    const pitchers = team.roster.filter(p => captainEligible(p, true));
+    /* 기존 주장이 입대·이적 등으로 자격을 잃었으면 자동 해제 후 재선정 */
+    if (!batters.some(b => b.id === game.batterCaptainId)) game.batterCaptainId = null;
+    if (!pitchers.some(p => p.id === game.pitcherCaptainId)) game.pitcherCaptainId = null;
+    if (!game.batterCaptainId && batters.length) {
         game.batterCaptainId = batters.slice().sort((a, b) => b.loyalty - a.loyalty)[0].id;
     }
-    if (!pitchers.some(p => p.id === game.pitcherCaptainId) && pitchers.length) {
+    if (!game.pitcherCaptainId && pitchers.length) {
         game.pitcherCaptainId = pitchers.slice().sort((a, b) => b.loyalty - a.loyalty)[0].id;
     }
 }
@@ -14627,7 +14959,7 @@ function applyStarParodyRosterMigration(g) {
         });
         if (!found) {
             /* 뎁스 패러디는 로스터 상한을 넘기지 않게만 채운다 (코어 스타는 항상 배치) */
-            if (spec.depth && target.roster.length >= ROSTER_HARD_CAP) return;
+            if (spec.depth && isRosterFull(target)) return;
             const np = createPlayer({ pos: spec.pos, age: spec.age, ovr: spec.ovr, pot: spec.pot || spec.ovr + 3, name: spec.name,
                 isGenerational: !!spec.isGenerational, hand: spec.hand || null });
             applyParodyPitcherProfile(np, spec);
@@ -14701,7 +15033,7 @@ function applyParodySquadMigration(g) {
         if (!target || !Array.isArray(target.roster)) return;
         const exists = (g.teams || []).some(t => (t.roster || []).some(x => x.name === spec.name));
         if (exists) return;
-        if (target.roster.length >= ROSTER_HARD_CAP) return;
+        if (isRosterFull(target)) return;
         const np = createPlayer({ pos: spec.pos, age: spec.age, ovr: spec.ovr, pot: spec.pot || spec.ovr + 3, name: spec.name,
             isGenerational: !!spec.isGenerational, hand: spec.hand || null });
         applyParodyPitcherProfile(np, spec);
@@ -14736,7 +15068,7 @@ function applyParodyDeepSquadMigration(g) {
         if (!target || !Array.isArray(target.roster)) return;
         const exists = (g.teams || []).some(t => (t.roster || []).some(x => x.name === spec.name));
         if (exists) return;
-        if (target.roster.length >= ROSTER_HARD_CAP) return;
+        if (isRosterFull(target)) return;
         const np = createPlayer({ pos: spec.pos, age: spec.age, ovr: spec.ovr, pot: spec.pot || spec.ovr + 3, name: spec.name,
             isGenerational: !!spec.isGenerational, hand: spec.hand || null });
         applyParodyPitcherProfile(np, spec);
@@ -16044,7 +16376,12 @@ function enforceClubRetiredJerseys(g) {
             for (let k = jMin; k <= jMax; k++) {
                 if (!used.has(k) && !retired.has(k)) { cand = k; break; }
             }
-            if (cand === null) cand = jMin + Math.floor(Math.random() * jSpan);
+            if (cand === null) {
+                /* 🔢 번호 소진 — 중복 대신 무번호(육성 슬롯)로 */
+                p.number = null; p.isDevSlot = true;
+                moved += 1;
+                return;
+            }
             p.number = cand;
             kept.add(cand);
             moved += 1;
@@ -17540,6 +17877,29 @@ function applyEaglesFairchild20261224Migration(g) {
    · DINOS '박건웅' — 2027 시즌은 기존 6년 100억 FA 계약 마지막 해(연봉 9.0억) · 2028~2031 은 신규 4년(연봉 50억·옵션 10억 → 총액 60억)
    · 게임 계약 모델은 잔여 연수(contractYears = 2027 포함)와 연봉 하나만 쓰므로 contractYears 5 (2027~2031) · salary 9.0억(2027)
    · 2027 시즌 세이브 1회(parkKeonwooContract20261231) · 2028+ 스킵 · 유저가 체결한 비FA 다년계약 보호 · 멱등 */
+/* ============================ ⚾ 2026-12-31 14:04 KT 위즈 공식 발표 — 외야수 김민혁(패러디 '김만혁') FA 잔류 ============================
+   · 4년 최대 20억(계약금 8억 · 연봉 총액 10억 · 인센티브 2억 · 2027~2030) · 보장 18억 연평균 4.5억 / 최대 연평균 5.0억
+   · 게임 반영: contractYears 4(2027~2030) · 연봉(보장 연평균) 4.5억 · faYears 0(4년 뒤 재자격) · faNote 계약 내역
+   · 구세이브 2027 시즌 1회(ktKimMinhyuk20261231) · 2028+ 스킵 · 이미 반영(contractYears 4 · salary 4.5 · faNote)이면 0건 · 멱등
+   · 유저가 체결한 비FA 다년계약 선수는 보호한다 */
+function applyKtKimMinhyuk20261231Migration(g) {
+    if (!g || !Array.isArray(g.teams)) return 0;
+    g.ktKimMinhyuk20261231 = '2026-12-31';
+    if ((Number(g.year) || 2027) > 2027) return 0;
+    let changed = 0;
+    const note = '2026-12-31 KT 공식 발표 FA 잔류 · 4년 최대 20억(계약금 8억 · 연봉 합계 10억 · 인센티브 2억 · 2027~2030) · 보장 18억 연평균 4.5억 / 최대 연평균 5.0억';
+    const EDT = (g.teams || []).find(t => t && t.id === 'WIZ');
+    const pool = EDT && Array.isArray(EDT.roster) ? EDT.roster : [];
+    pool.forEach(p => {
+        if (!p || p.name !== '김만혁' || p.isForeign) return;
+        if (typeof hasNonFaMultiYearExtension === 'function' && hasNonFaMultiYearExtension(p)) return;
+        if (Number(p.contractYears) !== 4) { p.contractYears = 4; changed += 1; }
+        if (Number(p.faYears) !== 0) { p.faYears = 0; changed += 1; }
+        if (Number(p.salary) !== 4.5) { p.salary = 4.5; changed += 1; }
+        if (p.faNote !== note) { p.faNote = note; changed += 1; }
+    });
+    return changed;
+}
 function applyParkKeonwooContract20261231Migration(g) {
     if (!g || !Array.isArray(g.teams)) return 0;
     g.parkKeonwooContract20261231 = '2026-12-31';
@@ -18072,6 +18432,12 @@ function normalizeGame(g) {
     if (!Array.isArray(g.dynastyHistory)) g.dynastyHistory = [];
     if (!g.markets) g.markets = { secondDraft: [], released: [], devPlayers: [], fa: [], foreign: [] };
     if (!Array.isArray(g.markets.devPlayers)) g.markets.devPlayers = [];
+    /* 🪖 육성선수 시장의 '군 전역 트라이아웃' 후보도 군필로 보정 (구세이브 멱등) */
+    (g.markets.devPlayers || []).forEach(p => {
+        if (p && (p.devBackground === '군 전역 트라이아웃' || p.originTag === '군 전역 트라이아웃') && !p.militaryDone) {
+            p.militaryDone = true; p.militaryExempt = false; p.militaryMonths = 0; p.militaryType = ''; delete p.militaryAgeRuleSkip;
+        }
+    });
     ['secondDraft', 'released', 'fa', 'foreign'].forEach(k => { if (!Array.isArray(g.markets[k])) g.markets[k] = []; });
     /* ✈️ 2026-12-30 외국인 영입 시장 보정 — 경쟁 구단에서 내 팀 제외 · 신규 상한(14.0억) 초과 협상 클램프 (멱등) */
     if (typeof normalizeForeignMarkets20261230 === 'function') normalizeForeignMarkets20261230(g);
@@ -18155,6 +18521,10 @@ function normalizeGame(g) {
     if (!Array.isArray(g.retireConsults)) g.retireConsults = [];
     if (!Array.isArray(g.retireNotices)) g.retireNotices = [];
     (g.teams || []).forEach(t => (t.roster || []).forEach(p => {
+        /* 🪖 2027-01-01 — 육성선수 '군 전역 트라이아웃' 태그인데 미필로 남은 구세이브 보정 (멱등) */
+        if ((p.devBackground === '군 전역 트라이아웃' || p.originTag === '군 전역 트라이아웃') && !p.militaryDone) {
+            p.militaryDone = true; p.militaryExempt = false; p.militaryMonths = 0; p.militaryType = ''; delete p.militaryAgeRuleSkip;
+        }
         if (p.hasChampionAura && typeof p.champAura !== 'boolean') p.champAura = true;
         if (typeof p.autumnDna !== 'boolean') p.autumnDna = !!p.champAura;
         if (typeof p.champAura !== 'boolean') p.champAura = !!p.hasChampionAura;
@@ -18516,6 +18886,10 @@ function normalizeGame(g) {
     /* ✈️ 2026-12-24 한화 새 외국인 타자 스튜어트 페어차일드 — 요나단 페라 → 스튜어트 페어 (구세이브 2027 시즌 1회) */
     if (g.eaglesFairchild20261224 !== '2026-12-24') {
         g.eaglesFairchild20261224Count = applyEaglesFairchild20261224Migration(g);
+    }
+    /* ⚾ 2026-12-31 KT 김민혁(김만혁) FA 잔류 4년 최대 20억 — contractYears 4 · salary 4.5억 · faYears 0 (구세이브 2027 시즌 1회) */
+    if (g.ktKimMinhyuk20261231 !== '2026-12-31') {
+        g.ktKimMinhyuk20261231Count = applyKtKimMinhyuk20261231Migration(g);
     }
     /* ⚾ 2026-12-30 NC 박건우 4년 총액 60억 비FA 다년계약 — 박건웅 contractYears 5 · 연봉 9.0억 (구세이브 2027 시즌 1회) */
     if (g.parkKeonwooContract20261231 !== '2026-12-31') {
@@ -19290,6 +19664,14 @@ function generateDevPlayersPool() {
         p.yearsPro = 0;
         p.devBackground = bg.tag;
         p.originTag = bg.tag;
+        /* 🪖 2027-01-01 — '군 전역 트라이아웃' 배경은 이미 군 복무를 마친 선수다. 군필 확정 처리(입대 대상 제외) */
+        if (bg.tag === '군 전역 트라이아웃') {
+            p.militaryDone = true;
+            p.militaryExempt = false;
+            p.militaryMonths = 0;
+            p.militaryType = '';
+            delete p.militaryAgeRuleSkip;
+        }
         out.push(p);
     }
     return out;
@@ -19576,7 +19958,7 @@ function aiSecondDraftTurn(aiTeam) {
     const available = pool.filter(p => p.fromTeam !== ownAlias);
     const canPick = available.length > 0
         && (Number(aiTeam.acqBudget) || 0) >= fee
-        && aiTeam.roster.length < ROSTER_HARD_CAP;
+        && !isRosterFull(aiTeam);
     /* 매물이 거의 바닥나면 굳이 돈을 쓰지 않는다 (실제 2차 드래프트도 남은 자원이 없으면 패스한다) */
     const passProb = available.length <= 5 ? 0.7 : 0.35;
     if (!canPick || Math.random() < passProb) {
@@ -20481,10 +20863,10 @@ function asianReplaceBlock(team) {
 }
 /* 🚫 9월 이후 합류한 외국인·아시아쿼터 — 가을야구 출전 불가 배지 */
 function postseasonIneligibleBadge(p) {
-    return (p && p.postseasonIneligible) ? '<span class="chip chip-rose">🚫 가을야구 불가</span>' : '';
+    return (p && p.postseasonIneligible) ? '<span class="chip chip-rose" title="7/31 마감 이후 등록 · 9월 이후 합류 — 올해 가을야구 출전 불가">🚫 가을야구 불가</span>' : '';
 }
 function postseasonIneligibleNote(p) {
-    return (p && p.postseasonIneligible) ? '<div class="text-[11px] text-rose-300 font-bold">🚫 가을야구 불가 — 9월 이후 합류 (포스트시즌 엔트리 제외)</div>' : '';
+    return (p && p.postseasonIneligible) ? '<div class="text-[11px] text-rose-300 font-bold">🚫 가을야구 불가 — 7/31 마감 이후 등록·9월 이후 합류 (포스트시즌 엔트리 제외)</div>' : '';
 }
 
 function stoveStep3Html(team) {
@@ -21006,9 +21388,10 @@ function pickSecondDraft(id) {
     p.squad = 2;
     p.fromTeam = '';
     p.faAutoProtectYear = game.year;
+    if (typeof warnUserRosterFullModal === 'function') warnUserRosterFullModal('2차 드래프트 지명');
     team.roster.push(p);
     assignUniqueJerseyNumber(team, p);
-    if (team.roster.length > ROSTER_HARD_CAP) enforceRosterCap(team);
+    if (team.roster.length > ROSTER_TOTAL_CAP || rosterDevSlotCount(team) > ROSTER_DEV_SLOT_CAP) enforceRosterCap(team);
     st.logs.push(`${st.round}R ${st.pickIdx + 1}순위 [${team.alias}] ${p.name}(${POS_LABEL[p.pos]}·OVR ${p.ovr}) 지명`);
     addLog(`🔄 [2차 드래프트] ${st.round}라운드 ${p.name}(${POS_LABEL[p.pos]} · OVR ${p.ovr}) 지명! 양도금 ${fee}억 (이번 스토브 지명 ${game.secondDraftPicksThisYear}/${SECOND_DRAFT_MAX_PICKS}명)`, 'GOOD');
     clubNewsSigning('DRAFT2', p, { round: st.round, fee: fee });
@@ -21081,7 +21464,7 @@ function aiClaimMarketPlayers(poolKey, count) {
         const pairs = [];
         (game.teams || []).forEach(t => {
             if (!t || t.id === game.userTeamId) return;
-            if (!Array.isArray(t.roster) || t.roster.length >= ROSTER_HARD_CAP) return;
+            if (!Array.isArray(t.roster) || isRosterFull(t)) return;
             if ((Number(t.acqBudget) || 0) < fee) return;
             const styleBonus = aiMarketStyleBonus(t, isDev);
             pool.forEach(p => {
@@ -21108,7 +21491,7 @@ function aiClaimMarketPlayers(poolKey, count) {
         if (isDev) p.isDevPlayer = true;
         t.roster.push(p);
         assignUniqueJerseyNumber(t, p);
-        if (t.roster.length > ROSTER_HARD_CAP && typeof enforceRosterCap === 'function') enforceRosterCap(t);
+        if ((t.roster.length > ROSTER_TOTAL_CAP || rosterDevSlotCount(t) > ROSTER_DEV_SLOT_CAP) && typeof enforceRosterCap === 'function') enforceRosterCap(t);
         if (isDev) {
             addLog(`🌱 [육성선수 경쟁] ${koJosa(t.name, '이', '가')} 육성선수 시장의 ${p.name}(${p.originTag || '신고선수'} · ${POS_LABEL[p.pos]} · OVR ${p.ovr}) 선수를 영입했습니다.`, 'INFO');
         } else {
@@ -21149,12 +21532,13 @@ function signReleasedPlayer(id) {
     const idx = list.findIndex(p => p.id === id);
     if (idx === -1) return;
     const p = list.splice(idx, 1)[0];
+    if (typeof warnUserRosterFullModal === 'function') warnUserRosterFullModal('방출선수 영입');
     team.acqBudget = r1(team.acqBudget - fee);
     p.squad = 2;
     p.faAutoProtectYear = game.year;
     team.roster.push(p);
     assignUniqueJerseyNumber(team, p);
-    if (team.roster.length > ROSTER_HARD_CAP) enforceRosterCap(team);
+    if (team.roster.length > ROSTER_TOTAL_CAP || rosterDevSlotCount(team) > ROSTER_DEV_SLOT_CAP) enforceRosterCap(team);
     addLog(`📋 [방출 영입] ${p.name}(${POS_LABEL[p.pos]} · OVR ${p.ovr}) 선수와 계약했습니다! (영입비 ${fee}억 · 연봉 ${money(p.salary)})`, 'GOOD');
     /* ⚔️ 유저가 방출시장에서 영입하면 남은 선수 중 1~2명을 타 구단이 곧바로 채간다 */
     const claimCount = RELEASED_MARKET_RULES.aiClaimsOnUserSignMin
@@ -21174,13 +21558,14 @@ function signDevPlayer(id) {
     const idx = list.findIndex(p => p.id === id);
     if (idx === -1) return;
     const p = list.splice(idx, 1)[0];
+    if (typeof warnUserRosterFullModal === 'function') warnUserRosterFullModal('육성선수 영입');
     team.acqBudget = r1(team.acqBudget - fee);
     p.squad = 2;
     p.faAutoProtectYear = game.year;
     p.isDevPlayer = true;
     team.roster.push(p);
     assignUniqueJerseyNumber(team, p);
-    if (team.roster.length > ROSTER_HARD_CAP) enforceRosterCap(team);
+    if (team.roster.length > ROSTER_TOTAL_CAP || rosterDevSlotCount(team) > ROSTER_DEV_SLOT_CAP) enforceRosterCap(team);
     addLog(`🌱 [육성선수 영입] ${p.name}(${p.originTag || '신고선수'} · ${POS_LABEL[p.pos]} · OVR ${p.ovr} / POT ${p.pot}) 선수와 육성선수 계약을 맺었습니다! (등록비 ${fee}억 · 연봉 ${money(p.salary)} · 2군 합류)`, 'GOOD');
     /* ⚔️ 유저가 육성선수를 영입하면 타 구단(특히 육성형·가성비형) 1곳이 1명을 채간다 */
     aiClaimMarketPlayers('devPlayers', DEV_MARKET_RULES.aiClaimsOnUserSign);
@@ -21741,7 +22126,7 @@ function loseFaToRival(p, d, reason) {
         if (d.isInternalRejected || d.isReleased) p.faAutoProtectYear = game.year;
         assignUniqueJerseyNumber(rivalTeam, p);
         autoAssignLineupAndRotation(rivalTeam.roster);
-        if (rivalTeam.roster.length > ROSTER_HARD_CAP) enforceRosterCap(rivalTeam);
+        if (rivalTeam.roster.length > ROSTER_TOTAL_CAP || rosterDevSlotCount(rivalTeam) > ROSTER_DEV_SLOT_CAP) enforceRosterCap(rivalTeam);
     }
     if (d.isReleased) {
         addLog(`💨 [FA] ${p.name} 선수가 ${d.rival}와 계약했습니다. ${reason}`, 'INFO');
@@ -21772,6 +22157,8 @@ function closeFaDeal(p, d, note) {
     }
     const idx = (game.markets.fa || []).findIndex(x => x.id === p.id);
     if (idx === -1) return;
+    /* ⚠️ 2027-01-01 — FA 영입 확정 직전 로스터 만원 안내 (유저 구단 · 소프트 안내) */
+    if (typeof warnUserRosterFullModal === 'function') warnUserRosterFullModal('FA 영입');
     game.markets.fa.splice(idx, 1);
 
     team.acqBudget = r1(team.acqBudget - firstYearCost);
@@ -21784,7 +22171,7 @@ function closeFaDeal(p, d, note) {
     team.roster.push(p);
     assignUniqueJerseyNumber(team, p);
     autoAssignLineupAndRotation(team.roster);
-    if (team.roster.length > ROSTER_HARD_CAP) enforceRosterCap(team);
+    if (team.roster.length > ROSTER_TOTAL_CAP || rosterDevSlotCount(team) > ROSTER_DEV_SLOT_CAP) enforceRosterCap(team);
     game.publicOpinion = Math.min(100, game.publicOpinion + 4);
 
     const total = faTotal(d, team);
@@ -21853,9 +22240,9 @@ function aiFaCompensationDecision(origin, best, g, compMoney) {
         return { kind: 'MONEY', reason: `명단 밖에 지명 가능한 선수가 없어 보상금 ${money}억 수령` };
     }
     const label = `${best.name}(OVR ${best.ovr} · POT ${best.pot || 0} · ${best.age}세)`;
-    const room = !origin || origin.roster.length < ROSTER_HARD_CAP;
+    const room = !origin || !isRosterFull(origin);
     if (!room) {
-        return { kind: 'MONEY', reason: `원소속 구단 로스터가 정원(${ROSTER_HARD_CAP}명)에 가득 차 ${label} 대신 보상금 ${money}억 수령` };
+        return { kind: 'MONEY', reason: `원소속 구단 로스터가 정원(${ROSTER_TOTAL_CAP}명 = 정식 ${ROSTER_HARD_CAP} + 육성 ${ROSTER_DEV_SLOT_CAP})에 가득 차 ${label} 대신 보상금 ${money}억 수령` };
     }
     const worthOvr = best.ovr >= AI_FA_COMP_OVR_MIN;
     const worthPot = (best.pot || 0) >= AI_FA_COMP_POT_MIN;
@@ -22190,7 +22577,7 @@ function executeCompensationPlayer(id) {
         origin.roster.push(out);
         assignUniqueJerseyNumber(origin, out);
         autoAssignLineupAndRotation(origin.roster);
-        if (origin.roster.length > ROSTER_HARD_CAP) enforceRosterCap(origin);
+        if (origin.roster.length > ROSTER_TOTAL_CAP || rosterDevSlotCount(origin) > ROSTER_DEV_SLOT_CAP) enforceRosterCap(origin);
     }
     autoAssignLineupAndRotation(team.roster);
     addLog(`🧾 [FA 보상선수 이관] ${out.name}(${POS_LABEL[out.pos]} · OVR ${out.ovr} · POT ${out.pot || 0} · ${out.age}세) 선수를 ${rivalName}에 넘겼습니다. (보호 명단 밖 최고 가치 선수)`, 'WARN');
@@ -22265,13 +22652,14 @@ function receiveCompensationPlayer(id) {
     if (!p || isFaCompAutoProtected(p, game.year)) {
         return showToast('자동 보호 선수는 FA 보상선수로 지명할 수 없습니다.', 'warn');
     }
+    if (typeof warnUserRosterFullModal === 'function') warnUserRosterFullModal('FA 보상선수 영입');
     from.roster.splice(idx, 1);
     p.squad = 1;
     p.squadLock = null;
     team.roster.push(p);
     assignUniqueJerseyNumber(team, p);
     autoAssignLineupAndRotation(team.roster);
-    if (team.roster.length > ROSTER_HARD_CAP) enforceRosterCap(team);
+    if (team.roster.length > ROSTER_TOTAL_CAP || rosterDevSlotCount(team) > ROSTER_DEV_SLOT_CAP) enforceRosterCap(team);
     autoAssignLineupAndRotation(from.roster);
     addLog(`🛡 [FA 보상선수 지명] ${from.name}에서 ${p.name}(${POS_LABEL[p.pos]} · OVR ${p.ovr})을 데려왔습니다!`, 'GOOD');
     closeUniversalModal();
@@ -22760,6 +23148,7 @@ function signTemporaryForeignReplacement(pid) {
 
     const ovr = FOREIGN_REPLACEMENT.tempOvrMin + Math.floor(Math.random() * (FOREIGN_REPLACEMENT.tempOvrMax - FOREIGN_REPLACEMENT.tempOvrMin + 1));
     const pos = isPitcherPos(hurt.pos) ? 'SP' : ['RF', 'LF', '1B'][Math.floor(Math.random() * 3)];
+    if (typeof warnUserRosterFullModal === 'function') warnUserRosterFullModal('단기 대체 용병 영입');
     const cand = createPlayer({ pos, age: 27 + Math.floor(Math.random() * 4), ovr, pot: ovr + 2, isForeign: true });
     cand.salary = FOREIGN_REPLACEMENT.tempCost;
     cand.contractYears = 1;
@@ -22961,10 +23350,11 @@ function scoutAsianQuota(targetType) {
         team.asianReplacementsUsed = aUsed + 1;
         p.postseasonIneligible = (Number(game.seasonMonth) || 0) >= FOREIGN_RULES.postseasonCutoffMonth;
     }
+    if (typeof warnUserRosterFullModal === 'function') warnUserRosterFullModal('아시아쿼터 영입');
     team.roster.push(p);
     assignUniqueJerseyNumber(team, p);
     autoAssignLineupAndRotation(team.roster);
-    if (team.roster.length > ROSTER_HARD_CAP) enforceRosterCap(team);
+    if (team.roster.length > ROSTER_TOTAL_CAP || rosterDevSlotCount(team) > ROSTER_DEV_SLOT_CAP) enforceRosterCap(team);
     const gradeTxt = ovr >= 85 ? '🌟 초특급 S급 대박!' : (ovr >= 79 ? '✨ A급 주전감' : 'B급 즉시전력');
     addLog(`🀄 [아시아쿼터 ${targetType === 'PITCHER' ? '투수' : '타자'}] ${gradeTxt} ${p.name}(${POS_LABEL[p.pos]} · OVR ${p.ovr}) 합류! 3명 총액 한도 밖 · 별도 슬롯${isMidSeason ? ` · 시즌 교체 ${team.asianReplacementsUsed}/${asianReplaceLimit()}회` : ''}${p.postseasonIneligible ? ' · 🚫 가을야구 출전 불가' : ''}`, ovr >= 85 ? 'CHAMP' : 'GOOD');
     showToast(`${gradeTxt} ${p.name} (OVR ${p.ovr})${p.postseasonIneligible ? ' · 🚫 가을야구 불가' : ''}`, ovr >= 85 ? 'success' : 'info');
@@ -23038,7 +23428,7 @@ function aiWeeklyForeignMoves(team) {
     }
     /* 2) 아시아쿼터 — 슬롯이 비어 있으면 재영입 (시즌 중 교체 1회 제한 · 로스터 상한 66명 이하일 때만) */
     const hasAsian = team.roster.some(p => p.isForeign && p.asianQuota);
-    if (!hasAsian && asianReplacementsUsedOf(team) < asianReplaceLimit() && team.roster.length < ROSTER_HARD_CAP) {
+    if (!hasAsian && asianReplacementsUsedOf(team) < asianReplaceLimit() && !isRosterFull(team)) {
         if (Math.random() < AI_FOREIGN_MOVE.asianWeeklyChance) {
             const isPitcher = Math.random() < 0.5;
             const pos = isPitcher ? 'SP' : ['CF', 'SS', 'RF', '2B'][Math.floor(Math.random() * 4)];
@@ -23237,10 +23627,11 @@ function foreignNegResolve(p, neg, team, out) {
             team.foreignReplacementsUsed = foreignReplacementsUsedOf(team) + 1;
             p.postseasonIneligible = (Number(game.seasonMonth) || 0) >= FOREIGN_RULES.postseasonCutoffMonth;
         }
+        if (typeof warnUserRosterFullModal === 'function') warnUserRosterFullModal('외국인 선수 영입');
         team.roster.push(p);
         assignUniqueJerseyNumber(team, p);
         autoAssignLineupAndRotation(team.roster);
-        if (team.roster.length > ROSTER_HARD_CAP) enforceRosterCap(team);
+        if (team.roster.length > ROSTER_TOTAL_CAP || rosterDevSlotCount(team) > ROSTER_DEV_SLOT_CAP) enforceRosterCap(team);
         const fu = foreignUsage(team);
         if (inSeason) {
             addLog(`🔄 [시즌 중 외국인 영입] ${rivalName}·${overseasName}를 제치고 ${p.name}(${POS_LABEL[p.pos]} · OVR ${p.ovr})을(를) 영입! 연봉 ${money(p.salary)}${neg.bonus ? ` + 계약금 ${money(neg.bonus)}` : ''} · 성공률 ${Math.round(odds * 100)}% · 시즌 교체 ${team.foreignReplacementsUsed}/${foreignReplaceLimit()}회 · 외국인 ${fu.core.length}/3 · ${fu.total.toFixed(1)}/${fu.cap.toFixed(1)}억${p.postseasonIneligible ? ' · 🚫 가을야구 출전 불가' : ''}`, 'CHAMP');
@@ -25993,11 +26384,11 @@ function flushGmInterviewQueue() {
 /* 🫡 상무 전역 대박(안현민급 폭풍 성장 OVR +5~7) 확률 — 20% → 6% 하향 (2026-12-19) */
 const SANGMU_BREAKOUT_CHANCE = 0.06;
 
-/* 🌟 KBO 올스타 브레이크 규칙 — 7월 2주차(중순)에 시즌당 1회 · 전 선수 피로 -18 */
+/* 🌟 KBO 올스타 브레이크 규칙 — 7월 2주차(중순)에 시즌당 1회 · 전 선수 피로 -35 (2027-01-01 승진님: -18 은 체감 부족 → 대폭 상향) */
 const ALLSTAR_RULES = {
     month: 7,
     week: 2,
-    rest: 18,
+    rest: 35,
     squadSize: 12,
     maxUserStars: 2,
     historyMax: 30
@@ -26577,7 +26968,7 @@ function rollCheerRomance(team) {
 
 /* ---------------------------- 포지션 커버리지 ----------------------------
    드래프트만 기다리면 CF·LF·3B 가 몇 시즌째 0명으로 남는다 — 최소 인원을 채워 0명 연속을 끊는다.
-   로스터가 상한(ROSTER_HARD_CAP = 66)이면 과잉 포지션의 2군 최약체를 정리해 자리를 만든다. */
+   로스터가 상한(정식 68명 + 육성선수 15명 = 83명)이면 과잉 포지션의 2군 최약체를 정리해 자리를 만든다. */
 const ROSTER_POS_MIN = { SP: 2, RP: 2, C: 1, '1B': 1, '2B': 1, '3B': 1, SS: 1, LF: 1, CF: 1, RF: 1, DH: 1 };
 
 function ensurePositionCoverage(team) {
@@ -26586,7 +26977,7 @@ function ensurePositionCoverage(team) {
     Object.keys(ROSTER_POS_MIN).forEach(pos => {
         let guard = 0;
         while (team.roster.filter(p => p.pos === pos).length < ROSTER_POS_MIN[pos] && guard++ < 4) {
-            if (team.roster.length >= ROSTER_HARD_CAP) {
+            if (isRosterFull(team)) {
                 const counts = {};
                 team.roster.forEach(p => { counts[p.pos] = (counts[p.pos] || 0) + 1; });
                 const over = Object.keys(counts)
@@ -26601,7 +26992,7 @@ function ensurePositionCoverage(team) {
                 if (!donor) break;
                 team.roster.splice(team.roster.indexOf(donor), 1);
             }
-            if (team.roster.length >= ROSTER_HARD_CAP) break;
+            if (isRosterFull(team)) break;
             const fp = createPlayer({ pos: pos, age: 20 + Math.floor(Math.random() * 4), ovr: 64 + Math.floor(Math.random() * 6), pot: 76 + Math.floor(Math.random() * 8) });
             team.roster.push(fp);
             assignUniqueJerseyNumber(team, fp);
@@ -26628,7 +27019,7 @@ function ensureCatcherAvailability(team, opts) {
         }
         return null;
     }
-    if (team.roster.length >= ROSTER_HARD_CAP) {
+    if (isRosterFull(team)) {
         const donor = team.roster.filter(p => p && p.pos !== 'C' && p.squad !== 1 && !p.isForeign && !(Number(p.militaryMonths) > 0)
             && !(typeof isSameYearDraftRookie === 'function' && isSameYearDraftRookie(p)))
             .sort((a, b) => ((Number(a.ovr) || 60) + (Number(a.pot) || 0) * 0.2) - ((Number(b.ovr) || 60) + (Number(b.pot) || 0) * 0.2))[0];
@@ -28799,10 +29190,25 @@ function fatigueOvrPenaltyOf(p) {
 /* 🪖 주간 병역 시계 — 18개월(0.25개월/주 · 72주 = 3시즌) 감소, 만기 시 전역 처리 (유저·AI 공통)
    · 유저 구단은 기존과 같은 로그·확률, AI 구단은 '리그 소식'으로 기록한다
    · 전역 시 militaryDone = true · 상무 6% 대박(+5~7) / 기본(+1~2) · 현역 0~-2 OVR */
-function tickPlayerMilitaryWeek(p, isUser, teamLabel) {
+function tickPlayerMilitaryWeek(p, isUser, teamLabel, teamArg) {
     if (!p || !(Number(p.militaryMonths) > 0)) return false;
+    const prevMonths = Number(p.militaryMonths);
     p.militaryMonths = Number(Math.max(0, p.militaryMonths - 0.25).toFixed(2));
-    if (p.militaryMonths > 0) return false;
+    if (p.militaryMonths > 0) {
+        /* 🪖 2027-01-01 승진님 — 전역 1개월 전 사전 예고: 유저 구단 정식 정원(68명·군보류 제외)이 가득 차 있으면
+           "곧 전역하는데 자리가 없다"를 미리 한 번만 알려 사용자가 선수단을 미리 정리하게 한다 */
+        const prevWarn = (prevMonths > 1.0) && (p.militaryMonths <= 1.0);
+        if (isUser && prevWarn && p.dischargeWarnedYear !== (game && game.year)) {
+            const team = teamArg || (typeof getUserTeam === 'function' ? getUserTeam() : null);
+            if (team && rosterNumberedCount(team, p.id) >= ROSTER_HARD_CAP) {
+                p.dischargeWarnedYear = (game && game.year) || 0;
+                const msg = `🪖 [전역 예고] ${p.name} 선수가 곧 전역합니다! 현재 정식 정원(${ROSTER_HARD_CAP}명)이 가득 차 있습니다 — 로스터 탭에서 자리를 미리 정리해 주세요.`;
+                if (typeof addLog === 'function') addLog(msg, 'WARN');
+                if (typeof showToast === 'function') showToast(msg, 'warn');
+            }
+        }
+        return false;
+    }
     const isSangmu = p.militaryType === '상무';
     p.militaryType = '';
     p.squad = 1;
@@ -28832,6 +29238,34 @@ function tickPlayerMilitaryWeek(p, isUser, teamLabel) {
         addLog(isUser
             ? `🫡 [상무 만기 전역] ${p.name} 선수가 기량을 갈고닦아 복귀했습니다! (OVR +${gain})`
             : `🫡 [리그 소식] ${who}${p.name} 선수, 상무 만기 전역 — 기량을 갈고닦아 복귀했습니다! (OVR +${gain})`, isUser ? 'GOOD' : 'INFO');
+    }
+    /* 🪖 2027-01-01 승진님 — 전역 시점 정원 초과 처리
+       · 유저 구단: 자동 방출 금지 — 전역 복귀 선수를 보호한 채 정리 안내 모달을 띄운다(무번호 육성 슬롯에 여유가 있으면 임시 무번호 육성으로 두어 69명 초과 표시를 피한다)
+       · AI 구단: 무번호 육성 슬롯(15명 미만) 우선 복귀 → 그것도 가득 차면 전역 선수를 보호하고 enforceRosterCap 으로 정리 */
+    const team = teamArg || ((game && Array.isArray(game.teams)) ? game.teams.find(t => t && Array.isArray(t.roster) && t.roster.indexOf(p) >= 0) : null);
+    if (team) {
+        /* 🪖 입대 때 반납한 등번호 재부여 시도 — 정식 68명(군보류 제외)에 자리가 있을 때만 번호가 붙는다 */
+        if (!hasJerseyNumber(p)) assignUniqueJerseyNumber(team, p);
+        const noNumber = !hasJerseyNumber(p);
+        const fullNow = noNumber || rosterNumberedCount(team, p.id) >= ROSTER_HARD_CAP;
+        if (isUser) {
+            if (fullNow) {
+                /* 정원이 가득 차면 전역 선수를 보호한 채 임시 무번호 육성으로 두고(육성 슬롯 여유 있을 때) 정리 안내 모달을 띄운다 — 자동 방출 금지 */
+                const devRoom = rosterDevSlotCount(team) < ROSTER_DEV_SLOT_CAP;
+                if (!noNumber && devRoom) { p.preMilitaryNumber = Number(p.number); p.number = null; }
+                p.isDevSlot = true;
+                if (typeof warnUserRosterFullModal === 'function') warnUserRosterFullModal('군 복무 전역');
+                if (typeof addLog === 'function') addLog(`🪖 [전역 복귀] ${p.name} 선수가 돌아왔지만 정식 정원(${ROSTER_HARD_CAP}명)이 가득 차 ${devRoom ? '임시 무번호 육성선수로 등록했습니다 — 로스터 탭에서 자리를 정리해 정식 등록해 주세요.' : '로스터 탭에서 자리를 비워 주세요.'}`, 'WARN');
+            } else {
+                p.isDevSlot = false;
+            }
+        } else if (fullNow) {
+            /* AI 구단 — 무번호 육성 슬롯(15명 미만) 우선 복귀, 그것도 차면 전역 선수를 보호하고 enforceRosterCap 으로 정리 */
+            if (rosterDevSlotCount(team) < ROSTER_DEV_SLOT_CAP) { p.isDevSlot = true; }
+            else if (typeof enforceRosterCap === 'function') enforceRosterCap(team, { protectIds: [p.id], silent: true });
+        } else {
+            p.isDevSlot = false;
+        }
     }
     return true;
 }
@@ -28918,7 +29352,7 @@ function processWeeklyEvents() {
         }
         /* ⏳ KBO 1군 말소 10일 재등록 제한 — 주가 지나면 1주씩 줄고, 0이 되면 콜업 가능 */
         if ((Number(p.demotedWeeks) || 0) > 0) p.demotedWeeks = Math.max(0, (Number(p.demotedWeeks) || 0) - 1);
-        if (p.militaryMonths > 0) tickPlayerMilitaryWeek(p, true);
+        if (p.militaryMonths > 0) tickPlayerMilitaryWeek(p, true, '', team);
         if (p.squad === 2 && p.age <= 24 && p.ovr < p.pot && Math.random() < 0.05 * game.academyLevel * mgr.devMult * (tacFx.devMult || 1) * ((typeof traitDevMultForPlayer === 'function') ? traitDevMultForPlayer(traitFx, p) : 1)) {
             p.ovr = Math.min(ovrGrowCap(p), p.ovr + 1);
         }
@@ -29016,7 +29450,7 @@ function processWeeklyEvents() {
                 if (p.suspendWeeks <= 0) p.suspendReason = '';
             }
             /* 🪖 BUG-1 — AI 구단 선수도 병역 시계가 흘러 만기 전역한다 (유저 구단과 동일) */
-            if (p.militaryMonths > 0) tickPlayerMilitaryWeek(p, false, t.alias);
+            if (p.militaryMonths > 0) tickPlayerMilitaryWeek(p, false, t.alias, t);
             /* 🌱 AI 구단 육성 — 시장 규모별 육성시설(aiAcademyLevelOf) × 감독·전술 육성 배율.
                2군은 기존과 같이 Math.random 판정(난수 소비 횟수 동일), 1군에 콜업된 유망주도
                절반 속도로 성장한다(aiDevRoll 해시 — 난수 흐름 보존). */
@@ -29757,7 +30191,7 @@ function runAllStarBreak() {
     game.allStarHistory.unshift(res);
     if (game.allStarHistory.length > ALLSTAR_RULES.historyMax) game.allStarHistory.length = ALLSTAR_RULES.historyMax;
 
-    /* 🛌 올스타 브레이크 휴식 — 리그 전 선수 피로 -18 (최소 0) */
+    /* 🛌 올스타 브레이크 휴식 — 리그 전 선수 피로 -35 (최소 0 · 2027-01-01 상향: 브레이크 후 후반기 체력이 확실히 회복되도록) */
     let rested = 0;
     game.teams.forEach(t => (t.roster || []).forEach(p => {
         const f = Number(p.fatigue) || 0;
@@ -30364,7 +30798,7 @@ function openRegularSeasonOpening(opts) {
         aiTeams.forEach(t => {
             const capRoom = aiFaBudgetRoomOf(t);
             if ((t.acqBudget || 0) < annual) return;
-            if (t.roster.length >= ROSTER_HARD_CAP) return;
+            if (isRosterFull(t)) return;
             const need = aiPositionalNeed(t, p);
             if (!aiFaStyleWilling(t, annual, need)) return;
             const style = acqStyleOf(t.capStyle);
@@ -31227,8 +31661,29 @@ function maybePoachUserCoach(team, myRank, championId) {
 /* ============================ 🏆 KBO 연말 시상식 ============================
    정규 MVP · 신인왕은 기존 로직이 뽑고, 여기서는 올해의 투수상·개인 타이틀·골든글러브 10명을 계산한다.
    모든 수상은 p.awards 에 누적되어 선수 카드에 트로피 배지로 남는다. */
+/* 🏅 KBO 규정타석 단일 기준 — 팀 경기수 × 3.1 (2027-01-01 승진님: 연말 시상식 타격왕과 사무실 타격 순위가
+   서로 다른 기준(120타수 vs 경기당 2.4타수)으로 이원화돼 있던 것을 실제 KBO 규정타석 하나로 통일)
+   · 타석(PA) = 타수 + 볼넷 (게임 기록에 사구·희생타 필드가 따로 없어 볼넷까지 합산)
+   · 시즌 극초반(팀 경기 10경기 미만)에만 최소 15타석 가드 */
+const KBO_BAT_QUALIFY_PER_GAME = 3.1;
+function kboBatMinPlateAppearances(teamGames) {
+    const gp = Number(teamGames) || 0;
+    if (gp < 10) return 15;
+    return Math.ceil(gp * KBO_BAT_QUALIFY_PER_GAME - 1e-9);
+}
+function kboBatPlateAppearancesOf(p) {
+    const s = (p && p.seasonStats) || p || {};
+    return (Number(s.ab) || 0) + (Number(s.bb) || 0);
+}
+function kboBatQualifiedOf(p, teamGames) {
+    return kboBatPlateAppearancesOf(p) >= kboBatMinPlateAppearances(teamGames);
+}
+function teamGamesPlayedOf(team) {
+    if (!team) return 0;
+    return (Number(team.wins) || 0) + (Number(team.losses) || 0) + (Number(team.draws) || 0);
+}
 const AWARD_RULES = {
-    batQualifiedAB: 120,   /* 타격왕 규정타석(타수 기준) */
+    batQualifiedAB: 120,   /* (구) 타격왕 규정타석 — 아래 KBO 규정타석(팀 경기 × 3.1)으로 대체, 호환용 값 유지 */
     titleMinAB: 100,       /* 홈런·타점·도루왕 최소 타수 */
     eraMinIP: 100,         /* 평균자책점왕 최소 이닝 (선발 기준 — 불펜은 규정 미달) */
     winMinIP: 20,          /* 다승·탈삼진왕 최소 이닝 */
@@ -31278,9 +31733,15 @@ function computeSeasonAwards(allPlayers, year, extra) {
         return pool.slice().sort((a, b) => scoreFn(b) - scoreFn(a))[0] || null;
     };
     /* 규정 미달이면 그 포지션 최다 타수 선수로 대체 — 타이틀이 비지 않게 */
-    const qualifiedBat = (arr, minAB) => {
+    const qualifiedBatByAB = (arr, minAB) => {
         const q = (arr || []).filter(x => st(x).ab >= minAB);
         const pool = q.length ? q : (arr || []).filter(x => st(x).ab > 0);
+        return pool;
+    };
+    /* 🏅 비율 타이틀(타격왕 등) — KBO 규정타석(팀 경기수 × 3.1) 단일 기준 */
+    const qualifiedBatByPA = (arr) => {
+        const q = (arr || []).filter(x => kboBatQualifiedOf(x.p, teamGamesPlayedOf(x.t)));
+        const pool = q.length ? q : (arr || []).filter(x => kboBatPlateAppearancesOf(x.p) > 0);
         return pool;
     };
     const entry = (x, kind) => x ? { playerId: x.p.id, name: x.p.name, team: x.t.name, teamId: x.t.id, alias: x.t.alias || x.t.krAlias || '', line: awardStatLine(x, kind) } : null;
@@ -31319,10 +31780,10 @@ function computeSeasonAwards(allPlayers, year, extra) {
         res.titles.push({ key: key, icon: icon, label: label, value: value, playerId: e.playerId, name: e.name, team: e.team, teamId: e.teamId, alias: e.alias, line: e.line });
         pushAward(x, label);
     };
-    const batQualified = qualifiedBat(bats, AWARD_RULES.batQualifiedAB);
+    const batQualified = qualifiedBatByPA(bats);
     const kingAvg = top(batQualified, avgOf);
     if (kingAvg) addTitle('batting', '👑', '타격왕', kingAvg, (avgOf(kingAvg)).toFixed(3).replace(/^0/, ''), 'bat');
-    const hrPool = qualifiedBat(bats, AWARD_RULES.titleMinAB);
+    const hrPool = qualifiedBatByAB(bats, AWARD_RULES.titleMinAB);
     const kingHr = top(hrPool, x => st(x).hr);
     if (kingHr && st(kingHr).hr > 0) addTitle('hr', '💥', '홈런왕', kingHr, `${st(kingHr).hr}홈런`, 'hr');
     const kingRbi = top(hrPool, x => st(x).rbi);
@@ -31361,12 +31822,12 @@ function computeSeasonAwards(allPlayers, year, extra) {
     const posOrder = [['C', '포수'], ['1B', '1루수'], ['2B', '2루수'], ['3B', '3루수'], ['SS', '유격수']];
     const freeBat = () => bats.filter(x => !used[x.p.id] && st(x).ab > 0).sort((a, b) => ggBatScore(b) - ggBatScore(a));
     posOrder.forEach(pair => {
-        const pool = qualifiedBat(bats.filter(x => slotOf(x) === pair[0] && !used[x.p.id]), AWARD_RULES.ggBatMinAB);
+        const pool = qualifiedBatByAB(bats.filter(x => slotOf(x) === pair[0] && !used[x.p.id]), AWARD_RULES.ggBatMinAB);
         let best = top(pool, ggBatScore);
         if (!best) best = freeBat()[0] || null;
         if (best) addGG(pair[0], pair[1], best, 'ggBat');
     });
-    const ofPool = qualifiedBat(bats.filter(x => ['LF', 'CF', 'RF'].indexOf(slotOf(x)) >= 0 && !used[x.p.id]), AWARD_RULES.ggBatMinAB);
+    const ofPool = qualifiedBatByAB(bats.filter(x => ['LF', 'CF', 'RF'].indexOf(slotOf(x)) >= 0 && !used[x.p.id]), AWARD_RULES.ggBatMinAB);
     const ofWinners = ofPool.slice().sort((a, b) => ggBatScore(b) - ggBatScore(a)).slice(0, 3);
     while (ofWinners.length < 3) {
         const spare = freeBat().filter(x => ofWinners.indexOf(x) < 0)[0];
@@ -31374,7 +31835,7 @@ function computeSeasonAwards(allPlayers, year, extra) {
         ofWinners.push(spare);
     }
     ofWinners.forEach(x => addGG('OF', '외야수 ' + (POS_LABEL[slotOf(x)] || ''), x, 'ggBat'));
-    const dhPool = qualifiedBat(bats.filter(x => slotOf(x) === 'DH' && !used[x.p.id]), AWARD_RULES.ggBatMinAB);
+    const dhPool = qualifiedBatByAB(bats.filter(x => slotOf(x) === 'DH' && !used[x.p.id]), AWARD_RULES.ggBatMinAB);
     let dhBest = top(dhPool, ggBatScore);
     if (!dhBest) dhBest = freeBat()[0] || null;
     if (dhBest) addGG('DH', '지명타자', dhBest, 'ggBat');
@@ -31507,6 +31968,7 @@ function aiMaybeEarlyEnlistSeason(team) {
         const useSang = aiDevRoll(p, year, 0, 904) < (prospect ? AI_MIL_EARLY.sangmuProb : 0.4);
         p.militaryType = useSang ? '상무' : '현역';
         p.militaryMonths = 18;
+        if (typeof releaseJerseyForMilitary === 'function') releaseJerseyForMilitary(p);
         p.squad = 2;
         p.lineupOrder = 0;
         p.rotationSlot = 0;
@@ -31856,6 +32318,31 @@ function finalizeSeasonAndNextYear(championId, ksMvpLabel) {
     recordYearlyStatsForSeason(game, game.year);
     const standings = getSortedStandings();
     const myRank = standings.findIndex(t => t.id === game.userTeamId) + 1;
+    /* 👔🏆 감독 등급 상승 (2027-01-01 승진님) — 정규시즌 1위 또는 한국시리즈 우승 시 감독 등급이 한 단계 오른다 (D→C→B→A→S 상한) */
+    if (game.manager && !game.manager.interim) {
+        const mgrGradeUp = ['D', 'C', 'B', 'A', 'S'];
+        const curIdx = mgrGradeUp.indexOf(game.managerGrade || 'C');
+        const wonTitle = (championId === team.id);
+        const regFirst = (myRank === 1);
+        if (curIdx >= 0 && curIdx < mgrGradeUp.length - 1 && (wonTitle || regFirst)) {
+            const nextGrade = mgrGradeUp[curIdx + 1];
+            const prevGrade = game.managerGrade;
+            game.managerGrade = nextGrade;
+            game.manager.grade = nextGrade;
+            const why = wonTitle ? '한국시리즈 우승' : '정규시즌 1위';
+            addLog(`👔 [감독 등급 상승] ${game.manager.name || '감독'} 감독 — ${why}의 공로로 ${prevGrade}급 → ${nextGrade}급으로 승격했습니다!`, 'CHAMP');
+            if (typeof pushClubNews === 'function') {
+                pushClubNews({
+                    tag: 'AWARD',
+                    headline: `👔 ${team.name} ${game.manager.name || '감독'} 감독, ${why} 이끌며 ${nextGrade}급 감독으로 우대`,
+                    quote: `"${why}을(를) 이끈 지도력에 걸맞은 평가입니다. ${game.manager.name || '감독'} 감독의 등급이 ${nextGrade}급으로 올라섰습니다."`,
+                    speaker: '구단 관계자',
+                    role: `${game.year}시즌 종료 · 감독 등급 ${prevGrade}→${nextGrade}`,
+                    tone: 'success'
+                });
+            }
+        }
+    }
     /* 🔄 2차 드래프트 지명 순서 — 전년도 최종 순위(1위→10위)를 저장, 다음 스토브에서 역순으로 쓴다 */
     game.prevStandings = standings.map(t => t.id);
     /* 🎓 신인 드래프트 지명 순서 — 직전(전년도) 최종 순위 ID 배열을 따로도 저장한다 (8월 현재 순위가 아닌 직전 시즌 순위 역순) */
@@ -32137,6 +32624,8 @@ function finalizeSeasonAndNextYear(championId, ksMvpLabel) {
             if (!p.isForeign && p.age >= 28 && !p.militaryDone && !p.militaryExempt && p.militaryMonths <= 0) {
                 p.militaryType = '현역';
                 p.militaryMonths = 18;
+                /* 등번호 반납은 정상 입대 연령(28세)만 — 30대 후반 노장(은퇴·헌액 대상)은 등번호를 유지한다 */
+                if (p.age <= 28 && typeof releaseJerseyForMilitary === 'function') releaseJerseyForMilitary(p);
                 p.squad = 2;             /* 복무 중은 1군 엔트리를 차지하지 않는다 */
                 p.lineupOrder = 0;
                 p.rotationSlot = 0;
@@ -32269,7 +32758,7 @@ function finalizeSeasonAndNextYear(championId, ksMvpLabel) {
             }
         }
 
-        /* 로스터 정리 — 시즌 말 로스터 상한(ROSTER_HARD_CAP) (방출) */
+        /* 로스터 정리 — 시즌 말 로스터 상한(정식 68 + 육성 15 = 83명) (방출) */
         enforceRosterCap(t);
 
         /* 포지션 공백 방지 */
@@ -32947,6 +33436,18 @@ function liveTokenFontFor(label, base) {
     return Math.round(base * k * 100) / 100;
 }
 function liveHalfLabel(st) { return `${st.inning}회${st.half === 'TOP' ? '초' : '말'}`; }
+/* 🕖 2027-01-01 경기 시간대 — KBO 일정: 화~금(주간 0~3경기째) 평일 저녁 18:30 · 토·일(4~5경기째) 주말 낮 14:00
+   · dayIdx 는 경기 시작 시점(currentWeekGamesPlayed)에 라이브 상태에 심는다 — 없으면 평일 저녁(야간)으로 본다
+   · 실내 돔구장은 조명 유지 — 시간대 태그만 표시 */
+function liveGameTimeOf(st) {
+    const d = (st && st.dayIdx != null && isFinite(Number(st.dayIdx))) ? Math.max(0, Math.min(5, Math.round(Number(st.dayIdx)))) : 0;
+    if (d >= 4) {
+        const dn = (d === 4) ? '토' : '일';
+        return { weekend: true, day: true, dayIdx: d, dayName: dn + '요일', clock: '14:00', label: '주말 낮 경기', short: '☀️ 주말 낮 14:00', tag: `☀️ ${dn}요일 낮 14:00` };
+    }
+    const dn = ['화', '수', '목', '금'][d];
+    return { weekend: false, day: false, dayIdx: d, dayName: dn + '요일', clock: '18:30', label: '평일 저녁 경기', short: '🌙 평일 저녁 18:30', tag: `🌙 ${dn}요일 저녁 18:30` };
+}
 function liveBaseText(st) {
     const b = st.bases;
     if (!b[0] && !b[1] && !b[2]) return '주자 없음';
@@ -33612,13 +34113,16 @@ function liveVideoReview(st, batSide, kind, info) {
     const o = info || {};
     const spot = o.spot || [170, 200];
     const pole = kind === '2B' && (spot[0] < 70 || spot[0] > 272);
-    /* ⚾ 내야 직선타·강습타구(linerOut)도 땅볼 아웃과 똑같이 1루 판정 판독 대상으로 둔다 — 문구가 '직선타'로
-       바뀌어도 난수 소비가 달라지지 않게(고정 시드 흐름 보존) 원래 땅볼 라벨과 동일하게 취급한다 */
-    const infield = kind === 'OUT' && (/땅볼|송구/.test(String(o.text || '')) || o.linerOut === true);
+    /* ⚾ 2027-01-01 — 내야 직선타(라인드라이브 포구)는 땅볼 송구 플레이가 아니라 공중 포구다.
+       '1루 아웃 판정' 비디오 판독이 뜨면 번복 시 '직선타 → 땅볼 세이프'라는 말이 안 되는 장면이 되므로 차단한다.
+       (난수 2회는 기존 땅볼 라벨과 똑같이 소비해 고정 시드 흐름을 보존한다) */
+    const isLinerOut = (o.linerOut === true);
+    const infield = kind === 'OUT' && (/땅볼|송구/.test(String(o.text || '')) || isLinerOut);
     if (!pole && !infield) return null;
     if (Math.random() >= (pole ? LIVE_VR.poleChance : LIVE_VR.outChance)) return null;
     const what = pole ? '파울폴 홈런 확인' : '1루 아웃 판정';
     const overturn = Math.random() < LIVE_VR.overturn;
+    if (!pole && isLinerOut) return null;
     return liveVideoReviewCommit(st, batSide, pole ? 'POLE' : 'OUT', what, overturn);
 }
 
@@ -33635,12 +34139,15 @@ function liveVideoReviewHash(st, batSide, type, what) {
 }
 
 /* 🗣️ 감독 항의 → 🟥 퇴장 */
-function liveArgue(st, side, why) {
+function liveArgue(st, side, why, opts) {
     const mgr = st.mgr[side] || {};
+    const dry = !!(opts && opts.dry);   /* 난수 흐름 보존용 — 주사위만 굴리고 연출·퇴장은 적용하지 않는다 */
     if (liveEjected(st, side)) return null;
-    livePushDrama(st, side, `🗣️ [감독 항의] ${mgr.name || '감독'} 감독, 어필 중!${why ? ` (${why})` : ''}`, 'argue');
-    const heat = (st.tac[side] && st.tac[side].id === 'BULLPEN_WAR') ? 0.30 : 0.10;
+    if (!dry) livePushDrama(st, side, `🗣️ [감독 항의] ${mgr.name || '감독'} 감독, 어필 중!${why ? ` (${why})` : ''}`, 'argue');
+    /* 2027-01-01 승진님: 감독 퇴장이 과하다 → 항의 중 퇴장 확률을 3분의 1 이하로 완화 (승부사 성향도 0.30 → 0.08) */
+    const heat = (st.tac[side] && st.tac[side].id === 'BULLPEN_WAR') ? 0.08 : 0.025;
     if (Math.random() < heat) {
+        if (dry) return 'EJECT';
         st.ejected[side] = true;
         livePushDrama(st, side, `🟥 [감독 퇴장] ${mgr.name || '감독'} 감독 퇴장 명령! 수석코치가 남은 경기를 대행합니다`, 'eject');
         liveClubNewsDrama('EJECT', st, { side: side, name: mgr.name || '감독' });
@@ -33650,53 +34157,81 @@ function liveArgue(st, side, why) {
 }
 
 /* 🤖 ABS — 마지막 투구의 존 위치(픽셀 오프셋 + 판정 문구)
-   2026-12-28: 3D ABS 입체 존 리플레이용 cm(경계 여유) · looking(루킹 삼진) · abs3d(경계선 판정 여부)를 함께 돌려준다.
-   · 루킹 삼진(존을 스친 스트라이크) · 아슬아슬한 볼넷(<= 1.4cm) · 아주 가까운 일반 스트라이크(<= 0.9cm)에 abs3d = true
-     (단, 3D ABS 오버레이 표시는 liveAbs3dMetaOf 에서 kind === 'K' 루킹 · kind === 'BB' 아슬 볼넷만 — 일반 스트라이크·인플레이 타격 결과는 표시하지 않는다)
-   · px·py·label·hot 값은 기존과 완전히 동일하다 */
+   2027-01-01 승진님: 상단/하단·모서리 분포가 낮고 좌우만 높다 → 8방향(왼·오른·위·아래 4변 + 모서리 4곳) 분포로 보정.
+   · 2D ABS 존 SVG(30×32 · 반폭 15 · 반높이 16) 중심 기준 px(오른쪽 +) · py(아래 +)
+   · cm = 경계 여유(스트라이크는 존 안쪽으로 묻힌 거리 · 볼은 존 밖으로 벗어난 거리)
+   · 이 한 점(px·py·edge)을 2D ABS 도트 · 3D ABS 궤적(liveAbs3dLayoutOf) · 판정 문구가 함께 쓴다
+   · 기존 px·py·label·hot·cm·looking·abs3d 필드는 그대로 유지하고 edge 만 추가했다 */
+const ABS_ZONE_2D = { hw: 15, hh: 16 };
+/* 8방향 추첨 — dirRoll 0..1: 왼·오른·위·아래 변 각 15% · 모서리 4곳 각 10% (모서리 40% · 상/하 변 30% · 좌/우 변 30%) */
+function liveAbsDirectionOf(dirRoll) {
+    const r = Math.max(0, Math.min(0.999999, Number(dirRoll) || 0));
+    const bounds = [0.15, 0.30, 0.45, 0.60, 0.70, 0.80, 0.90, 1.0];
+    const dirs = ['L', 'R', 'T', 'B', 'TL', 'TR', 'BL', 'BR'];
+    for (let i = 0; i < dirs.length; i++) if (r < bounds[i]) return dirs[i];
+    return 'L';
+}
+/* dir 경계 기준 점 — insideDist 양수 = 경계 안쪽으로 그만큼, 음수 = 경계 밖으로 |값| 만큼 */
+function liveAbsPointOf(dir, insideDist, along) {
+    const hw = ABS_ZONE_2D.hw, hh = ABS_ZONE_2D.hh;
+    const a = Math.max(-1, Math.min(1, Number(along) || 0));
+    const g = Number(insideDist) || 0;
+    const ax = a * (hw - 3), ay = a * (hh - 3);
+    if (dir === 'L') return { px: -(hw - g), py: ay };
+    if (dir === 'R') return { px: (hw - g), py: ay };
+    if (dir === 'T') return { px: ax, py: -(hh - g) };
+    if (dir === 'B') return { px: ax, py: (hh - g) };
+    if (dir === 'TL') return { px: -(hw - g), py: -(hh - g) };
+    if (dir === 'TR') return { px: (hw - g), py: -(hh - g) };
+    if (dir === 'BL') return { px: -(hw - g), py: (hh - g) };
+    return { px: (hw - g), py: (hh - g) };
+}
 function liveAbsOf(st, kind, text) {
     const n = (Number(st.paNo) || 0) * 31 + (Number(st.inning) || 1) * 17 + (Number(st.outs) || 0) * 7
         + (Number(st.balls) || 0) * 13 + (Number(st.strikes) || 0) * 5 + (Number(st.runsA) || 0) * 3;
     const f = (k) => ((((n * k) % 89) + 7) / 89);
-    const side = f(11) < 0.5 ? -1 : 1;
-    const zw = 30, zh = 34;
-    let strike = true, px = 0, py = 0, label = '';
-    let cm = 0, looking = false, abs3d = false;
+    /* 방향 추첨은 0~1 균등값이 필요 — f(k) 는 7/89~95/89 범위라 그대로 쓰면 한 방향에 쏠린다 */
+    const uDir = ((((n * 11) % 89) + 89) % 89) / 89;
+    const uAlong = ((((n * 5) % 89) + 89) % 89) / 89;
+    const dir = liveAbsDirectionOf(uDir);
+    const isCorner = (dir.length === 2);
+    const along = isCorner ? 0 : (uAlong * 2 - 1);
+    let strike = true, label = '', cm = 0, looking = false, abs3d = false, insideDist = 0;
     if (kind === 'BB') {
         strike = false;
         cm = Math.round((1.0 + f(3) * 1.4) * 10) / 10;
-        px = side * (zw / 2 + 1.4 + cm * 1.5);
-        py = (f(5) - 0.5) * (zh - 8);
+        insideDist = -(1.2 + cm * 1.5);              /* 존 밖으로 벗어남 */
         label = `볼 · ${cm}cm 벗어남`;
         abs3d = (cm <= 1.4);   /* 아슬아슬한 볼넷만 3D ABS — 여유 있게 벗어난 볼은 생략 */
     } else if (kind === 'K') {
         looking = String(text || '').indexOf('루킹') >= 0;
         cm = Math.round(f(7) * 3) / 10;
-        px = side * (zw / 2 - (looking ? 0.8 + cm * 1.6 : 5));
-        py = (f(9) - 0.5) * (zh - 10);
+        /* 루킹 삼진 — 존을 스친 경계선 스트라이크(공 가장자리가 경계에 cm 만큼) · 헛스윙 삼진은 존 안쪽 4~7px */
+        insideDist = looking ? (0.8 + cm * 1.6) : (4 + f(9) * 3);
         label = (looking && cm <= 0.9) ? '스트라이크 · 존 걸침!' : '스트라이크';
         abs3d = looking;   /* 루킹 삼진 — 존을 스친 경계선 스트라이크 */
     } else {
         strike = f(13) < 0.58;
         if (strike) {
             const step = Math.round(f(15) * 20) / 10;
-            px = side * (zw / 2 - 0.8 - step * 1.4);
-            py = (f(17) - 0.5) * (zh - 12);
-            label = '스트라이크 · 존 걸침!';
+            insideDist = 0.8 + step * 1.4;
             cm = Math.round((0.8 + step * 1.4) / 1.5 * 10) / 10;
+            label = '스트라이크 · 존 걸침!';
             abs3d = (cm <= 0.9);   /* 일반 타석은 아주 가까운 경계 판정만 (매 타석 남발 방지) */
         } else {
             cm = Math.round((0.4 + f(19) * 1.2) * 10) / 10;
-            px = side * (zw / 2 + 1.2 + cm * 1.5);
-            py = (f(21) - 0.5) * (zh - 10);
+            insideDist = -(1.2 + cm * 1.5);
             label = `볼 · ${cm}cm 벗어남`;
             abs3d = false;
         }
     }
+    const pt = liveAbsPointOf(dir, insideDist, along);
+    const px = Math.max(-19, Math.min(19, Math.round(pt.px * 10) / 10));
+    const py = Math.max(-18.5, Math.min(18.5, Math.round(pt.py * 10) / 10));
     return {
         strike: strike, label: label, hot: (kind === 'K' || kind === 'BB'),
-        px: Math.max(-17.5, Math.min(17.5, Math.round(px * 10) / 10)), py: Math.round(py * 10) / 10,
-        cm: cm, looking: looking, abs3d: abs3d
+        px: px, py: py,
+        cm: cm, looking: looking, abs3d: abs3d, edge: dir
     };
 }
 
@@ -33753,14 +34288,31 @@ function liveAbs3dMetaOf(play, ctx) {
         strike = false;
     }
     cm = Math.round(Math.max(0, Number(cm) || 0) * 10) / 10;
-    /* 존 좌표 정규화(-1..1 = 존 안쪽 끝) — 볼은 cm 만큼 존 밖으로 (px 상한 17.5 클램프와 무관하게) */
-    let nx = px / 15;
-    if (!strike && kind === 'BB') nx = (15 + 1.4 + cm * 1.5) / 15 * (px < 0 ? -1 : 1);
-    const ny = py / 17;
+    /* 존 좌표 정규화 — 2D ABS 존(반폭 15 · 반높이 16) 기준 단일 좌표계: nx = px/15 · ny = py/16
+       (±1 = 존 경계 · 볼은 |nx| 또는 |ny| 가 1을 넘어 경계 밖) · edge = 걸친 경계(왼/오른/위/아래/모서리) */
+    let nx = px / ABS_ZONE_2D.hw;
+    let ny = py / ABS_ZONE_2D.hh;
+    if (!strike && kind === 'BB') {
+        /* 구세이브(abs.edge 없음) 폴백: 좌우 경계로 벗어난 것으로 좌표 보정 */
+        if (!a.edge) {
+            nx = (15 + 1.4 + cm * 1.5) / 15 * (px < 0 ? -1 : 1);
+            ny = Math.max(-0.86, Math.min(0.86, py / 17));
+        }
+    }
+    let edge = String(a.edge || '');
+    if (!edge) {
+        /* 구세이브(abs.edge 없음) 폴백 — px·py 로 걸친 경계 추정 */
+        const ax = Math.abs(px) / 15, ay = Math.abs(py) / 16;
+        const hh = ax >= 0.9, vv = ay >= 0.9;
+        if (hh && vv) edge = (py < 0 ? 'T' : 'B') + (px < 0 ? 'L' : 'R');
+        else if (hh) edge = px < 0 ? 'L' : 'R';
+        else if (vv) edge = py < 0 ? 'T' : 'B';
+        else edge = 'R';
+    }
     const pitch = (play.pitch && play.pitch.t) ? play.pitch : ((a.pitch && a.pitch.t) ? a.pitch : null);
     return {
         pa: Number(play.no) || 0, kind: kind, strike: strike, cm: cm,
-        nx: Math.max(-1.35, Math.min(1.35, nx)), ny: Math.max(-1.2, Math.min(1.2, ny)),
+        nx: Math.max(-1.35, Math.min(1.35, nx)), ny: Math.max(-1.2, Math.min(1.2, ny)), edge: edge,
         pitHand: String(play.pitHand || 'R'),
         pitch: pitch,
         verdict: (strike ? '스트라이크 ' : '볼 ') + cm.toFixed(1) + (strike ? 'cm 걸침' : 'cm 벗어남')
@@ -34401,19 +34953,28 @@ function liveResolveAtBat(st) {
             liveClubNewsDrama('HEADSHOT', st, { side: fldSide, name: pitName });
             const next = livePickReliever(st, fldSide, '헤드샷 퇴장');
             if (next) liveChangePitcher(st, fldSide, next, '헤드샷 자동 퇴장');
+            /* 🚨 2027-01-01 승진님: 벤치클리어링이 과하다 → 확률 문턱은 기존(0.35) 그대로 두고(난수 소비 보존)
+               실제 발동만 해시로 약 30% 로 완화. 항의 주사위(liveArgue)도 기존과 똑같이 굴린다(dry). */
             if (Math.random() < 0.35) {
+                const brawlReal = liveCsHash(st, 501) < 0.30;
+                if (brawlReal) {
+                    drama.brawl = true;
+                    livePushDrama(st, fldSide, '🚨 [돌발] 빈볼 항의 — 양 팀 벤치클리어링!!', 'drama');
+                    liveClubNewsDrama('BRAWL', st, { side: batSide });
+                }
+                if (liveArgue(st, batSide, '헤드샷 항의', { dry: !brawlReal }) === 'EJECT' && brawlReal) drama.eject = true;
+            }
+        } else if (r2 < 0.15) {
+            /* 🚨 벤치클리어링 — 2027-01-01 승진님: 빈도가 과하다 → 사구의 12% → 약 2.5% 로 대폭 완화.
+               확률 문턱(0.15)과 liveArgue 난수는 기존 그대로 유지해 난수 흐름을 보존한다. */
+            const brawlReal = liveCsHash(st, 503) < 0.18;
+            if (brawlReal) {
                 drama.brawl = true;
-                livePushDrama(st, fldSide, '🚨 [돌발] 빈볼 항의 — 양 팀 벤치클리어링!!', 'drama');
+                drama.argue = true;
+                livePushDrama(st, batSide, '🚨 [돌발] 빈볼 항의 — 양 팀 벤치클리어링!!', 'drama');
                 liveClubNewsDrama('BRAWL', st, { side: batSide });
             }
-            if (liveArgue(st, batSide, '헤드샷 항의') === 'EJECT') drama.eject = true;
-        } else if (r2 < 0.15) {
-            /* 🚨 벤치클리어링 */
-            drama.brawl = true;
-            drama.argue = true;
-            livePushDrama(st, batSide, '🚨 [돌발] 빈볼 항의 — 양 팀 벤치클리어링!!', 'drama');
-            liveClubNewsDrama('BRAWL', st, { side: batSide });
-            if (liveArgue(st, batSide, '빈볼 항의') === 'EJECT') drama.eject = true;
+            if (liveArgue(st, batSide, '빈볼 항의', { dry: !brawlReal }) === 'EJECT' && brawlReal) drama.eject = true;
         }
     } else if (roll < pHBP + pBB) {
         kind = 'BB';
@@ -34661,7 +35222,7 @@ function liveResolveAtBat(st) {
                             ball = sf.spot.slice();
                             arc = 42;
                             drama.shallowOf = origOf;
-                            if (liveCsHash(st, 83) < LIVE_SHALLOW_FLY.ifShare) {
+                            if (sf.near2B || liveCsHash(st, 83) < LIVE_SHALLOW_FLY.ifShare) {
                                 op = sf.ifPos; fpos = sf.ifPos;
                                 outLabel = livePosWordOf(sf.ifPos) + ' 얕은 뜬공';
                                 drama.shallowFly = sf.ifPos;
@@ -34721,6 +35282,48 @@ function liveResolveAtBat(st) {
         }
     }
 
+    /* ⚾ 2027-01-01 타구 다양성 확대 — 결과·확률·난수(Math.random)는 그대로 두고 연출(liveCsHash)만 넓힌다.
+       · 높은 뜬공(아크↑) : 거포형 타자·뜬볼형 투수에게 더 자주
+       · 총알 땅볼(아크↓) : 땅볼형 투수·교타자에게 더 자주 · 느린 땅볼(아크↑) 변주
+       · 직선타·강습타구·얕은 뜬공·다이빙·경합·파울 플라이·인필드 플라이·번트는 기존 연출 유지 */
+    if (kind === 'OUT' && !bunt && !drama.foulFly && !drama.infieldFly && !drama.buntPopup && !drama.converge && !drama.dive && !drama.liner && !drama.hotShot && !drama.shallowFly) {
+        const styleNm = String((batter && batter.style) || '');
+        const powerBat = /거포형/.test(styleNm);
+        const contactBat = /교타자|리드오프형|호타준족/.test(styleNm);
+        const isOFOut = (fpos === 'LF' || fpos === 'CF' || fpos === 'RF');
+        const isGPOut = /땅볼/.test(String(outLabel || '')) && (fpos === '1B' || fpos === '2B' || fpos === 'SS' || fpos === '3B');
+        if (isOFOut) {
+            const hiFlyP = clamp(0.26 + (powerBat ? 0.18 : 0) + (pitGb === '뜬볼형' ? 0.10 : 0), 0, 0.6);
+            if (liveCsHash(st, 131) < hiFlyP) {
+                arc = 64 + Math.round(liveCsHash(st, 132) * 14);
+                drama.highFly = true;
+                text += ' — 높이 뜬 공';
+            }
+        } else if (isGPOut) {
+            const hardP = clamp(0.20 + (pitGb === '땅볼형' ? 0.16 : 0) + (contactBat ? 0.08 : 0), 0, 0.55);
+            const gv = liveCsHash(st, 133);
+            if (gv < hardP) {
+                arc = Math.max(10, arc - 14);
+                drama.hardGround = true;
+                text += ' — 총알 같은 땅볼';
+            } else if (gv < hardP + 0.16) {
+                arc = arc + 6;
+                drama.softGround = true;
+                text += ' — 느린 땅볼';
+            }
+        }
+    }
+    if (kind === '1B' && !bunt && !drama.liner) {
+        /* 빠른 안타(총알 타구) — 교타자·호타준족에게 더 자주, 낮고 빠른 궤적 */
+        const styleNm = String((batter && batter.style) || '');
+        const fastP = clamp(0.18 + (/교타자|리드오프형|호타준족/.test(styleNm) ? 0.14 : 0), 0, 0.45);
+        if (liveCsHash(st, 134) < fastP) {
+            arc = Math.max(10, arc - 16);
+            drama.hardHit = true;
+            text += ' — 빠른 타구';
+        }
+    }
+
     if (kind === 'OUT') {
         /* H3 — OUT 카운트도 이 타석의 실제 흐름을 따른다: 풀카운트(3-2)와 체크스윙으로 정정된 카운트를 덮어쓰지 않는다.
            난수는 기존과 똑같이 2회 뽑아 고정 시드 흐름을 유지한다 */
@@ -34771,7 +35374,7 @@ function liveResolveAtBat(st) {
         }
     } else if (kind === 'DP') {
         /* 📺 병살 시도 — 2루 태그 아웃 판정 확인. 번복되면 2루 주자 세이프 · 타자만 1루 아웃(DP1)으로 바꿔 베이스·아웃·기록을 일관되게 유지한다 */
-        vr = liveVideoReviewHash(st, batSide, 'DP', '병살 2루 태그 아웃');
+        vr = liveVideoReviewHash(st, batSide, 'DP', '병살 2루 아웃 확인');
         if (vr && vr.overturn) {
             kind = 'DP1';
             text = `${batter.name} ${bunt ? '번트' : '땅볼'} — 비디오 판독 끝에 2루 세이프! (병살 무효, 타자 1루 아웃)`;
@@ -35616,12 +36219,30 @@ function livePickReliever(st, side, reason) {
        단 중요 경기(가을야구·막판 순위 경쟁)의 8점 차 미만은 필승조를 남겨 두고, 8점 차 이상 압도적일 때만 여유 투수 */
     const bigLeadNow = liveBigLeadOf(st, side);
     const mopUpLead = bigLeadNow && (!liveHighStakesMatch(st) || margin >= 8);
-    if (inning >= 9 && margin > 0 && margin <= 3) order = ['CL', 'SU', 'MR', 'SPCL', 'LR', 'MP'];
+    /* ⏱️⚡ 2027-01-01 롱릴리프·스페셜리스트 등판 로직 수정 (승진님: 라이브에서 둘이 안 나온다)
+       · 롱릴리프(LR): 선발이 5회 이전에 조기 강판(대량 실점·위기·투구 수)할 때 · 연장 승부 · 6점차 이상
+       · 스페셜리스트(SPCL): 6~8회 접전(±2점)에서 주자가 있는 중반 위기, 또는 '위기 봉쇄·탈출·전환' 사유
+       · 쓸 수 있는 휴식 투수(피로 85 미만 · 2연투 이하)가 있을 때만 우선 순위를 올린다 */
+    const rsn = String(reason || '');
+    const runnersOnNow = (st.bases || []).filter(Boolean).length;
+    const freshReliever = (x) => (Number(x.fat) || 0) < 85 && streakOf(x) < 2;
+    const hasFreshRole = (rid) => avail.some(x => x.role === rid && freshReliever(x));
+    const earlyExit = (inning <= 5) && /대량 실점|계투 전환|조기 교체|투구 수 한계|위기|재활 관리|유망주 이닝|필승조 투입|선발 이닝/.test(rsn);
+    const longSpot = hasFreshRole('LR') && (earlyExit || /대량 실점/.test(rsn) || inning >= 10 || Math.abs(margin) >= 7);
+    const specialistSpot = !longSpot && hasFreshRole('SPCL')
+        && (((inning >= 6 && inning <= 8) && Math.abs(margin) <= 2 && runnersOnNow >= 1)
+            || /위기 봉쇄|위기 탈출|위기 전환|위기/.test(rsn));
+    if (specialistSpot && !(inning >= 9)) order = ['SPCL', 'SU', 'MR', 'CL', 'LR', 'MP'];
+    else if (longSpot) order = ['LR', 'MP', 'MR', 'SPCL', 'SU', 'CL'];
+    else if (inning >= 9 && margin > 0 && margin <= 3) order = ['CL', 'SU', 'MR', 'SPCL', 'LR', 'MP'];
     else if (inning >= 7 && margin > 0 && margin <= 3) order = ['SU', 'CL', 'MR', 'SPCL', 'LR', 'MP'];
     else if (mopUpLead) order = ['MP', 'LR', 'MR', 'SPCL', 'SU', 'CL'];
     else if (margin <= -4) order = ['MP', 'LR', 'MR', 'SPCL', 'SU', 'CL'];
     else if (reason === 'long') order = ['LR', 'MR', 'MP', 'SPCL', 'SU', 'CL'];
     else order = ['MR', 'SPCL', 'LR', 'SU', 'CL', 'MP'];
+    /* 중계 콜아웃에 보직 성격을 분명히 — 왜 그 투수가 나왔는지 한 줄 안내 (교체 실행 시 liveChangePitcher 가 표시) */
+    if (longSpot && order[0] === 'LR') livePushSign(st, side, `⏱️ 롱릴리프 카드 — ${rsn || '조기 강판'} (이닝 소화)`);
+    else if (specialistSpot && order[0] === 'SPCL') livePushSign(st, side, `⚡ 스페셜리스트 카드 — ${rsn || '중반 위기'} (주자 ${runnersOnNow}명)`);
     const pickByOrder = (pool, ignoreFat) => {
         for (let i = 0; i < order.length; i++) {
             const found = pool.filter(x => x.role === order[i] && (ignoreFat || (Number(x.fat) || 0) < 85))
@@ -37160,6 +37781,8 @@ function startLiveSeasonGame() {
     const sNow = (typeof ensureSeasonSeriesState === 'function') ? ensureSeasonSeriesState(game) : null;
     const liveStageLbl = (sNow && Number(sNow.gameNo)) ? `3연전 ${Number(sNow.gameNo)}차전` : '정규시즌';
     const st = liveCreateMatch(mine.a, mine.b, { mode: 'season', stage: '', stageLabel: liveStageLbl });
+    /* 🕖 오늘의 경기 시간대 — 주간 n경기째(0~3 평일 저녁 · 4~5 주말 낮) */
+    st.dayIdx = (typeof currentWeekGamesPlayed === 'function') ? currentWeekGamesPlayed() : 0;
     game.liveMatch = st;
     openLiveBroadcast();
     return st;
@@ -37426,8 +38049,10 @@ function livePosWordOf(pos) {
 }
 
 /* 파울 플라이 착지 지점 — 파울 라인 밖(포수 뒤 · 1B/3B 파울 라인 · 좌/우익 파울 지역) */
+/* 📐 2027-01-01 파울존 확장 — 파울 플라이 포구 지점도 넓어진 파울존(파울라인에서 수직 11~31 · 포수 뒤)에 맞춘다
+   · 1B/3B: 파울라인 바깥(수직 ~11) · LF/RF: 파울 지역 안쪽(수직 ~11) · C: 포수 뒤 깊숙이 */
 const LIVE_FOUL_FLY_POS = {
-    C: [170, 284], '1B': [226, 226], '3B': [114, 226], LF: [44, 140], RF: [296, 140]
+    C: [170, 288], '1B': [232, 212], '3B': [108, 212], LF: [39, 143], RF: [301, 143]
 };
 const LIVE_FOUL_FLY_WORDS = { C: '포수', '1B': '1루수', '3B': '3루수', LF: '좌익수', RF: '우익수' };
 
@@ -37555,7 +38180,23 @@ function liveShallowFlySpot(st, ofPos) {
     if (!ifPos || ifD > LIVE_SHALLOW_FLY.maxIfDist) return null;
     /* 내야수 기본 위치 바로 곁(16px 미만)이면 뒤로 물러나는 동작이 보이지 않으니 일반 외야 뜬공으로 둔다 */
     if (ifD < 16) return null;
-    return { spot: [x, y], ifPos: ifPos, ofPos: ofPos, r: Math.round(rr * 10) / 10, ang: Math.round(ang * 10) / 10 };
+    /* ⚾ 2루 베이스 근처 낙구는 중견수가 아니라 내야수(SS·2B)가 처리 — near2B 면 ifShare 와 무관하게 내야수 우선 */
+    const near2B = liveNearSecondBase([x, y]);
+    if (near2B) ifPos = liveInfielderNearSecond([x, y]);
+    return { spot: [x, y], ifPos: ifPos, ofPos: ofPos, near2B: near2B, r: Math.round(rr * 10) / 10, ang: Math.round(ang * 10) / 10 };
+}
+/* ⚾ 2027-01-01 2루 베이스 근처 낙구 우선권 — 2루 베이스 반경 36 안에 떨어지는 타구는 중견수가 깊숙이 들어오지 않고
+   유격수·2루수 중 가까운 쪽이 우선 처리한다 (기존: 얕은 뜬공·중전 안타를 중견수가 2루 뒤까지 치고 들어옴) */
+const LIVE_NEAR_2B_R = 36;
+function liveNearSecondBase(spot) {
+    return !!spot && Math.hypot(spot[0] - 170, spot[1] - 134) <= LIVE_NEAR_2B_R;
+}
+function liveInfielderNearSecond(spot, posMap) {
+    const pm = posMap || LIVE_POS_XY;
+    const a = pm.SS || LIVE_POS_XY.SS, b = pm['2B'] || LIVE_POS_XY['2B'];
+    const da = Math.hypot(a[0] - spot[0], a[1] - spot[1]);
+    const db = Math.hypot(b[0] - spot[0], b[1] - spot[1]);
+    return (da <= db) ? 'SS' : '2B';
 }
 /* 얕은 외야 뜬공을 내야수가 잡는가 — 모델 공용 판별 (드라마 표식 shallowFly + 내야수 fpos + 외야 잔디 + 얕은 반경) */
 function liveIsShallowInfFly(fpos, spot, dr, bunt) {
@@ -38656,7 +39297,8 @@ function liveActionModelPlay(st) {
         const foulSwingBegin = Math.max(0, Math.round((foulContact - 0.05 / sp) * 1000) / 1000);
         m.foul = {
             side: left ? 'L' : 'R',
-            path: left ? `M${P1[0]} ${P1[1]} Q80 210 14 150` : `M${P1[0]} ${P1[1]} Q270 210 326 150`,
+            /* 📐 파울 타구는 확장된 파울존 관중석 앞자리(d≈20)로 떨어진다 (왼쪽 [33,149] · 오른쪽 [307,149]) */
+            path: left ? `M${P1[0]} ${P1[1]} Q72 214 33 149` : `M${P1[0]} ${P1[1]} Q268 214 307 149`,
             pitchPath: `M${P0[0]} ${P0[1]} ${pitchSeg}`,
             pitchBegin: 0,
             pitchDur: foulContact,
@@ -38868,7 +39510,10 @@ function liveActionModelPlay(st) {
     let fpos = (lp.fpos && fposXY[lp.fpos]) ? lp.fpos : '';
     if (!fpos) {
         if (isHit || kind === 'SAC') {
-            fpos = liveNearestFielder(['LF', 'CF', 'RF'], spot, fposXY);
+            /* ⚾ 2루 베이스 근처 낙구(중전·내야 안쪽 안타)는 유격수·2루수가 우선 처리 — 중견수 침입 방지 */
+            fpos = (isHit && !bunt && liveNearSecondBase(spot))
+                ? liveInfielderNearSecond(spot, fposXY)
+                : liveNearestFielder(['LF', 'CF', 'RF'], spot, fposXY);
         } else {
             const cands = ['P', 'C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF'];
             let bd = 1e9;
@@ -39024,7 +39669,8 @@ function liveActionModelPlay(st) {
         /* 🌿🎯 2026-12-30 외야 실책(낙구·포구·글러브 튕김) 2단 연출 타이밍 —
            ② 공이 글러브에 맞고 2회 바운드해 잔디에 멈추는 시간(0.44s) · ③ 외야수 반응 주춤(0.14s) + 뒤늦게 쫓아가 줍는 시간(0.42s) */
         const ofErrT = 0.44, ofErrDelay = 0.14, ofErrPick = 0.42;
-        hitBatterArrive = T(pre + contact + fly + (wildThrow ? LIVE_HOLD_T + LIVE_THROW_T * 0.95 * 0.92 + 0.15 : (errOf ? ofErrT + ofErrDelay + ofErrPick : 0.34 + 0.05)));
+        const infieldErrNew = (!errOf && !wildThrow && /실책|글러브|튕김/.test(String(dr.errHow || '')) && (lp.fpos === 'SS' || lp.fpos === '2B' || lp.fpos === '3B'));
+        hitBatterArrive = T(pre + contact + fly + (wildThrow ? LIVE_HOLD_T + LIVE_THROW_T * 0.95 * 0.92 + 0.15 : (errOf ? ofErrT + ofErrDelay + ofErrPick : (infieldErrNew ? LIVE_HOLD_T + 0.34 + 0.05 : 0.34 + 0.05))));
         if (wildThrow) {
             const tgtKey = '1';
             const bag = LIVE_THROW_XY[tgtKey];
@@ -39129,6 +39775,38 @@ function liveActionModelPlay(st) {
                 land: spot.slice(), spot: errSpot.slice(), rollT: T(errT),
                 dropAt: T(pre + contact + fly), pickBegin: T(pre + pickBegin), pickArrive: T(pre + pickArrive), restAt: T(pre + contact + fly + errT)
             };
+        } else if (!errOf && /실책|글러브|튕김/.test(String(dr.errHow || '')) && (lp.fpos === 'SS' || lp.fpos === '2B' || lp.fpos === '3B')) {
+            /* 🧤 2027-01-01 승진님 "유격수 실책 모션 어색함" — 내야(유격수·2루수·3루수) 포구 실책 3단 모션:
+               ① 공이 글러브에 닿는 순간(spot) 수비수가 먼저 도착
+               ② 공은 글러브를 맞고 살짝 튀어 오르며 2회 바운드해 옆(errSpot)으로 흐른다 (LIVE_HOLD_T 동안 정점)
+               ③ 수비수는 그 자리에서 0.14초 주춤(스터터)한 뒤 흘러간 공으로 뒤늦게 달려가 재포구(pickup) */
+            const errSpot = [r1(spot[0] + (spot[0] >= 170 ? 22 : -22)), r1(spot[1] + 10)];
+            const errT = 0.34;
+            const deflMid = [r1((spot[0] * 2 + errSpot[0]) / 3 + (spot[0] >= 170 ? -4 : 4)), r1((spot[1] * 2 + errSpot[1]) / 3 - 6)];
+            const parts = [
+                { t: LIVE_PITCH_T, seg: pitchSeg, sp: '0.32 0 0.86 0.46' },
+                { t: fly, seg: groundSeg(P1, spot, 3, hopH, sprayBend(spot, 4)), sp: '0.2 0.5 0.6 0.9' },
+                holdAt(spot),
+                { t: errT, seg: groundSeg(spot, deflMid, 1, 9) + groundSeg(deflMid, errSpot, 2, 3.5), sp: '0.3 0 0.8 0.6' }
+            ];
+            m.ball = liveBallParts(parts, P0, T, pre);
+            const errHitAt = contact + fly;
+            const errHoldStart = errHitAt + LIVE_HOLD_T * 0.5;
+            const errPickBegin = errHitAt + LIVE_HOLD_T;
+            const errPickArrive = errHitAt + LIVE_HOLD_T + errT + 0.04;
+            if (fpos && fposXY[fpos]) {
+                const first = mkChase(fpos, fposXY[fpos], [spot], errHitAt, contact);
+                if (first) { first.role = 'chase'; first.holdUntil = errHoldStart; m.chase = first; }
+                const pickRun = mkChase(fpos, spot.slice(), [errSpot], errPickArrive, errPickBegin);
+                if (pickRun) {
+                    pickRun.role = 'pickup';
+                    pickRun.hideUntilBegin = true;
+                    pickRun.stutter = 0.14;
+                    if (m.chase) m.chase.fadeAt = pickRun.begin;
+                    m.covers.push(pickRun);
+                }
+            }
+            addConverge(errSpot, contact + fly + errT);
         } else {
             const errSpot = [r1(spot[0] + (spot[0] >= 170 ? 22 : -22)), r1(spot[1] + 10)];
             const errT = 0.34;
@@ -41442,15 +42120,25 @@ function liveStadiumThemeOf(st) {
             hi: liveLightenHex(teamColor, 0.52), dot: liveLightenHex(teamColor, 0.82), post: liveLightenHex(teamColor, 0.72),
             monWall: '#7c2d12', monMid: '#f97316', monHi: '#fed7aa' };
     }
+    /* 🕖 주말 낮 경기(야외 구장) — 밝은 낮 하늘로 전환. 평일 저녁·돔구장은 기존 야간/실내 조명 그대로 */
+    const gameTime = liveGameTimeOf(st);
+    const dayGame = !dome && !!gameTime.day;
+    let bgTop = look.bgTop, bgMid = look.bgMid, bgBot = look.bgBot;
+    if (dayGame) {
+        bgTop = liveMixHex('#38bdf8', teamColor, 0.16);
+        bgMid = liveMixHex('#7dd3fc', teamColor, 0.10);
+        bgBot = '#e0f2fe';
+    }
     return {
         homeId: homeId, team: team, park: park, trait: trait, stadium: stadium, dimStr: dimStr,
+        gameTime: gameTime, dayGame: dayGame, timeMode: gameTime.day ? 'DAY' : 'NIGHT',
         dims: liveParkDimsOf(dimStr), teamColor: teamColor, accent: liveLightenHex(teamColor, 0.28),
         uniform: uniform, style: style, dome: dome, fence: fence, site: site,
         backdrop: look.backdrop, grass: look.grass,
         grassTop: look.grassTop, grassBot: look.grassBot, grassHi: look.grassHi, grassLo: look.grassLo,
         dirtTop: look.dirtTop, dirtBot: look.dirtBot, dirtLine: look.dirtLine,
         dirtHome: look.dirtHome, dirtMound: look.dirtMound, dirtStroke: look.dirtStroke,
-        bgTop: look.bgTop, bgMid: look.bgMid, bgBot: look.bgBot,
+        bgTop: bgTop, bgMid: bgMid, bgBot: bgBot,
         track: look.track, trackEdge: look.trackEdge, nameFill: look.nameFill
     };
 }
@@ -41476,12 +42164,29 @@ function liveStadiumTeams(st) {
 
 /* 외야 관중석 — 펜스(r=208) 바깥 고리(r 213~251)를 홈(좌)·원정(우) 응원석으로 나눈다.
    관중 도트는 굵은 점선(stroke-dasharray + round cap)으로 그려 요소 수를 최소화(정적 도트). */
+/* 🏗️ 2027-01-01 구장 증축 단계(홈팀 team.stadiumExpansionCount 0~2) — 외야 관중석을 눈에 띄게 넓힌다
+   · 0회: 기본 5열 (r 213.5~236.5)
+   · 1회: +3열 (r 240.2 · 244.2 · 248.2 → 외곽 248.6) — 외야석 한 층 확장
+   · 2회: +3열 더 (r 252.2 · 256.2 · 260.2 → 외곽 260.6) — 2층 확장 */
+function liveOutfieldExpansionOf(st) {
+    const homeId = (st && (st.homeId || st.bId)) || '';
+    const team = (typeof game !== 'undefined' && game && Array.isArray(game.teams))
+        ? (game.teams.find(x => x && x.id === homeId) || null) : null;
+    const n = team ? Math.max(0, Math.min(2, Math.floor(Number(team.stadiumExpansionCount) || 0))) : 0;
+    const bonus = team ? (Number(team.stadiumExpansionBonusSeats) || 0) : 0;
+    return { count: n, bonusSeats: bonus };
+}
 function liveOutfieldStandsSvg(st) {
     const cx = 170, cy = 258;
     const T = liveStadiumTeams(st);
+    const exp = liveOutfieldExpansionOf(st);
     const section = (a0, a1, uni, alias, key, labelColor) => {
-        const r0 = 213.5, r1 = 236.5;
-        const rows = [217.4, 222.0, 226.6, 231.2, 235.8];
+        const r0 = 213.5;
+        const baseRows = [217.4, 222.0, 226.6, 231.2, 235.8];
+        const expRows1 = [240.2, 243.6];
+        const expRows2 = [247.8, 251.4];
+        const rows = baseRows.concat(exp.count >= 1 ? expRows1 : []).concat(exp.count >= 2 ? expRows2 : []);
+        const r1 = rows[rows.length - 1] + 2.4;
         let s = `<g class="lb-stand-sec lb-stand-${key}" data-team="${encodeText(alias)}"><title>${encodeText(alias)} 응원 구역 (외야)</title>`;
         /* 밝은 구장(돔 슬레이트 · 바다빛 · 앰버)에서도 응원석이 묻히지 않게 어두운 바탕 밴드를 먼저 깔고 팀 컬러를 얹는다 — 바깥 반경을 236.5 로 줄여 상단 스카이/호라이즌 백드롭이 보이게 */
         s += `<path class="lb-stand-base" d="${liveStandBandPath(r0, r1, a0, a1, cx, cy)}" fill="rgba(2,6,23,0.55)"/>`;
@@ -41508,10 +42213,18 @@ function liveOutfieldStandsSvg(st) {
         const labelFill = liveLightenHex(labelColor, 0.30);
         s += `<g class="lb-stand-label"><rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="3.4" fill="rgba(2,6,23,0.78)" stroke="${labelFill}" stroke-opacity="0.55" stroke-width="0.6"/>`
             + `<text class="lb-stand-label-text" x="${lp[0]}" y="${ty}" text-anchor="middle" font-size="${fs}" font-weight="900" fill="${labelFill}" opacity="0.98" stroke="rgba(2,6,23,0.75)" stroke-width="1.4" paint-order="stroke">${encodeText(label)}</text></g>`;
+        /* 🏗️ 증축 완공 표식 — 외야석 외곽에 작은 증축 배지 (1회 · 2회) */
+        if (exp.count >= 1) {
+            const ep = livePolarXY(r1 + 3.4, mid, cx, cy);
+            s += `<g class="lb-exp-badge" data-exp-count="${exp.count}"><rect x="${r1x(ep[0] - 15)}" y="${r1y(ep[1] - 4.4)}" width="30" height="8.8" rx="4.4" fill="rgba(2,6,23,0.82)" stroke="#fbbf24" stroke-width="0.6"/>`
+                + `<text x="${r1x(ep[0])}" y="${r1y(ep[1] + 1.5)}" text-anchor="middle" font-size="4.6" font-weight="900" fill="#fde68a">🏗️ 증축 ${exp.count}회</text></g>`;
+        }
         return s + '</g>';
     };
-    return `<g class="lb-outfield-stands">${section(225.6, 269.0, T.homeUni, T.homeAlias, 'home', T.homeColor)}${section(271.0, 314.4, T.awayUni, T.awayAlias, 'away', T.awayColor)}</g>`;
+    return `<g class="lb-outfield-stands" data-expansion="${exp.count}">${section(225.6, 269.0, T.homeUni, T.homeAlias, 'home', T.homeColor)}${section(271.0, 314.4, T.awayUni, T.awayAlias, 'away', T.awayColor)}</g>`;
 }
+function r1x(v) { return Math.round(v * 100) / 100; }
+function r1y(v) { return Math.round(v * 100) / 100; }
 
 /* 내야 관중석 — 포수 뒤(홈플레이트 뒤편) 좌·우 블록, 홈/원정 컬러 + 정적 관중 도트 */
 function liveInfieldStandsSvg(st) {
@@ -41530,16 +42243,31 @@ function liveInfieldStandsSvg(st) {
     return `<g class="lb-infield-stands">${block(3, T.homeUni, T.homeAlias, 'home')}${block(229, T.awayUni, T.awayAlias, 'away')}</g>`;
 }
 
-/* 🎀 1루·3루 파울라인 바깥 계단식 내야 관중석 — 파울존 가장자리의 빈 대각선 띠만 채운다.
-   덕아웃(s 106~160 · d 20~39) · 불펜(중심 d≈68) · 외야 관중석(r≥213.5)과 겹치지 않도록 s 12~94 · d 4.5~30 범위에만 그린다.
+/* 🎀 1루·3루 파울라인 바깥 계단식 내야 관중석 — 2027-01-01 파울존 확장으로 바깥쪽으로 이동했다.
+   · 확장된 파울존: 파울라인에서 수직 d 0~13 띠(lb-foul-zone)가 비고, 그 바깥 d 14~40 에 계단석이 선다
+     (기존 d 4.5~30 → d 14~40 · 파울라인과 관중석 사이 간격 9.5 확보)
+   · 덕아웃(s 106~160 · d 34~53) · 불펜(중심 d≈83) · 외야 관중석(r≥213.5)과 겹치지 않는다 (s 10~94 · d 14~40)
    3루(왼쪽)=원정팀 · 1루(오른쪽)=홈팀 (덕아웃과 같은 좌우 규칙) · 정적 도트만 사용 (난수 없음) */
+const LIVE_FOUL_ZONE_WIDTH = 13;      /* 파울라인에서 관중석 앞까지 비워 둔 파울존 폭 (수직 px) */
+const LIVE_DUG_XY = { away: [86, 236], home: [254, 236] };
+const LIVE_BULLPEN_XY = { away: [47, 252], home: [293, 252] };
+function liveFoulZoneSvg(th) {
+    /* 확장된 파울존 띠 — 파울라인과 관중석 사이의 흙빛 여유 공간 (파울 타구가 떨어지는 자리) */
+    const w = LIVE_FOUL_ZONE_WIDTH;
+    const dx = Math.round(w * 0.7071 * 100) / 100;
+    const dTop = Math.round((258 - dx) * 100) / 100, dBot = Math.round((258 + dx) * 100) / 100;
+    return `<g class="lb-foul-zone" data-foul-zone-width="${w}" pointer-events="none">`
+        + `<path d="M170 258 L23 111 L${23 - dx} ${111 + dx} L${dTop} ${dBot} Z" fill="rgba(146,104,68,0.42)" stroke="rgba(255,255,255,0.10)" stroke-width="0.6"/>`
+        + `<path d="M170 258 L317 111 L${317 + dx} ${111 + dx} L${170 + dx} ${dBot} Z" fill="rgba(146,104,68,0.42)" stroke="rgba(255,255,255,0.10)" stroke-width="0.6"/>`
+        + `</g>`;
+}
 function liveFoulStandsSvg(st) {
     const T = liveStadiumTeams(st);
     const block = (uni, alias, key, sideLabel) => {
-        const x0 = 12, w = 82, y0 = 4.5, h = 25.5;
+        const x0 = 10, w = 84, y0 = 14, h = 26;
         /* 어두운 유니폼(쌍둥이·곰돌이·갈매기 등)도 배경에 묻히지 않게 바탕·도트를 살짝 밝힌 팀 톤 */
         const body = liveLightenHex(uni.p, 0.16), edge = liveLightenHex(uni.p, 0.34), dotCol = liveLightenHex(uni.p, 0.26);
-        let s = `<g class="lb-foul-stand-sec lb-foul-${key}" data-team="${encodeText(alias)}"><title>${encodeText(alias)} 응원 구역 (${sideLabel} 파울라인 옆 계단석)</title>`;
+        let s = `<g class="lb-foul-stand-sec lb-foul-${key}" data-team="${encodeText(alias)}" data-perp-min="${y0}" data-perp-max="${y0 + h}"><title>${encodeText(alias)} 응원 구역 (${sideLabel} 파울라인 옆 계단석)</title>`;
         s += `<rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="6" fill="rgba(2,6,23,0.55)"/>`;
         s += `<rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="6" fill="${body}" opacity="0.24" stroke="${edge}" stroke-width="0.9" stroke-opacity="0.62"/>`;
         [y0 + 4.1, y0 + 8.4, y0 + 12.7, y0 + 17, y0 + 21.3].forEach((ry, i) => {
@@ -41547,7 +42275,7 @@ function liveFoulStandsSvg(st) {
             s += `<line class="lb-foul-row" x1="${x0 + 6}" y1="${ry}" x2="${x0 + w - 6}" y2="${ry}" stroke="${col}" stroke-width="2.25" stroke-linecap="round" stroke-dasharray="0.1 ${(4.3 + (i % 2) * 0.5).toFixed(1)}" stroke-dashoffset="${(i * 1.6).toFixed(1)}" opacity="${(i % 2 === 0 ? 0.34 : 0.62).toFixed(2)}"/>`;
         });
         /* 계단 통로 두 줄 — 층계를 나누는 아담한 아일 */
-        [x0 + 29, x0 + 55].forEach(ax => {
+        [x0 + 30, x0 + 56].forEach(ax => {
             s += `<line x1="${ax}" y1="${y0 + 2.6}" x2="${ax}" y2="${y0 + h - 2.6}" stroke="rgba(2,6,23,0.55)" stroke-width="1.5" stroke-linecap="round"/>`;
         });
         return s + '</g>';
@@ -41600,13 +42328,29 @@ function liveDomeRoofSvg(th) {
    · FORTRESS(수원)   : 전통 성곽·망루 실루엣 + 언덕
    · PORT(인천)       : 서해 수평선 + 사장교 실루엣
    전부 정적 도형 (SMIL 0 · blur 0 · Math.random 0) */
+/* ☀️ 주말 낮 경기 하늘 — 해와 구름 (야간 별·달 대신) · 정적 도형 · Math.random 0 */
+function liveDaySkySvg(th) {
+    if (!th || !th.dayGame) return '';
+    let s = `<g class="lb-day-sky" pointer-events="none" clip-path="url(#lbRound)">`;
+    s += `<circle class="lb-sun-halo" cx="296" cy="26" r="18" fill="#fef08a" opacity="0.34"/>`;
+    s += `<circle class="lb-sun" cx="296" cy="26" r="11" fill="#fde047" opacity="0.95"/>`;
+    [[58, 22, 1], [150, 15, 0.8], [224, 32, 0.7]].forEach(c => {
+        s += `<g class="lb-cloud" opacity="0.86" transform="translate(${c[0]} ${c[1]}) scale(${c[2]})">`
+            + `<ellipse cx="0" cy="0" rx="16" ry="6" fill="#ffffff" opacity="0.86"/>`
+            + `<ellipse cx="-8" cy="-3" rx="8" ry="5" fill="#ffffff" opacity="0.9"/>`
+            + `<ellipse cx="7" cy="-4" rx="9" ry="6" fill="#ffffff" opacity="0.88"/></g>`;
+    });
+    return s + '</g>';
+}
 function liveBackdropSvg(th) {
     if (!th || th.dome || !th.backdrop || th.backdrop === 'DOME') return '';
     const kind = th.backdrop;
     const base = 108;
     const r1 = (v) => Math.round(v * 10) / 10;
     const star = (x, y, r, o) => `<circle class="lb-star" cx="${x}" cy="${y}" r="${r || 0.8}" fill="#f8fafc" opacity="${o || 0.8}"/>`;
-    const stars = (list) => list.map(p => star(p[0], p[1], p[2], p[3])).join('');
+    /* ☀️ 주말 낮 경기 — 별·초승달은 숨기고 해·구름을 따로 그린다 */
+    const stars = (list) => th.dayGame ? '' : list.map(p => star(p[0], p[1], p[2], p[3])).join('');
+    const moon = (d, o) => th.dayGame ? '' : `<path class="lb-moon" d="${d}" fill="#fde68a" opacity="${o}"/>`;
     const waves = (list) => list.map(w => `<path class="lb-wave" d="M${w[0]} ${w[1]} q4 -2 8 0 t8 0 t8 0" fill="none" stroke="#bae6fd" stroke-width="${w[3] || 0.8}" stroke-linecap="round" opacity="${w[2] || 0.38}"/>`).join('');
     const winCols = (x, w, top, col) => {
         const xs = [r1(x + w * 0.28), r1(x + w * 0.72)];
@@ -41647,7 +42391,7 @@ function liveBackdropSvg(th) {
     } else if (kind === 'MOUNTAINS') {
         /* 대구 — 겹겹이 펼쳐진 푸른 산맥 3겹 + 별·초승달 */
         s += stars([[22, 10, 0.9, 0.85], [48, 20, 0.7, 0.7], [92, 8, 0.8, 0.8], [130, 14, 0.7, 0.65], [214, 9, 0.8, 0.8], [252, 12, 0.7, 0.7], [330, 10, 0.8, 0.75]]);
-        s += `<path class="lb-moon" d="M302 8 A8 8 0 1 0 312 19 A6.4 6.4 0 1 1 302 8 Z" fill="#fde68a" opacity="0.95"/>`;
+        s += moon('M302 8 A8 8 0 1 0 312 19 A6.4 6.4 0 1 1 302 8 Z', 0.95);
         s += `<path class="lb-ridge-back" d="M-4 108 L-4 60 Q12 44 28 54 Q48 30 68 46 Q90 22 112 42 Q134 26 156 44 Q178 20 200 40 Q222 26 244 44 Q266 22 288 42 Q310 28 328 44 Q336 40 344 48 L344 108 Z" fill="#3c5f9b" opacity="0.95"/>`;
         s += `<path class="lb-ridge-back-crest" d="M-4 60 Q12 44 28 54 Q48 30 68 46 Q90 22 112 42 Q134 26 156 44 Q178 20 200 40 Q222 26 244 44 Q266 22 288 42 Q310 28 328 44 Q336 40 344 48" fill="none" stroke="#bfdbfe" stroke-width="0.9" opacity="0.40"/>`;
         s += `<path class="lb-ridge-mid" d="M-4 108 L-4 72 Q16 58 36 68 Q58 46 82 62 Q106 42 132 60 Q158 44 184 60 Q210 42 236 60 Q262 44 288 60 Q314 48 336 60 L344 64 L344 108 Z" fill="#2a4677"/>`;
@@ -41765,7 +42509,7 @@ function liveBackdropSvg(th) {
     } else if (kind === 'FORTRESS') {
         /* 수원 — 아담한 전통 성곽(여장)과 망루 + 언덕 */
         s += stars([[26, 10, 0.8, 0.8], [70, 8, 0.6, 0.6], [116, 14, 0.7, 0.65], [236, 9, 0.7, 0.7], [300, 12, 0.8, 0.75], [330, 20, 0.6, 0.6]]);
-        s += `<path class="lb-moon" d="M318 8 A6.6 6.6 0 1 0 326 17.4 A5.2 5.2 0 1 1 318 8 Z" fill="#fde68a" opacity="0.9"/>`;
+        s += moon('M318 8 A6.6 6.6 0 1 0 326 17.4 A5.2 5.2 0 1 1 318 8 Z', 0.9);
         s += `<path class="lb-hill" d="M-4 108 L-4 76 Q34 58 78 66 Q122 60 156 76 Q184 86 196 108 Z" fill="#1b2a48"/>`;
         /* 성벽 — 언덕 능선을 따라 여장(총안)이 반복되는 회색 석성 */
         s += `<path class="lb-fortress-wall" d="M6 72 L30 62 L54 60 L78 64 L104 62 L128 68 L150 78 L150 88 L128 78 L104 72 L78 74 L54 70 L30 72 L6 82 Z" fill="#64748b" stroke="#cbd5e1" stroke-width="0.7"/>`;
@@ -41897,7 +42641,8 @@ function liveDugoutsSvg(st) {
             <line x1="-22" y1="4.5" x2="22" y2="4.5" stroke="${uni.a}" stroke-width="0.6" opacity="0.25"/>
             ${seats.map((sx, i) => `<circle cx="${sx}" cy="-2.8" r="2.15" fill="${i % 2 === 0 ? uni.p : uni.a}" stroke="${i % 2 === 0 ? uni.a : uni.p}" stroke-width="0.6"/><circle cx="${sx}" cy="-3.7" r="0.85" fill="${i % 2 === 0 ? uni.a : uni.p}" opacity="0.8"/>`).join('')}
         </g>`;
-    return `<g class="lb-dugouts">${dug(96, 226, 45, T.awayUni, '3루', T.awayAlias)}${dug(244, 226, -45, T.homeUni, '1루', T.homeAlias)}</g>`;
+    /* 📐 2027-01-01 파울존 확장 — 덕아웃을 파울라인에서 바깥(수직 d≈44)으로 이동 (기존 중심 d≈30) */
+    return `<g class="lb-dugouts" data-dug-away="${LIVE_DUG_XY.away.join(',')}" data-dug-home="${LIVE_DUG_XY.home.join(',')}">${dug(LIVE_DUG_XY.away[0], LIVE_DUG_XY.away[1], 45, T.awayUni, '3루', T.awayAlias)}${dug(LIVE_DUG_XY.home[0], LIVE_DUG_XY.home[1], -45, T.homeUni, '1루', T.homeAlias)}</g>`;
 }
 
 /* 조명탑 — 외야 관중석 뒤편 4기(양 코너 대형 2기 + 중앙 2기), 마스트·램프 패널 디테일. 돔구장은 실내 조명 링이 대신한다 */
@@ -42030,11 +42775,13 @@ function liveFieldSvg(st) {
     }).join('');
     const baseLabels = [['1B', 244, 214], ['2B', 170, 118], ['3B', 96, 214], ['H', 150, 266]]
         .map(l => `<text x="${l[1]}" y="${l[2]}" text-anchor="middle" font-size="7.5" font-weight="800" fill="#f8fafc" stroke="rgba(2,6,23,0.85)" stroke-width="1.8" paint-order="stroke" opacity="0.94">${l[0]}</text>`).join('');
+    /* 📐 2027-01-01 파울존 확장 — 불펜을 파울라인에서 바깥(중심 d≈83 · y 252)으로 이동 */
+    const bpY = 252;
     const bullpen = (cx) => `
-        <g opacity="0.82">
-            <ellipse cx="${cx}" cy="242" rx="13" ry="9" fill="${th.grassBot}" stroke="${th.grassHi}" stroke-width="0.8"/>
-            <circle cx="${cx}" cy="242" r="4.2" fill="${th.dirtHome}" stroke="${th.dirtStroke}" stroke-width="0.8"/>
-            <rect x="${cx - 1.4}" y="241.4" width="2.8" height="1.2" rx="0.4" fill="#f8fafc"/>
+        <g class="lb-bullpen" opacity="0.82">
+            <ellipse cx="${cx}" cy="${bpY}" rx="13" ry="9" fill="${th.grassBot}" stroke="${th.grassHi}" stroke-width="0.8"/>
+            <circle cx="${cx}" cy="${bpY}" r="4.2" fill="${th.dirtHome}" stroke="${th.dirtStroke}" stroke-width="0.8"/>
+            <rect x="${cx - 1.4}" y="${bpY - 0.6}" width="2.8" height="1.2" rx="0.4" fill="#f8fafc"/>
         </g>`;
     /* 🎞️ rAF 잔상 트레일 도트 — liveMotionStart 가 매 프레임 좌표·opacity 를 갱신한다.
        안타·장타는 타구 궤적 잔상 호(arc) + 굴러간 자리 궤적 + 추가 잔상 도트를 더한다 */
@@ -42042,7 +42789,7 @@ function liveFieldSvg(st) {
     const hitTrail = liveHitTrailSvg(st, m);
 
     return `
-    <svg class="lb-svg" viewBox="0 0 340 306" role="img" aria-label="2D 야구장 — ${st.aName} vs ${st.bName}">
+    <svg class="lb-svg" viewBox="0 0 340 306" data-daynight="${th.timeMode}" data-gametime="${th.gameTime.dayIdx}" role="img" aria-label="2D 야구장 — ${st.aName} vs ${st.bName} (${th.gameTime.label})">
         <defs>
             <linearGradient id="lbSky" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stop-color="${th.bgTop}"/><stop offset="55%" stop-color="${th.bgMid}"/><stop offset="100%" stop-color="${th.bgBot}"/>
@@ -42075,12 +42822,15 @@ function liveFieldSvg(st) {
         ${th.dome ? `<rect class="lb-dome-glow" x="0" y="0" width="340" height="306" rx="14" fill="url(#lbDomeTop)"/>` : ''}
         <!-- 🏙️ 구장별 스카이 백드롭 (외야 관중석 뒤 · 가장 뒷 레이어 — 선수·공·라벨을 가리지 않는다) -->
         ${liveBackdropSvg(th)}
+        ${th.dayGame ? liveDaySkySvg(th) : ''}
+        <!-- 📐 확장된 파울존 띠 (파울라인 ↔ 관중석 사이) -->
+        ${liveFoulZoneSvg(th)}
         <!-- 🏟️ 경기장 바깥 환경 — (돔 지붕 트러스·조명 링) + 외야·내야·파울라인 관중석 + 조명탑 + 소품 -->
         ${liveDomeRoofSvg(th)}
         ${liveOutfieldStandsSvg(st)}
         ${liveInfieldStandsSvg(st)}
         ${liveFoulStandsSvg(st)}
-        ${liveFloodlightsSvg(th.dome)}
+        ${liveFloodlightsSvg(th.dome || th.dayGame)}
         ${liveLandmarkSvg(th)}
         <!-- 외야 잔디 — 구장별 4종 잔디 패턴 + 안쪽 비네트 -->
         <g clip-path="url(#lbSector)">
@@ -42123,7 +42873,7 @@ function liveFieldSvg(st) {
         <text x="70" y="134" text-anchor="middle" font-size="7.5" font-weight="900" fill="#93c5fd" stroke="rgba(2,6,23,0.6)" stroke-width="1.8" paint-order="stroke" transform="rotate(-26 70 134)">2BH</text>
         <text x="270" y="134" text-anchor="middle" font-size="7.5" font-weight="900" fill="#93c5fd" stroke="rgba(2,6,23,0.6)" stroke-width="1.8" paint-order="stroke" transform="rotate(26 270 134)">3BH</text>
         <!-- 불펜 · 1루/3루 덕아웃 -->
-        ${bullpen(58)}${bullpen(282)}
+        ${bullpen(LIVE_BULLPEN_XY.away[0])}${bullpen(LIVE_BULLPEN_XY.home[0])}
         ${liveDugoutsSvg(st)}
         <!-- 백스톱 -->
         <path d="M116 279 Q170 270 224 279" fill="none" stroke="#1e3a5f" stroke-width="2" opacity="0.8"/>
@@ -42711,28 +43461,69 @@ function liveAbs3dLayoutOf(meta) {
     const gapPx = cmV * PXCM;
     const vs = liveAbs3dVariantOf(meta);
     const variant = vs.variant, side = vs.side;
-    const yIn = Math.max(-(hh - BR - 2), Math.min(hh - BR - 2, ny * hh));
+    /* 📐 2027-01-01 궤적 ↔ 판정 존 일치 — 2D ABS 도트와 같은 정규화 좌표(nx·ny)와 '걸친 경계'(edge)에서 통과점을 뽑는다.
+       · 위/아래로 걸치면 공이 존 상단·하단 경계에 정확히 지나간다 (가운데로 치우치지 않는다)
+       · 모서리는 가로·세로 두 경계에 동시에 걸친다 · 좌우 걸침은 기존과 동일한 식
+       · 구세이브(edge 없음)는 좌우 걸침으로 폴백한다 */
+    const edgeStr = String(meta.edge || '');
+    let hEdge = /[LR]/.test(edgeStr), vEdge = /[TB]/.test(edgeStr);
+    const sx = nx >= 0 ? 1 : -1;
+    let sy = ny >= 0 ? 1 : -1;
+    /* edge 없는 구세이브·합성 메타 폴백 — 기존(2026) 레이아웃 규칙 그대로: splitA=아래 경계 · splitB=위 경계 · 그 밖=좌우 경계 */
+    if (!hEdge && !vEdge) {
+        if (variant === 'splitA') { vEdge = true; sy = 1; }
+        else if (variant === 'splitB') { vEdge = true; sy = -1; }
+        else hEdge = true;
+    }
+    const inX = hEdge ? sx * (hw - (BR - gapPx)) : Math.max(-(hw - BR - 2), Math.min(hw - BR - 2, nx * hw));
+    const inY = vEdge ? sy * (hh - (BR - gapPx)) : Math.max(-(hh - BR - 2), Math.min(hh - BR - 2, ny * hh));
+    const outX = hEdge ? sx * (hw + BR + gapPx) : inX;
+    const outY = vEdge ? sy * (hh + BR + gapPx) : inY;
     let M, Q;
     if (variant === 'strike') {
-        /* 공 가장자리가 중간면 경계를 cm 만큼 묻힌다 → 공 중심은 경계 안쪽 (BR − cm)px */
-        M = { x: side * (hw - (BR - gapPx)), y: yIn, z: 0 };
-        Q = { x: M.x - side * 7, y: M.y + 6, z: hd };
+        /* 공 가장자리가 걸친 경계를 cm 만큼 묻는다 → 공 중심은 경계 안쪽 (BR − cm×1.95)px */
+        if (vEdge && !hEdge && sy > 0) {
+            /* 하단 걸침 — 내려오는 공(아래로 3px)이 끝면에서 경계에 딱 닿는다 */
+            M = { x: inX, y: inY - 3, z: 0 };
+            Q = { x: inX, y: inY, z: hd };
+        } else if (vEdge && !hEdge && sy < 0) {
+            /* 상단 걸침 — 내려오는 공이 안쪽(아래)으로 6px 지나간다 */
+            M = { x: inX, y: inY, z: 0 };
+            Q = { x: inX, y: inY + 6, z: hd };
+        } else {
+            M = { x: inX, y: inY, z: 0 };
+            const qx = inX + (hEdge ? -sx * 7 : 0);
+            const qy = Math.min(inY + 6, hh - (BR - gapPx) - 0.4);
+            Q = { x: qx, y: qy, z: hd };
+        }
     } else if (variant === 'splitA') {
-        /* 중간면은 높이·폭 안(통과) · 끝면 아래로 공과 경계 사이 틈이 cm */
-        M = { x: side * (18 + liveAbs3dHash(meta.pa, 13) * 12), y: hh - BR - 0.5, z: 0 };
-        Q = { x: M.x + side * 1.5, y: hh + BR + gapPx, z: hd };
+        /* 중간면은 안(통과) · 끝면은 같은 경계 밖으로 이탈 — 걸친 축(위/아래 또는 좌/우)을 그대로 따른다 */
+        if (vEdge || (!hEdge && Math.abs(ny) >= Math.abs(nx))) {
+            M = { x: inX, y: sy * (hh - BR - 0.5), z: 0 };
+            Q = { x: inX + sx * 1.5, y: sy * (hh + BR + gapPx), z: hd };
+        } else {
+            M = { x: sx * (hw - BR - 0.5), y: inY, z: 0 };
+            Q = { x: sx * (hw + BR + gapPx), y: inY + 6, z: hd };
+        }
     } else if (variant === 'splitB') {
-        /* 중간면 위로 cm 벗어남 · 끝면 위 경계에 공이 2.2px 걸침 */
-        M = { x: side * (16 + liveAbs3dHash(meta.pa, 13) * 10), y: -(hh + BR + gapPx), z: 0 };
-        Q = { x: M.x, y: -(hh - BR + 2.2), z: hd };
+        /* 중간면은 경계 밖으로 cm 이탈 · 끝면은 경계에 살짝 걸침 — 같은 축을 따라 안쪽으로 돌아온다 */
+        if (vEdge || (!hEdge && Math.abs(ny) >= Math.abs(nx))) {
+            M = { x: inX, y: sy * (hh + BR + gapPx), z: 0 };
+            Q = { x: inX, y: sy * (hh - BR + 2.2), z: hd };
+        } else {
+            M = { x: sx * (hw + BR + gapPx), y: inY, z: 0 };
+            Q = { x: sx * (hw - BR + 2.2), y: inY, z: hd };
+        }
     } else {
-        /* 중간면·끝면 모두 옆으로 벗어남 — 공과 경계 사이 틈이 cm */
-        M = { x: side * (hw + BR + gapPx), y: yIn, z: 0 };
-        Q = { x: M.x + side * 7, y: M.y + 6, z: hd };
+        /* 볼 — 중간면·끝면 모두 걸친 경계 밖으로 cm 이상 벗어남 */
+        M = { x: outX, y: outY, z: 0 };
+        const qx = outX + (hEdge ? sx * 7 : 0);
+        const qy = vEdge ? outY + (sy > 0 ? 6 : -1) : outY + 6;
+        Q = { x: qx, y: qy, z: hd };
     }
     const vx = (Q.x - M.x) / hd, vy = (Q.y - M.y) / hd;
     const S = { x: M.x - vx * 136, y: M.y - vy * 136, z: -136 };   /* 투수 손 쪽 출발점 */
-    const E = { x: Q.x + side * 5, y: Q.y, z: hd };                /* 끝면 통과점 — 공이 여기서 멈춘다(판 앞으로 5px) */
+    const E = { x: Q.x + (hEdge ? side * 5 : 0), y: Q.y, z: hd };  /* 끝면 통과점 — 공이 여기서 멈춘다(판 앞으로 5px) */
     /* ⚾ 구종별 궤적 곡률 — 커브·포크·체인지업은 아래로 처지고 직구는 살짝 뜬다. S·M·Q·E 통과점은 그대로,
        공은 S→E 를 2차 베지어(제어점 C)로 지난다 — 곡률 0(구종 없음·직선 구종)이면 기존 직선과 완전히 같다 */
     const arc = liveAbs3dArcOf(meta.pitch);
@@ -42981,6 +43772,7 @@ function liveBroadcastSlots(st) {
         bar: `
             <span class="lb-live"><i></i>LIVE</span>
             <span class="lb-title">${st.year}시즌 ${st.month}월 ${st.week}주 · ${st.stageLabel}</span>
+            ${(() => { const gt = typeof liveGameTimeOf === 'function' ? liveGameTimeOf(st) : null; return gt ? `<span class="lb-gametime ${gt.day ? 'day' : 'night'}" title="${gt.dayName} ${gt.label} ${gt.clock}">${gt.short}</span>` : ''; })()}
             <button onclick="liveToggleSound()" class="lb-snd ${sndOn ? 'on' : 'off'}" aria-label="응원가·효과음 소리" title="${sndOn ? '응원가·효과음 끄기' : '응원가·효과음 켜기'}">${sndOn ? '🔊' : '🔇'}</button>
             <button onclick="sfx('click'); closeLiveBroadcast()" class="lb-x" aria-label="닫기">✕</button>`,
         score: liveScoreboardHtml(viewSt),
@@ -44690,6 +45482,8 @@ function draftAssign(p, team) {
     /* 🛡️ 신인 드래프트 지명(유저·AI 모두) — 첫 스토브리그(시즌 종료 후 game.year+1)에서도 FA 보상 자동 보호
        · 8월 지명 시 game.year 는 2027, 시즌 종료 후 스토브리그는 game.year 2028 — 그래서 game.year + 1 로 태깅한다 */
     p.faAutoProtectYear = game.year + 1;
+    /* ⚠️ 2027-01-01 — 신인 드래프트 지명(유저 구단) 직전 로스터 만원 안내 (소프트 안내 · 진행은 계속) */
+    if (typeof warnUserRosterFullModal === 'function' && team.id === game.userTeamId) warnUserRosterFullModal('신인 드래프트');
     team.roster.push(p);
     assignUniqueJerseyNumber(team, p);
     autoAssignLineupAndRotation(team.roster);
@@ -44699,9 +45493,9 @@ function draftAssign(p, team) {
         addLog(`👑 [S+ 특급 지명!] ${team.name}이(가) ${p.name}(${POS_LABEL[p.pos]} · OVR ${p.ovr} / 잠재 ${p.pot})을(를) 지명했습니다 — 5~6년에 한 번 나오는 MLB급 재능!`, 'CHAMP');
         if (typeof clubNewsGenerational === 'function') clubNewsGenerational(p, team);
     }
-    /* 8월 드래프트 직후 로스터 상한(ROSTER_HARD_CAP) 초과분 즉시 정리 — 시즌 중에도 상한을 넘기지 않는다.
+    /* 8월 드래프트 직후 로스터 상한(정식 68 + 육성 15 = 83명) 초과분 즉시 정리 — 시즌 중에도 상한을 넘기지 않는다.
        방금 지명한 선수는 첫 정리에서 보호해, 지명 직후 잘려나가는 일이 없게 한다 (11R 후반 지명의 의미 유지) */
-    if (team.roster.length > ROSTER_HARD_CAP) {
+    if (team.roster.length > ROSTER_TOTAL_CAP || rosterDevSlotCount(team) > ROSTER_DEV_SLOT_CAP) {
         /* 올해 지명한 선수는 드래프트 당일에는 잘리지 않게 보호한다 —
            11R 지명권이 서로를 밀어내지 않고, 상한 초과분은 2군 베테랑·저가치 자원에서 정리된다 */
         const protect = team.roster.filter(x => x.draftedYear === game.year || x.id === p.id).map(x => x.id);
@@ -44825,6 +45619,8 @@ function renderDraftModal() {
 }
 
 function openDraftModal() {
+    /* ⚠️ 2027-01-01 — 드래프트 시작 전 로스터 만원 안내 (소프트 안내 — [닫기] 후 그대로 진행 가능, 소프트락 0%) */
+    if (typeof warnUserRosterFullModal === 'function' && typeof getUserTeam === 'function') warnUserRosterFullModal('신인 드래프트');
     renderDraftModal();
 }
 
@@ -44881,7 +45677,7 @@ function finishDraftAndResumeSeason() {
         addLog(`🎓 [신인 드래프트 완료] 신인 ${picks.length}명 입단: ${picks.slice(0, 5).map(p => p.name).join(', ')}${picks.length > 5 ? ' 외' : ''}`, 'GOOD');
     }
     if (d && d.trimmed && d.trimmed.length) {
-        addLog(`🧹 [로스터 정리] ${ROSTER_HARD_CAP}명 상한에 맞춰 ${d.trimmed.length}명과 작별했습니다. (${d.trimmed.slice(0, 3).join(', ')}${d.trimmed.length > 3 ? ' 외' : ''})`, 'INFO');
+        addLog(`🧹 [로스터 정리] 정식 ${ROSTER_HARD_CAP}명 + 육성 ${ROSTER_DEV_SLOT_CAP}명(${ROSTER_TOTAL_CAP}명) 상한에 맞춰 ${d.trimmed.length}명과 작별했습니다. (${d.trimmed.slice(0, 3).join(', ')}${d.trimmed.length > 3 ? ' 외' : ''})`, 'INFO');
     }
     sfx('fanfare');
     closeUniversalModal();
@@ -45127,10 +45923,11 @@ function renderOfficeTab(body, team) {
     const myRank = standings.findIndex(t => t.id === team.id) + 1;
     const allPlayers = [];
     game.teams.forEach(t => t.roster.forEach(p => allPlayers.push({ p: p, t: t })));
-    /* 규정타석 근사 — 시즌 10경기 미만일 때만 최소 15타수, 이후 팀 경기당 2.4타수 기준 */
-    const leagueGp = game.teams.reduce((mx, t) => Math.max(mx, t.wins + t.losses + t.draws), 0);
-    const minAb = leagueGp < 10 ? 15 : Math.max(15, Math.floor(leagueGp * 2.4));
-    const topBatters = allPlayers.filter(x => x.p.seasonStats.ab >= minAb)
+    /* 🏅 규정타석 — KBO 규정(팀 경기수 × 3.1 · 타석 = 타수 + 볼넷) 단일 함수 kboBatMinPlateAppearances 사용
+       (연말 시상식 타격왕과 같은 기준 · 시즌 극초반 10경기 미만만 최소 15타석 가드) */
+    const leagueGp = game.teams.reduce((mx, t) => Math.max(mx, teamGamesPlayedOf(t)), 0);
+    const minPa = kboBatMinPlateAppearances(leagueGp);
+    const topBatters = allPlayers.filter(x => kboBatPlateAppearancesOf(x.p) >= minPa)
         .sort((a, b) => (b.p.seasonStats.h / Math.max(1, b.p.seasonStats.ab)) - (a.p.seasonStats.h / Math.max(1, a.p.seasonStats.ab))).slice(0, 5);
     /* 개막 전(리그 경기 0 · 투구 기록 없음)에는 0승 0패 투수 5명이 나오지 않도록 거른다 — 타격 TOP 5 와 같은 빈 상태 문구 */
     const topPitchers = allPlayers.filter(x => (x.p.pos === 'SP' || x.p.pos === 'RP')
@@ -45719,8 +46516,9 @@ function futuresStatLine(p) {
 
 function renderRosterTab(body, team) {
     ensureCaptains();
-    const battersCapPool = team.roster.filter(p => !p.isForeign && p.pos !== 'SP' && p.pos !== 'RP');
-    const pitchersCapPool = team.roster.filter(p => !p.isForeign && (p.pos === 'SP' || p.pos === 'RP'));
+    /* 🧢 주장 후보 — 군 복무 중(입대·상무) 선수는 제외 (captainEligible 단일 기준) */
+    const battersCapPool = team.roster.filter(p => captainEligible(p, false));
+    const pitchersCapPool = team.roster.filter(p => captainEligible(p, true));
     const act = p => p.squad === 1 && healthy(p);
     const rotN = rotationSizeOf();
     const sps = team.roster.filter(p => act(p) && p.role === 'SP' && p.rotationSlot >= 1 && p.rotationSlot <= rotN).sort((a, b) => a.rotationSlot - b.rotationSlot);
@@ -45755,7 +46553,7 @@ function renderRosterTab(body, team) {
                 </div>
             </div>
             <div class="flex flex-wrap gap-2">
-                <span class="chip ${team.roster.length >= ROSTER_HARD_CAP ? 'chip-rose' : 'chip-sky'}">📋 선수단 ${team.roster.length}/${ROSTER_HARD_CAP}명</span>
+                <span class="chip ${(rosterRegularCount(team) + rosterDevSlotCount(team)) >= ROSTER_TOTAL_CAP ? 'chip-rose' : (rosterRegularCount(team) >= ROSTER_HARD_CAP ? 'chip-gold' : 'chip-sky')}" title="정식 등록(등번호 보유) ${ROSTER_HARD_CAP}명 + 등번호 없는 육성선수 ${ROSTER_DEV_SLOT_CAP}명 = 최대 ${ROSTER_TOTAL_CAP}명. 정식 등록이 가득 차면 새 선수는 등번호 없는 육성선수 슬롯으로 들어가고, 정식 등록 시 등번호를 받습니다">📋 선수단 ${team.roster.length}명 <span class="font-normal opacity-85">· 정식 ${rosterRegularCount(team)}/${ROSTER_HARD_CAP} · 🌱 육성 ${rosterDevSlotCount(team)}/${ROSTER_DEV_SLOT_CAP}${rosterMilitaryCount(team) ? ` · 🪖 군보류 ${rosterMilitaryCount(team)}명` : ''}</span></span>
                 ${(() => {
                     const entryN = firstTeamEntryCount(team), entryMax = firstTeamEntryLimit(team);
                     const expanded = entryMax > FIRST_TEAM_ENTRY.base;
@@ -45770,6 +46568,7 @@ function renderRosterTab(body, team) {
                 <button onclick="recoverTeamFatigue()" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] cursor-pointer">🔋 피로회복 (0.8억)</button>
                 <button onclick="openJerseyManagerModal()" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 font-bold text-[11px] cursor-pointer">🔢 등번호 관리</button>
             </div>
+            <p class="text-[10px] text-slate-400 leading-snug">📋 <b class="text-sky-300">로스터 한도</b> — 정식 등록(등번호 보유) <b class="text-sky-300">${ROSTER_HARD_CAP}명</b> + 등번호 없는 육성선수 <b class="text-sky-300">${ROSTER_DEV_SLOT_CAP}명</b> = 최대 <b class="text-sky-300">${ROSTER_TOTAL_CAP}명</b>. <b class="text-amber-300">🪖 군 복무(군보류) 선수는 이 정원에 포함되지 않습니다.</b> 정식 등록이 가득 차면 새로 합류하는 선수는 등번호 없는 육성선수 슬롯으로 들어가고, 2군 카드의 <b class="text-sky-300">정식 등록</b>으로 등번호를 부여할 수 있습니다. ${ROSTER_TOTAL_CAP}명까지 가득 찬 상태에서 새 선수가 들어오면 <b class="text-rose-300">보호 대상</b>(1군 주전·선발·불펜, 프랜차이즈 레전드, 군 복무, 은퇴 면담 대기, 포수·유격수 최우수 1명, 포지션 유일 1명)을 뺀 나머지 중 <b class="text-rose-300">등번호 없는 육성선수 → 2군</b> 순서로, 같은 순서 안에서는 저가치·고령 선수부터 정리합니다.</p>
             <p class="text-[10px] text-slate-400 leading-snug">💡 샐러리캡은 <b class="text-amber-300">연봉 상위 40명 100% 합계</b> 기준입니다 — <b class="text-amber-300">2군 이동 시 샐캡 감액 없음</b>. 2군으로 내린 선수는 🔒 2군 고정으로 유지되며(자동배치가 1군으로 돌리지 않음), 필요하면 <b class="text-amber-300">🔓 고정 해제</b>로 풀 수 있습니다. 2군 카드의 <b class="text-amber-300">🔒 2군 고정</b> / <b class="text-amber-300">🔓 고정 해제</b>로 2군 선수의 자동배치 포함 여부를 바꿀 수 있습니다. <b class="text-rose-300">방출</b> 시 FA·다년계약 잔여 기간이 있는 선수만 잔여 연봉의 50% 위약금이 영입예산에서 차감(부족분은 다음 시즌)되고, <b class="text-emerald-300">일반 단년 연봉 선수는 위약금 없이</b> 방출됩니다. 팬 여론 -2% · 캡이 즉시 줄어듭니다.</p>
             <p class="text-[10px] text-slate-400 leading-snug">${traitLegendHtml()}</p>
         </div>
@@ -45877,6 +46676,7 @@ function renderRosterTab(body, team) {
                             <div class="flex items-center gap-1 shrink-0">
                                 <button onclick="moveLineupOrder('${p.id}', -1)" class="row-ctl px-1.5 py-1 rounded bg-slate-800 text-[10px] cursor-pointer">▲</button>
                                 <button onclick="moveLineupOrder('${p.id}', 1)" class="row-ctl px-1.5 py-1 rounded bg-slate-800 text-[10px] cursor-pointer">▼</button>
+                                <button onclick="sendBatterToBench('${p.id}')" title="타순에서 빼고 벤치(대타/대수비)로 이동" class="row-ctl px-1.5 py-1 rounded bg-amber-800/80 hover:bg-amber-700 text-amber-100 text-[10px] font-bold cursor-pointer whitespace-nowrap">벤치</button>
                                 <button onclick="togglePlayerSquad('${p.id}', 2)" class="row-ctl px-1.5 py-1 rounded bg-slate-800 text-[10px] cursor-pointer whitespace-nowrap">2군</button>
                                 ${rosterReleaseBtn(p)}
                             </div>
@@ -45895,6 +46695,7 @@ function renderRosterTab(body, team) {
                         <div class="flex items-center justify-between gap-1.5">
                             <button onclick="openPlayerDetailModal('${p.id}')" class="min-w-0 flex-1 text-left flex flex-wrap items-center gap-x-1 gap-y-0.5"><b class="text-slate-400 whitespace-nowrap">벤치 ${POS_LABEL[p.pos]}</b> <b class="text-slate-200 break-keep">${p.name}</b> <span class="text-slate-400">${ovrLabel(p)}</span> ${traitMini(p)}${subPosChip(p)}${rehabBadgeHtml(p)}${complaintBadgeHtml(p)}</button>
                             <div class="flex items-center gap-1 shrink-0">
+                                <button onclick="bringBatterFromBench('${p.id}')" title="1군 타순으로 입장 — 빈 타순 우선, 없으면 9번과 교체" class="row-ctl px-1.5 py-1 rounded bg-emerald-800/80 hover:bg-emerald-700 text-emerald-100 text-[10px] font-bold cursor-pointer whitespace-nowrap">타순</button>
                                 <button onclick="togglePlayerSquad('${p.id}', 2)" class="row-ctl px-1.5 py-1 rounded bg-slate-800 text-[10px] cursor-pointer whitespace-nowrap">2군</button>
                                 ${rosterReleaseBtn(p)}
                             </div>
@@ -45923,8 +46724,19 @@ function renderRosterTab(body, team) {
                 ${squad2.map(p => `
                     <div class="p-2 rounded-xl bg-[#070b14] border border-slate-800 text-[10px]">
                         <div class="flex items-center justify-between gap-1.5">
-                            <button onclick="openPlayerDetailModal('${p.id}')" class="min-w-0 flex-1 text-left flex flex-wrap items-center gap-x-1 gap-y-0.5"><span class="text-slate-400 whitespace-nowrap">${POS_LABEL[p.pos]}</span> <b class="text-slate-200 break-keep">${p.name}</b> <span class="text-slate-400">${p.age}세 · ${p.ovr}/${p.pot}${p.squadLock === 2 ? ' · 🔒 2군 고정' : ''}</span> ${traitMini(p)}${subPosChip(p)}${rehabBadgeHtml(p)}${complaintBadgeHtml(p)}${futuresHotBadgeHtml(p)}</button>
+                            <button onclick="openPlayerDetailModal('${p.id}')" class="min-w-0 flex-1 text-left flex flex-wrap items-center gap-x-1 gap-y-0.5"><span class="text-slate-400 whitespace-nowrap">${POS_LABEL[p.pos]}</span> <b class="text-slate-200 break-keep">${p.name}</b> ${isDevSlotPlayer(p) ? '<span class="chip chip-sky shrink-0" title="등번호 없는 육성선수 슬롯 — 정식 등록(전환)하면 등번호를 받습니다">🌱 무번호 육성</span>' : ''} <span class="text-slate-400">${p.age}세 · ${p.ovr}/${p.pot}${p.squadLock === 2 ? ' · 🔒 2군 고정' : ''}</span> ${traitMini(p)}${subPosChip(p)}${rehabBadgeHtml(p)}${complaintBadgeHtml(p)}${futuresHotBadgeHtml(p)}</button>
                             <div class="flex items-center gap-1 shrink-0">
+                                ${isDevSlotPlayer(p) ? (() => {
+                                    const canP = !(game.phase === 'SEASON' && Number(game.seasonMonth) < 5) && rosterNumberedCount(team, p.id) < ROSTER_HARD_CAP;
+                                    const whyP = (game.phase === 'SEASON' && Number(game.seasonMonth) < 5) ? '📜 KBO 규약 제117조: 육성선수는 5월 1일 이후부터 정식 등록할 수 있습니다'
+                                        : (rosterNumberedCount(team, p.id) >= ROSTER_HARD_CAP ? `정식 등록 정원(${ROSTER_HARD_CAP}명)이 가득 찼습니다` : '등번호 없는 육성선수 → 정식 등록(등번호 부여)');
+                                    return `<button onclick="promoteDevSlotPlayer('${p.id}')" class="row-ctl px-1.5 py-1 rounded ${canP ? 'bg-sky-700 hover:bg-sky-600 text-white cursor-pointer' : 'bg-slate-800 text-slate-500 cursor-not-allowed opacity-60'} border border-slate-600 text-[10px] font-bold whitespace-nowrap" title="${whyP}">정식 등록${canP ? '' : ' 🔒'}</button>`;
+                                })()
+                                    : ((p.squad === 2 && !isMilitaryHold(p) && !p.isForeign && !p.asianQuota) ? (() => {
+                                        const canD = !(game.phase === 'SEASON' || game.phase === 'POSTSEASON');
+                                        const whyD = canD ? '2군 정식 선수 → 등번호 없는 육성선수로 전환(등번호 반납 · 육성 15명 여유 있을 때)' : '📜 KBO 규약: 정식선수의 육성 전환은 비시즌(스토브리그)에만 가능합니다';
+                                        return `<button onclick="demoteToDevSlotPlayer('${p.id}')" class="row-ctl px-1.5 py-1 rounded ${canD ? 'bg-slate-700 hover:bg-slate-600 text-sky-200 cursor-pointer' : 'bg-slate-800 text-slate-500 cursor-not-allowed opacity-60'} border border-slate-600 text-[10px] font-bold whitespace-nowrap" title="${whyD}">육성 전환${canD ? '' : ' 🔒'}</button>`;
+                                    })() : '')}
                                 ${isSameYearDraftRookie(p)
                                     ? `<span class="chip chip-gold shrink-0" title="당해 드래프트 지명 신인 — 다음 해 스트브리그부터 1군 등록·출전 가능">🎓 올해 지명 · 내년 1군 합류</span>`
                                     : `${p.squadLock === 2
@@ -46291,6 +47103,56 @@ function setBullpenRole(id, role) {
     renderCurrentTab();
 }
 
+/* 🏏 2027-01-01 1군 야수 벤치 이동 — 타순(1~9번)에서 빼서 벤치(대타/대수비)로 보낸다.
+   (기존에는 라인업→2군 말소만 가능해서 1군에 두고 타순에서만 빼는 흐름이 없었다) */
+function sendBatterToBench(id) {
+    const team = getUserTeam();
+    if (!team) return null;
+    const p = team.roster.find(x => x.id === id);
+    if (!p || p.squad !== 1 || isPitcherPos(p.pos)) return null;
+    if (!(p.lineupOrder > 0)) return p;
+    const was = p.lineupOrder;
+    p.lineupOrder = 0;
+    p.lineupPos = p.pos;
+    p.playPos = p.pos;
+    p.playPosManual = false;
+    showToast(`🪑 ${p.name} — ${was}번 타순에서 빼고 벤치(대타/대수비)로 이동`, 'info');
+    renderCurrentTab();
+    return p;
+}
+/* 🏏 벤치 야수 1군 타순 입장 — 빈 타순이 있으면 그 자리, 꽉 차 있으면 지정(없으면 9번) 타순 선수와 교체 */
+function bringBatterFromBench(id, order) {
+    const team = getUserTeam();
+    if (!team) return null;
+    const p = team.roster.find(x => x.id === id);
+    if (!p || p.squad !== 1 || isPitcherPos(p.pos)) return null;
+    if (Number(p.injuryWeeks) > 0) { showToast(`🛏️ ${p.name} — 부상 중에는 타순에 넣을 수 없습니다.`, 'warn'); return null; }
+    const used = {};
+    team.roster.forEach(x => { if (x && x.id !== p.id && x.squad === 1 && Number(x.lineupOrder) > 0) used[Number(x.lineupOrder)] = x; });
+    let slot = Number(order);
+    if (!(slot >= 1 && slot <= 9)) {
+        slot = 0;
+        for (let o = 1; o <= 9; o++) { if (!used[o]) { slot = o; break; } }
+        if (!slot) slot = 9;
+    }
+    const other = used[slot];
+    if (other) {
+        other.lineupOrder = 0;
+        other.lineupPos = other.pos;
+        other.playPos = other.pos;
+        other.playPosManual = false;
+    }
+    p.lineupOrder = slot;
+    p.lineupPos = p.pos;
+    p.playPos = p.pos;
+    p.playPosManual = false;
+    showToast(other
+        ? `🔁 ${p.name} ${slot}번 타순 입장 · ${other.name}은(는) 벤치로`
+        : `⚾ ${p.name} — ${slot}번 타순 입장`, 'success');
+    renderCurrentTab();
+    return p;
+}
+
 function togglePlayerSquad(id, targetSquad) {
     const team = getUserTeam();
     const p = team.roster.find(x => x.id === id);
@@ -46405,7 +47267,7 @@ function toggleSquadLock(id) {
 
 /* 로스터 카드용 방출 버튼 — 국내선수는 확인 모달, 외국인은 웨이버 */
 function rosterReleaseBtn(p) {
-    const noPs = (p && p.postseasonIneligible) ? `<span class="chip chip-rose shrink-0" title="9월 이후 합류한 외국인·아시아쿼터 — 가을야구 출전 불가">🚫 가을야구 불가</span>` : '';
+    const noPs = (p && p.postseasonIneligible) ? `<span class="chip chip-rose shrink-0" title="7/31 마감 이후 등록(8월 이후) · 9월 이후 합류 — 올해 가을야구 출전 불가 (KBO 리그 규정 제45조)">🚫 가을야구 불가</span>` : '';
     if (p.isForeign) {
         return `${noPs}<button onclick="releaseForeignPlayer('${p.id}')" class="px-1.5 py-1 rounded bg-rose-900/80 hover:bg-rose-800 text-rose-200 text-[10px] font-bold cursor-pointer shrink-0 whitespace-nowrap">방출</button>`;
     }
@@ -46828,7 +47690,7 @@ function openTeamManagerModal(teamId) {
         : `${kp.batter.style || '타자'} · ${kp.batter.age}세 · 잠재 ${kp.batter.pot}`) : '선수 없음';
     const pitLine = kp.pitcher ? (kp.pitInSeason
         ? `ERA ${fmtEra2(pitEraOf(kp.pitcher))} · ${Number((kp.pitcher.seasonStats || {}).w) || 0}승 ${Number((kp.pitcher.seasonStats || {}).sv) || 0}세이브 · ${Number((kp.pitcher.seasonStats || {}).k) || 0}K`
-        : (() => { const pm = computePitchMetrics(kp.pitcher); return `${pitcherPitchStyleOf(kp.pitcher)}${pm ? ` · 직구 ${pm.avgKmh.toFixed(1)} km/h` : ''}`; })()) : '선수 없음';
+        : (() => { const pm = computePitchMetrics(kp.pitcher); return `${pitcherPitchStyleOf(kp.pitcher)}${pm ? ` · ${pm.kind || '직구'} ${pm.avgKmh.toFixed(1)} km/h` : ''}`; })()) : '선수 없음';
     openUniversalModal(`🏟️ ${t.name} · 팀 정보`, `
         <div class="space-y-2.5 text-[11px] text-slate-300 leading-relaxed">
             <div class="p-3 rounded-xl bg-[#0b1220] border border-sky-500/30 space-y-2">
@@ -47269,7 +48131,11 @@ function applySangmu(id) {
         p.militaryMonths = 18;
         addLog(`🪖 [상무 탈락 → 현역] ${p.name} 선수가 현역병으로 입대했습니다.`, 'WARN');
     }
+    if (typeof releaseJerseyForMilitary === 'function') releaseJerseyForMilitary(p);
     p.squad = 2; p.lineupOrder = 0; p.rotationSlot = 0;
+    /* 🧢 입대한 선수가 주장이면 자동 해제 후 재선정 */
+    if (releaseCaptainIfIneligible(team, p) && typeof addLog === 'function') addLog(`🧢 [주장 재선정] ${p.name} 선수가 군 복무에 들어가 주장 자리에서 물러납니다.`, 'INFO');
+    ensureCaptains();
     autoAssignLineupAndRotation(team.roster);
     renderCurrentTab();
 }
@@ -47285,11 +48151,14 @@ function applyActiveDuty(id) {
     if (p.age > 28) return showToast('현역 입대는 만 28세 이하 미필 선수만 가능합니다.', 'warn');
     p.militaryType = '현역';
     p.militaryMonths = 18;
+    if (typeof releaseJerseyForMilitary === 'function') releaseJerseyForMilitary(p);
     p.squad = 2;
     p.lineupOrder = 0;
     p.rotationSlot = 0;
     if (!isPitcherPos(p.pos)) { p.playPos = p.pos; p.playPosManual = false; }
     addLog(`🎖️ [현역 입대] ${p.name}(${POS_LABEL[p.pos]}) 선수가 18개월 현역 복무에 들어갑니다. (연간 TO 제한 없음)`, 'GOOD');
+    if (releaseCaptainIfIneligible(team, p)) addLog(`🧢 [주장 재선정] ${p.name} 선수가 입대해 주장 자리에서 물러납니다.`, 'INFO');
+    ensureCaptains();
     autoAssignLineupAndRotation(team.roster);
     renderCurrentTab();
 }
@@ -47407,16 +48276,20 @@ function intlHistoryPanelHtml(maxRows) {
         const stars = (r.leagueStars || []).map(s => `${s.name}(${s.teamAlias}·${s.posLabel})`).join(', ');
         const border = r.tone === 'CHAMP' ? 'border-amber-500/50' : (r.tone === 'GOOD' ? 'border-emerald-500/30' : 'border-slate-800');
         const resultCls = r.tone === 'CHAMP' ? 'text-amber-300' : (r.tone === 'WARN' ? 'text-slate-300' : (r.tone === 'GOOD' ? 'text-emerald-300' : 'text-slate-300'));
+        /* 🗂️ 2027-01-01 승진님 — 시즌이 누적될수록 길게 펼쳐지던 국제대회 기록을 한 줄 요약 + 클릭 펼침(아코디언)으로 */
+        const exemptCnt = exempted.length;
         return `
-            <div class="p-2 rounded-xl bg-[#070b14] border ${border} text-[10px] space-y-0.5">
-                <div class="flex flex-wrap items-center justify-between gap-1.5">
-                    <span class="text-slate-200"><b class="text-white">${r.year}</b> · ${r.name} <span class="text-slate-500">(${r.host || '-'})</span></span>
-                    <span class="font-black ${resultCls} shrink-0">${r.resultLabel}</span>
+            <details class="hist-fold ${border}" data-intl-year="${r.year}">
+                <summary class="hist-sum">
+                    <span class="hist-sum-year">${r.year}</span><span class="hist-sum-sep">·</span><span class="hist-sum-name">${r.name}</span><span class="hist-sum-sep">·</span><span class="hist-sum-res ${resultCls}">${r.resultLabel}${exemptCnt ? ` <span class="text-emerald-300">(병역면제 ${exemptCnt}명)</span>` : ''}</span>
+                </summary>
+                <div class="hist-body text-[10px] space-y-0.5">
+                    <div class="text-slate-500">📍 개최지 ${r.host || '-'}${r.category ? ` · ${r.category}` : ''}</div>
+                    <div class="text-slate-400">🇰🇷 우리 구단 차출: <b class="text-slate-200">${squad}</b></div>
+                    ${stars ? `<div class="text-slate-500">⭐ 리그 주요 대표: ${stars}</div>` : ''}
+                    <div class="flex flex-wrap items-center justify-between gap-1.5">${exemptHtml}<span class="text-slate-500">${r.exemptionNote || ''}</span></div>
                 </div>
-                <div class="text-slate-400">🇰🇷 우리 구단 차출: <b class="text-slate-200">${squad}</b></div>
-                ${stars ? `<div class="text-slate-500">⭐ 리그 주요 대표: ${stars}</div>` : ''}
-                <div class="flex flex-wrap items-center justify-between gap-1.5">${exemptHtml}<span class="text-slate-500">${r.exemptionNote || ''}</span></div>
-            </div>`;
+            </details>`;
     }).join('');
     return `
         <div class="panel p-4 space-y-2">
@@ -47775,12 +48648,18 @@ function renderHonorsTab(body, team) {
                 <div class="pt-2 border-t border-slate-800 space-y-1">
                     <div class="text-[10px] font-bold text-slate-400">시상식 기록</div>
                     ${game.awardsHistory.slice(0, 6).map(a => `
-                        <div class="text-[10px] text-slate-400 leading-relaxed">
-                            <b class="text-slate-200">${a.year}</b> · 우승 ${a.champ || '-'} · MVP ${a.mvp} · KS MVP ${a.ksMvp} · 신인왕 ${a.roy}
-                            ${a.choiDongWon && a.choiDongWon !== '-' ? `<br><span class="text-amber-300">🎖️ 올해의 투수상 ${a.choiDongWon}</span>` : ''}
-                            ${a.titles && a.titles.length ? `<br><span class="text-slate-300">👑 ${a.titles.join(' · ')}</span>` : ''}
-                            ${a.goldGloves && a.goldGloves.length ? `<br><span class="text-slate-300">🧤 ${a.goldGloves.join(' · ')}</span>` : ''}
-                        </div>
+                        <details class="hist-fold" data-awards-year="${a.year}">
+                            <summary class="hist-sum">
+                                <span class="hist-sum-year">${a.year}</span><span class="hist-sum-sep">·</span><span class="hist-sum-name">우승 ${a.champ || '-'}</span><span class="hist-sum-sep">·</span><span class="hist-sum-res text-amber-300">MVP ${a.mvp}</span>
+                            </summary>
+                            <div class="hist-body text-[10px] text-slate-400 leading-relaxed">
+                                <div>우승 <b class="text-slate-200">${a.champ || '-'}</b> · MVP <b class="text-slate-200">${a.mvp}</b></div>
+                                <div>KS MVP <b class="text-slate-200">${a.ksMvp}</b> · 신인왕 <b class="text-slate-200">${a.roy}</b></div>
+                                ${a.choiDongWon && a.choiDongWon !== '-' ? `<div class="text-amber-300">🎖️ 올해의 투수상 ${a.choiDongWon}</div>` : ''}
+                                ${a.titles && a.titles.length ? `<div class="text-slate-300">👑 ${a.titles.join(' · ')}</div>` : ''}
+                                ${a.goldGloves && a.goldGloves.length ? `<div class="text-slate-300">🧤 ${a.goldGloves.join(' · ')}</div>` : ''}
+                            </div>
+                        </details>
                     `).join('')}
                 </div>
             ` : ''}
@@ -48247,7 +49126,7 @@ function openPlayerDetailModal(id, source) {
     const scout = p.isAmateur ? getScoutReport(p) : null;
     const trainingSlot = game.training && game.training.slots ? game.training.slots.findIndex(x => x && x.pid === p.id) : -1;
 
-    openUniversalModal(`⚾ ${p.name} · No.${p.number}`, `
+    openUniversalModal(`⚾ ${p.name} · ${hasJerseyNumber(p) ? 'No.' + p.number : '등번호 없음(육성선수)'}`, `
         <div class="space-y-3">
             <div class="grid grid-cols-2 gap-1.5 text-[10px]">
                 <div class="p-2 rounded-xl bg-[#070b14] border border-slate-800"><div class="text-slate-400">포지션 / 투타</div><div class="font-bold text-white">${POS_LABEL[p.pos]}${!isPitcher && p.playPos && p.playPos !== p.pos ? ` <span class="text-sky-300">→ ${POS_LABEL[p.playPos] || p.playPos}</span>` : ''} · ${p.hand}</div></div>
@@ -48310,7 +49189,7 @@ function openPlayerDetailModal(id, source) {
                     ${rep.tools.map(t => `<span class="chip">${t.label} <b class="text-amber-300">${t.value}</b><span class="text-slate-500">/20</span></span>`).join('')}
                 </div>
                 ${pm ? `<div class="flex flex-wrap items-center justify-center gap-1 text-[10px] pt-1.5 border-t border-slate-800/80">
-                    <span class="chip chip-rose">🔥 직구 평균 <b class="font-black">${pm.avgKmh.toFixed(1)}</b> km/h</span>
+                    <span class="chip chip-rose">🔥 ${pm.kind || '직구'} 평균 <b class="font-black">${pm.avgKmh.toFixed(1)}</b> km/h</span>
                     <span class="chip">⚡ 최고 <b class="font-black">${pm.maxKmh.toFixed(1)}</b> km/h</span>
                     <span class="chip chip-sky">🌀 회전수 <b class="font-black">${fmtRpm(pm.rpm)}</b> rpm</span>
                 </div>` : ''}
@@ -48327,7 +49206,7 @@ function openPlayerDetailModal(id, source) {
                     ? '<span class="chip chip-green" title="원 소속 구단에서만 뛰고 은퇴한 원클럽맨 — 영구결번 헌액 자격">🏠 원클럽맨</span>'
                     : '<span class="chip" title="타 구단을 거친 이적 경력 — 영구결번(원클럽맨) 헌액 대상이 아닙니다">🔄 이적 경력</span>') : ''}
             </div>`}
-            ${(found && found.team && game && found.team.id === game.userTeamId) ? `<button onclick="openJerseyPicker('${p.id}')" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 font-bold text-[11px] cursor-pointer">🔢 등번호 변경 (현재 No.${p.number})</button>` : ''}
+            ${(found && found.team && game && found.team.id === game.userTeamId) ? `<button onclick="openJerseyPicker('${p.id}')" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 font-bold text-[11px] cursor-pointer">🔢 등번호 변경 (현재 ${hasJerseyNumber(p) ? 'No.' + p.number : '미배정'})</button>` : ''}
             ${(Number(p.psSeries) > 0) ? `<div class="text-[10px] text-slate-400">🍂 가을야구 <b class="text-slate-200">${p.psSeries}시리즈</b> 출전${Number(p.psTitles) > 0 ? ` · 🏆 한국시리즈 우승 <b class="text-amber-300">${p.psTitles}회</b>` : ''}</div>` : ''}
             ${psStatsLineHtml(p)}
             ${slumpActive(p) ? `
@@ -48877,6 +49756,7 @@ function openBudgetGuideModal(focus) {
                     <span class="text-[11px] font-bold ${c.isOver ? 'text-rose-300' : 'text-emerald-300'}">${c.payroll.toFixed(1)} / ${c.cap.toFixed(1)}억</span>
                 </div>
                 <div class="mt-1">한도 <b>${SALARY_CAP.toFixed(1)}억</b>(2027 리그 경쟁균형세 상한액). 외국인·아시아쿼터 연봉은 제외하고 <b>국내 선수 연봉 상위 40명의 100% 합계</b>를 봅니다. <b>2군 이동 시 샐캡 감액 없음</b>.<br>🏠 <b>프랜차이즈 예외 선수</b> — 7시즌 이상 원클럽맨 1명의 연봉 <b>50%는 캡 합산에서 제외</b>됩니다(실제 지급 연봉은 100%).
+                <div class="mt-1 text-[10px] font-bold text-amber-200">${(() => { const ex = (typeof franchiseCapExemptPlayer === 'function') ? franchiseCapExemptPlayer(team) : null; return ex ? `현재 적용: 🏠 ${ex.name} (연봉 ${(Number(ex.salary) || 0).toFixed(1)}억 → ${((Number(ex.salary) || 0) * 0.5).toFixed(1)}억 캡 감면)` : '현재 적용: 해당 선수 없음 (국내 원클럽맨 7시즌+ 조건)'; })()}</div>
                 85% 미만이면 여유, 85~99%는 ‘찰랑’, 100% 이상이면 <b class="text-rose-300">경쟁균형세 경고</b>입니다.
                 초과 상태로 시즌을 마치면 초과액의 <b>50%</b>(2회 연속이면 100%)가 제재금으로 나갑니다.</div>
                 <div class="mt-1 p-2 rounded-lg bg-rose-950/30 border border-rose-500/30 text-rose-200">
