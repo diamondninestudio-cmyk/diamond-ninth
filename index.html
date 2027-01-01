@@ -10602,6 +10602,82 @@ function encodeText(s) {
         .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
+/* =====================================================================
+   ⚖️ 징계·부상 표기 공용 도우미 (2027-01-02)
+   · isParodyPlayer(p)     — 패러디(실존 선수) 선수 판정. 중징계·초중징계 대상에서 100% 잠금.
+   · particleRo(word)      — 받침에 맞춰 '로/으로' 선택 ('… (중징계)' → '로')
+   · shortInjuryReason(r)  — 재활군 표시용 병명 ('… 수술 재활 (2027년 … 복귀 목표)' → '…')
+   · formatInjuryEta(g, w) — 복귀 예상 시점 (4주 이하 '2주' · 5주 이상 '27년 7월')
+   ===================================================================== */
+function isParodyPlayer(p) {
+    if (!p) return false;
+    const nm = String(p.name || '').trim();
+    if (!nm) return false;
+    if (typeof STAR_PARODY_NAMES !== 'undefined' && STAR_PARODY_NAMES && STAR_PARODY_NAMES.indexOf(nm) >= 0) return true;
+    if (typeof PARODY_PROFILE_2026 !== 'undefined' && PARODY_PROFILE_2026 && Object.prototype.hasOwnProperty.call(PARODY_PROFILE_2026, nm)) return true;
+    return false;
+}
+function particleRo(word) {
+    let s = String(word == null ? '' : word).trim();
+    s = s.replace(/[\s)\]\}\"'”’]+$/g, '');
+    if (!s) return '로';
+    const code = s.charCodeAt(s.length - 1);
+    if (code < 0xAC00 || code > 0xD7A3) return '로';
+    const jong = (code - 0xAC00) % 28;
+    return (jong === 0 || jong === 8) ? '로' : '으로';
+}
+/* 재활군 표시용 짧은 병명 — 끝의 '복귀 목표' 괄호와 '수술 재활' 군더더기만 떼고 병명(토미존 등)은 그대로 둔다.
+   데이터(p.injuryReason)는 건드리지 않으므로 기존 세이브·로그·테스트와 100% 호환된다. */
+function shortInjuryReason(reason) {
+    const original = String(reason == null ? '' : reason).trim();
+    let s = original;
+    if (!s) return '';
+    for (let i = 0; i < 3; i++) {
+        const m = s.match(/\s*[(\[（]([^()\[\]（）]*)[)\]）]\s*$/);
+        if (!m) break;
+        if (!/(복귀|목표|아웃|시즌|재활|합류)/.test(m[1])) break;
+        s = s.slice(0, m.index).trim();
+    }
+    for (let i = 0; i < 4; i++) {
+        const before = s;
+        const rm = s.match(/\s*(?:수술\s*)?재활\s*$/);
+        if (rm) {
+            const cand = s.slice(0, rm.index).trim();
+            /* 병명이 남을 때만 ① '수술 재활'을 뗀다 — '팔꿈치 수술 후 장기 재활'처럼 장기·후 로 끝나면 그대로 둔다 */
+            if (cand.length >= 4 && !/(장기|후|및)$/.test(cand)) s = cand;
+        }
+        if (s === before) {
+            const sm = s.match(/\s*수술\s*$/);
+            if (sm && sm.index >= 4) s = s.slice(0, sm.index).trim();
+        }
+        if (s === before) break;
+    }
+    return s || original;
+}
+/* 복귀 예상 시점 — 게임 달력(3월 1주 개막 · 한 달 4주 · 정규시즌 24주 = 144경기)과
+   비시즌 6주(offseasonWeeks) 규칙을 그대로 따라간다. 4주 이하는 '2주', 5주 이상은 '27년 7월'. */
+function formatInjuryEta(g, weeks) {
+    const w = Math.max(0, Math.round(Number(weeks) || 0));
+    if (w <= 0) return '복귀';
+    if (w <= 4) return w + '주';
+    const G = g || (typeof game !== 'undefined' ? game : null);
+    let y = G ? (Number(G.year) || 2027) : 2027;
+    let m = G ? Number(G.seasonMonth) : 3;
+    let wk = G ? Number(G.seasonWeek) : 1;
+    if (!(m >= 3 && m <= 8)) {
+        if (m > 8) y += 1;
+        m = 3; wk = 1;
+    }
+    if (!(wk >= 1)) wk = 1;
+    if (wk > 4) wk = 4;
+    let k = (m - 3) * 4 + (wk - 1) + w;
+    while (k >= 24) { k -= 30; y += 1; }   /* 24주 정규시즌 + 비시즌 6주 → 이듬해 3월 개막 */
+    if (k < 0) k = 0;
+    const mm = 3 + Math.floor(k / 4);
+    const yy = ('0' + (Math.abs(y) % 100)).slice(-2);
+    return yy + '년 ' + mm + '월';
+}
+
 function renderLogs() {
     const el = document.getElementById('frontLogFeed');
     if (!el || !game) return;
@@ -27670,30 +27746,84 @@ function maybeFlushUserInjuryAlerts() {
     return flushUserInjuryAlerts();
 }
 
-/* 정계 — 유저·AI 동일한 3단계 (2주 SNS / 8주 음주 / 14주 도박·약물) */
+/* ⚖️ 징계 — 2026 KBO 규약 제151조 기준 (2027-01-02 개편)
+   · 경징계: SNS 구설수 및 태도 논란 2주 (전 선수 대상)
+   · 중징계: 음주운전(면허정지) 12주 · 불법 도박 12주 · 폭력 행위 12주
+   · 초중징계: 음주운전(면허취소) 24주 · 금지약물(도핑) 24주 · 마약류 24주 · 불법 스포츠도박 24주
+   · 복합 사고(중징계 롤의 6%): 불법 도박·약물 적발 26주 (사실상 시즌 아웃)
+   · 🚫 패러디(실존 선수 이름) 선수는 중징계·초중징계에서 100% 잠근다 — 생성·드래프트 선수만 대상.
+     해당 구단에 대상 선수가 없으면 중징계 건을 건너뛴다 (패러디 선수로 대체하지 않음). */
+const DISCIPLINE_BASE_RATE = 0.020;     /* 주간 징계 기본 확률 — 기존 0.028 → '가끔' 수준으로 하향 */
+const DISCIPLINE_LEGACY_RATE = 0.028;   /* 개편 전 기본 확률 — 확률만 낮추고 난수 소비량은 예전과 같이 유지해 난수 흐름을 보존 */
+const DISCIPLINE_HEAVY_SHARE = 0.35;   /* 징계 발생 건 중 중징계·초중징계 비중 (나머지 65%는 경징계) */
+const DISCIPLINE_LIGHT_TIERS = [
+    { weeks: 2, reason: 'SNS 구설수 및 태도 논란', opinion: 3 }
+];
+/* 중징계·초중징계 — 가중치 합 100 · 복합 사고(26주)는 6% (가끔 터지는 초중징계) */
+const DISCIPLINE_HEAVY_TIERS = [
+    { weeks: 12, reason: '음주운전 적발 (중징계 · 면허정지)', opinion: 8, w: 24 },
+    { weeks: 24, reason: '음주운전 적발 (초중징계 · 면허취소)', opinion: 12, w: 12 },
+    { weeks: 12, reason: '불법 도박 적발 (중징계)', opinion: 9, w: 20 },
+    { weeks: 24, reason: '금지약물(도핑) 적발 (초중징계)', opinion: 12, w: 12 },
+    { weeks: 24, reason: '마약류 적발 (초중징계)', opinion: 13, w: 8 },
+    { weeks: 24, reason: '불법 스포츠도박 적발 (초중징계)', opinion: 12, w: 8 },
+    { weeks: 12, reason: '폭력 행위 적발 (중징계)', opinion: 9, w: 10 },
+    { weeks: 26, reason: '불법 도박·약물 적발 (초중징계)', opinion: 16, w: 6 }
+];
 function rollDisciplineTier() {
-    const roll = Math.random();
-    if (roll < 0.55) return { weeks: 2, reason: 'SNS 구설수 및 태도 논란', opinion: 3 };
-    if (roll < 0.85) return { weeks: 8, reason: '음주운전 적발 (중정계)', opinion: 8 };
-    return { weeks: 14, reason: '불법 도박·약물 적발 (초중정계)', opinion: 12 };
+    return DISCIPLINE_LIGHT_TIERS[0];
+}
+function rollHeavyDisciplineTier(roll) {
+    const v = ((typeof roll === 'number') ? roll : Math.random()) * 100;
+    let acc = 0;
+    for (let i = 0; i < DISCIPLINE_HEAVY_TIERS.length; i++) {
+        acc += DISCIPLINE_HEAVY_TIERS[i].w;
+        if (v < acc) return DISCIPLINE_HEAVY_TIERS[i];
+    }
+    return DISCIPLINE_HEAVY_TIERS[DISCIPLINE_HEAVY_TIERS.length - 1];
+}
+/* 중징계 대상 자격 — 패러디(실존 선수) 선수는 제외. 생성·드래프트·FA·육성 선수 모두 가능 */
+function disciplineHeavyAllowed(p) {
+    if (!p || p.isForeign || p.asianQuota || p.isAsianQuota) return false;
+    return !isParodyPlayer(p);
 }
 
-function applyWeeklyDiscipline(team, isUser, chance) {
+function applyWeeklyDiscipline(team, isUser, chance, legacyChance) {
     /* 👔 S·A 급 감독 지도력은 선수단 기강을 잡아 징계·스캔들 빈도를 낮춘다 (S 0.45× · A 0.65× · C 1.15× · D 1.3×) */
-    let rate = (typeof chance === 'number') ? chance : 0.028;
-    if (isUser) rate *= managerDisciplineMult();
-    if (Math.random() >= rate) return null;
+    const explicit = (typeof chance === 'number');
+    let rate = explicit ? chance : DISCIPLINE_BASE_RATE;
+    let legacyRate = (typeof legacyChance === 'number') ? legacyChance : (explicit ? chance : DISCIPLINE_LEGACY_RATE);
+    if (isUser) {
+        const mgrMult = managerDisciplineMult();
+        rate *= mgrMult;
+        legacyRate *= mgrMult;
+    }
+    const rTrigger = Math.random();
+    if (rTrigger >= legacyRate) return null;
+    /* 개편 전과 같은 자리에서 난수 2개를 먼저 뽑아 둔다 — 확률이 낮아 건너뛰는 주에도 난수 흐름이 흔들리지 않는다 */
+    const rPick = Math.random();
+    const rTier = Math.random();
+    if (rTrigger >= rate) return null;
     if (!team || !Array.isArray(team.roster)) return null;
     const cands = team.roster.filter(p => !p.isForeign && p.suspendWeeks <= 0 && p.militaryMonths <= 0);
     if (!cands.length) return null;
-    const target = cands[Math.floor(Math.random() * cands.length)];
-    const d = rollDisciplineTier();
+    let d, pool;
+    if (rTier < DISCIPLINE_HEAVY_SHARE) {
+        pool = cands.filter(p => disciplineHeavyAllowed(p));
+        /* 패러디 선수 100% 보호 — 구단에 생성·드래프트 선수가 없으면 이번 중징계 건은 건너뛴다 */
+        if (!pool.length) return null;
+        d = rollHeavyDisciplineTier(rTier / DISCIPLINE_HEAVY_SHARE);
+    } else {
+        pool = cands;
+        d = rollDisciplineTier();
+    }
+    const target = pool[Math.floor(rPick * pool.length)];
     target.suspendWeeks = d.weeks;
     target.suspendReason = d.reason;
     if (isUser && typeof game !== 'undefined' && game) {
         game.publicOpinion = Math.max(20, game.publicOpinion - d.opinion);
     }
-    return { p: target, weeks: d.weeks, reason: d.reason };
+    return { p: target, weeks: d.weeks, reason: d.reason, heavy: rTier < DISCIPLINE_HEAVY_SHARE };
 }
 
 function computePowerBreakdown(team) {
@@ -29557,7 +29687,7 @@ function processWeeklyEvents() {
 
     const disc = applyWeeklyDiscipline(team, true);
     if (disc) {
-        addLog(`🚨 [구단 징계] ${disc.p.name} 선수 '${disc.reason}'으로 출장정지!`, 'BAD');
+        addLog(`🚨 [구단 징계] ${disc.p.name} 선수 '${disc.reason}'${particleRo(disc.reason)} 출장정지!`, 'BAD');
     }
 
     /* ✨ 고유 특성 — 팀 분위기·여론 보정 (SLUG_BOOM: 4주마다 팬 여론 +1) */
@@ -29662,9 +29792,9 @@ function processWeeklyEvents() {
         if (aiSlump && aiSlump.p.ovr >= 80) {
             addLog(`📉 [리그 소식] ${t.name} ${aiSlump.p.name}(${POS_LABEL[aiSlump.p.pos]}) 슬럼프 — ${aiSlump.reason}`, 'INFO');
         }
-        const aiDisc = applyWeeklyDiscipline(t, false, 0.028 * teamDisciplineMult(t));
+        const aiDisc = applyWeeklyDiscipline(t, false, DISCIPLINE_BASE_RATE * teamDisciplineMult(t), DISCIPLINE_LEGACY_RATE * teamDisciplineMult(t));
         if (aiDisc && aiDisc.weeks >= 8) {
-            addLog(`🚨 [리그 소식] ${t.name} ${aiDisc.p.name} 선수 '${aiDisc.reason}'으로 ${aiDisc.weeks}주 출장정지.`, 'WARN');
+            addLog(`🚨 [리그 소식] ${t.name} ${aiDisc.p.name} 선수 '${aiDisc.reason}'${particleRo(aiDisc.reason)} ${aiDisc.weeks}주 출장정지.`, 'WARN');
         }
         /* ✈️🀄 AI 구단도 시즌 중 외국인 교체(연 2회)·아시아쿼터 재영입(연 1회)을 한다 */
         if (typeof aiWeeklyForeignMoves === 'function') aiWeeklyForeignMoves(t);
@@ -32619,7 +32749,7 @@ function finalizeSeasonAndNextYear(championId, ksMvpLabel) {
     /* ⚾ FA 연차 유예 기록 — 1군 등록 주수·출전 기준을 못 채워 faYears 가 늘지 않은 유저 구단 선수 */
     const faServiceMissed = [];
     /* 10월 말 ~ 3월 개막까지 흐르는 비시즌 주수 (6주)
-       최장 부상(6주)이 개막일 전에 반드시 끝나도록 6주로 잡는다. 장기 징계(8·14주)는 일부만 흐른다. */
+       최장 부상(6주)이 개막일 전에 반드시 끝나도록 6주로 잡는다. 장기 징계(12·24·26주)는 일부만 흐른다. */
     const offseasonWeeks = 6;
     game.teams.forEach(t => {
         /* 시장 규모 티어가 매 시즌 유지되도록 재편성 (성적 보너스 + 잔액 이월) */
@@ -37534,6 +37664,9 @@ function liveCuePlay(st) {
             playCrowdRoar({ delay: 0.05, dur: 0.9, gain: 0.06 });
         }
         if (dr.full) playFullCountTension({ delay: (foulPreS / sp) + 0.02 });
+        /* ⚾ 2027-01-01 승진님 "파울칠때 타격감도없고" — 파울 선행 컷의 짧은 투구가 배트에 맞는 순간(pitchS/sp)에도 가볍게 '딱!'
+           (진짜 승부 투구의 타격음 at 은 그대로 — 파울 틱이 먼저 들리고 본 타석 타격음이 뒤따른다) */
+        if (dr.foul) playBatCrack({ delay: pitchS / sp, heavy: false });
         if (kind === 'HR') {
             playBatCrack({ heavy: true, delay: at });
             playCrowdRoar({ delay: at + 0.10, dur: 2.2, gain: 0.24, bright: true });
@@ -38645,10 +38778,20 @@ function livePitchStartXY(st) {
     const xy = LIVE_PITCH_RELEASE_XY[hand] || LIVE_PITCH_RELEASE_XY.R;
     return [xy[0], xy[1]];
 }
-/* 투구 궤적 — 릴리스에서 홈까지, 투수 손과 타석(no)에 따라 살짝 휘는 변화구 */
+/* 🎯 2D 투구 도착점 — 홈플레이트 중심 y=250 그대로, x 만 ABS 판정 좌표(lp.abs.px -19..19)에 살짝 연동한다.
+   승진님 "지금 그 스트라이크존 지나가는곳 있자나 실제로 투수가 던질때 통과되는존" — 위쪽 ABS 네모 존의 좌우 위치
+   (몸쪽/바깥쪽)가 2D 투구 궤적의 홈 통과 지점과 따로 놀지 않게 px × 0.25 (최대 ±5px · 홈플레이트 폭 안팎)만 움직인다.
+   abs 정보가 없으면 예전 그대로 [170,250] · 밸런스·Math.random·liveAbsOf 불변 */
+function livePitchEndXY(lp) {
+    const px = (lp && lp.abs) ? (Number(lp.abs.px) || 0) : 0;
+    const dx = Math.max(-5, Math.min(5, px * 0.25));
+    return [Math.round((LIVE_PLATE_XY[0] + dx) * 100) / 100, LIVE_PLATE_XY[1]];
+}
+/* 투구 궤적 — 릴리스에서 홈까지, 투수 손과 타석(no)에 따라 살짝 휘는 변화구
+   (도착점은 livePitchEndXY — K·BB 의 포수 미트 [170,264] 로 가는 L 세그먼트·foul.pitchPath·타석 타구 출발이 모두 이 끝점을 잇는다) */
 function livePitchSeg(st, lp) {
     const xy = livePitchStartXY(st);
-    const P1 = LIVE_PLATE_XY;
+    const P1 = livePitchEndXY(lp);
     const midX = (xy[0] + P1[0]) / 2, midY = (xy[1] + P1[1]) / 2;
     const alt = (((Number(lp && lp.no) || 0) % 2) === 0) ? 1 : -1;   /* 타석마다 휘는 방향이 바뀐다 */
     let hand = (lp && lp.pitHand);
@@ -38772,6 +38915,12 @@ const LIVE_HOLD_T = 0.11;       /* 0.06 × 1.83 */
 const LIVE_THROW_T = 0.46;      /* 0.26 × 1.77 */
 const LIVE_FOUL_T = 0.52;       /* 0.30 × 1.73 — 파울 타구가 관중석까지 날아가는 시간 */
 const LIVE_FOUL_PRE_T = LIVE_PITCH_T + LIVE_FOUL_T;   /* 파울 선행 컷 총 길이 0.92s — 짧은 투구(0.40) → 스윙·파울 타구(0.52) (구속 정보 없는 기본값) */
+/* 💥 파울 선행 컷 임팩트 버스트 지속 시간(배속 환산 초) — 배속을 따라가되 4x(0.42/4=0.105초)에서도
+   눈에 남도록 최소 바닥값 0.22초를 둔다. liveSwingArcSvg(정적 마크업) · rAF(liveMotionStart) · endT 가 함께 읽는다 */
+const LIVE_FOUL_BURST_MIN = 0.22;
+function liveFoulBurstDur(sp) {
+    return Math.round(Math.max(LIVE_FOUL_BURST_MIN, 0.42 / liveSpeedNorm(sp)) * 1000) / 1000;
+}
 /* ⚾ 2027-01-01 투구 비행 시간 구속 연동 — 158km 광속구와 115km 커브가 똑같은 속도(0.40s)로 홈플레이트에 날아오던 것을
    이 타석의 실제 구종·구속(lp.pitch.kmh · 결정적 해시로 뽑은 값)에 맞춰 늘리고 줄인다.
    · 기준 140km/h = LIVE_PITCH_T(0.40s) · km/h 1 차이당 0.0038s (빠를수록 짧게 · 느릴수록 길게)
@@ -39725,6 +39874,7 @@ function liveActionModelPlay(st) {
     /* 투수 손(우투/좌투/언더)에 따른 릴리스 지점과 휘어지는 투구 궤적 */
     const P0 = livePitchStartXY(st), P1 = LIVE_PLATE_XY;
     const pitchSeg = livePitchSeg(st, lp);
+    const pitchEnd = livePitchEndXY(lp);   /* 2D 투구가 홈플레이트를 지나는 실제 점 (abs.px 연동 · 파울 타구도 여기서 출발) */
     const bunting = !!lp.bunt;
     let fly = bunting ? (dr.buntPopup ? 0.85 : 0.55) : ((LIVE_FLY_T[kind] != null) ? LIVE_FLY_T[kind] : 0.42);
     /* ⚾ 직선타(라인드라이브) — 낮고 빠른 라이너는 비행 시간도 짧게 잰다 (연출 전용 · 기본 비행 시간 불변) */
@@ -40235,8 +40385,9 @@ function liveActionModelPlay(st) {
         const foulSwingBegin = Math.max(0, Math.round((foulContact - 0.05 / sp) * 1000) / 1000);
         m.foul = {
             side: left ? 'L' : 'R',
-            /* 📐 파울 타구는 확장된 파울존 관중석 앞자리(d≈20)로 떨어진다 (왼쪽 [33,149] · 오른쪽 [307,149]) */
-            path: left ? `M${P1[0]} ${P1[1]} Q72 214 33 149` : `M${P1[0]} ${P1[1]} Q268 214 307 149`,
+            /* 📐 파울 타구는 확장된 파울존 관중석 앞자리(d≈20)로 떨어진다 (왼쪽 [33,149] · 오른쪽 [307,149])
+               — 짧은 투구가 홈을 지난 지점(pitchEnd)에서 끊김 없이 이어진다 */
+            path: left ? `M${pitchEnd[0]} ${pitchEnd[1]} Q72 214 33 149` : `M${pitchEnd[0]} ${pitchEnd[1]} Q268 214 307 149`,
             pitchPath: `M${P0[0]} ${P0[1]} ${pitchSeg}`,
             pitchBegin: 0,
             pitchDur: foulContact,
@@ -40248,8 +40399,12 @@ function liveActionModelPlay(st) {
             begin: foulContact,                       /* 파울 타구는 스윙(임팩트) 이후에 출발한다 */
             dur: T(LIVE_FOUL_T)
         };
-        /* '파울!' 배너 — 타자가 스윙해 공을 파울로 때린 순간에 떠서, 진짜 투구가 시작되기 전에 사라진다 */
-        m.banners.push({ text: '파울!', tone: 'slate', at: foulContact, dur: T(Math.max(0.2, LIVE_FOUL_T - 0.08)) });
+        /* '파울!' 배너 — 2027-01-01 승진님 "파울 안떠서 오류같아보여"
+           예전엔 흐린 slate 톤에 T(LIVE_FOUL_T - 0.08) = 0.44 / 0.22 / 0.11초라 4x 에서는 눈에 담기도 전에 사라졌다.
+           · 밝은 amber(gold) 톤 + 배속과 무관한 최소 가독 시간 0.75초 바닥값 (삼진·볼넷·사구 OUT! 배너와 같은 규칙)
+           · 진짜 투구가 시작된 뒤까지 배너가 조금 남아도 다음 배너는 아랫줄에 쌓이고(liveBannerSvg),
+             liveAnimSpan 이 배너가 끝나는 시각까지 기다려 자동 재생에도 잘리지 않는다 */
+        m.banners.push({ text: '파울!', tone: 'gold', at: foulContact, dur: Math.max(0.75, T(LIVE_FOUL_T + 0.10)) });
     }
 
     /* ---- 투구만 있는 타석 (삼진·볼넷·몸에 맞는 공) ---- */
@@ -42309,6 +42464,26 @@ function liveSwingArcSvg(st, m) {
             <animate attributeName="opacity" values="0;0.8;0" keyTimes="0;0.25;1" begin="${fFollow}s" dur="${fFade}s" fill="freeze"/>
             <animate attributeName="stroke-dashoffset" values="92;0" begin="${fFollow}s" dur="${Math.round((0.22 / sp) * 1000) / 1000}s" fill="freeze"/>
         </path>`;
+        /* 💥 2027-01-01 파울 임팩트 — 짧은 투구가 배트에 맞는 순간(foulContact)에 일반 타격과 같은 결의
+           섬광 · 스파크 · 충격파 링 2겹 · 방사형 섬광이 터진다. rAF(liveMotionStart)가 매 프레임 키우고 흐리므로
+           SMIL 은 한 개도 늘지 않는다 (기존 Math.random 0회 · SMIL 개수 불변).
+           지속 시간은 liveFoulBurstDur(sp) — 4x 에서도 보이도록 최소 0.22초 바닥값 */
+        const fAt = Number(m.foul.contactAt) || f0;
+        const fBurstDur = liveFoulBurstDur(sp);
+        let fRays = '';
+        for (let i = 0; i < 8; i++) {
+            const fa = (Math.PI * 2 * i) / 8 + 0.22;
+            const fr1 = 17 + (i % 2) * 5;
+            fRays += `<line class="lb-foul-impact-ray" x1="${r1d(170 + Math.cos(fa) * 5)}" y1="${r1d(249 + Math.sin(fa) * 5)}" x2="${r1d(170 + Math.cos(fa) * fr1)}" y2="${r1d(249 + Math.sin(fa) * fr1)}" stroke="#fff7cc" stroke-width="1.9" stroke-linecap="round"/>`;
+        }
+        foulArc += `
+        <g class="lb-foul-impact-burst" data-at="${fAt}" data-dur="${fBurstDur}" pointer-events="none" opacity="0">
+            <circle class="lb-foul-impact-flash" cx="170" cy="249" r="3" fill="#fff7cc" opacity="0"/>
+            <circle class="lb-foul-impact-spark" cx="170" cy="249" r="2" fill="#fffbe6" opacity="0"/>
+            <circle class="lb-foul-impact-ring" cx="170" cy="249" r="3" fill="none" stroke="#fde68a" stroke-width="2.8" opacity="0"/>
+            <circle class="lb-foul-impact-ring2" cx="170" cy="249" r="2" fill="none" stroke="#fff7cc" stroke-width="1.7" opacity="0"/>
+            <g class="lb-foul-impact-rays" opacity="0">${fRays}</g>
+        </g>`;
     }
     return `${batSvg}${foulArc}
         <path class="lb-swing-glow" d="${d}" fill="none" stroke="rgba(253,230,138,0.34)" stroke-width="5.4" stroke-linecap="round" opacity="0" stroke-dasharray="86" stroke-dashoffset="86">
@@ -42965,6 +43140,13 @@ function liveMotionStart(st) {
     const foulPitchEl = (m.foul && m.foul.pitchPath) ? q1('.lb-ball-foul-pitch') : null;
     const foulPitchSamples = (m.foul && m.foul.pitchPath) ? liveSamplePath(m.foul.pitchPath, 12) : null;
     if (foulPitchEl) dropKids(foulPitchEl, 'animateMotion, animate');
+    /* ---- 💥 파울 임팩트 버스트 — SMIL 없이 rAF 가 섬광·스파크·충격파 링 2겹·방사형 섬광을 키우고 흐린다 ---- */
+    const foulBurstEl = m.foul ? q1('.lb-foul-impact-burst') : null;
+    const foulFlashEl = foulBurstEl ? q1('.lb-foul-impact-flash') : null;
+    const foulSparkEl = foulBurstEl ? q1('.lb-foul-impact-spark') : null;
+    const foulRingEl = foulBurstEl ? q1('.lb-foul-impact-ring') : null;
+    const foulRing2El = foulBurstEl ? q1('.lb-foul-impact-ring2') : null;
+    const foulRaysEl = foulBurstEl ? q1('.lb-foul-impact-rays') : null;
     /* ---- 주자·야수·벤치 토큰 이동 ---- */
     const tokens = [];
     try {
@@ -43016,6 +43198,7 @@ function liveMotionStart(st) {
     let endT = 0;
     if (m.ball) endT = Math.max(endT, (Number(m.ball.begin) || 0) + (Number(m.ball.dur) || 0));
     if (m.foul) endT = Math.max(endT, (Number(m.foul.begin) || 0) + (Number(m.foul.dur) || 0));
+    if (m.foul) endT = Math.max(endT, (Number(m.foul.contactAt) || 0) + liveFoulBurstDur(sp));
     if (m.foul) endT = Math.max(endT, (Number(m.foul.swingBegin) || 0) + (Number(m.foul.swingFadeDur) || 0.52));
     tokens.forEach(tk => { endT = Math.max(endT, tk.begin + tk.dur); });
     for (let vi = 0; vi < vfx.length; vi++) {
@@ -43167,6 +43350,46 @@ function liveMotionStart(st) {
                 if (foulSwGlow) {
                     setAttr(foulSwGlow, 'stroke-dashoffset', String((foulSwGlowLen * (1 - sProg)).toFixed(1)));
                     setAttr(foulSwGlow, 'opacity', String(Math.max(0, liveSampleValuesOf([0, 0.6, 0], [0, 0.3, 1], sU)).toFixed(2)));
+                }
+            }
+        }
+        /* ---- 💥 파울 임팩트 버스트: 배트에 맞는 순간(foul.contactAt)부터 섬광·스파크·충격파 링 2겹·방사형 섬광이 퍼진다 ----
+           전부 rAF 가 직접 그린다(SMIL 0) — ub 0 전·1 후에는 그룹째 opacity 0 으로 숨긴다 */
+        if (foulBurstEl && c.m.foul) {
+            const fbAt = Number(c.m.foul.contactAt) || 0;
+            const fbDur = liveFoulBurstDur(sp);
+            const ub = (t - fbAt) / fbDur;
+            if (ub < 0 || ub > 1) {
+                setAttr(foulBurstEl, 'opacity', '0');
+            } else {
+                setAttr(foulBurstEl, 'opacity', '1');
+                const eb = 1 - Math.pow(1 - Math.min(1, ub * 1.5), 3);   /* 초반에 빠르게 퍼지고 끝에 잦아드는 3승 이징 */
+                if (foulFlashEl) {
+                    setAttr(foulFlashEl, 'r', (3 + 15 * eb).toFixed(1));
+                    setAttr(foulFlashEl, 'opacity', liveSampleValuesOf([0, 0.78, 0], [0, 0.18, 1], ub).toFixed(2));
+                }
+                if (foulSparkEl) {
+                    setAttr(foulSparkEl, 'r', (2 + 11 * eb).toFixed(1));
+                    setAttr(foulSparkEl, 'opacity', liveSampleValuesOf([0, 1, 0], [0, 0.2, 1], ub).toFixed(2));
+                }
+                if (foulRingEl) {
+                    setAttr(foulRingEl, 'r', (3 + 24 * eb).toFixed(1));
+                    setAttr(foulRingEl, 'opacity', liveSampleValuesOf([0, 0.95, 0.5, 0], [0, 0.15, 0.55, 1], ub).toFixed(2));
+                }
+                if (foulRing2El) {
+                    const ub2 = (ub - 0.10) / 0.90;   /* 두 번째 링은 한 박자 늦게 */
+                    if (ub2 < 0) {
+                        setAttr(foulRing2El, 'opacity', '0');
+                    } else {
+                        const eb2 = 1 - Math.pow(1 - Math.min(1, ub2 * 1.5), 3);
+                        setAttr(foulRing2El, 'r', (2 + 20 * eb2).toFixed(1));
+                        setAttr(foulRing2El, 'opacity', liveSampleValuesOf([0, 0.8, 0.35, 0], [0, 0.15, 0.55, 1], ub2).toFixed(2));
+                    }
+                }
+                if (foulRaysEl) {
+                    const ebR = 1 - Math.pow(1 - Math.min(1, ub * 1.8), 2);
+                    setAttr(foulRaysEl, 'transform', `translate(170 250) scale(${(0.35 + 0.85 * ebR).toFixed(3)}) translate(-170 -250)`);
+                    setAttr(foulRaysEl, 'opacity', liveSampleValuesOf([0, 1, 0], [0, 0.25, 1], ub).toFixed(2));
                 }
             }
         }
@@ -43573,12 +43796,16 @@ const LIVE_FOUL_ZONE_WIDTH = 13;      /* 파울라인에서 관중석 앞까지 
 const LIVE_DUG_XY = { away: [86, 236], home: [254, 236] };
 const LIVE_BULLPEN_XY = { away: [47, 252], home: [293, 252] };
 function liveFoulZoneSvg(th) {
-    /* 확장된 파울존 띠 — 파울라인과 관중석 사이의 흙빛 여유 공간 (파울 타구가 떨어지는 자리) */
+    /* 확장된 파울존 띠 — 파울라인과 관중석 사이의 흙빛 여유 공간 (파울 타구가 떨어지는 자리)
+       🐛 2027-01-01 승진님 "타석에 그림자인가?" — 3루(왼쪽) 띠의 홈 쪽 꼭짓점이 258 - dx(dTop) 로 잘못 적혀
+       홈플레이트를 가로지르는 회색 삼각형이 1루 타석 오른쪽(x 248.8, y 267.2)까지 삐져나와 있었다.
+       1루(오른쪽) 꼭짓점 170 + dx 와 홈 x=170 기준으로 정확히 대칭인 170 - dx 로 고친다 (dTop 변수는 삭제) */
     const w = LIVE_FOUL_ZONE_WIDTH;
     const dx = Math.round(w * 0.7071 * 100) / 100;
-    const dTop = Math.round((258 - dx) * 100) / 100, dBot = Math.round((258 + dx) * 100) / 100;
+    const dBot = Math.round((258 + dx) * 100) / 100;
+    const dHomeL = Math.round((170 - dx) * 100) / 100;
     return `<g class="lb-foul-zone" data-foul-zone-width="${w}" pointer-events="none">`
-        + `<path d="M170 258 L23 111 L${23 - dx} ${111 + dx} L${dTop} ${dBot} Z" fill="rgba(146,104,68,0.42)" stroke="rgba(255,255,255,0.10)" stroke-width="0.6"/>`
+        + `<path d="M170 258 L23 111 L${23 - dx} ${111 + dx} L${dHomeL} ${dBot} Z" fill="rgba(146,104,68,0.42)" stroke="rgba(255,255,255,0.10)" stroke-width="0.6"/>`
         + `<path d="M170 258 L317 111 L${317 + dx} ${111 + dx} L${170 + dx} ${dBot} Z" fill="rgba(146,104,68,0.42)" stroke="rgba(255,255,255,0.10)" stroke-width="0.6"/>`
         + `</g>`;
 }
@@ -48093,7 +48320,7 @@ function renderRosterTab(body, team) {
             <div class="space-y-1.5">
                 ${ilList.map(p => `
                     <div class="p-2 rounded-xl bg-[#0b1220] border border-rose-500/30 text-[10px] flex items-center justify-between gap-1.5">
-                        <button onclick="openPlayerDetailModal('${p.id}')" class="min-w-0 flex-1 text-left flex flex-wrap items-center gap-x-1 gap-y-0.5">${gradeBadge(p.ovr)} <b class="text-slate-200 break-keep">${p.name}</b> <span class="text-slate-400">${POS_LABEL[p.pos]} · ${ovrLabel(p)}</span> <span class="chip chip-rose">🚑 IL</span> <span class="text-rose-200">${p.injuryReason || '부상 재활'} (${p.injuryWeeks}주)</span></button>
+                        <button onclick="openPlayerDetailModal('${p.id}')" class="min-w-0 flex-1 text-left flex flex-wrap items-center gap-x-1 gap-y-0.5">${gradeBadge(p.ovr)} <b class="text-slate-200 break-keep">${p.name}</b> <span class="text-slate-400">${POS_LABEL[p.pos]} · ${ovrLabel(p)}</span> <span class="chip chip-rose">🚑 IL</span> <span class="text-rose-200">${shortInjuryReason(p.injuryReason) || '부상 재활'} (${formatInjuryEta(game, p.injuryWeeks)})</span></button>
                         ${rehabBadgeHtml(p)}
                     </div>
                 `).join('')}
@@ -48162,14 +48389,21 @@ function renderRosterTab(body, team) {
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div class="panel p-3 space-y-1">
                 <h5 class="font-bold text-amber-300 text-[11px]">🏥 재활군 (${injured.length}) <span class="text-slate-500 text-[10px] font-normal">1군 ${injured.filter(p => p.squad === 1).length} · 2군 ${injured.filter(p => p.squad === 2).length} · 메디컬 ${coachGrade('med')}급 재활 +${Math.round((COACH_FX.med.rehab[coachGrade('med')] || 0) * 100)}%p</span></h5>
-                ${injured.map(p => `<div class="text-[10px] p-1.5 rounded bg-[#070b14] text-slate-300 flex items-center gap-1.5">${squadTag(p)}<span class="min-w-0 truncate">${p.name} · ${p.injuryReason} (${p.injuryWeeks}주)</span></div>`).join('') || '<p class="text-[10px] text-slate-500">부상자 없음</p>'}
+                ${injured.map(p => {
+                    const injReason = shortInjuryReason(p.injuryReason) || '부상 재활';
+                    const injEta = formatInjuryEta(game, p.injuryWeeks);
+                    return `<div class="text-[10px] p-1.5 rounded bg-[#070b14] text-slate-300 flex items-center gap-1.5"><span class="shrink-0">${squadTag(p)}</span><span class="min-w-0 flex-1 leading-snug break-keep">${p.name} · ${injReason}</span><span class="shrink-0 font-bold text-amber-200 whitespace-nowrap tabular-nums" title="복귀 예상 ${injEta} · 잔여 ${p.injuryWeeks}주">(${injEta})</span></div>`;
+                }).join('') || '<p class="text-[10px] text-slate-500">부상자 없음</p>'}
             </div>
             <div class="panel p-3 space-y-1">
                 <h5 class="font-bold text-rose-400 text-[11px]">🚨 징계 (${suspended.length}) <span class="text-slate-500 text-[10px] font-normal">1군 ${suspended.filter(p => p.squad === 1).length} · 2군 ${suspended.filter(p => p.squad === 2).length}</span></h5>
                 ${suspended.map(p => `
-                    <div class="text-[10px] p-1.5 rounded bg-[#070b14] flex items-center justify-between gap-1">
-                        <span class="text-slate-300 truncate flex items-center gap-1.5">${squadTag(p)}${p.name} · ${p.suspendReason}</span>
-                        <button onclick="releaseSuspendedPlayer('${p.id}')" class="row-ctl px-1.5 py-0.5 rounded bg-rose-700 text-white text-[9px] font-bold shrink-0 cursor-pointer">방출</button>
+                    <div class="text-[10px] p-1.5 rounded bg-[#070b14] flex items-center justify-between gap-1.5">
+                        <span class="text-slate-300 min-w-0 flex-1 leading-snug break-keep flex items-start gap-1.5"><span class="shrink-0">${squadTag(p)}</span><span class="min-w-0">${p.name} · ${p.suspendReason}</span></span>
+                        <span class="flex items-center gap-1 shrink-0">
+                            <span class="font-bold text-rose-200 whitespace-nowrap tabular-nums" title="잔여 출장정지 ${p.suspendWeeks}주">(${p.suspendWeeks}주)</span>
+                            <button onclick="releaseSuspendedPlayer('${p.id}')" class="row-ctl px-1.5 py-0.5 rounded bg-rose-700 text-white text-[9px] font-bold shrink-0 cursor-pointer">방출</button>
+                        </span>
                     </div>
                 `).join('') || '<p class="text-[10px] text-slate-500">징계 선수 없음</p>'}
             </div>
@@ -50892,7 +51126,7 @@ function foreignReplacementPanelHtml(team) {
         return `<div class="p-2.5 rounded-xl bg-[#070b14] border border-rose-500/40 space-y-1.5">
             <div class="flex flex-wrap items-center justify-between gap-1 text-[11px]">
                 <span class="text-slate-200 min-w-0 truncate"><b>${p.name}</b> <span class="text-slate-500">${POS_LABEL[p.pos]} · OVR ${p.ovr}</span></span>
-                <span class="text-rose-300 font-bold shrink-0">${p.injuryReason || '장기 부상'} · ${p.injuryWeeks}주</span>
+                <span class="text-rose-300 font-bold shrink-0">${shortInjuryReason(p.injuryReason) || '장기 부상'} · ${formatInjuryEta(game, p.injuryWeeks)}</span>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                 <button onclick="signTemporaryForeignReplacement('${p.id}')" ${canTemp ? '' : 'disabled'} class="py-2 rounded-lg ${canTemp ? 'bg-sky-700 hover:bg-sky-600 text-white' : 'bg-slate-900 text-slate-500'} font-bold text-[10px] cursor-pointer">
