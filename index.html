@@ -129,7 +129,6 @@ textarea{resize:vertical}
 .border-collapse{border-collapse:collapse}
 .border-dashed{border-style:dashed}
 .border-emerald-400{border-color:rgb(52 211 153)}
-.border-emerald-400\/30{border-color:rgb(52 211 153 / 0.3)}
 .border-emerald-400\/50{border-color:rgb(52 211 153 / 0.5)}
 .border-emerald-400\/60{border-color:rgb(52 211 153 / 0.6)}
 .border-emerald-500{border-color:rgb(16 185 129)}
@@ -144,7 +143,6 @@ textarea{resize:vertical}
 .border-l{border-left-width:1px}
 .border-orange-500\/30{border-color:rgb(249 115 22 / 0.3)}
 .border-purple-400\/50{border-color:rgb(192 132 252 / 0.5)}
-.border-rose-400\/30{border-color:rgb(251 113 133 / 0.3)}
 .border-rose-400\/60{border-color:rgb(251 113 133 / 0.6)}
 .border-rose-500{border-color:rgb(244 63 94)}
 .border-rose-500\/30{border-color:rgb(244 63 94 / 0.3)}
@@ -417,7 +415,6 @@ textarea{resize:vertical}
 .text-base{font-size:1rem;line-height:1.5rem}
 .text-center{text-align:center}
 .text-emerald-100{color:rgb(209 250 229)}
-.text-emerald-100\/80{color:rgb(209 250 229 / 0.8)}
 .text-emerald-100\/85{color:rgb(209 250 229 / 0.85)}
 .text-emerald-200{color:rgb(167 243 208)}
 .text-emerald-200\/70{color:rgb(167 243 208 / 0.7)}
@@ -3917,12 +3914,16 @@ html.theme-light .bg-\[\#0e1524\] { background-color: #ffffff !important; }
 html.theme-light .bg-slate-900,
 html.theme-light .bg-slate-900\/80,
 html.theme-light .bg-slate-800,
+html.theme-light .bg-slate-800\/80,
+html.theme-light .bg-slate-800\/70,
 html.theme-light .bg-slate-700 { background-color: #eef2f7 !important; }
 html.theme-light .bg-slate-600\/40 { background-color: rgba(148, 163, 184, 0.18) !important; }
+html.theme-light .hover\:bg-slate-600:hover,
 html.theme-light .hover\:bg-slate-700:hover,
 html.theme-light .hover\:bg-slate-800:hover { background-color: #e2e8f0 !important; }
 /* 상태 박스(어두운 950 톤) → 부드러운 파스텔 */
 html.theme-light .bg-amber-950,
+html.theme-light .bg-amber-950\/30,
 html.theme-light .bg-amber-950\/40,
 html.theme-light .bg-amber-950\/50 { background-color: #fef3c7 !important; }
 html.theme-light .bg-emerald-950,
@@ -3937,9 +3938,21 @@ html.theme-light .bg-rose-950\/30,
 html.theme-light .bg-rose-950\/40,
 html.theme-light .bg-rose-950\/50,
 html.theme-light .bg-rose-950\/70,
-html.theme-light .bg-rose-900\/80 { background-color: #fee2e2 !important; }
+html.theme-light .bg-rose-900\/80,
+html.theme-light .bg-rose-900\/70,
+html.theme-light .hover\:bg-rose-800:hover,
+html.theme-light .hover\:bg-rose-800\/80:hover { background-color: #fee2e2 !important; }
 html.theme-light .bg-sky-950\/30,
-html.theme-light .bg-sky-950\/40 { background-color: #e0f2fe !important; }
+html.theme-light .bg-sky-950\/40,
+html.theme-light .bg-sky-900\/60,
+html.theme-light .hover\:bg-sky-800\/70:hover { background-color: #e0f2fe !important; }
+/* 어두운 반투명 액션 버튼(라커룸 면담 선택지 · 콜업/방출 보조) → 부드러운 파스텔 (2027-01-01) */
+html.theme-light .bg-emerald-900\/50,
+html.theme-light .hover\:bg-emerald-800\/60:hover { background-color: #d1fae5 !important; }
+html.theme-light .bg-indigo-900\/60,
+html.theme-light .hover\:bg-indigo-800\/70:hover { background-color: #e0e7ff !important; }
+html.theme-light .bg-amber-700\/70,
+html.theme-light .hover\:bg-amber-600\/80:hover { background-color: #fef3c7 !important; }
 html.theme-light .bg-rose-500\/5 { background-color: rgba(244, 63, 94, 0.06) !important; }
 html.theme-light .bg-rose-500\/15 { background-color: rgba(244, 63, 94, 0.12) !important; }
 html.theme-light .bg-rose-500\/20 { background-color: rgba(244, 63, 94, 0.16) !important; }
@@ -3970,19 +3983,25 @@ html.theme-light .bg-sky-700.text-white,
 html.theme-light .bg-sky-800.text-white { color: #ffffff !important; }
 
 /* --- 밝은 색 계열 글자 → 진한 같은 계열 색 --- */
+html.theme-light .text-amber-50,
 html.theme-light .text-amber-100,
+html.theme-light .text-amber-100\/75,
 html.theme-light .text-amber-200,
+html.theme-light .text-amber-200\/75,
 html.theme-light .text-amber-200\/80,
 html.theme-light .text-amber-200\/85,
 html.theme-light .text-amber-200\/90,
 html.theme-light .text-amber-200\/95,
 html.theme-light .text-amber-300,
+html.theme-light .text-amber-300\/80,
 html.theme-light .text-amber-300\/90,
 html.theme-light .text-amber-400,
 html.theme-light .text-amber-400\/80 { color: #b45309 !important; }
 html.theme-light .text-emerald-100,
+html.theme-light .text-emerald-100\/80,
 html.theme-light .text-emerald-100\/85,
 html.theme-light .text-emerald-200,
+html.theme-light .text-emerald-200\/70,
 html.theme-light .text-emerald-300,
 html.theme-light .text-emerald-300\/90,
 html.theme-light .text-emerald-400 { color: #047857 !important; }
@@ -3991,16 +4010,24 @@ html.theme-light .text-sky-100\/80,
 html.theme-light .text-sky-200,
 html.theme-light .text-sky-200\/70,
 html.theme-light .text-sky-300,
-html.theme-light .text-sky-300\/80 { color: #0369a1 !important; }
+html.theme-light .text-sky-300\/80,
+html.theme-light .text-sky-300\/90,
+html.theme-light .text-sky-400 { color: #0369a1 !important; }
+html.theme-light .text-rose-50,
 html.theme-light .text-rose-100,
+html.theme-light .text-rose-100\/75,
+html.theme-light .text-rose-100\/80,
 html.theme-light .text-rose-100\/90,
 html.theme-light .text-rose-200,
 html.theme-light .text-rose-200\/80,
 html.theme-light .text-rose-300,
 html.theme-light .text-rose-300\/80,
-html.theme-light .text-rose-300\/90 { color: #be123c !important; }
+html.theme-light .text-rose-300\/90,
+html.theme-light .text-rose-400 { color: #be123c !important; }
 html.theme-light .text-pink-300 { color: #be185d !important; }
 html.theme-light .text-violet-300 { color: #6d28d9 !important; }
+html.theme-light .text-indigo-100,
+html.theme-light .text-indigo-200\/70,
 html.theme-light .text-indigo-300 { color: #4338ca !important; }
 html.theme-light .text-purple-300 { color: #7e22ce !important; }
 html.theme-light .text-yellow-300 { color: #a16207 !important; }
@@ -4029,6 +4056,20 @@ html.theme-light .panel.border-slate-800 { border-color: rgba(15, 23, 42, 0.10) 
 html.theme-light .btn-mini { background: #eef2f7; border-color: #cbd5e1; color: #92400e; }
 html.theme-light .btn-mini:hover { background: #e2e8f0; }
 html.theme-light .btn-mini-green { color: #047857; }
+/* 🎨 2027-01-01 라이트 모드 대비 보정 — 1군 타순 [벤치](앰버) · 벤치 [타순](에메랄드) 행동 버튼
+   · 다크 모드 배경(bg-amber-800\/80 · bg-emerald-800\/80)은 어두운 채로 남는데 글자만 진해져 안 보이던 문제 */
+html.theme-light .btn-bench {
+    background-color: #fef3c7 !important;
+    color: #b45309 !important;
+    box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.35);
+}
+html.theme-light .btn-bench:hover { background-color: #fde68a !important; color: #92400e !important; }
+html.theme-light .btn-lineup {
+    background-color: #d1fae5 !important;
+    color: #047857 !important;
+    box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.35);
+}
+html.theme-light .btn-lineup:hover { background-color: #a7f3d0 !important; color: #065f46 !important; }
 html.theme-light .chip { background: rgba(15, 23, 42, 0.06); border-color: rgba(15, 23, 42, 0.14); color: #334155; }
 html.theme-light .chip-rose { background: rgba(244, 63, 94, 0.10); border-color: rgba(190, 18, 60, 0.35); color: #be123c; }
 html.theme-light .chip-sky { background: rgba(56, 189, 248, 0.12); border-color: rgba(3, 105, 161, 0.35); color: #0369a1; }
@@ -45068,11 +45109,11 @@ function complaintModalBodyHtml(p, team) {
             ${stage2 ? `
             <div class="text-[10px] font-bold text-rose-300 pt-1 border-t border-slate-800">🔄 트레이드 요청 — 구단의 답을 정합니다</div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                ${btn('ACCEPT', 'bg-emerald-700 hover:bg-emerald-600 border border-emerald-400/30', `
-                    <div class="text-[11px] font-black text-white">🔄 트레이드 수용${c.tradeBlock ? ' (블록 등록됨)' : ''}</div>
-                    <div class="text-[10px] text-emerald-100/80">트레이드 블록에 올리고 상대 구단 문의를 받습니다</div>`)}
-                ${btn('REJECT', 'bg-rose-800 hover:bg-rose-700 border border-rose-400/30', `
-                    <div class="text-[11px] font-black text-white">⛔ 강경 거부</div>
+                ${btn('ACCEPT', 'bg-emerald-900/50 hover:bg-emerald-800/60 border border-emerald-500/30', `
+                    <div class="text-[11px] font-black text-emerald-100">🔄 트레이드 수용${c.tradeBlock ? ' (블록 등록됨)' : ''}</div>
+                    <div class="text-[10px] text-emerald-200/70">트레이드 블록에 올리고 상대 구단 문의를 받습니다</div>`)}
+                ${btn('REJECT', 'bg-rose-900/70 hover:bg-rose-800/80 border border-rose-500/30', `
+                    <div class="text-[11px] font-black text-rose-50">⛔ 강경 거부</div>
                     <div class="text-[10px] text-rose-100/80">요청을 단호히 거부합니다 · 사기 하락·라커룸 파장</div>`)}
             </div>` : ''}
             <button onclick="closeUniversalModal()" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-[11px] cursor-pointer">닫기</button>
@@ -46528,6 +46569,13 @@ function renderRosterTab(body, team) {
     const squad2 = team.roster.filter(p => p.squad === 2 && healthy(p)).sort(rosterPosSort);
     const squad2All = team.roster.filter(p => p.squad === 2);
     const squad2Out = squad2All.length - squad2.length;
+    /* 🌱 2027-01-01 승진님 — 2군을 '2군 정식(등번호 보유)'과 '🌱 육성선수(무번호)'로 분리 표시 */
+    const squad2RegAll = squad2All.filter(p => !isDevSlotPlayer(p));
+    const squad2DevAll = squad2All.filter(p => isDevSlotPlayer(p));
+    const squad2Reg = squad2.filter(p => !isDevSlotPlayer(p));
+    const squad2Dev = squad2.filter(p => isDevSlotPlayer(p));
+    const squad2OutReg = squad2RegAll.length - squad2Reg.length;
+    const squad2OutDev = squad2DevAll.length - squad2Dev.length;
     const injured = team.roster.filter(p => p.injuryWeeks > 0);
     const ilList = team.roster.filter(p => p.squad === 1 && p.injuryWeeks > 0);
     const squad1Raw = team.roster.filter(p => p.squad === 1).length;
@@ -46561,14 +46609,15 @@ function renderRosterTab(body, team) {
                 })()}
                 ${ilList.length ? `<span class="chip chip-rose" title="IL(부상자 명단) — 쉬는 동안 활성 1군 엔트리 자리를 차지하지 않아 대체 선수를 콜업할 수 있습니다">🛏️ IL ${ilList.length}명</span>` : ''}
                 <span class="chip">1군 등록 ${squad1Raw}명</span>
-                <span class="chip">2군 ${team.roster.filter(p => p.squad === 2).length}명</span>
+                <span class="chip" title="2군 정식(등번호 보유) 선수 — 부상·징계 포함">2군 정식 ${squad2RegAll.length}명</span>
+                <span class="chip chip-sky" title="등번호 없는 육성선수 슬롯 — 정식 등록하면 등번호를 받고 1군 콜업·육성 전환 대상이 됩니다">🌱 육성 ${rosterDevSlotCount(team)}/${ROSTER_DEV_SLOT_CAP}명</span>
             </div>
             <div class="flex flex-wrap gap-2">
                 <button onclick="autoAssignLineupAndRotation(getUserTeam().roster); renderCurrentTab(); showToast('포지션별 최적 라인업 배치 완료', 'success');" class="flex-1 py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-[11px] cursor-pointer">⚡ 자동배치</button>
                 <button onclick="recoverTeamFatigue()" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] cursor-pointer">🔋 피로회복 (0.8억)</button>
                 <button onclick="openJerseyManagerModal()" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 font-bold text-[11px] cursor-pointer">🔢 등번호 관리</button>
             </div>
-            <p class="text-[10px] text-slate-400 leading-snug">📋 <b class="text-sky-300">로스터 한도</b> — 정식 등록(등번호 보유) <b class="text-sky-300">${ROSTER_HARD_CAP}명</b> + 등번호 없는 육성선수 <b class="text-sky-300">${ROSTER_DEV_SLOT_CAP}명</b> = 최대 <b class="text-sky-300">${ROSTER_TOTAL_CAP}명</b>. <b class="text-amber-300">🪖 군 복무(군보류) 선수는 이 정원에 포함되지 않습니다.</b> 정식 등록이 가득 차면 새로 합류하는 선수는 등번호 없는 육성선수 슬롯으로 들어가고, 2군 카드의 <b class="text-sky-300">정식 등록</b>으로 등번호를 부여할 수 있습니다. ${ROSTER_TOTAL_CAP}명까지 가득 찬 상태에서 새 선수가 들어오면 <b class="text-rose-300">보호 대상</b>(1군 주전·선발·불펜, 프랜차이즈 레전드, 군 복무, 은퇴 면담 대기, 포수·유격수 최우수 1명, 포지션 유일 1명)을 뺀 나머지 중 <b class="text-rose-300">등번호 없는 육성선수 → 2군</b> 순서로, 같은 순서 안에서는 저가치·고령 선수부터 정리합니다.</p>
+            <p class="text-[10px] text-slate-400 leading-snug">📋 <b class="text-sky-300">로스터 한도</b> — 정식 등록(등번호 보유) <b class="text-sky-300">${ROSTER_HARD_CAP}명</b> + 등번호 없는 육성선수 <b class="text-sky-300">${ROSTER_DEV_SLOT_CAP}명</b> = 최대 <b class="text-sky-300">${ROSTER_TOTAL_CAP}명</b>. <b class="text-amber-300">🪖 군 복무(군보류) 선수는 이 정원에 포함되지 않습니다.</b> 정식 등록이 가득 차면 새로 합류하는 선수는 등번호 없는 육성선수 슬롯으로 들어가고, 🌱 육성선수 카드의 <b class="text-sky-300">정식 등록</b>으로 등번호를 부여할 수 있습니다. ${ROSTER_TOTAL_CAP}명까지 가득 찬 상태에서 새 선수가 들어오면 <b class="text-rose-300">보호 대상</b>(1군 주전·선발·불펜, 프랜차이즈 레전드, 군 복무, 은퇴 면담 대기, 포수·유격수 최우수 1명, 포지션 유일 1명)을 뺀 나머지 중 <b class="text-rose-300">등번호 없는 육성선수 → 2군</b> 순서로, 같은 순서 안에서는 저가치·고령 선수부터 정리합니다.</p>
             <p class="text-[10px] text-slate-400 leading-snug">💡 샐러리캡은 <b class="text-amber-300">연봉 상위 40명 100% 합계</b> 기준입니다 — <b class="text-amber-300">2군 이동 시 샐캡 감액 없음</b>. 2군으로 내린 선수는 🔒 2군 고정으로 유지되며(자동배치가 1군으로 돌리지 않음), 필요하면 <b class="text-amber-300">🔓 고정 해제</b>로 풀 수 있습니다. 2군 카드의 <b class="text-amber-300">🔒 2군 고정</b> / <b class="text-amber-300">🔓 고정 해제</b>로 2군 선수의 자동배치 포함 여부를 바꿀 수 있습니다. <b class="text-rose-300">방출</b> 시 FA·다년계약 잔여 기간이 있는 선수만 잔여 연봉의 50% 위약금이 영입예산에서 차감(부족분은 다음 시즌)되고, <b class="text-emerald-300">일반 단년 연봉 선수는 위약금 없이</b> 방출됩니다. 팬 여론 -2% · 캡이 즉시 줄어듭니다.</p>
             <p class="text-[10px] text-slate-400 leading-snug">${traitLegendHtml()}</p>
         </div>
@@ -46676,7 +46725,7 @@ function renderRosterTab(body, team) {
                             <div class="flex items-center gap-1 shrink-0">
                                 <button onclick="moveLineupOrder('${p.id}', -1)" class="row-ctl px-1.5 py-1 rounded bg-slate-800 text-[10px] cursor-pointer">▲</button>
                                 <button onclick="moveLineupOrder('${p.id}', 1)" class="row-ctl px-1.5 py-1 rounded bg-slate-800 text-[10px] cursor-pointer">▼</button>
-                                <button onclick="sendBatterToBench('${p.id}')" title="타순에서 빼고 벤치(대타/대수비)로 이동" class="row-ctl px-1.5 py-1 rounded bg-amber-800/80 hover:bg-amber-700 text-amber-100 text-[10px] font-bold cursor-pointer whitespace-nowrap">벤치</button>
+                                <button onclick="sendBatterToBench('${p.id}')" title="타순에서 빼고 벤치(대타/대수비)로 이동" class="row-ctl btn-bench px-1.5 py-1 rounded bg-amber-800/80 hover:bg-amber-700 text-amber-100 text-[10px] font-bold cursor-pointer whitespace-nowrap">벤치</button>
                                 <button onclick="togglePlayerSquad('${p.id}', 2)" class="row-ctl px-1.5 py-1 rounded bg-slate-800 text-[10px] cursor-pointer whitespace-nowrap">2군</button>
                                 ${rosterReleaseBtn(p)}
                             </div>
@@ -46695,7 +46744,7 @@ function renderRosterTab(body, team) {
                         <div class="flex items-center justify-between gap-1.5">
                             <button onclick="openPlayerDetailModal('${p.id}')" class="min-w-0 flex-1 text-left flex flex-wrap items-center gap-x-1 gap-y-0.5"><b class="text-slate-400 whitespace-nowrap">벤치 ${POS_LABEL[p.pos]}</b> <b class="text-slate-200 break-keep">${p.name}</b> <span class="text-slate-400">${ovrLabel(p)}</span> ${traitMini(p)}${subPosChip(p)}${rehabBadgeHtml(p)}${complaintBadgeHtml(p)}</button>
                             <div class="flex items-center gap-1 shrink-0">
-                                <button onclick="bringBatterFromBench('${p.id}')" title="1군 타순으로 입장 — 빈 타순 우선, 없으면 9번과 교체" class="row-ctl px-1.5 py-1 rounded bg-emerald-800/80 hover:bg-emerald-700 text-emerald-100 text-[10px] font-bold cursor-pointer whitespace-nowrap">타순</button>
+                                <button onclick="bringBatterFromBench('${p.id}')" title="1군 타순으로 입장 — 빈 타순 우선, 없으면 9번과 교체" class="row-ctl btn-lineup px-1.5 py-1 rounded bg-emerald-800/80 hover:bg-emerald-700 text-emerald-100 text-[10px] font-bold cursor-pointer whitespace-nowrap">타순</button>
                                 <button onclick="togglePlayerSquad('${p.id}', 2)" class="row-ctl px-1.5 py-1 rounded bg-slate-800 text-[10px] cursor-pointer whitespace-nowrap">2군</button>
                                 ${rosterReleaseBtn(p)}
                             </div>
@@ -46719,24 +46768,18 @@ function renderRosterTab(body, team) {
         </div>` : ''}
 
         <div class="panel p-4 space-y-2">
-            <h4 class="font-extrabold text-amber-300 text-xs">🌱 2군 퓨처스 육성군 (${squad2All.length}명${squad2Out ? ` <span class="text-rose-300 text-[10px] font-bold">· 부상·징계 ${squad2Out}명 별도</span>` : ''})</h4>
+            <h4 class="font-extrabold text-amber-300 text-xs">⚾ 2군 정식 (등번호 보유) (${squad2RegAll.length}명${squad2OutReg ? ` <span class="text-rose-300 text-[10px] font-bold">· 부상·징계 ${squad2OutReg}명 별도</span>` : ''})</h4>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                ${squad2.map(p => `
+                ${squad2Reg.map(p => `
                     <div class="p-2 rounded-xl bg-[#070b14] border border-slate-800 text-[10px]">
                         <div class="flex items-center justify-between gap-1.5">
-                            <button onclick="openPlayerDetailModal('${p.id}')" class="min-w-0 flex-1 text-left flex flex-wrap items-center gap-x-1 gap-y-0.5"><span class="text-slate-400 whitespace-nowrap">${POS_LABEL[p.pos]}</span> <b class="text-slate-200 break-keep">${p.name}</b> ${isDevSlotPlayer(p) ? '<span class="chip chip-sky shrink-0" title="등번호 없는 육성선수 슬롯 — 정식 등록(전환)하면 등번호를 받습니다">🌱 무번호 육성</span>' : ''} <span class="text-slate-400">${p.age}세 · ${p.ovr}/${p.pot}${p.squadLock === 2 ? ' · 🔒 2군 고정' : ''}</span> ${traitMini(p)}${subPosChip(p)}${rehabBadgeHtml(p)}${complaintBadgeHtml(p)}${futuresHotBadgeHtml(p)}</button>
+                            <button onclick="openPlayerDetailModal('${p.id}')" class="min-w-0 flex-1 text-left flex flex-wrap items-center gap-x-1 gap-y-0.5"><span class="text-slate-400 whitespace-nowrap">${POS_LABEL[p.pos]}</span> <b class="text-slate-200 break-keep">${p.name}</b> <span class="text-slate-400">${p.age}세 · ${p.ovr}/${p.pot}${p.squadLock === 2 ? ' · 🔒 2군 고정' : ''}</span> ${traitMini(p)}${subPosChip(p)}${rehabBadgeHtml(p)}${complaintBadgeHtml(p)}${futuresHotBadgeHtml(p)}</button>
                             <div class="flex items-center gap-1 shrink-0">
-                                ${isDevSlotPlayer(p) ? (() => {
-                                    const canP = !(game.phase === 'SEASON' && Number(game.seasonMonth) < 5) && rosterNumberedCount(team, p.id) < ROSTER_HARD_CAP;
-                                    const whyP = (game.phase === 'SEASON' && Number(game.seasonMonth) < 5) ? '📜 KBO 규약 제117조: 육성선수는 5월 1일 이후부터 정식 등록할 수 있습니다'
-                                        : (rosterNumberedCount(team, p.id) >= ROSTER_HARD_CAP ? `정식 등록 정원(${ROSTER_HARD_CAP}명)이 가득 찼습니다` : '등번호 없는 육성선수 → 정식 등록(등번호 부여)');
-                                    return `<button onclick="promoteDevSlotPlayer('${p.id}')" class="row-ctl px-1.5 py-1 rounded ${canP ? 'bg-sky-700 hover:bg-sky-600 text-white cursor-pointer' : 'bg-slate-800 text-slate-500 cursor-not-allowed opacity-60'} border border-slate-600 text-[10px] font-bold whitespace-nowrap" title="${whyP}">정식 등록${canP ? '' : ' 🔒'}</button>`;
-                                })()
-                                    : ((p.squad === 2 && !isMilitaryHold(p) && !p.isForeign && !p.asianQuota) ? (() => {
-                                        const canD = !(game.phase === 'SEASON' || game.phase === 'POSTSEASON');
-                                        const whyD = canD ? '2군 정식 선수 → 등번호 없는 육성선수로 전환(등번호 반납 · 육성 15명 여유 있을 때)' : '📜 KBO 규약: 정식선수의 육성 전환은 비시즌(스토브리그)에만 가능합니다';
-                                        return `<button onclick="demoteToDevSlotPlayer('${p.id}')" class="row-ctl px-1.5 py-1 rounded ${canD ? 'bg-slate-700 hover:bg-slate-600 text-sky-200 cursor-pointer' : 'bg-slate-800 text-slate-500 cursor-not-allowed opacity-60'} border border-slate-600 text-[10px] font-bold whitespace-nowrap" title="${whyD}">육성 전환${canD ? '' : ' 🔒'}</button>`;
-                                    })() : '')}
+                                ${(p.squad === 2 && !isMilitaryHold(p) && !p.isForeign && !p.asianQuota) ? (() => {
+                                    const canD = !(game.phase === 'SEASON' || game.phase === 'POSTSEASON');
+                                    const whyD = canD ? '2군 정식 선수 → 등번호 없는 육성선수로 전환(등번호 반납 · 육성 15명 여유 있을 때)' : '📜 KBO 규약: 정식선수의 육성 전환은 비시즌(스토브리그)에만 가능합니다';
+                                    return `<button onclick="demoteToDevSlotPlayer('${p.id}')" class="row-ctl px-1.5 py-1 rounded ${canD ? 'bg-slate-700 hover:bg-slate-600 text-sky-200 cursor-pointer' : 'bg-slate-800 text-slate-500 cursor-not-allowed opacity-60'} border border-slate-600 text-[10px] font-bold whitespace-nowrap" title="${whyD}">육성 전환${canD ? '' : ' 🔒'}</button>`;
+                                })() : ''}
                                 ${isSameYearDraftRookie(p)
                                     ? `<span class="chip chip-gold shrink-0" title="당해 드래프트 지명 신인 — 다음 해 스트브리그부터 1군 등록·출전 가능">🎓 올해 지명 · 내년 1군 합류</span>`
                                     : `${p.squadLock === 2
@@ -46749,10 +46792,38 @@ function renderRosterTab(body, team) {
                         </div>
                         <div class="text-[9px] text-slate-500 mt-1 tabular-nums">${futuresStatLine(p)}</div>
                     </div>
-                `).join('') || '<p class="text-xs text-slate-500">2군 선수가 없습니다.</p>'}
+                `).join('') || '<p class="text-xs text-slate-500">2군 정식 선수가 없습니다.</p>'}
             </div>
         </div>
 
+        <div class="panel p-4 space-y-2">
+            <h4 class="font-extrabold text-sky-300 text-xs">🌱 육성선수 (${rosterDevSlotCount(team)}/${ROSTER_DEV_SLOT_CAP})${squad2OutDev ? ` <span class="text-rose-300 text-[10px] font-bold">· 부상·징계 ${squad2OutDev}명 별도</span>` : ''}</h4>
+            <p class="text-[10px] text-slate-400 leading-snug">등번호 없는 육성선수 슬롯 — <b class="text-sky-300">정식 등록</b>하면 등번호를 받아 2군 정식 선수가 되고, 1군 콜업·육성 전환 대상이 됩니다.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                ${squad2Dev.map(p => `
+                    <div class="p-2 rounded-xl bg-[#070b14] border border-slate-800 text-[10px]">
+                        <div class="flex items-center justify-between gap-1.5">
+                            <button onclick="openPlayerDetailModal('${p.id}')" class="min-w-0 flex-1 text-left flex flex-wrap items-center gap-x-1 gap-y-0.5"><span class="text-slate-400 whitespace-nowrap">${POS_LABEL[p.pos]}</span> <b class="text-slate-200 break-keep">${p.name}</b> <span class="chip chip-sky shrink-0" title="등번호 없는 육성선수 슬롯 — 정식 등록(전환)하면 등번호를 받습니다">🌱 무번호 육성</span> <span class="text-slate-400">${p.age}세 · ${p.ovr}/${p.pot}${p.squadLock === 2 ? ' · 🔒 2군 고정' : ''}</span> ${traitMini(p)}${subPosChip(p)}${rehabBadgeHtml(p)}${complaintBadgeHtml(p)}${futuresHotBadgeHtml(p)}</button>
+                            <div class="flex items-center gap-1 shrink-0">
+                                ${(() => {
+                                    const canP = !(game.phase === 'SEASON' && Number(game.seasonMonth) < 5) && rosterNumberedCount(team, p.id) < ROSTER_HARD_CAP;
+                                    const whyP = (game.phase === 'SEASON' && Number(game.seasonMonth) < 5) ? '📜 KBO 규약 제117조: 육성선수는 5월 1일 이후부터 정식 등록할 수 있습니다'
+                                        : (rosterNumberedCount(team, p.id) >= ROSTER_HARD_CAP ? `정식 등록 정원(${ROSTER_HARD_CAP}명)이 가득 찼습니다` : '등번호 없는 육성선수 → 정식 등록(등번호 부여)');
+                                    return `<button onclick="promoteDevSlotPlayer('${p.id}')" class="row-ctl px-1.5 py-1 rounded ${canP ? 'bg-sky-700 hover:bg-sky-600 text-white cursor-pointer' : 'bg-slate-800 text-slate-500 cursor-not-allowed opacity-60'} border border-slate-600 text-[10px] font-bold whitespace-nowrap" title="${whyP}">정식 등록${canP ? '' : ' 🔒'}</button>`;
+                                })()}
+                                ${isSameYearDraftRookie(p)
+                                    ? `<span class="chip chip-gold shrink-0" title="당해 드래프트 지명 신인 — 다음 해 스트브리그부터 1군 등록·출전 가능">🎓 올해 지명 · 내년 1군 합류</span>`
+                                    : (p.squadLock === 2
+                                          ? `<button onclick="toggleSquadLock('${p.id}')" class="chip chip-gold shrink-0 cursor-pointer" title="수동 2군 고정 해제 — 정식 등록 전에는 1군 콜업 대상이 아닙니다">🔓 고정 해제</button>`
+                                          : `<button onclick="toggleSquadLock('${p.id}')" class="row-ctl px-1.5 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-300 text-[10px] font-bold cursor-pointer whitespace-nowrap shrink-0" title="자동배치 시 1군으로 올라오지 않게 2군에 고정합니다">🔒 2군 고정</button>`)}
+                                ${rosterReleaseBtn(p)}
+                            </div>
+                        </div>
+                        <div class="text-[9px] text-slate-500 mt-1 tabular-nums">${futuresStatLine(p)}</div>
+                    </div>
+                `).join('') || `<p class="text-xs text-slate-500">현재 무번호 육성선수가 없습니다 · 정식 ${ROSTER_HARD_CAP}명이 가득 찬 상태에서 합류하면 이곳으로 들어옵니다</p>`}
+            </div>
+        </div>
         ${renderTrainingPanel(team)}
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -49409,7 +49480,7 @@ function renderRehabAlertHtml(team) {
                     return `
                     <div class="flex items-center justify-between gap-2 text-[10px] p-1.5 rounded-lg bg-[#070b14]">
                         <button onclick="openPlayerDetailModal('${p.id}')" class="text-left min-w-0 truncate"><b class="text-slate-200">${p.name}</b> <span class="text-slate-500">${POS_LABEL[p.pos]} · 재활 ${rehabStageLabel(p)} · 피로 ${p.fatigue}</span> <span class="${restNeed ? 'text-rose-400' : 'text-amber-300'}">${restNeed ? '휴식 권장' : '피로 누적'}</span>${protOn ? '' : ' <span class="text-rose-300">보호 관리 기본</span>'}</button>
-                        ${(p.role === 'SP' || p.pos === 'SP') ? `<button onclick="openStarterRestModal('${p.id}')" class="row-ctl px-2 py-1 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-emerald-100 text-[9px] font-bold shrink-0 cursor-pointer">휴식 · 대체 추천</button>` : ''}
+                        ${(p.role === 'SP' || p.pos === 'SP') ? `<button onclick="openStarterRestModal('${p.id}')" class="row-ctl btn-lineup px-2 py-1 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-emerald-100 text-[9px] font-bold shrink-0 cursor-pointer">휴식 · 대체 추천</button>` : ''}
                     </div>`;
                 }).join('')}
             </div>
