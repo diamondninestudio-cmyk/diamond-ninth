@@ -35585,7 +35585,9 @@ function liveResolveAtBat(st) {
                 fpos = vrSide;
                 ball = [vrSide === 'SS' ? 148 : 192, 212];
                 arc = 22;
-                throwTo = '2';
+                /* 🎯 2027-01-01 — 1루 땅볼 아웃 판정이 세이프로 번복된 플레이 — 원래 1루로 던진 공이므로
+                   번복 뒤에도 1루로 송구한다(전에는 throwTo='2' 라 2루로 뜽금없이 송구했다) */
+                throwTo = '1';
                 text = `${batter.name} ${livePosWordOf(vrSide)} 땅볼 — 비디오 판독으로 세이프!`;
             }
         } else if (vr) {
@@ -37083,10 +37085,26 @@ function liveMaybeDefSub(st, side) {
     const inning = st.inning;
     const margin = liveRunsOf(st, side) - liveRunsOf(st, side === 'a' ? 'b' : 'a');
     const field = st.field[side] || {};
-    /* 같은 포지션을 볼 수 있는 벤치 선수인지 — 포수를 유격수에 넣는 식의 어긋난 교체 방지 */
+    /* 같은 포지션을 볼 수 있는 벤치 선수인지 — 포수를 유격수·2루수에 넣는 식의 어긋난 교체 방지.
+       🧤 2027-01-01 승진님 기준 — 3단계 우선순위:
+         2 = 정확 일치(pos·포지션명) 또는 subPositions 로 습득한 자리
+         1 = 같은 그룹 교차 — 내야 유틸(SS·2B·3B)끼리, 외야(LF·CF·RF)끼리만
+         0 = 불일치 — 포수↔야수, 내야↔외야, 1B↔타 포지션 등은 subPositions 없이 절대 불가 */
+    const INF_UTIL = ['SS', '2B', '3B'];
+    const OUTFIELD = ['LF', 'CF', 'RF'];
     const posMatchOf = (x, pos) => {
-        if (x.pos === pos || x.posLabel === (POS_LABEL[pos] || pos)) return 1;
-        if (Array.isArray(x.subPositions) && x.subPositions.indexOf(pos) >= 0) return 1;
+        if (!x || !pos) return 0;
+        if (x.pos === pos || x.posLabel === (POS_LABEL[pos] || pos)) return 2;
+        if (Array.isArray(x.subPositions) && x.subPositions.indexOf(pos) >= 0) return 2;
+        const groupOf = (grp, p, label) => {
+            if (grp.indexOf(p) >= 0) return grp;
+            if (label) {
+                for (let k = 0; k < grp.length; k++) { if (label === POS_LABEL[grp[k]]) return grp; }
+            }
+            return null;
+        };
+        const posGrp = groupOf(INF_UTIL, pos, '') || groupOf(OUTFIELD, pos, '');
+        if (posGrp && groupOf(posGrp, x.pos, x.posLabel) === posGrp) return 1;
         return 0;
     };
     if (liveGarbageTime(st)) {
@@ -37095,20 +37113,21 @@ function liveMaybeDefSub(st, side) {
         const gbench = (st.bench[side] || []).filter(x => x.pid && x.pos !== 'DH' && !x.rested);
         if (!gbench.length) return null;
         /* 퇴근시킬 주전 — 아직 퇴근 모드 교체가 아닌 야수 중 연장자 우선(없으면 수비력 낮은 자리).
-           포수 자리는 포수를 볼 수 있는 벤치 선수가 있을 때만 교체한다 */
+           🧤 2027-01-01 — 그 자리를 볼 수 있는 백업(posMatchOf > 0: 정확/멀티 2 → 같은 그룹 교차 1)이
+           벤치에 있는 자리만 퇴근 대상으로 삼는다(포수·외야수를 2루에 넣는 일 방지) */
         let pickPos = '', pickIdx = -1, pickAge = -1, pickEff = 999;
         ['1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'C'].forEach(pos => {
             const i = field[pos];
             if (i == null) return;
             const pl = st.order[side][i];
             if (!pl || !pl.pid || pl.garbage) return;
-            if (pos === 'C' && !gbench.some(x => posMatchOf(x, 'C'))) return;
+            if (!gbench.some(x => posMatchOf(x, pos) > 0)) return;
             const age = Number(pl.age) || 25;
             const eff = Number(pl.eff) || 60;
             if (age > pickAge || (age === pickAge && eff < pickEff)) { pickPos = pos; pickIdx = i; pickAge = age; pickEff = eff; }
         });
         if (pickIdx < 0) return null;
-        const gcand = gbench.filter(x => pickPos !== 'C' || posMatchOf(x, 'C'))
+        const gcand = gbench.filter(x => posMatchOf(x, pickPos) > 0)
             .sort((x, y) => (posMatchOf(y, pickPos) - posMatchOf(x, pickPos))
                 || ((Number(x.age) <= 25 ? 0 : 1) - (Number(y.age) <= 25 ? 0 : 1))
                 || ((Number(y.eff) || 0) - (Number(x.eff) || 0)))[0];
@@ -37138,9 +37157,11 @@ function liveMaybeDefSub(st, side) {
             const pl = st.order[side][i];
             if (!pl || !pl.pid) return;
             const curScore = liveDefenseScoreOf(pl, pos);
-            const cand = (st.bench[side] || []).filter(x => x.pid && x.pos !== 'DH' && !x.rested && posMatchOf(x, pos)
+            const cand = (st.bench[side] || []).filter(x => x.pid && x.pos !== 'DH' && !x.rested && posMatchOf(x, pos) > 0
                 && liveDefenseScoreOf(x, pos) > curScore + 2)
-                .sort((a, b) => liveDefenseScoreOf(b, pos) - liveDefenseScoreOf(a, pos) || ((Number(b.eff) || 0) - (Number(a.eff) || 0)))[0];
+                .sort((a, b) => (posMatchOf(b, pos) - posMatchOf(a, pos))
+                    || (liveDefenseScoreOf(b, pos) - liveDefenseScoreOf(a, pos))
+                    || ((Number(b.eff) || 0) - (Number(a.eff) || 0)))[0];
             if (!cand) return;
             const gain = liveDefenseScoreOf(cand, pos) - curScore;
             if (gain > bestGain) { bestGain = gain; bestPos = pos; bestIdx = i; bestCand = cand; }
@@ -37160,20 +37181,32 @@ function liveMaybeDefSub(st, side) {
         return '';   /* 조용한 수비 강화 — 콜아웃을 띄우지 않는다 */
     }
     if (inning < 8 || !(margin > 0 && margin <= 3)) return null;
-    let worstPos = '', worstEff = 999, worstIdx = -1;
-    ['1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'C'].forEach(pos => {
-        const i = field[pos];
-        if (i == null) return;
-        const pl = st.order[side][i];
-        if (!pl || !pl.pid) return;
-        if (Number(pl.eff) < worstEff) { worstEff = Number(pl.eff); worstPos = pos; worstIdx = i; }
-    });
-    if (worstIdx < 0) return null;
+    /* 🧤 2027-01-01 — 수비가 약한 자리부터 보되, 그 자리를 볼 수 있는 벤치 선수(posMatchOf > 0)만 후보로 삼는다.
+       맞는 백업이 없는 자리는 건너뛰어 다음으로 약한 자리를 보고, 아무 자리도 해당 없으면 교체하지 않는다
+       (벤치에 포수뿐일 때 포수를 2루에 넣는 어긋난 교체 방지) */
     const bench = (st.bench[side] || []).filter(x => x.pid && x.pos !== 'DH' && !x.rested);
     if (!bench.length) return null;
-    const posMatch = (x) => posMatchOf(x, worstPos);
-    const cand = bench.filter(x => (Number(x.eff) || 0) > worstEff + 2)
-        .sort((x, y) => (posMatch(y) - posMatch(x)) || ((Number(y.eff) || 0) - (Number(x.eff) || 0)))[0];
+    const weakSpots = ['1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'C']
+        .map(pos => {
+            const i = field[pos];
+            if (i == null) return null;
+            const pl = st.order[side][i];
+            if (!pl || !pl.pid) return null;
+            const eff = Number(pl.eff);
+            if (!isFinite(eff)) return null;
+            return { pos: pos, idx: i, eff: eff };
+        })
+        .filter(Boolean)
+        .sort((a, b) => a.eff - b.eff);
+    if (!weakSpots.length) return null;
+    let worstPos = '', worstIdx = -1, cand = null;
+    for (let k = 0; k < weakSpots.length && !cand; k++) {
+        const sp = weakSpots[k];
+        const pick = bench.filter(x => posMatchOf(x, sp.pos) > 0 && (Number(x.eff) || 0) > sp.eff + 2)
+            .sort((x, y) => (posMatchOf(y, sp.pos) - posMatchOf(x, sp.pos))
+                || ((Number(y.eff) || 0) - (Number(x.eff) || 0)))[0] || null;
+        if (pick) { worstPos = sp.pos; worstIdx = sp.idx; cand = pick; }
+    }
     if (!cand) return null;
     const out = st.order[side][worstIdx];
     st.order[side][worstIdx] = {
@@ -38863,11 +38896,19 @@ function liveDefenseShiftOf(st) {
         || (outs === 2 && !!(st && st.lead) && st.lead.side === batSide);
     /* ⑤ 좌우 당겨치기 시프트 — 번트·병살·내야 전진이 모두 꺼진 타석(주자 없음·2루 단독 등)에서
        거포(power) 또는 클린업(3~5번) 타자면 타석(hand) 쪽 당겨치기 방향으로 수비가 치우친다.
-       스위치히터(양타)는 투수 반대 손 타석(liveBatterSide) 기준. deep(외야 깊게)과는 병행된다 */
+       스위치히터(양타)는 투수 반대 손 타석(liveBatterSide) 기준. deep(외야 깊게)과는 병행된다.
+       🧤 2027-01-01 승진님 해제 조건 — 득점권 주자(2·3루, 만루 포함) · 2스트라이크 ·
+       스프레이 히터(교타자·리드오프형, power 가 꺼진 타자) · 가비지 타임 중 하나라도 해당하면 끈다 */
     const fldSide = liveFieldingSide(st);
     const pitcherHand = livePitcherHand((st && st.pitcher && st.pitcher[fldSide]) || {});
     const batHand = liveBatterSide(batter, pitcherHand);
-    const pullCand = (!!batter.power || (orderIdx >= 2 && orderIdx <= 4)) && !bunt && !dp && !infieldIn;
+    const scoringPos = !!(bases[1] || bases[2]);
+    const twoStrike = (Number(st && st.strikes) || 0) >= 2;
+    const sprayStyle = String(batter.style || '');
+    const sprayHitter = !batter.power && (sprayStyle === '교타자' || sprayStyle === '리드오프형');
+    const garbageNow = (typeof liveGarbageTime === 'function') ? liveGarbageTime(st) : false;
+    const pullCand = (!!batter.power || (orderIdx >= 2 && orderIdx <= 4)) && !bunt && !dp && !infieldIn
+        && !scoringPos && !twoStrike && !sprayHitter && !garbageNow;
     const pullL = pullCand && batHand === 'L';
     const pullR = pullCand && batHand === 'R';
     return { infieldIn: infieldIn, bunt: bunt, dp: dp, deep: deep, pullL: pullL, pullR: pullR };
@@ -39470,7 +39511,10 @@ function liveActionModelPlay(st) {
     /* 📺 판독 배너 — 심판 최초 판정 → 판독 요청 → 판독 중… → 최종 결과 4단계.
        단계마다 겹치지 않게 앞 배너가 끝난 뒤 다음 배너가 뜬다 (1x 기준 초 → T() 로 배속 반영) */
     const VR_SEQ = (() => {
-        const d0 = T(0.95), g01 = T(0.02), d1 = T(0.86), g12 = T(0.02), d2 = T(0.90), g23 = T(0.06), d3 = T(1.2);
+        /* 🐢 2027-01-01 승진님 "배속에서 판독 배너가 너무 빨리 지나간다" — 배속(T)을 따라가되 최소 가독 시간(바닥값)을 둔다:
+           2x 에서 0.43~0.60초로 지나가던 것이 2x·3x·4x 에서도 각 단계 0.70초 이상 유지된다 */
+        const d0 = Math.max(0.75, T(0.95)), g01 = T(0.02), d1 = Math.max(0.70, T(0.86)), g12 = T(0.02),
+            d2 = Math.max(0.75, T(0.90)), g23 = T(0.06), d3 = Math.max(0.95, T(1.2));
         const o1 = d0 + g01, o2 = o1 + d1 + g12, o3 = o2 + d2 + g23;
         return { d0: d0, d1: d1, d2: d2, d3: d3, o1: o1, o2: o2, o3: o3, end: o3 + d3 };
     })();
@@ -39601,10 +39645,20 @@ function liveActionModelPlay(st) {
             }
             return '';
         };
-        if (k === '1') return (fpos === '1B') ? pickCover(bunting ? ['2B', 'P'] : ['P', '2B']) : '1B';
+        if (k === '1') {
+            if (fpos === '1B') return pickCover(bunting ? ['2B', 'P'] : ['P', '2B']);
+            /* 🧤 2027-01-01 승진님 "1루수비가 두명처럼 보일때가 있던데" — 1B 가 이미 다른 역할
+               (추격·피벗·컷오프·다른 베이스 커버) 중이면 같은 1B 토큰을 하나 더 그리지 않는다 */
+            if (busy('1B')) return pickCover(bunting ? ['2B', 'P'] : ['P', '2B']);
+            return '1B';
+        }
         if (k === '2') return (fpos === 'SS') ? pickCover(['2B', '3B', '1B']) : pickCover(['SS', '2B', '3B']);
-        if (k === '3') return (fpos === '3B') ? pickCover(['P', 'SS']) : '3B';
-        if (k === 'H') return (fpos === 'C') ? '' : 'C';
+        if (k === '3') {
+            if (fpos === '3B') return pickCover(['P', 'SS']);
+            if (busy('3B')) return pickCover(['P', 'SS']);
+            return '3B';
+        }
+        if (k === 'H') return (fpos === 'C' || busy('C')) ? '' : 'C';
         return '';
     };
     const mkCover = (targetKey, fpos, arrive, startAt) => {
@@ -39620,7 +39674,14 @@ function liveActionModelPlay(st) {
     };
     const addCover = (targetKey, fpos, arrive, startAt) => {
         const cv = mkCover(targetKey, fpos, arrive, startAt);
-        if (cv) m.covers.push(cv);
+        if (!cv) return cv;
+        /* 🧤 2027-01-01 — 같은 야수에 같은 자리 토큰을 두 개(두 명처럼) 겹쳐 그리지 않는다.
+           단 3U·3루 터치 자살(step)이나 송구 실책 줍기(pickup)처럼 앞 토큰이 끝난 뒤 이어받는
+           시간차 핸드오프(role step·pickup)는 정상이므로 예외로 둔다 */
+        const chainRole = (o) => !!o && (o.role === 'step' || o.role === 'pickup');
+        const clash = (o) => !!o && o.pos === cv.pos && !chainRole(o) && !chainRole(cv);
+        if (clash(m.chase) || clash(m.pivot) || (m.covers || []).some(clash)) return null;
+        m.covers.push(cv);
         return cv;
     };
     /* 🧭 컷오프 지점 — 시프트가 반영된 실제 수비 위치(liveFielderBasePos) 기준. 좌익 쪽은 유격수, 우익 쪽은 2루수 자리로 공이 간다 */
@@ -40400,6 +40461,15 @@ function liveActionModelPlay(st) {
                 { t: rollT, seg: groundSeg(bnc, rest, 2, 3), sp: '0.3 0.1 0.65 1' }
             ];
             m.ball = liveBallParts(parts, P0, T, pre);
+            /* 🧤 2027-01-01 승진님 "2루수 송구실책때 공중에서 그대로 공이날라가는기분" + "잡지도않고" —
+               송구한 내야수(errFpos)가 공을 잡은 지점(spot)까지 달려가 포구(contact + fly)한 뒤
+               holdAt(spot) → 1루로 악송구로 이어진다. 전에는 추격 토큰이 없어 야수가 제자리에 선 채
+               공만 혼자 spot → miss 로 날아갔다 */
+            const errFpos = lp.fpos || fpos;
+            if (errFpos && fposXY[errFpos]) {
+                const errCh = mkChase(errFpos, fposXY[errFpos], [spot], contact + fly, contact);
+                if (errCh) m.chase = errCh;
+            }
             const reachBag = contact + fly + LIVE_HOLD_T + flyT * 0.92;
             const ballRest = contact + fly + LIVE_HOLD_T + flyT + hopT + rollT;
             /* 베이스 커버 — 1B 가 1루로 달려가 받으려다 빗나가면 그 자리에서 공을 쫓아가 줍는다 */
@@ -41538,6 +41608,21 @@ function liveFielderTokensSvg(st, m, fldUni) {
         }
     });
     if (statics) s += (m.swap && m.transAt != null) ? liveFadeWrap(statics, m.transAt) : statics;
+    /* 🧤 2027-01-01 승진님 "1루수버가 두명처럼 보일때가 있던데" — 같은 포지션 토큰이 같은 시간대에 두 번
+       그려지면 두 명으로 보인다. 토큰마다 보이는 구간(begin ~ fadeAt/도착)을 재어 같은 pos 의 앞 토큰과
+       시간이 겹치는 토큰은 그리지 않는다. 3U·3루 터치 자살(step)과 송구 실책 줍기(pickup)는 앞 토큰의
+       fadeAt 과 뒤 토큰의 begin 이 맞물려 구간이 겹치지 않으므로 그대로 이어 달린다 */
+    const segs = [];
+    const segClash = (a, b) => a.pos === b.pos && Math.min(a.t1, b.t1) - Math.max(a.t0, b.t0) > 0.001;
+    const addSeg = (pos, begin, end, html) => {
+        if (!pos || !html) return;
+        const t0 = Number(begin) || 0;
+        const t1 = (end != null) ? (Number(end) || 0) : t0;
+        const seg = { pos: pos, t0: t0, t1: Math.max(t0, t1), html: html };
+        if (segs.some(k => segClash(k, seg))) return;
+        segs.push(seg);
+    };
+    const spanEnd = (tok) => tok.fadeAt != null ? tok.fadeAt : ((Number(tok.begin) || 0) + (Number(tok.dur) || 0));
     if (m.chase) {
         const chOpt = m.chase.lunge ? { lunge: true } : (m.chase.cruise ? { cruise: true } : { chase: true });
         if (m.chase.jumpAt != null) {
@@ -41547,12 +41632,12 @@ function liveFielderTokensSvg(st, m, fldUni) {
         if (m.chase.slide) chOpt.slide = true;
         let ch = liveRunTokenSvg(m.chase.from, m.chase.wps, m.chase.pos, fldUni, chOpt, m.chase.begin, m.chase.dur, false);
         if (m.chase.fadeAt != null) ch = liveFadeOutAt(ch, m.chase.fadeAt);
-        s += (takeOver || m.swap) && m.transAt != null ? liveFadeWrap(ch, m.transAt) : ch;
+        addSeg(m.chase.pos, m.chase.begin, spanEnd(m.chase), (takeOver || m.swap) && m.transAt != null ? liveFadeWrap(ch, m.transAt) : ch);
     }
     if (m.pivot) {
         const pvOpt = m.pivot.cruise ? { cruise: true } : {};
         const pv = liveRunTokenSvg(m.pivot.from, m.pivot.wps, m.pivot.pos, fldUni, pvOpt, m.pivot.begin, m.pivot.dur, false);
-        s += (takeOver || m.swap) && m.transAt != null ? liveFadeWrap(pv, m.transAt) : pv;
+        addSeg(m.pivot.pos, m.pivot.begin, spanEnd(m.pivot), (takeOver || m.swap) && m.transAt != null ? liveFadeWrap(pv, m.transAt) : pv);
     }
     (m.covers || []).forEach(cv => {
         if (!cv || !cv.from || !cv.wps || !cv.wps.length) return;
@@ -41560,15 +41645,16 @@ function liveFielderTokensSvg(st, m, fldUni) {
         if (cv.cruise) co.cruise = true;
         let tok = liveRunTokenSvg(cv.from, cv.wps, cv.pos, fldUni, co, cv.begin, cv.dur, false);
         if (cv.fadeAt != null) tok = liveFadeOutAt(tok, cv.fadeAt);
-        s += (takeOver || m.swap) && m.transAt != null ? liveFadeWrap(tok, m.transAt) : tok;
+        addSeg(cv.pos, cv.begin, spanEnd(cv), (takeOver || m.swap) && m.transAt != null ? liveFadeWrap(tok, m.transAt) : tok);
     });
     /* 🧤 야수 경합(두 번째·세 번째 야수 동시 추격) · 🌿 외야 백업 토큰 */
     (m.converge || []).concat(m.backups || []).forEach(cg => {
         if (!cg || !cg.from || !cg.wps || !cg.wps.length) return;
         const co = cg.lunge ? { lunge: true } : (cg.cruise ? { cruise: true } : {});
         const tok = liveRunTokenSvg(cg.from, cg.wps, cg.pos, fldUni, co, cg.begin, cg.dur, false);
-        s += (takeOver || m.swap) && m.transAt != null ? liveFadeWrap(tok, m.transAt) : tok;
+        addSeg(cg.pos, cg.begin, spanEnd(cg), (takeOver || m.swap) && m.transAt != null ? liveFadeWrap(tok, m.transAt) : tok);
     });
+    segs.forEach(x => { s += x.html; });
     return s;
 }
 
