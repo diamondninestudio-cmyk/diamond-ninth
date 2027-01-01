@@ -34330,6 +34330,9 @@ function liveVideoReview(st, batSide, kind, info) {
     const isLinerOut = (o.linerOut === true);
     const infield = kind === 'OUT' && (/땅볼|송구/.test(String(o.text || '')) || isLinerOut);
     if (!pole && !infield) return null;
+    /* 🛡️ 2027-01-01 1·3루 다이빙 연출을 숨긴 타석(diveHidden)은 예전 '다이빙 캐치' 문구처럼 1루 아웃 판독 롤을 굴리지 않는다 —
+       문구만 '땅볼'로 돌아가 롤이 2회 더 굴려지면 고정 시드 Math.random 흐름이 달라진다 */
+    if (!pole && o.noOutVr === true) return null;
     if (Math.random() >= (pole ? LIVE_VR.poleChance : LIVE_VR.outChance)) return null;
     const what = pole ? '파울폴 홈런 확인' : '1루 아웃 판정';
     const overturn = Math.random() < LIVE_VR.overturn;
@@ -35103,7 +35106,9 @@ function liveResolveAtBat(st) {
             drama.buntPopup = true;
             const popCand = ['C', 'P', '1B', '3B'];
             fpos = popCand[Math.floor(Math.random() * popCand.length)];
-            const popSpots = { C: [172, 240], P: [168, 200], '1B': [236, 204], '3B': [104, 204] };
+            /* 🛡️ 2027-01-01 번트 뜬공 포구 지점 — 기존 [236,204]/[104,204] 는 파울 라인(y=204 → x=224/116) 밖 12~16px 이었다.
+               1B·3B 기본 자리 앞 흙(파울 라인 안쪽 15px)으로 옮긴다 */
+            const popSpots = { C: [172, 240], P: [168, 200], '1B': [212, 200], '3B': [128, 200] };
             const pxy = popSpots[fpos] || popSpots.P;
             ball = [Math.round(pxy[0] + (Math.random() - 0.5) * 8), Math.round(pxy[1] + (Math.random() - 0.5) * 6)];
             arc = 48;
@@ -35250,6 +35255,34 @@ function liveResolveAtBat(st) {
                 arc = l1[0] + Math.round(liveCsHash(st, 91) * (l1[1] - l1[0]));
                 text = `${batter.name} ${sp[0]} 라인드라이브 안타!`;
             }
+            /* ⚡ 선상 빠지는 강습 안타 — 고른 스프레이 방향(좌전→3루선 · 우전→1루선)을 그대로 타고 빠지는 낮고 빠른 타구 (연출 전용, liveCsHash).
+               좌타는 1루선·우타는 3루선(당기는 쪽)일 때 더 자주 — 스프레이 방향을 바꾸지 않으므로 수비 위치(assist 롤)·난수 흐름 불변
+               ⚾ 2027-01-01 승진님 "두개다 나오게 하면 안되냐 · 날카로운 페어볼은 1루베이스 지나갈때는 파울안으로 지나가다가 외야 파울라인을 타고 빠지는 느낌":
+               같은 선상 강습 타구를 두 스타일로 나눈다 (liveCsHash 142, Math.random 소비 0)
+                 · hug=false — 파울 라인 안쪽 14~20px 코너 강습 (기존)
+                 · hug=true  — 파울 라인을 바짝 스치는 아슬아슬 페어볼(착지점 6~9px 안쪽 → 베이스 페어 통과 → 외야 파울라인을 타고 코너로 살짝 빠짐) */
+            if (!drama.liner && sp[2] !== 'C') {
+                const ripSide = (sp[2] === 'L') ? '3B' : '1B';
+                const pullSide = (batSideHand === 'L') ? '1B' : '3B';
+                const ripThr = (ripSide === pullSide) ? LIVE_CORNER_RIP.line1BPull : LIVE_CORNER_RIP.line1BOppo;
+                if (liveCsHash(st, 141) < ripThr) {
+                    const hug = liveCsHash(st, 142) < LIVE_CORNER_RIP.hugShare;
+                    const arcR = hug ? LIVE_CORNER_RIP.hugArc1B : LIVE_CORNER_RIP.arc1B;
+                    drama.cornerRip = ripSide;
+                    if (hug) drama.cornerHug = true;
+                    ball = liveCornerRipSpot(st, ripSide, '1B', 143, 144, hug);
+                    arc = arcR[0] + Math.round(liveCsHash(st, 145) * (arcR[1] - arcR[0]));
+                    if (hug) {
+                        text = ripSide === '3B'
+                            ? `${batter.name} 3루선 바짝 타고 빠지는 페어 안타!`
+                            : `${batter.name} 1루선 아슬아슬하게 스친 페어 안타!`;
+                    } else {
+                        text = ripSide === '3B'
+                            ? `${batter.name} 3루선 빠지는 날카로운 안타!`
+                            : `${batter.name} 1루선 꿰뚫는 강습 안타!`;
+                    }
+                }
+            }
         } else if (kind === '2B') {
             const sp = liveSprayPick(batSideHand, [['좌중간', [74, 116], 'L'], ['우중간', [266, 116], 'R'], ['좌익선', [60, 112], 'L'], ['우익선', [280, 112], 'R']]);
             ball = [sp[1][0] + Math.round((Math.random() - 0.5) * 8), sp[1][1] + Math.round((Math.random() - 0.5) * 8)];
@@ -35269,6 +35302,31 @@ function liveResolveAtBat(st) {
                 const l2 = LIVE_LINER_ARC.hit2B;
                 arc = l2[0] + Math.round(liveCsHash(st, 91) * (l2[1] - l2[0]));
                 text = `${batter.name} ${sp[0]} 라인드라이브 2루타!`;
+            }
+            /* ⚡ 선상 깊숙이 빠지는 강습 2루타 — 좌익선·우익선 타구 중 (연출 전용, liveCsHash)
+               ⚾ 1B 와 같은 두 스타일 — 코너 강습(14~20px 안쪽) · 파울 라인 바짝 아슬아슬 페어볼(hug: 6~9px 안쪽 → 외야 파울라인 타고 코너 구름)
+               hug 분기는 liveCsHash 151 로만 뽑아 Math.random 소비 0 */
+            if (!wallTxt && !drama.liner && (sp[0] === '좌익선' || sp[0] === '우익선')) {
+                const ripSide = (sp[0] === '좌익선') ? '3B' : '1B';
+                const pullSide = (batSideHand === 'L') ? '1B' : '3B';
+                const ripThr = (ripSide === pullSide) ? LIVE_CORNER_RIP.line2BPull : LIVE_CORNER_RIP.line2BOppo;
+                if (liveCsHash(st, 146) < ripThr) {
+                    const hug = liveCsHash(st, 151) < LIVE_CORNER_RIP.hugShare;
+                    const arcR = hug ? LIVE_CORNER_RIP.hugArc2B : LIVE_CORNER_RIP.arc2B;
+                    drama.cornerRip = ripSide;
+                    if (hug) drama.cornerHug = true;
+                    ball = liveCornerRipSpot(st, ripSide, '2B', 147, 148, hug);
+                    arc = arcR[0] + Math.round(liveCsHash(st, 149) * (arcR[1] - arcR[0]));
+                    if (hug) {
+                        text = ripSide === '3B'
+                            ? `${batter.name} 3루선 타고 깊숙이 빠지는 페어 2루타!`
+                            : `${batter.name} 1루선 바짝 스친 페어 2루타!`;
+                    } else {
+                        text = ripSide === '3B'
+                            ? `${batter.name} 3루선 타고 빠지는 날카로운 2루타!`
+                            : `${batter.name} 1루선 가르며 깊숙이 빠지는 2루타!`;
+                    }
+                }
             }
             throwTo = '3';
         } else {
@@ -35293,6 +35351,12 @@ function liveResolveAtBat(st) {
             ball = er.isOF
                 ? [Math.round(exy[0] + (Math.random() - 0.5) * 16), Math.round(exy[1] + (Math.random() - 0.5) * 10)]
                 : [Math.round(exy[0] + (Math.random() - 0.5) * 16), Math.round(exy[1] + 8 + (Math.random() - 0.5) * 10)];
+            /* 🛡️ 2027-01-01 실책 타구의 첫 포구 지점도 페어(파울 라인 안쪽 6px)로 클램프 —
+               뒤에 이어지는 송구 실책의 빗나간 송구(wildThrow)는 기존대로 파울 지역으로 빠진다 */
+            {
+                const errC = liveClampFairOf(ball[0], ball[1], LIVE_FIELD_MAX_R, 6);
+                ball = [Math.round(errC[0]), Math.round(errC[1])];
+            }
             arc = er.isOF ? 50 : 18;
             throwTo = 'X';
             text = `${batter.name} ${er.word} ${er.how} — 실책으로 출루`;
@@ -35349,6 +35413,11 @@ function liveResolveAtBat(st) {
                 const home = LIVE_POS_XY[op] || LIVE_POS_XY.SS;
                 const jx = Math.random(), jy = Math.random();
                 ball = [Math.round(home[0] + (jx - 0.5) * 18), Math.round(home[1] + (jy - 0.5) * 14)];
+                /* 🛡️ 2027-01-01 페어 땅볼·뜬공 아웃의 포구 지점도 파울 라인 안쪽(6px)으로 클램프 — 파울 플라이는 위 isFoulFly 분기에서 따로 처리 */
+                if (!isFoulFly && !drama.foulFly) {
+                    const fairC = liveClampFairOf(ball[0], ball[1], LIVE_FIELD_MAX_R, 6);
+                    ball = [Math.round(fairC[0]), Math.round(fairC[1])];
+                }
                 arc = (op === 'LF' || op === 'CF' || op === 'RF') ? 46 : 26;
                 fpos = op;
                 /* 🧤 애매한 뜬공 경합(converge) — 외야 간격·앞쪽 빈 곳에 떨어지는 뜬공이면 두 번째·세 번째 야수가
@@ -35401,7 +35470,10 @@ function liveResolveAtBat(st) {
                     } else if (!ofPos0 && (op === '1B' || op === '2B' || op === 'SS' || op === '3B') && liveCsHash(st, 95) < LIVE_LINER.ifOut) {
                         drama.liner = 'IF';
                         const posW = livePosWordOf(op);
-                        if (liveCsHash(st, 94) < LIVE_LINER.hotShare) {
+                        /* 🛡️ 2027-01-01 1·3루 모서리 강습타구 스내그는 비율을 낮췄다(승진님 "1루3루 호수비가 많이나오는데") —
+                           SS·2B 는 LIVE_LINER.hotShare(0.22) 그대로, 1B·3B 는 × cornerHotMult(0.55) ≈ 12% */
+                        const hotThr = LIVE_LINER.hotShare * ((op === '1B' || op === '3B') ? LIVE_LINER.cornerHotMult : 1);
+                        if (liveCsHash(st, 94) < hotThr) {
                             /* ⚡ 강습타구 호수비 — 총알 같은 내야 라이너를 순간 반응으로 낚아채는 스내그 */
                             drama.hotShot = true;
                             drama.hotShotPos = op;
@@ -35412,6 +35484,11 @@ function liveResolveAtBat(st) {
                                기본 자리 기준 좌표면 거리가 멀어져 런지 추격의 속도 상한을 넘고, 포구 야수가 제자리에 멈춰 보인다 */
                             const hbase = liveFielderBasePos({ lastPlay: { preShift: preShift } })[op] || home;
                             ball = [Math.round(hbase[0] + lat), Math.round(hbase[1] + 3)];
+                            /* 🛡️ 2027-01-01 모서리 스내그도 파울 라인 안쪽(6px) — 글러브가 라인 밖으로 걸치지 않는다 */
+                            {
+                                const hcF = liveClampFairOf(ball[0], ball[1], LIVE_FIELD_MAX_R, 6);
+                                ball = [Math.round(hcF[0]), Math.round(hcF[1])];
+                            }
                             outLabel = posW + ' 강습타구';
                             text = `${batter.name} 강습타구! — ${posW} 훅 낚아채는 호수비!!`;
                         } else {
@@ -35479,21 +35556,32 @@ function liveResolveAtBat(st) {
                 } else {
                 const fp = liveFielderPlayer(st, fldSide, op);
                 if (fp) {
+                    /* ⚠️ lat 난수 소비는 예전과 똑같이 한다 — 1·3루 모서리 다이빙만 liveCsHash 로 연출을 덜 띄운다
+                       (2027-01-01 승진님 "1루3루 호수비가 많이나오는데" — Math.random 흐름 불변, 모서리 다이빙 약 52%만 실제 다이빙으로) */
                     const lat = op === 'LF' ? 16 : (op === 'RF' ? -16 : (Math.random() < 0.5 ? 14 : -14));
                     if (!drama.liner) {
+                        /* 🛡️ 2027-01-01 1·3루 모서리 다이빙은 liveCsHash 로 약 52%만 화면에 띄운다(승진님 "1루3루 호수비가 많이나오는데").
+                           ⚠️ 삼지 말고 내부 상태(drama.dive)는 예전과 똑같이 새운다 — 뒤따르는 GVAR 야수선택·3U·도루/태그업 분기와
+                           1루 아웃 판독 롤(liveVideoReview, 문구가 '땅볼'인지에 따라 굴림 횟수가 달라진다)의 Math.random 흐름을 100% 보존한다.
+                           화면·문구·배너만 drama.diveHidden 으로 끈다 */
+                        const cornerDiveOk = !(op === '1B' || op === '3B') || liveCsHash(st, 150) < 0.52;
                         drama.dive = true;
                         drama.diveName = fp.name;
                         drama.divePos = op;
-                        /* 안타성 타구 — 야수가 달려가야 닿는 자리로 */
-                        const home = LIVE_POS_XY[op] || LIVE_POS_XY.SS;
-                        /* 다이빙 캐치 지점 — 외야 펜스 · 파울 라인 안쪽으로 클램프(중견수 쪽은 계산값이 펜스 밖으로 나갔다) */
-                        ball = liveClampFairOf(
-                            home[0] + (home[0] - 170) * 0.30 + lat,
-                            home[1] + (home[1] - 258) * 0.18,
-                            LIVE_FIELD_MAX_R, 0
-                        );
-                        arc = Math.max(18, arc - 14);
-                        text = `${batter.name} ${livePosWordOf(op)} 방면 — ${fp.name} 다이빙 캐치!!`;
+                        drama.diveHidden = !cornerDiveOk;
+                        if (!drama.diveHidden) {
+                            /* 안타성 타구 — 야수가 달려가야 닿는 자리로 */
+                            const home = LIVE_POS_XY[op] || LIVE_POS_XY.SS;
+                            /* 다이빙 캐치 지점 — 외야 펜스 · 파울 라인 안쪽으로 클램프(중견수 쪽은 계산값이 펜스 밖으로 나갔다)
+                               🛡️ 2027-01-01 여유 0 → 6px : 공(반지름 3.5)이 파울 라인을 걸치지 않게 */
+                            ball = liveClampFairOf(
+                                home[0] + (home[0] - 170) * 0.30 + lat,
+                                home[1] + (home[1] - 258) * 0.18,
+                                LIVE_FIELD_MAX_R, 6
+                            );
+                            arc = Math.max(18, arc - 14);
+                            text = `${batter.name} ${livePosWordOf(op)} 방면 — ${fp.name} 다이빙 캐치!!`;
+                        }
                     }
                 }
                 }
@@ -35532,7 +35620,7 @@ function liveResolveAtBat(st) {
             }
         }
     }
-    if (kind === '1B' && !bunt && !drama.liner) {
+    if (kind === '1B' && !bunt && !drama.liner && !drama.cornerRip) {
         /* 빠른 안타(총알 타구) — 교타자·호타준족에게 더 자주, 낮고 빠른 궤적 */
         const styleNm = String((batter && batter.style) || '');
         const fastP = clamp(0.18 + (/교타자|리드오프형|호타준족/.test(styleNm) ? 0.14 : 0), 0, 0.45);
@@ -35558,7 +35646,7 @@ function liveResolveAtBat(st) {
     /* 📺 비디오 판독 — 아슬아슬한 1루 아웃 / 파울폴 홈런 확인, 그리고 병살(DP) 추가 */
     let vr = null;
     if (kind === 'OUT' || kind === '2B') {
-        vr = liveVideoReview(st, batSide, kind, { spot: ball || [170, 200], text: text, linerOut: drama.liner === 'IF' });
+        vr = liveVideoReview(st, batSide, kind, { spot: ball || [170, 200], text: text, linerOut: drama.liner === 'IF', noOutVr: !!drama.diveHidden });
         if (vr && vr.overturn) {
             if (vr.pole) {
                 /* 🔁 파울폴 홈런 번복 — 원래 2B 분기에서 이미 box.ab/box.h · pidLine.h 를 적립했다.
@@ -35567,7 +35655,7 @@ function liveResolveAtBat(st) {
                 box.hr += 1;
                 if (pidLine) pidLine.hr += 1;
                 /* 직선타 연출 표시가 남지 않게 정리 */
-                drama.liner = ''; drama.hotShot = false;
+                drama.liner = ''; drama.hotShot = false; drama.cornerRip = ''; drama.cornerHug = false;
                 /* 좌·우 파울폴 살짝 안쪽(228°/312° 방향)으로 타구를 잡아 홈런 궤적 끝이 화면(viewBox) 밖으로 나가지 않게 한다.
                    (기존 x=-26/+366 은 240 반경 궤적 계산에서 화면 왼쪽·오른쪽 밖으로 사라졌다) */
                 ball = [ball[0] < 170 ? 17 : 323, 89];
@@ -35686,7 +35774,8 @@ function liveResolveAtBat(st) {
         if (drama.dive) {
             drama.diveStop = true;
             drama.groundPlay = 'DIVE_STOP';
-            text = `${batter.name} ${fWord0} 강습 타구 — ${drama.diveName || fWord0} 몸을 날려 막아내고 1루 송구! 병살 욕심은 버립니다`;
+            /* 1·3루 모서리 다이빙 연출을 끈 경우(diveHidden)에는 문구도 평범한 땅볼 아웃으로 둔다 */
+            if (!drama.diveHidden) text = `${batter.name} ${fWord0} 강습 타구 — ${drama.diveName || fWord0} 몸을 날려 막아내고 1루 송구! 병살 욕심은 버립니다`;
         }
         /* ① 🏃 주자 타구 접촉 아웃(수비 방해) — 1루·2루 주자가 있을 때 극저확률 */
         if (!drama.dive && (b1 || b2) && liveCsHash(st, 601) < GVAR.hitBall) {
@@ -35791,6 +35880,11 @@ function liveResolveAtBat(st) {
                     /* 1루수 직접 베이스 터치(3U) — 송구 없이 스스로 1루를 밟는다(모델의 selfStep 이 그린다) */
                     const bag = LIVE_THROW_XY['1'];
                     ball = [bag[0] + Math.round((liveCsHash(st, 615) - 0.5) * 10), bag[1] + Math.round((liveCsHash(st, 616) - 0.5) * 8)];
+                    /* 🛡️ 2027-01-01 1루 베이스 옆 포구 지점이 1루 파울 라인 밖으로 한 칸 넘지 않게 클램프 */
+                    {
+                        const uC = liveClampFairOf(ball[0], ball[1], LIVE_FIELD_MAX_R, 6);
+                        ball = [Math.round(uC[0]), Math.round(uC[1])];
+                    }
                     arc = 20;
                     drama.groundPlay = '3U';
                     text = `${batter.name} 1루수 땅볼 — 직접 베이스 밟고 아웃!${gDivSuffix}`;
@@ -35939,7 +36033,7 @@ function liveResolveAtBat(st) {
                             /* 외야 신규 캐치 멘트(점프 캐치·오버더숄더·슬라이딩)는 그대로 두고 태그업 문구만 이어 붙인다 */
                             text += ` 2루 주자 ${runner2.name} 태그업 3루 진루!`;
                         } else {
-                            text = (drama.dive && drama.diveName)
+                            text = (drama.dive && drama.diveName && !drama.diveHidden)
                                 ? `${batter.name} ${posWord} 깊은 뜬공 — ${drama.diveName} 다이빙 캐치!! 2루 주자 ${runner2.name} 태그업 3루 진루!`
                                 : `${batter.name} ${posWord} 깊은 뜬공 아웃 — 2루 주자 ${runner2.name} 태그업 3루 진루!`;
                         }
@@ -37471,7 +37565,7 @@ function liveCuePlay(st) {
         if (dr.headshot) { playCrowdGroan({ delay: at + 0.3, dur: 1.6, gain: 0.14 }); playReviewSting({ delay: at + 0.5, gain: 0.03 }); }
         if (lp.vr) playReviewSting({ delay: at + 0.9 });
         if (dr.injury) playCrowdMurmur({ delay: at + 1.1, dur: 1.2, gain: 0.06 });
-        if (dr.dive) { playCrowdRoar({ delay: at + 0.15, dur: 1.5, gain: 0.16, bright: true }); playCrowdClap({ delay: at + 0.3, dur: 1.2, gain: 0.06, beats: 10 }); }
+        if (dr.dive && !dr.diveHidden) { playCrowdRoar({ delay: at + 0.15, dur: 1.5, gain: 0.16, bright: true }); playCrowdClap({ delay: at + 0.3, dur: 1.2, gain: 0.06, beats: 10 }); }
         if (dr.assist) { playCrowdRoar({ delay: at + 0.55, dur: 1.8, gain: 0.18, bright: true }); playCrowdClap({ delay: at + 0.7, dur: 1.3, gain: 0.06, beats: 10 }); }
         if (dr.clean) { playCrowdMurmur({ delay: at + 0.4, dur: 1.3, gain: 0.05 }); playCrowdClap({ delay: at + 0.6, dur: 1.2, gain: 0.04, beats: 8 }); }
         if (dr.breath) playCrowdMurmur({ delay: 0, dur: Math.max(0.2, (Number(dr.breathT) || 0.45) / sp), gain: 0.028 });
@@ -38417,9 +38511,13 @@ function closeLiveBroadcast() {
 /* ---------------------------- 화면 ---------------------------- */
 /* ---------------------------- 2D 야구장 좌표 ---------------------------- */
 const LIVE_POS_XY = {
-    /* ⚾ 2026-12-30 마운드 정중앙 교정 — 홈(250)~2루(134) 정중앙 y=192 (1·3루 y=186 라인과 자연스럽게 맞음) */
+    /* ⚾ 2026-12-30 마운드 정중앙 교정 — 홈(250)~2루(134) 정중앙 y=192 */
+    /* 🛡️ 2027-01-01 승진님 "3루로 파울라인밖으로 가는공" — 기존 1B [250,186]·3B [90,186] 은 45° 파울 라인(홈 [170,258] 기준
+       |x-170| = 258-y · y=186 이면 x=98/242)보다 8px 바깥에 서 있었다. 그래서 그 앞 타구·땅볼·실책까지 파울 지역으로 흘렀다.
+       파울 라인 안쪽(토큰 반지름 9.5 까지 포함해 15.5px 여유) · 베이스 사각형(1B [232,196]·3B [108,196], 대각 8.5)과 겹치지 않는
+       (모서리 여유 11.7px) 흙 다이아몬드 안쪽 자리로 옮긴다 */
     P: [170, 192], C: [170, 272],
-    '1B': [250, 186], '2B': [206, 150], SS: [134, 150], '3B': [90, 186],
+    '1B': [219, 184], '2B': [206, 150], SS: [134, 150], '3B': [121, 184],
     LF: [76, 108], CF: [170, 76], RF: [264, 108]
 };
 
@@ -38434,7 +38532,9 @@ const LIVE_BASE_SEQ = ['H', '1', '2', '3', 'H'];
 const LIVE_BATTER_BOX_XY = { R: [148, 246], L: [192, 246] };
 /* 투수 릴리스 지점 — 마운드 중심 [170,192] 에서 투구 손 쪽으로 살짝 벗어난다 */
 const LIVE_PITCH_RELEASE_XY = { R: [163, 192], L: [177, 192], U: [156, 194] };
-const LIVE_THROW_XY = { '1': [230, 194], '2': [170, 134], '3': [108, 196], H: [170, 252], X: [288, 166] };
+/* 🛡️ 2027-01-01 3루 송구 지점 — 베이스 중심 [108,196] 은 3루 파울 라인 위(라인 여유 0)라 송구가 도착할 때마다 공이 라인을 걸쳤다.
+   베이스 안쪽 모서리(3루 베이스 사각형 안) [114,192] 로 옮겨 공이 파울 라인 안쪽(여유 10px)에서 잡힌다 */
+const LIVE_THROW_XY = { '1': [230, 194], '2': [170, 134], '3': [114, 192], H: [170, 252], X: [288, 166] };
 
 /* ⚾ 외야 펜스(담장) — 홈 [170,258] 중심 · 반지름 208 원호 225°~315°(= 좌·우 파울 라인 45°).
    워닝트랙은 펜스 안쪽으로 폭 24(r 196~208), 관중석은 펜스 바깥(r 213~)이다.
@@ -38458,6 +38558,24 @@ function liveClampFairOf(x, y, maxR, margin) {
     const r = Math.hypot(dx, dy);
     const lim = Math.max(1, Number(maxR) || LIVE_FENCE_R);
     if (r > lim) { const k = lim / r; dx *= k; dy *= k; }
+    return [Math.round((HX + dx) * 10) / 10, Math.round((HY + dy) * 10) / 10];
+}
+
+/* ⚾ 파울라인 바짝 스치는 허그 페어볼(hug)의 외야 코너 구름 전용 클램프 —
+   파울 라인 바깥 outMax px 까지(파울존 안쪽) 허용하되, 담장 한계 반경(maxR)은 넘지 않는다.
+   (liveClampFairOf 는 음수 여유를 받지 않아 라인 안쪽으로 되돌리므로 따로 둔다 — 2027-01-01) */
+function liveClampFoulZoneOf(x, y, maxR, outMax) {
+    const HX = 170, HY = 258;
+    const om = Math.max(0, Number(outMax) || 0);
+    let dx = Number(x) - HX;
+    let dy = Math.min(-0.001, Number(y) - HY);
+    const lim = Math.max(0, -dy + om);
+    if (dx > lim) dx = lim;
+    if (dx < -lim) dx = -lim;
+    const r = Math.hypot(dx, dy);
+    /* 0.1px 반올림으로도 maxR 을 넘지 않도록 0.15px 여유 */
+    const limR = Math.max(1, (Number(maxR) || LIVE_FENCE_R) - 0.15);
+    if (r > limR) { const k = limR / r; dx *= k; dy *= k; }
     return [Math.round((HX + dx) * 10) / 10, Math.round((HY + dy) * 10) / 10];
 }
 
@@ -38747,10 +38865,41 @@ const LIVE_HIT_GAP = 30;
 const LIVE_LINER = {
     ofOut: 0.26,      /* 외야 뜬공 아웃 중 직선타 비율 */
     ifOut: 0.16,      /* 내야 땅볼 라벨 아웃 중 직선타 비율 */
-    hotShare: 0.30,   /* 내야 직선타 중 강습타구(호수비 스내그) 비율 */
+    hotShare: 0.22,   /* 내야 직선타 중 강습타구(호수비 스내그) 비율 — 2027-01-01 0.30 → 0.22 (승진님 "1·3루 호수비가 너무 많다") */
+    cornerHotMult: 0.55, /* 1B·3B 모서리 수비의 강습타구 스내그는 여기에 한 번 더 비례해 낮춘다(0.22×0.55≈12%) — SS·2B 대비 모서리 호수비가 덜 나오게 */
     hit1B: 0.24,      /* 1루타 중 라인드라이브 비율 */
     hit2B: 0.30       /* 2루타 중 라인드라이브 비율 */
 };
+/* ⚡ 2027-01-01 승진님 "1루3루 호수비는 많이나오는데 날카로운 타구는 안 나오는거같아" —
+   파울 라인을 타고 모서리를 꿰뚫는 강습 타구 (순수 연출 · 결과/확률/Math.random 불변, liveCsHash 전용)
+   ⚾ 2027-01-01 승진님 "두개다 나오게 하면 안되냐 · 너무 자주 나오면 점수가 너무 높게 나오니까 현실적으로 · 다양한 타구가 목표":
+   · 빈도를 낮춰 현실적인 하이라이트로 — 1B 당기는 쪽 28% · 반대쪽 16% / 2B 당기는 쪽 30% · 반대쪽 16% (라인드라이브 제외 후)
+   · 같은 선상 강습 타구를 두 스타일로 섞는다 (그중 hugShare 약 45%)
+     - 안쪽 코너 강습(hug=false): 착지점 파울 라인 안쪽 14~20px · arc 10~15 · 비행 0.64~0.68배 (기존)
+     - 파울 라인 바짝 아슬아슬 페어볼(hug=true): 착지점 6~9px 안쪽 · arc 9~13 · 비행 0.61~0.64배
+       → 1·3루 베이스를 페어로 통과한 뒤 외야 파울라인을 타고 코너로 살짝 빠진다 (hitGroundOf / groundSeg 전용 분기) */
+const LIVE_CORNER_RIP = {
+    line1BPull: 0.28, line1BOppo: 0.16, line2BPull: 0.30, line2BOppo: 0.16,
+    hugShare: 0.45,            /* 선상 강습 타구 중 아슬아슬 페어볼(hug) 비율 */
+    innerM: [14, 20],          /* 코너 강습 착지점 — 파울 라인 안쪽 여유(px) */
+    hugM: [6, 9],              /* 허그 페어볼 착지점 — 파울 라인 안쪽 여유(px). 공 중심이 라인 안쪽에 깨끗하게 남는다 */
+    hugOut: [2, 6],            /* 허그 페어볼이 베이스 통과 뒤 외야 구름으로 빠지는 파울 라인 바깥 여유(px, 파울존 안쪽) */
+    arc1B: [10, 15], arc2B: [11, 15], fly1B: 0.64, fly2B: 0.68,
+    hugArc1B: [9, 13], hugArc2B: [9, 13], hugFly1B: 0.61, hugFly2B: 0.64
+};
+/* 선상 강습 타구 착지 좌표 — 파울 라인(홈 [170,258] 기준 |x-170| = 258-y) 안쪽 여유를 지키고
+   라인을 타고 빠지는 자리. 1B = 얕은 좌·우익선(y 146~162) · 2B = 코너 깊숙이(일반 y 112~122 · hug y 116~124)
+   hug 2B 의 y 를 116~124 로 두는 이유: 파울 라인 안쪽 6~9px 깊숙한 코너도 담장 한계 반경(LIVE_FIELD_MAX_R 198.5) 안에 들어오게 */
+function liveCornerRipSpot(st, side, kind, saltY, saltM, hug) {
+    const left = (side === '3B');
+    const y = (kind === '2B')
+        ? (hug ? (116 + Math.round(liveCsHash(st, saltY) * 8)) : (112 + Math.round(liveCsHash(st, saltY) * 10)))
+        : (146 + Math.round(liveCsHash(st, saltY) * 16));
+    const ms = hug ? LIVE_CORNER_RIP.hugM : LIVE_CORNER_RIP.innerM;
+    const m = ms[0] + Math.round(liveCsHash(st, saltM) * (ms[1] - ms[0]));
+    const dx = (258 - y) - m;
+    return [Math.round(170 + (left ? -1 : 1) * dx), y];
+}
 const LIVE_LINER_FLY = { OF: 0.72, IF: 0.62, hot: 0.40, HIT: 0.74 };   /* 기본 비행 시간 배율 — 낮고 빠르게 */
 const LIVE_LINER_ARC = { OF: [12, 16], IF: [12, 16], hot: [7, 10], hit1B: [12, 16], hit2B: [13, 16] };
 /* 🧤 2026-12-29 — 얕은 외야 뜬공(내야 흙 바로 뒤 잔디) — 2026-12-29 승진님:
@@ -38850,10 +38999,11 @@ const LIVE_BANNER_TONE = {
    화면 토큰(liveFielderTokensSvg)과 타구 추적 · 병살 피벗의 출발점(liveActionModel)이
    모두 liveFielderBasePos(st) 를 쓰기 때문에 보이는 위치와 달리는 위치가 같다. */
 const LIVE_SHIFT_POS = {
-    /* ① 내야 전진 — 1·2·3루수·유격수가 홈 쪽으로 +16, 안쪽으로 살짝 */
-    in: { '1B': [236, 202], '2B': [196, 166], SS: [144, 166], '3B': [104, 202] },
-    /* ② 번트 경계 — 1·3루수 전진(+14), 2루수가 1루 쪽을 커버 */
-    bunt: { '1B': [236, 200], '3B': [104, 200], '2B': [222, 170] },
+    /* ① 내야 전진 — 1·2·3루수·유격수가 홈 쪽으로 +16, 안쪽으로 살짝
+       🛡️ 2027-01-01 1B·3B 도 파울 라인 안쪽(라인 여유 16px · 베이스와 겹치지 않는 흙 위)으로 — 기존 [236,202]/[104,202] 는 라인 밖 10px */
+    in: { '1B': [212, 200], '2B': [196, 166], SS: [144, 166], '3B': [128, 200] },
+    /* ② 번트 경계 — 1·3루수 전진, 2루수가 1루 쪽을 커버 */
+    bunt: { '1B': [212, 200], '3B': [128, 200], '2B': [222, 170] },
     /* ③ 병살 시프트 — 유격수·2루수가 2루 베이스 [170,134] 쪽으로 좁혀 */
     dp: { SS: [146, 142], '2B': [194, 142] },
     /* 번트 경계와 병살 시프트가 겹칠 때 2루수는 1루 커버를 우선 */
@@ -38862,9 +39012,11 @@ const LIVE_SHIFT_POS = {
     deep: { LF: [69, 97], CF: [170, 63], RF: [271, 97] },
     /* ⑤ 좌우 당겨치기 시프트 — KBO 2023+ 내야 시프트 규정: 2루 기준 좌·우에 내야수 2명씩 · 외야수 잔디 침범 없음
        pullL = 좌타자 당겨치기 대비 우측 시프트 — SS 는 2루(x=170) 왼쪽 경계 안쪽, 2B 는 오른쪽 유지 */
-    pullL: { '1B': [258, 184], '2B': [220, 144], SS: [160, 144], LF: [94, 110], CF: [188, 78], RF: [276, 112] },
+    /* 🛡️ 2027-01-01 1B·3B 도 파울 라인 안쪽으로 — 기존 pullL 1B [258,184]·pullR 3B [82,184] 는 라인 밖 14px 이었다.
+       라인 쪽으로 한 걸음(기본 [219,184] → [226,177]) 물러서며 2루 기준 좌·우 2:2 규정(3B·SS | 2B·1B)은 그대로 */
+    pullL: { '1B': [226, 177], '2B': [220, 144], SS: [160, 144], LF: [94, 110], CF: [188, 78], RF: [276, 112] },
     /* pullR = 우타자 당겨치기 대비 좌측 시프트 — 2B 는 2루(x=170) 오른쪽 경계 안쪽, SS 는 왼쪽 유지 */
-    pullR: { '3B': [82, 184], SS: [120, 144], '2B': [180, 144], LF: [64, 112], CF: [152, 78], RF: [246, 110] },
+    pullR: { '3B': [114, 177], SS: [120, 144], '2B': [180, 144], LF: [64, 112], CF: [152, 78], RF: [246, 110] },
     /* 당겨치기 시프트 + 외야 깊게 병행 — 좌우로 치우친 채 한 걸음 더 뒤로 */
     pullLDeep: { LF: [86, 96], CF: [186, 64], RF: [279, 100] },
     pullRDeep: { LF: [61, 100], CF: [154, 64], RF: [254, 96] }
@@ -39581,6 +39733,14 @@ function liveActionModelPlay(st) {
         const lk = dr.hotShot ? LIVE_LINER_FLY.hot : (linerKind === 'IF' ? LIVE_LINER_FLY.IF : (linerKind === 'OF' ? LIVE_LINER_FLY.OF : LIVE_LINER_FLY.HIT));
         fly = Math.round(fly * lk * 1000) / 1000;
     }
+    /* ⚡ 2027-01-01 선상 강습 타구 — 낮고 빠르게 선을 타고 빠진다 (연출 전용)
+       · 안쪽 코너 강습 fly 0.64~0.68배 · 허그 페어볼(파울 라인 바짝)은 조금 더 날카롭게 0.61~0.64배 */
+    if (dr.cornerRip && !bunting && !linerKind) {
+        const flyK = dr.cornerHug
+            ? ((kind === '2B') ? LIVE_CORNER_RIP.hugFly2B : LIVE_CORNER_RIP.hugFly1B)
+            : ((kind === '2B') ? LIVE_CORNER_RIP.fly2B : LIVE_CORNER_RIP.fly1B);
+        fly = Math.round(fly * flyK * 1000) / 1000;
+    }
     /* ⚾ 당겼치기·밀어치기 — 타자 손 기준 당기는 쪽 x 방향 (우타 -1 · 좌타 +1).
        타구가 당기는 쪽으로 갔으면 'pull', 반대쪽이면 'oppo', 가운데는 'C' */
     const batSideHand2 = (lp.batSide === 'L') ? 'L' : 'R';
@@ -39708,7 +39868,14 @@ function liveActionModelPlay(st) {
     const addOFBackup = (primary, pickPt, arriveAt) => {
         if (!primary || !fposXY[primary] || !LIVE_OF_POS[primary] || !pickPt) return;
         /* 외야수는 외야 잔디 위의 공만 받친다 — 내야 흙 안쪽(내야수 담당) 공이면 백업 토큰을 만들지 않는다 */
-        if (!liveOnOutfieldGrass(pickPt[0], pickPt[1], 2)) return;
+        /* ⚡ 허그 페어볼(파울 라인 바짝 · 바깥 0~6px)도 외야 잔디 공으로 보고 백업을 보낸다 —
+           잔디 판정만 라인 안쪽(4px) 점으로 바꿔 계산한다 (백업 자리 자체는 기존대로 페어 안쪽 · 2027-01-01) */
+        let grassPt = pickPt;
+        if (dr.cornerRip && dr.cornerHug && !dr.grDouble) {
+            const gh = liveClampFairOf(pickPt[0], pickPt[1], LIVE_FIELD_MAX_R, 4);
+            grassPt = [gh[0], gh[1]];
+        }
+        if (!liveOnOutfieldGrass(grassPt[0], grassPt[1], 2)) return;
         let helper = '';
         if (primary === 'LF' || primary === 'RF') helper = 'CF';
         else if (primary === 'CF') helper = (pickPt[0] < 170) ? 'LF' : 'RF';
@@ -39884,54 +40051,85 @@ function liveActionModelPlay(st) {
        홈에서 이어지는 방향을 살짝 튼 쪽으로 짧게 굴러 멈추게 한다. 난수 없음(결정적). */
     const LIVE_BAG_NUDGE = [LIVE_BASE_XY['2'], LIVE_BASE_XY['1'], LIVE_BASE_XY['3']];
     const hitGroundOf = (sp, fldPos, kind) => {
+        const hugLine = !!(dr.cornerRip && dr.cornerHug && !dr.grDouble && (kind === '1B' || kind === '2B'));
         const fp = fposXY[fldPos] || LIVE_POS_XY.CF;
         let vx = sp[0] - fp[0], vy = sp[1] - fp[1];
         let d = Math.hypot(vx, vy);
         if (d < 0.001) { vx = 0; vy = 1; d = 1; }
         let ux = vx / d, uy = vy / d;
         let lx = sp[0], ly = sp[1];
-        if (d < LIVE_HIT_GAP) {
+        /* ⚡ 허그 페어볼(파울 라인 바짝) — 착지점은 이미 파울 라인 안쪽 6~9px(베이스 페어 통과 지점).
+           야수와의 간격 때문에 안쪽으로 밀지 않고 라인을 타고 코너로 빠지게 둔다 */
+        if (!hugLine && d < LIVE_HIT_GAP) {
             const add = LIVE_HIT_GAP - d;
             lx += ux * add; ly += uy * add;
         }
-        lx = Math.max(36, Math.min(304, lx));
+        lx = Math.max(hugLine ? 30 : 36, Math.min(hugLine ? 310 : 304, lx));
         ly = Math.max(88, Math.min(212, ly));
         /* 좌우 파울 라인(홈 [170,258] 기준) 안쪽으로 클램프 — 내야 모서리 야수 앞으로 밀린 착지점이 파울 지역에 떨어지지 않게 */
         const fairClamp = (x, y, mgn) => {
             const half = Math.max(6, (258 - y) - mgn);
             return Math.abs(x - 170) > half ? 170 + (x >= 170 ? 1 : -1) * half : x;
         };
-        lx = fairClamp(lx, ly, 4);
+        lx = fairClamp(lx, ly, 6);
         /* 외야 펜스(담장) 안쪽으로도 클램프 — 깊은 2·3루타가 담장을 넘어 관중석에 떨어지지 않게 */
-        const landC = liveClampFairOf(lx, ly, LIVE_FIELD_MAX_R, 4);
+        const landC = liveClampFairOf(lx, ly, LIVE_FIELD_MAX_R, 6);
         lx = landC[0]; ly = landC[1];
-        let rx = lx - P1[0], ry = ly - P1[1];
-        const rl = Math.hypot(rx, ry) || 1;
-        rx /= rl; ry /= rl;
-        const turn = (lx < 170 ? -1 : 1) * (kind === '3B' ? 0.30 : 0.22);
-        const cs = Math.cos(turn), sn = Math.sin(turn);
-        const tx = rx * cs - ry * sn, ty = rx * sn + ry * cs;
-        const roll = (kind === '3B') ? 22 : (kind === '2B' ? 18 : 10);
-        let px = lx + tx * roll, py = ly + ty * roll;
-        px = Math.max(30, Math.min(310, px));
-        py = Math.max(84, Math.min(214, py));
-        px = fairClamp(px, py, 4);
-        const pickC = liveClampFairOf(px, py, LIVE_FIELD_MAX_R, 4);
-        px = pickC[0]; py = pickC[1];
-        /* 굴러 멈춘 자리가 베이스 위라면 옆으로 비켜 세운다 */
-        for (let i = 0; i < LIVE_BAG_NUDGE.length; i++) {
-            const bx = LIVE_BAG_NUDGE[i][0], by = LIVE_BAG_NUDGE[i][1];
-            let ox = px - bx, oy = py - by;
-            const od = Math.hypot(ox, oy);
-            if (od < 14) {
-                if (od < 0.001) { ox = 0; oy = 1; }
-                const ol = Math.hypot(ox, oy) || 1;
-                px = bx + (ox / ol) * 15; py = by + (oy / ol) * 15;
-            }
+        let px, py;
+        if (hugLine) {
+            /* ⚡ 2027-01-01 승진님 "1루베이스 지나갈때는 파울안으로 지나가다가 외야 파울라인은 타고 파울라인으로 빠지는 느낌":
+               허그 페어볼의 외야 구름 — 착지점(라인 안쪽 6~9px)에서 라인 방향(45°)으로 미끄러지며
+               파울 라인 바깥 2~6px(파울존 안쪽)까지 살짝 빠진다. 안쪽 코너(센터 쪽)로 감지 않는다 */
+            const sgn = (lx < 170) ? -1 : 1;
+            const s45 = Math.SQRT1_2;
+            const m0 = (258 - ly) - Math.abs(lx - 170);                  /* 착지점 파울 라인 안쪽 여유 6~9px */
+            const seed = Math.round(Math.abs(lx) + Math.abs(ly));
+            const outAmt = LIVE_CORNER_RIP.hugOut[0] + (seed % (LIVE_CORNER_RIP.hugOut[1] - LIVE_CORNER_RIP.hugOut[0] + 1));   /* 2~6px */
+            const run = (kind === '2B') ? (5 + (seed % 4)) : (14 + (seed % 5));   /* 라인 방향(코너 쪽) 구름 거리 */
+            const off = (m0 + outAmt) * s45;                             /* 수직 바깥 이동 — 여유분을 지나 outAmt 만큼 라인 바깥으로 */
+            px = lx + sgn * s45 * (run + off);
+            py = ly + s45 * (off - run);
+        } else {
+            let rx = lx - P1[0], ry = ly - P1[1];
+            const rl = Math.hypot(rx, ry) || 1;
+            rx /= rl; ry /= rl;
+            const turn = (lx < 170 ? -1 : 1) * (kind === '3B' ? 0.30 : 0.22);
+            const cs = Math.cos(turn), sn = Math.sin(turn);
+            const tx = rx * cs - ry * sn, ty = rx * sn + ry * cs;
+            const roll = (kind === '3B') ? 22 : (kind === '2B' ? 18 : 10);
+            px = lx + tx * roll; py = ly + ty * roll;
         }
-        px = fairClamp(px, py, 4);
-        const pickC2 = liveClampFairOf(px, py, LIVE_FIELD_MAX_R, 4);
-        px = pickC2[0]; py = pickC2[1];
+        if (hugLine) {
+            /* 허그 페어볼 — 바운드 지점은 라인 안쪽, 구름 끝(pick)은 라인 바깥 2~6px. x/y 는 화면 밖으로 나가지 않는 선에서만 제한 */
+            px = Math.max(16, Math.min(324, px));
+            py = Math.max(70, Math.min(214, py));
+        } else {
+            px = Math.max(30, Math.min(310, px));
+            py = Math.max(84, Math.min(214, py));
+            px = fairClamp(px, py, 6);
+            const pickC = liveClampFairOf(px, py, LIVE_FIELD_MAX_R, 6);
+            px = pickC[0]; py = pickC[1];
+        }
+        /* 굴러 멈춘 자리가 베이스 위라면 옆으로 비켜 세운다 (허그 페어볼은 코너 라인 위라 베이스와 만나지 않는다) */
+        if (!hugLine) {
+            for (let i = 0; i < LIVE_BAG_NUDGE.length; i++) {
+                const bx = LIVE_BAG_NUDGE[i][0], by = LIVE_BAG_NUDGE[i][1];
+                let ox = px - bx, oy = py - by;
+                const od = Math.hypot(ox, oy);
+                if (od < 14) {
+                    if (od < 0.001) { ox = 0; oy = 1; }
+                    const ol = Math.hypot(ox, oy) || 1;
+                    px = bx + (ox / ol) * 15; py = by + (oy / ol) * 15;
+                }
+            }
+            px = fairClamp(px, py, 6);
+            const pickC2 = liveClampFairOf(px, py, LIVE_FIELD_MAX_R, 6);
+            px = pickC2[0]; py = pickC2[1];
+        } else {
+            /* 허그 페어볼 pick — 파울 라인 바깥 최대 8px(파울존 안쪽) · 담장 한계 반경(LIVE_FIELD_MAX_R) 안으로 최종 클램프 */
+            const hugC = liveClampFoulZoneOf(px, py, LIVE_FIELD_MAX_R, LIVE_CORNER_RIP.hugOut[1] + 2);
+            px = hugC[0]; py = hugC[1];
+        }
         return { land: [r1(lx), r1(ly)], pick: [r1(px), r1(py)] };
     };
     /* 땅볼 궤적 — 땅에 여러 번 낮게 튀며 굴러간다 (튄 높이는 갈수록 줄어든다)
@@ -39939,6 +40137,14 @@ function liveActionModelPlay(st) {
     const groundSeg = (from, to, hops, hopH, bend) => {
         const n = Math.max(1, hops || 3);
         const bn = Number(bend) || 0;
+        /* 🛡️ 2027-01-01 페어 안쪽 땅볼(시작·끝 모두 파울 라인 안쪽 4px 이상)이면 홉 제어점도 라인 안쪽(5px)으로 클램프 —
+           당겨치기 훅(sprayBend)이 제어점을 라인 밖으로 밀어 궤적이 파울 지역을 스치던 문제.
+           파울 지역(악송구·파울 타구)은 양 끝이 페어가 아니므로 클램프하지 않는다. 2차 베지어는 세 점의 볼록 포장에 갇히므로
+           시작·끝·제어점이 모두 라인 안쪽이면 곡선 전체가 라인 안쪽에 머문다 */
+        const fairEnd = (p) => p[1] < 258 && Math.abs(p[0] - 170) <= (258 - p[1]) - 4;
+        const keepFair = fairEnd(from) && fairEnd(to);
+        /* ⚡ 허그 페어볼의 외야 구름(bounce→pick) — 파울 라인 바깥 최대 6px(파울존 안쪽)까지만 허용 */
+        const hugRoll = !!(dr.cornerRip && dr.cornerHug && !dr.grDouble);
         /* 실제 땅볼처럼 튈수록 짧게·낮게 — 홉 거리 가중치 0.7^i (한 홉이면 그대로) */
         const ws = [];
         let wSum = 0;
@@ -39952,7 +40158,16 @@ function liveActionModelPlay(st) {
             const ex = from[0] + (to[0] - from[0]) * b, ey = from[1] + (to[1] - from[1]) * b;
             const hh = hopH * Math.pow(0.7, i);
             const lat = bn ? bn * (0.4 + 0.6 * (i / Math.max(1, n - 1))) : 0;
-            seg += ` Q${r1((sx + ex) / 2 + lat)} ${r1((sy + ey) / 2 - hh)} ${r1(ex)} ${r1(ey)}`;
+            let cx = (sx + ex) / 2 + lat, cy = (sy + ey) / 2 - hh;
+            if (keepFair) {
+                const half = Math.max(0, (258 - cy) - 5);
+                if (Math.abs(cx - 170) > half) cx = 170 + (cx >= 170 ? 1 : -1) * half;
+            } else if (hugRoll) {
+                /* 허그 페어볼 — 홉 제어점도 파울 라인 바깥 6px(파울존 안쪽)를 넘지 않게 */
+                const halfOut = Math.max(0, (258 - cy) + 6);
+                if (Math.abs(cx - 170) > halfOut) cx = 170 + (cx >= 170 ? 1 : -1) * halfOut;
+            }
+            seg += ` Q${r1(cx)} ${r1(cy)} ${r1(ex)} ${r1(ey)}`;
         }
         return seg;
     };
@@ -39976,14 +40191,22 @@ function liveActionModelPlay(st) {
         let shift = 0, lift = 0;
         if (sp0 === 'pull') { shift = (dx >= 0 ? -1 : 1) * Math.min(16, 4 + Math.abs(dx) * 0.10); lift = -Math.max(1, arcH * 0.06); }
         else if (sp0 === 'oppo') { shift = (dx >= 0 ? -1 : 1) * Math.min(8, 2 + Math.abs(dx) * 0.04); lift = Math.max(0.5, arcH * 0.03); }
-        const cxx = r1((P1[0] + to[0]) / 2 + shift);
+        const cxx0 = (P1[0] + to[0]) / 2 + shift;
         const cyy = r1(Math.max(6, Math.min(P1[1], to[1]) - arcH - lift));
+        /* 🛡️ 2027-01-01 페어 타구의 제어점도 파울 라인 안쪽(5px)으로 한 번 더 조인다 (shift 가 바깥으로 밀어도 라인을 넘지 않게) */
+        let cxx = cxx0;
+        if (to[1] < 258 && Math.abs(Number(to[0]) - 170) <= (258 - Number(to[1])) - 4) {
+            const half = Math.max(0, (258 - cyy) - 5);
+            if (Math.abs(cxx - 170) > half) cxx = 170 + (cxx >= 170 ? 1 : -1) * half;
+        }
+        cxx = r1(cxx);
         return `Q${cxx} ${cyy} ${r1(to[0])} ${r1(to[1])}`;
     };
     /* 타구 비행 이징 — 당겨치기는 초반이 날카롭게, 밀어치기는 완만하게 나가서 끝까지 밀려간다.
        직선타(라인드라이브)는 초반에 총알처럼 나가 납작하게 들어온다 */
     const flySpOf = (to) => {
         if (linerKind) return dr.hotShot ? '0.2 0.5 0.3 0.95' : '0.10 0.52 0.40 0.96';
+        if (dr.cornerRip) return '0.12 0.46 0.44 0.96';   /* ⚡ 선상 강습 타구 — 초반에 날카롭게 빠지고 끝에서 살짝 감기며 선을 탄다 */
         const sp0 = sprayOf(to);
         if (sp0 === 'pull') return '0.12 0.46 0.44 0.92';
         if (sp0 === 'oppo') return '0.20 0.38 0.52 0.92';
@@ -40064,7 +40287,7 @@ function liveActionModelPlay(st) {
                 m.banners.push({ text: '낫아웃! 1루 세이프!', tone: 'green', at: T(pre + arriveD), dur: T(1.1) });
             } else {
                 m.outAt = T(pre + arriveD);
-                m.banners.push({ text: 'OUT!', tone: 'rose', at: m.outAt, dur: T(0.95) });
+                m.banners.push({ text: 'OUT!', tone: 'rose', at: m.outAt, dur: Math.max(0.75, T(0.95)) });
                 addOutWalk(m.outAt, null);
             }
             liveDramaFx(m, st, lp, dr, T(pre + contact + 0.30));
@@ -40091,21 +40314,18 @@ function liveActionModelPlay(st) {
         const trotAt = (csDone && trotKind) ? T(csEndRaw + 0.06)
             : T(pre + contact + (kind === 'K' ? 0 : (trotKind ? (kind === 'HBP' ? LIVE_WALK_TROT_HBP_DELAY : LIVE_WALK_TROT_DELAY) : 0.10)));
         liveMovesFx(m, lp, trotAt, st, trotKind ? { walkTrot: true } : null);
-        /* ⚾ 삼진 아웃 · 볼넷 · 사구 배너 — 공이 홈플레이트를 통과해 판정이 선언되는 순간(체크스윙은 최종 판정 뒤) */
+        /* ⚾ 삼진 아웃 · 볼넷 · 사구 배너 — 공이 홈플레이트를 통과해 판정이 선언되는 순간(체크스윙은 최종 판정 뒤)
+           🛑 2027-01-01 승진님 "볼넷으로 걸어나갈때 볼넷안뜨나?" · "빈볼하고" — 배속 2x·4x 에서는 T(0.95)·T(1.05) 가 0.24~0.52초로
+           순식간에 지나가 안 보였다. 판정 배너는 배속과 무관한 최소 가독 시간(0.75~0.80초) 바닥값을 둔다 */
         const resAt = csDone ? T(csEndRaw + 0.02) : T(pre + contact + 0.04);
-        if (kind === 'K') m.banners.push({ text: '삼진 OUT!', tone: 'rose', at: resAt, dur: T(0.95) });
-        else if (kind === 'BB') m.banners.push({ text: '⚾ 볼넷!', tone: 'sky', at: resAt, dur: T(0.95) });
+        if (kind === 'K') m.banners.push({ text: '삼진 OUT!', tone: 'rose', at: resAt, dur: Math.max(0.75, T(0.95)) });
+        else if (kind === 'BB') m.banners.push({ text: '⚾ 볼넷!', tone: 'sky', at: resAt, dur: Math.max(0.75, T(0.95)) });
         else if (kind === 'HBP') {
             /* 💥 사구 배너 — 2027-01-01: HBP 배너가 없어 공이 타석 옆으로 튄 뒤 아무 글자 없이 1루로 걸어가 번트처럼 보였다.
                · 헤드샷 퇴장 배너(🟥 헤드샷 — 투수 즉시 퇴장!)가 liveDramaFx 에서 뜨는 경우엔 그 배너가 사구를 대신한다(중복 없음)
-               · 벤치클리어링 배너(at + 0.30)가 뜨는 경우엔 그 배너가 시작되기 전에 끝나도록 길이를 줄여 겹치지 않게 한다 */
+               · 벤치클리어링 배너는 liveDramaFx 가 이 사구 배너가 끝난 뒤로 미뤄 시작한다(겹침 없음 · 사구 배너는 최소 0.80초 유지) */
             if (!dr.headshot) {
-                const dramaAt = Math.round(T(pre + contact + 0.30) * 1000) / 1000;
-                const brawlAt = dr.brawl ? Math.round((dramaAt + 0.30) * 1000) / 1000 : null;
-                if (brawlAt == null || brawlAt - resAt >= 0.34) {
-                    const hbpDur = (brawlAt != null) ? Math.max(T(0.30), Math.round((brawlAt - resAt - 0.02) * 1000) / 1000) : T(1.05);
-                    m.banners.push({ text: '💥 몸에 맞는 공! 사구 출루', tone: 'rose', at: resAt, dur: hbpDur });
-                }
+                m.banners.push({ text: '💥 몸에 맞는 공! 사구 출루', tone: 'rose', at: resAt, dur: Math.max(0.80, T(1.05)) });
             }
         }
         liveDramaFx(m, st, lp, dr, T(pre + contact + 0.30));
@@ -40143,6 +40363,52 @@ function liveActionModelPlay(st) {
     const spot = land || [170, 200];
     const arc = Number(lp.arc) || 30;
 
+    /* 🔄 협살(런다운) 담당 야수 — 2027-01-01 승진님 "견제사 런다운때 1·3루ㅋㅋㅋ 수비수들이 공도 안 잡고 던짐" ·
+       "공을 던질 때는 수비수들이 들고 던져야 하는거야".
+       베이스 키('1'·'2'·'3'·'H')에 맞는 실제 야수를 골라 fA(앞 베이스 쪽)·fB(뒤 베이스 쪽)로 달려가게 한다.
+       · 공이 그 자리에 도착하는 시각(arriveRaw)에 맞춰 도착 → 홀드(LIVE_HOLD_T) 동안 공을 들고 → 다음 송구를 던진다
+       · 이미 공을 잡은 추격 야수(excludePos)·다른 담당과 같은 포지션이 되지 않게 후보에서 고른다
+       · 토큰은 animateTransform fill=freeze 라 마지막 송구가 끝날 때까지 그 자리에 남는다 */
+    const rdPosCands = (key, isA) => {
+        if (key === '1') return ['1B', 'P'];
+        if (key === '2') return isA ? ['SS', '2B'] : ['2B', 'SS'];
+        if (key === '3') return ['3B', 'P', 'SS'];
+        if (key === 'H') return ['C'];
+        return [];
+    };
+    const addRundownCover = (pos, target, arriveRaw, startRaw, baseKey) => {
+        if (!pos || !fposXY[pos] || !target) return null;
+        const cv = mkChase(pos, fposXY[pos], [[Number(target[0]), Number(target[1])]], arriveRaw, startRaw);
+        if (!cv) {
+            /* 🧤 2027-01-01 시프트로 그 야수가 이미 송구 지점에 서 있으면(mkChase 거리 3px 이하 → null) 담당 야수가 사라진다.
+               그 자리에서 공을 받는 정지 커버 토큰을 만든다 (예: 우타 당김 시프트 2B [180,144] ↔ 협살 fB [179.9,143.9]) */
+            const tv = [Number(target[0]), Number(target[1])];
+            const d0 = Math.hypot(tv[0] - fposXY[pos][0], tv[1] - fposXY[pos][1]);
+            if (d0 > 3) return null;
+            const stay = { pos: pos, from: fposXY[pos], wps: [tv], begin: T(pre + startRaw), dur: T(Math.max(0.14, arriveRaw - startRaw)), cruise: false, rawBegin: startRaw };
+            stay.role = 'rundown'; stay.base = String(baseKey || '');
+            m.covers.push(stay);
+            return stay;
+        }
+        cv.role = 'rundown'; cv.base = String(baseKey || '');
+        m.covers.push(cv);
+        return cv;
+    };
+    const setupRundownFielders = (aKey, bKey, fA, fB, arrA, arrB, startRaw, excludePos) => {
+        const used = {};
+        if (excludePos) used[excludePos] = 1;
+        const pickPos = (key, isA) => {
+            const c = rdPosCands(key, isA);
+            for (let i = 0; i < c.length; i++) { if (!used[c[i]]) { used[c[i]] = 1; return c[i]; } }
+            return '';
+        };
+        const posA = pickPos(aKey, true);
+        const posB = pickPos(bKey, false);
+        const cvA = addRundownCover(posA, fA, arrA, startRaw, aKey);
+        const cvB = addRundownCover(posB, fB, arrB, startRaw, bKey);
+        return { posA: posA, posB: posB, cvA: cvA, cvB: cvB };
+    };
+
     /* ---- 도루 저지 · 견제사 — 포수·투수가 베이스로 정확히 송구 ---- */
     if (kind === 'CS' || kind === 'PKO') {
         const isPk = (kind === 'PKO');
@@ -40156,15 +40422,20 @@ function liveActionModelPlay(st) {
             const ddx = B[0] - A[0], ddy = B[1] - A[1];
             const LL = Math.hypot(ddx, ddy) || 1;
             const ux = ddx / LL, uy = ddy / LL;
-            /* 두 베이스 바깥쪽에 자리 잡은 내야수 두 명 */
-            const fA = [Math.round(A[0] - ux * 14), Math.round(A[1] - uy * 14)];
-            const fB = [Math.round(B[0] + ux * 14), Math.round(B[1] + uy * 14)];
-            const origin = isPk ? [170, 176] : [170, 266];
+            /* 🔄 2027-01-01 두 야수 자리 — 기존 (A − 14u, B + 14u) 는 베이스 바깥 허공(1루·3루 쪽은 파울 라인 밖)이었고 받는 야수 토큰도 없었다.
+               이제 베이스에서 주자가 뛰는 안쪽으로 14px 들어온 자리(파울 라인 안쪽 6px 클램프)에서 담당 야수가 공을 받고 다시 던진다 */
+            const fAc = liveClampFairOf(A[0] + ux * 14, A[1] + uy * 14, LIVE_FIELD_MAX_R, 6);
+            const fBc = liveClampFairOf(B[0] - ux * 14, B[1] - uy * 14, LIVE_FIELD_MAX_R, 6);
+            const fA = [Math.round(fAc[0] * 10) / 10, Math.round(fAc[1] * 10) / 10];
+            const fB = [Math.round(fBc[0] * 10) / 10, Math.round(fBc[1] * 10) / 10];
+            /* 공을 던지는 투수/포수는 자기 자리(P [170,192] · C [170,272])에서 공을 들고 던진다 */
+            const origin = (isPk ? fposXY.P : fposXY.C).slice();
             const parts = [];
             if (!isPk) parts.push({ t: pitchT + 0.10, seg: pitchSeg, sp: '0.32 0 0.86 0.46' });
             parts.push({ t: LIVE_HOLD_T, seg: `L${origin[0]} ${origin[1]}`, sp: '0 0 1 1' });
             /* 첫 송구 — 투수/포수 → A쪽 내야수, 그 뒤 A↔B 왕복 송구 2~3회 */
-            parts.push({ t: isPk ? 0.30 : 0.34, seg: throwArc(origin, fA, 12), sp: '0.35 0 0.9 0.6' });
+            const firstThrow = isPk ? 0.30 : 0.34;
+            parts.push({ t: firstThrow, seg: throwArc(origin, fA, 12), sp: '0.35 0 0.9 0.6' });
             let prev = fA, atA = true;
             for (let k = 0; k < nThrows; k++) {
                 const nxt = atA ? fB : fA;
@@ -40173,7 +40444,13 @@ function liveActionModelPlay(st) {
                 prev = nxt; atA = !atA;
             }
             m.ball = liveBallParts(parts, isPk ? origin : P0, T, pre);
-            m.rundown = { a: aKey, b: bKey, throws: nThrows, fielderA: fA, fielderB: fB };
+            /* ⏱ 공 도착 시각 — 담당 야수는 공이 도착할 때 그 자리에서 기다려 받고, 홀드 뒤에 다음 송구를 던진다 */
+            const arrA0 = (isPk ? 0 : contact + 0.10) + LIVE_HOLD_T + firstThrow;
+            const arrB0 = arrA0 + LIVE_HOLD_T * 0.6 + 0.30;
+            const rdFielders = setupRundownFielders(aKey, bKey, fA, fB, arrA0, arrB0, isPk ? 0 : contact, lp.fpos || (isPk ? 'P' : 'C'));
+            m.rundown = { a: aKey, b: bKey, throws: nThrows, fielderA: fA, fielderB: fB,
+                posA: rdFielders.posA, posB: rdFielders.posB,
+                arriveA: T(pre + arrA0), arriveB: T(pre + arrB0) };
             const rdEndB = Math.round((m.ball.begin + m.ball.dur) * 1000) / 1000;
             m.banners.push({ text: '🔄 협살(런다운)!', tone: 'sky', at: T(0.12), dur: Math.max(T(0.4), Math.round((rdEndB - T(0.12)) * 1000) / 1000) });
             /* 주자 — 두 베이스 사이를 앞뒤로 오가다 태그 아웃 */
@@ -40187,8 +40464,8 @@ function liveActionModelPlay(st) {
                 begin: T(pre + (isPk ? 0.04 : contact)),
                 dur: T(1.0 + nThrows * 0.12)
             });
-            /* ⚾ 협살 태그 아웃 배너 — 마지막 송구가 도착해 태그가 찍히는 순간 */
-            if (!vrInfo) m.banners.push({ text: isPk ? '견제사 OUT!' : '도루 저지 OUT!', tone: 'rose', at: Math.round((m.ball.begin + m.ball.dur) * 1000) / 1000, dur: T(0.95) });
+            /* ⚾ 협살 태그 아웃 배너 — 마지막 송구가 도착해 태그가 찍히는 순간 (배속과 무관하게 최소 0.75초 유지) */
+            if (!vrInfo) m.banners.push({ text: isPk ? '견제사 OUT!' : '도루 저지 OUT!', tone: 'rose', at: Math.round((m.ball.begin + m.ball.dur) * 1000) / 1000, dur: Math.max(0.75, T(0.95)) });
             liveDramaFx(m, st, lp, dr, T(pre + contact + 0.30));
             /* 📺 비디오 판독 · H1 아웃 주자 질주 → 더그아웃 워크 */
             const rdEnd = Math.round((m.ball.begin + m.ball.dur) * 1000) / 1000;
@@ -40199,7 +40476,8 @@ function liveActionModelPlay(st) {
         }
         const tkey = lp.throwTo === '3' ? '3' : (lp.throwTo === '2' ? '2' : '1');
         const th = LIVE_THROW_XY[tkey];
-        const from = isPk ? [170, 176] : [170, 266];      /* 견제는 마운드에서, 도루 저지는 포수 손에서 */
+        /* 견제는 투수 자리(P)에서, 도루 저지는 포수 자리(C)에서 공을 들고 던진다 (기존 [170,176]/[170,266] 은 토큰에서 6~16px 떠 있었다) */
+        const from = (isPk ? fposXY.P : fposXY.C).slice();
         const parts = [];
         if (!isPk) parts.push({ t: pitchT + 0.10, seg: pitchSeg, sp: '0.32 0 0.86 0.46' });
         parts.push({ t: LIVE_HOLD_T, seg: `L${from[0]} ${from[1]}`, sp: '0 0 1 1' });
@@ -40212,10 +40490,11 @@ function liveActionModelPlay(st) {
         const csBallEnd = Math.round((m.ball.begin + m.ball.dur) * 1000) / 1000;
         if (isPk) m.banners.push({ text: '⚡ 견제사!', tone: 'sky', at: T(0.12), dur: Math.max(T(0.3), Math.round((csBallEnd - T(0.12)) * 1000) / 1000) });
         else m.banners.push({ text: '⚡ 도루 저지!', tone: 'sky', at: T(pre + contact + 0.30), dur: Math.max(T(0.3), Math.round((csBallEnd - T(pre + contact + 0.30)) * 1000) / 1000) });
-        /* 🧤 도루 저지·견제사 — 송구가 향한 베이스로 커버 야수가 달려가 공을 받는다 */
-        addCover(tkey, lp.fpos || (isPk ? 'P' : 'C'), (isPk ? 0 : contact) + LIVE_HOLD_T + (isPk ? 0.42 : LIVE_THROW_T), isPk ? 0 : contact);
-        /* ⚾ 태그 아웃 배너 — 송구가 베이스에 도착해 주자를 태그하는 순간 */
-        if (!vrInfo) m.banners.push({ text: isPk ? '견제사 OUT!' : '도루 저지 OUT!', tone: 'rose', at: Math.round((m.ball.begin + m.ball.dur) * 1000) / 1000, dur: T(0.95) });
+        /* 🧤 도루 저지·견제사 — 송구가 향한 베이스로 커버 야수가 달려가 공을 받는다.
+           도착 시각 = 공이 그 베이스에 닿는 순간(도루 저지는 투구 +0.10 뒤에 포수가 받아 던지므로 그만큼 늦춘다) */
+        addCover(tkey, lp.fpos || (isPk ? 'P' : 'C'), (isPk ? 0 : contact + 0.10) + LIVE_HOLD_T + (isPk ? 0.42 : LIVE_THROW_T), isPk ? 0 : contact);
+        /* ⚾ 태그 아웃 배너 — 송구가 베이스에 도착해 주자를 태그하는 순간 (배속과 무관하게 최소 0.75초 유지) */
+        if (!vrInfo) m.banners.push({ text: isPk ? '견제사 OUT!' : '도루 저지 OUT!', tone: 'rose', at: Math.round((m.ball.begin + m.ball.dur) * 1000) / 1000, dur: Math.max(0.75, T(0.95)) });
         /* 견제는 투구 전에 일어나므로 주자 몸부림도 처음부터 시작한다 */
         liveMovesFx(m, lp, isPk ? T(pre) : T(pre + contact), st);
         liveDramaFx(m, st, lp, dr, T(pre + contact + 0.30));
@@ -40506,8 +40785,8 @@ function liveActionModelPlay(st) {
                 const rx0 = Math.max(28, Math.min(312, Math.round(spot[0] + Math.cos(ang) * erLen)));
                 const ry0 = Math.max(82, Math.min(270, Math.round(spot[1] + Math.sin(ang) * erLen)));
                 /* 페어 잔디 · 펜스 안쪽(토큰 반지름 여유) — 외야수가 쫓아갈 수 있는 필드 안으로 한 번 더 클램프
-                   (반올림으로 0.5px 넘지 않게 반지름 1px 여유) */
-                const cl = liveClampFairOf(rx0, ry0, LIVE_FIELD_MAX_R - 1, 3);
+                   (반올림으로 0.5px 넘지 않게 반지름 1px 여유 · 🛡️ 2027-01-01 파울 라인 여유 3→6: 흘러 멈춘 공이 라인을 걸치지 않게) */
+                const cl = liveClampFairOf(rx0, ry0, LIVE_FIELD_MAX_R - 1, 6);
                 return [Math.round(cl[0]), Math.round(cl[1])];
             };
             let errSpot = errPtOf(rAng + side0 * defl);
@@ -40553,9 +40832,12 @@ function liveActionModelPlay(st) {
                ① 공이 글러브에 닿는 순간(spot) 수비수가 먼저 도착
                ② 공은 글러브를 맞고 살짝 튀어 오르며 2회 바운드해 옆(errSpot)으로 흐른다 (LIVE_HOLD_T 동안 정점)
                ③ 수비수는 그 자리에서 0.14초 주춤(스터터)한 뒤 흘러간 공으로 뒤늦게 달려가 재포구(pickup) */
-            const errSpot = [r1(spot[0] + (spot[0] >= 170 ? 22 : -22)), r1(spot[1] + 10)];
+            /* 🛡️ 2027-01-01 내야 실책으로 튄 공도 페어(파울 라인 안쪽 5px) 안에 멈춘다 — 3B·1B 쪽 실책이 파울 지역으로 흘러나가던 것 */
+            const eSc = liveClampFairOf(spot[0] + (spot[0] >= 170 ? 22 : -22), spot[1] + 10, LIVE_FIELD_MAX_R, 5);
+            const errSpot = [r1(eSc[0]), r1(eSc[1])];
             const errT = 0.34;
-            const deflMid = [r1((spot[0] * 2 + errSpot[0]) / 3 + (spot[0] >= 170 ? -4 : 4)), r1((spot[1] * 2 + errSpot[1]) / 3 - 6)];
+            const dMc = liveClampFairOf((spot[0] * 2 + errSpot[0]) / 3 + (spot[0] >= 170 ? -4 : 4), (spot[1] * 2 + errSpot[1]) / 3 - 6, LIVE_FIELD_MAX_R, 5);
+            const deflMid = [r1(dMc[0]), r1(dMc[1])];
             const parts = [
                 { t: pitchT, seg: pitchSeg, sp: '0.32 0 0.86 0.46' },
                 { t: fly, seg: groundSeg(P1, spot, 3, hopH, sprayBend(spot, 4)), sp: '0.2 0.5 0.6 0.9' },
@@ -40581,7 +40863,9 @@ function liveActionModelPlay(st) {
             }
             addConverge(errSpot, contact + fly + errT);
         } else {
-            const errSpot = [r1(spot[0] + (spot[0] >= 170 ? 22 : -22)), r1(spot[1] + 10)];
+            /* 🛡️ 2027-01-01 내야 실책(1B 등)으로 튄 공도 페어(파울 라인 안쪽 5px) 안에 머문다 */
+            const eSc2 = liveClampFairOf(spot[0] + (spot[0] >= 170 ? 22 : -22), spot[1] + 10, LIVE_FIELD_MAX_R, 5);
+            const errSpot = [r1(eSc2[0]), r1(eSc2[1])];
             const errT = 0.34;
             const parts = [
                 { t: pitchT, seg: pitchSeg, sp: '0.32 0 0.86 0.46' },
@@ -40631,8 +40915,12 @@ function liveActionModelPlay(st) {
             const ddx = B[0] - A[0], ddy = B[1] - A[1];
             const LL = Math.hypot(ddx, ddy) || 1;
             const ux = ddx / LL, uy = ddy / LL;
-            const fA = [Math.round(A[0] - ux * 14), Math.round(A[1] - uy * 14)];
-            const fB = [Math.round(B[0] + ux * 14), Math.round(B[1] + uy * 14)];
+            /* 🔄 2027-01-01 땅볼 FC 협살도 2·3루 쪽은 베이스 안쪽 14px(파울 라인 안쪽 6px 클램프) — 3루·홈 협살은 홈 쪽이 파울 라인 끝이라
+               클램프로 안쪽(홈 [170,258] 앞)에 붙는다. 받는 야수 담당 토큰은 setupRundownFielders 가 만든다 */
+            const fAc = liveClampFairOf(A[0] + ux * 14, A[1] + uy * 14, LIVE_FIELD_MAX_R, 6);
+            const fBc = liveClampFairOf(B[0] - ux * 14, B[1] - uy * 14, LIVE_FIELD_MAX_R, 6);
+            const fA = [Math.round(fAc[0] * 10) / 10, Math.round(fAc[1] * 10) / 10];
+            const fB = [Math.round(fBc[0] * 10) / 10, Math.round(fBc[1] * 10) / 10];
             const parts = [
                 { t: pitchT, seg: pitchSeg, sp: '0.32 0 0.86 0.46' },
                 { t: fly, seg: groundSeg(P1, spot, 2, hopH), sp: '0.2 0.5 0.6 0.9' },
@@ -40647,9 +40935,16 @@ function liveActionModelPlay(st) {
                 prev = nxt; atA = !atA;
             }
             m.ball = liveBallParts(parts, P0, T, pre);
-            m.rundown = { a: aKey, b: bKey, throws: nThrows, fielderA: fA, fielderB: fB };
             if (fpos) m.chase = mkChase(fpos, fposXY[fpos], [spot], contact + fly, contact);
-            addCover(fcBase === 'H' ? 'H' : '3', fpos, contact + fly + LIVE_HOLD_T + 0.30);
+            /* 🧤 2027-01-01 공을 잡은 자리(spot, 추격 토큰 도착 = contact+fly)에서 홀드 뒤에 fA 로 던지고,
+               fA·fB 담당 야수 두 명이 각각 공 도착 시각(arrA0·arrB0)에 맞춰 도착해 받고 다시 던진다.
+               (기존에는 받는 야수 없이 addCover 1개만 있어 공이 허공을 혼자 오갔다) */
+            const arrA0 = contact + fly + LIVE_HOLD_T + 0.30;
+            const arrB0 = arrA0 + LIVE_HOLD_T * 0.6 + 0.30;
+            const rdFielders = setupRundownFielders(aKey, bKey, fA, fB, arrA0, arrB0, contact, fpos);
+            m.rundown = { a: aKey, b: bKey, throws: nThrows, fielderA: fA, fielderB: fB,
+                posA: rdFielders.posA, posB: rdFielders.posB,
+                arriveA: T(pre + arrA0), arriveB: T(pre + arrB0) };
             const rdFeat = T(pre + contact + fly + 0.04);
             const rdEndB = Math.round((m.ball.begin + m.ball.dur) * 1000) / 1000;
             m.banners.push({ text: '🔄 협살(런다운)!', tone: 'sky', at: rdFeat, dur: Math.max(T(0.4), Math.round((rdEndB - rdFeat) * 1000) / 1000) });
@@ -40666,7 +40961,7 @@ function liveActionModelPlay(st) {
             });
             m.outAt = rdEndB;
             m.fc = { outBase: fcBase, at: rdEndB, rundown: true };
-            m.banners.push({ text: 'OUT!', tone: 'rose', at: rdEndB, dur: T(0.95) });
+            m.banners.push({ text: 'OUT!', tone: 'rose', at: rdEndB, dur: Math.max(0.75, T(0.95)) });
             addOutWalk(rdEndB, null);
             liveDramaFx(m, st, lp, dr, T(pre + contact + 0.30));
             return m;
@@ -40674,8 +40969,10 @@ function liveActionModelPlay(st) {
         if (fcGp === 'FC3_3B_TOUCH' || fcGp === 'FC3_3B_TAG') {
             /* 🧤 3루수 직접 3루 터치(포스) 또는 직접 태그 아웃 — 송구 없이 베이스(또는 주자)를 찍는다, 타자 1루 세이프 */
             const bag3 = LIVE_BASE_XY['3'];
+            /* 🛡️ 2027-01-01 포스 터치 — 공과 발이 닿는 3루 베이스 지점을 베이스 안쪽 모서리(LIVE_THROW_XY['3'] [114,192])로 —
+               베이스 중심 [108,196] 은 3루 파울 라인 위(라인 여유 0)라 공이 라인을 걸치며 멈졌다 */
             const endPt = (fcGp === 'FC3_3B_TOUCH')
-                ? [bag3[0], bag3[1]]
+                ? [LIVE_THROW_XY['3'][0], LIVE_THROW_XY['3'][1]]
                 : [Math.round(bag3[0] + (170 - 108) * 0.35), Math.round(bag3[1] + (134 - 196) * 0.35)];
             const stepT = Math.max(0.12, Math.min(0.24, Math.hypot(endPt[0] - spot[0], endPt[1] - spot[1]) / LIVE_FIELD_RUN_SPEED));
             const parts = [
@@ -40697,8 +40994,9 @@ function liveActionModelPlay(st) {
             hitBatterArrive = T(pre + contact + fly + 0.34);
             m.fc = { outBase: '3', at: T(pre + contact + fly + LIVE_HOLD_T + stepT), direct: true, gp: fcGp };
         } else if (fcObj.hitBall) {
-            /* 🏃 주자 타구 접촉 아웃(수비 방해) — 공이 주자 몸에 맞고 튄 뒤 멈춘다. 송구 없음 */
-            const hitBase = (fcBase === '3') ? LIVE_BASE_XY['2'] : LIVE_BASE_XY['1'];
+            /* 🏃 주자 타구 접촉 아웃(수비 방해) — 공이 주자 몸에 맞고 튄 뒤 멈춘다. 송구 없음
+               🛡️ 2027-01-01 공이 닿는 1루 베이스 지점을 라인 위 중심 [232,196] → 안쪽 모서리(LIVE_THROW_XY['1'] [230,194])로 */
+            const hitBase = (fcBase === '3') ? LIVE_BASE_XY['2'] : LIVE_THROW_XY['1'];
             const deflect = [Math.round(hitBase[0] + (hitBase[0] >= 170 ? -10 : 10)), Math.round(hitBase[1] + 9)];
             const parts = [
                 { t: pitchT, seg: pitchSeg, sp: '0.32 0 0.86 0.46' },
@@ -40994,7 +41292,7 @@ function liveActionModelPlay(st) {
             : (dr.groundPlay === 'HIT_BALL' ? '주자 타구 접촉 아웃!'
                 : ((m.fc && m.fc.turnTwo) ? '홈→1루 병살 OUT!'
                     : ((m.fc && m.fc.outBase === 'H') ? '홈 아웃!' : '포스아웃!')));
-        m.banners.push({ text: fcTxt, tone: 'rose', at: fcAt, dur: T(0.95) });
+        m.banners.push({ text: fcTxt, tone: 'rose', at: fcAt, dur: Math.max(0.75, T(0.95)) });
     }
 
     /* ⚾ 아웃 배너 — 실제 포구·송구 도착 순간에 맞춰 'OUT!' 을 명확하게 (파울 플라이는 '파울 아웃!')
@@ -41009,17 +41307,17 @@ function liveActionModelPlay(st) {
             /* 인필드 플라이 선언 배너가 끝난 뒤에 OUT! 배너를 띄워 겹침을 피한다 */
             const outBat = m.infieldFly ? Math.round((m.outAt + T(2.4) + 0.04) * 1000) / 1000 : m.outAt;
             const outTxt = dr.buntPopup ? '번트 뜬공 OUT!' : (dr.foulFly ? '파울 아웃!' : 'OUT!');
-            if (!vrInfo) m.banners.push({ text: outTxt, tone: 'rose', at: outBat, dur: T(0.95) });
+            if (!vrInfo) m.banners.push({ text: outTxt, tone: 'rose', at: outBat, dur: Math.max(0.75, T(0.95)) });
         } else if (kind === 'DP' || kind === 'DP1') {
             m.outAt = dpOut2;
-            if (!vrInfo) m.banners.push({ text: (kind === 'DP' ? '병살 OUT!' : 'OUT!'), tone: 'rose', at: (kind === 'DP' ? dpOut2 : ballEndT), dur: T(0.95) });
+            if (!vrInfo) m.banners.push({ text: (kind === 'DP' ? '병살 OUT!' : 'OUT!'), tone: 'rose', at: (kind === 'DP' ? dpOut2 : ballEndT), dur: Math.max(0.75, T(0.95)) });
         } else if (kind === 'SAC') {
             m.outAt = bunt ? ballEndT : T(pre + contact + fly);
             const sacBat = bunt ? Math.max(m.outAt, Math.round((T(pre + contact + 0.1) + T(1.0) + 0.02) * 1000) / 1000) : m.outAt;
-            if (!vrInfo) m.banners.push({ text: '희생 아웃!', tone: 'rose', at: sacBat, dur: T(0.95) });
+            if (!vrInfo) m.banners.push({ text: '희생 아웃!', tone: 'rose', at: sacBat, dur: Math.max(0.75, T(0.95)) });
         } else if (kind === '1B' && dr.assist && m.assistFx) {
             m.outAt = m.assistFx.outAt;
-            if (!vrInfo) m.banners.push({ text: 'OUT!', tone: 'rose', at: m.outAt, dur: T(0.95) });
+            if (!vrInfo) m.banners.push({ text: 'OUT!', tone: 'rose', at: m.outAt, dur: Math.max(0.75, T(0.95)) });
         }
         if (vrInfo) {
             let vBase = m.outAt;
@@ -41038,7 +41336,8 @@ function liveActionModelPlay(st) {
     }
 
     /* 🛡️ 호수비 — OUT! 배너가 끝난 뒤에 띄워 겹침을 피한다 */
-    if (dr.dive) {
+    /* 🛡️ 2027-01-01 1·3루 모서리 다이빙 연출을 숨긴 타석(diveHidden)은 호수비 배너를 띄우지 않는다 */
+    if (dr.dive && !dr.diveHidden) {
         let dvAt = T(pre + contact + fly * 0.55);
         if (m.outAt != null) dvAt = Math.max(dvAt, Math.round((m.outAt + T(0.95) + 0.02) * 1000) / 1000);
         const dvTxt = dr.diveStop
@@ -41193,8 +41492,17 @@ function liveDramaFx(m, st, lp, dr, at) {
         m.banners.push({ text: '😤 투수·타자, 숨을 고릅니다...', tone: 'slate', plain: true, at: 0.06, dur: m.T(brDur) });
     }
     if (dr.brawl) {
-        /* 헤드샷 퇴장 배너(0.12s) 뒤에 빈볼 항의·벤치클리어링 배너를 이어서 */
-        const brAt = Math.round((at + (dr.headshot ? 3.0 : 0.30)) * 1000) / 1000;
+        /* 헤드샷 퇴장 배너(0.12s) 뒤에 빈볼 항의·벤치클리어링 배너를 이어서.
+           일반 사구(헤드샷 아님)에서는 사구 배너('💥 몸에 맞는 공! 사구 출루')가 끝난 뒤로 미룬다 —
+           사구 배너가 배속 2x·4x 에서도 최소 0.80초 유지되므로 두 배너가 겹치지 않는다 */
+        let brAt = Math.round((at + (dr.headshot ? 3.0 : 0.30)) * 1000) / 1000;
+        if (!dr.headshot) {
+            (m.banners || []).forEach(b => {
+                if (String(b.text || '').indexOf('💥 몸에 맞는 공') === 0) {
+                    brAt = Math.max(brAt, Math.round(((Number(b.at) || 0) + (Number(b.dur) || 0) + 0.02) * 1000) / 1000);
+                }
+            });
+        }
         m.bench = { sides: ['a', 'b'], target: [170, 178], at: brAt, kind: 'brawl' };
         m.banners.push({ text: '🚨 [돌발] 빈볼 항의 — 양 팀 벤치클리어링!!', tone: 'rose', at: brAt, dur: m.T(3.0) });
     }
