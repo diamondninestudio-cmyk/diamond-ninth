@@ -28419,6 +28419,46 @@ function buildDailyLineup(team, oppTeam, opts) {
         }
         if (!moved) break;
     }
+    /* ⑥ 1번 타자 리드오프 원칙 (2027-01-02 승진님) — 최근 타격감이 아무리 좋아도
+       중심타자(3~5번 · 거포형)는 1번 타자로 올리지 않는다. 다만 "강한 2번"은 허용 —
+       1번에 올라온 중심타자는 2번(index 1)으로 내리고, 리드오프에 어울리는 타자(리드오프형·교타자·호타준족·1~2번)를
+       1번으로 올린다. (부진하면 6~7번으로 내려가는 기존 완충은 위에서 그대로 적용된 뒤 · 9명 전원 중심타자면 그대로 둠) */
+    const isCleanupLeadoffBlocked = item => {
+        const p = item.c.p;
+        return (item.baseIdx >= 2 && item.baseIdx <= 4)
+            || (Number(p.lineupOrder) >= 3 && Number(p.lineupOrder) <= 5)
+            || p.style === '거포형';
+    };
+    const leadoffAffinityOf = item => {
+        const p = item.c.p;
+        let sc = 0;
+        if (p.style === '리드오프형') sc += 6;
+        if (p.style === '호타준족') sc += 3;
+        if (p.style === '교타자') sc += 3;
+        if (item.baseIdx <= 1) sc += 4;
+        if (Number(p.lineupOrder) >= 1 && Number(p.lineupOrder) <= 2) sc += 2;
+        return sc;
+    };
+    if (finalOrder.length >= 2 && isCleanupLeadoffBlocked(finalOrder[0])) {
+        let leadIdx = -1, leadBest = -1;
+        /* 1차 — 부진·슬럼프(폼 점수 음수)를 제외하고 리드오프에 가장 어울리는 타자 · 없으면 2차로 아무 비중심타자 */
+        for (let pass = 0; pass < 2 && leadIdx < 0; pass++) {
+            for (let i = 1; i < finalOrder.length; i++) {
+                if (isCleanupLeadoffBlocked(finalOrder[i])) continue;
+                const fp = (formInfo[finalOrder[i].c.p.id] || {}).pts || 0;
+                if (pass === 0 && fp < 0) continue;
+                const sc = leadoffAffinityOf(finalOrder[i]);
+                if (sc > leadBest) { leadBest = sc; leadIdx = i; }
+            }
+        }
+        if (leadIdx > 0) {
+            const cleanupTop = finalOrder[0];
+            const leadBatter = finalOrder[leadIdx];
+            finalOrder.splice(leadIdx, 1);
+            finalOrder[0] = leadBatter;
+            finalOrder.splice(1, 0, cleanupTop);
+        }
+    }
     /* 타순 조정 코멘트 — 폼이 원인으로 실제로 자리가 바뀐 선수만 */
     const orderNotes = [];
     finalOrder.forEach((item, idx) => {
@@ -48406,29 +48446,33 @@ function renderRosterTab(body, team) {
         <div class="panel p-4 space-y-2">
             <h4 class="font-extrabold text-amber-300 text-xs">⚾ 2군 정식 (등번호 보유) (${squad2RegAll.length}명${squad2OutReg ? ` <span class="text-rose-300 text-[10px] font-bold">· 부상·징계 ${squad2OutReg}명 별도</span>` : ''})</h4>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                ${squad2Reg.map(p => `
+                ${squad2Reg.map(p => {
+                    const demotedWeeks = Number(p.demotedWeeks) || 0;
+                    const isRookie = isSameYearDraftRookie(p);
+                    return `
                     <div class="p-2 rounded-xl bg-[#070b14] border border-slate-800 text-[10px]">
                         <div class="flex items-center justify-between gap-1.5">
                             <button onclick="openPlayerDetailModal('${p.id}')" class="min-w-0 flex-1 text-left flex flex-wrap items-center gap-x-1 gap-y-0.5"><span class="text-slate-400 whitespace-nowrap">${POS_LABEL[p.pos]}</span> <b class="text-slate-200 break-keep">${p.name}</b> <span class="text-slate-400">${p.age}세 · ${p.ovr}/${p.pot}${p.squadLock === 2 ? ' · 🔒 2군 고정' : ''}</span> ${traitMini(p)}${subPosChip(p)}${rehabBadgeHtml(p)}${complaintBadgeHtml(p)}${futuresHotBadgeHtml(p)}</button>
-                            <div class="flex items-center gap-1 shrink-0">
-                                ${(p.squad === 2 && !isMilitaryHold(p) && !p.isForeign && !p.asianQuota) ? (() => {
-                                    const canD = !(game.phase === 'SEASON' || game.phase === 'POSTSEASON');
-                                    const whyD = canD ? '2군 정식 선수 → 등번호 없는 육성선수로 전환(등번호 반납 · 육성 15명 여유 있을 때)' : '📜 KBO 규약: 정식선수의 육성 전환은 비시즌(스토브리그)에만 가능합니다';
-                                    return `<button onclick="demoteToDevSlotPlayer('${p.id}')" class="row-ctl px-1.5 py-1 rounded ${canD ? 'bg-slate-700 hover:bg-slate-600 text-sky-200 cursor-pointer' : 'bg-slate-800 text-slate-500 cursor-not-allowed opacity-60'} border border-slate-600 text-[10px] font-bold whitespace-nowrap" title="${whyD}">육성 전환${canD ? '' : ' 🔒'}</button>`;
-                                })() : ''}
-                                ${isSameYearDraftRookie(p)
-                                    ? `<span class="chip chip-gold shrink-0" title="당해 드래프트 지명 신인 — 다음 해 스트브리그부터 1군 등록·출전 가능">🎓 올해 지명 · 내년 1군 합류</span>`
-                                    : `${p.squadLock === 2
-                                          ? `<button onclick="toggleSquadLock('${p.id}')" class="chip chip-gold shrink-0 cursor-pointer" title="수동 2군 고정 해제 — 1군 자리가 비면 자동배치로 복귀할 수 있습니다">🔓 고정 해제</button>`
-                                          : `<button onclick="toggleSquadLock('${p.id}')" class="row-ctl px-1.5 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-300 text-[10px] font-bold cursor-pointer whitespace-nowrap shrink-0" title="자동배치 시 1군으로 올라오지 않게 2군에 고정합니다">🔒 2군 고정</button>`}
-                                       ${(Number(p.demotedWeeks) || 0) > 0 ? `<span class="chip chip-gold shrink-0" title="리그 1군 말소 10일 재등록 제한">⏳ ${p.demotedWeeks}주 후 콜업</span>` : ''}
-                                       <button onclick="togglePlayerSquad('${p.id}', 1)" class="row-ctl px-1.5 py-1 rounded bg-emerald-700 hover:bg-emerald-600 text-white text-[10px] font-bold cursor-pointer whitespace-nowrap">콜업</button>`}
-                                ${rosterReleaseBtn(p)}
-                            </div>
+                            ${(!isRookie && demotedWeeks > 0) ? `<span class="chip chip-gold shrink-0 whitespace-nowrap" title="리그 1군 말소 10일 재등록 제한">⏳ ${demotedWeeks}주 후 콜업</span>` : ''}
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                            ${(p.squad === 2 && !isMilitaryHold(p) && !p.isForeign && !p.asianQuota) ? (() => {
+                                const canD = !(game.phase === 'SEASON' || game.phase === 'POSTSEASON');
+                                const whyD = canD ? '2군 정식 선수 → 등번호 없는 육성선수로 전환(등번호 반납 · 육성 15명 여유 있을 때)' : '📜 KBO 규약: 정식선수의 육성 전환은 비시즌(스토브리그)에만 가능합니다';
+                                return `<button onclick="demoteToDevSlotPlayer('${p.id}')" class="row-ctl px-1.5 py-1 rounded ${canD ? 'bg-slate-700 hover:bg-slate-600 text-sky-200 cursor-pointer' : 'bg-slate-800 text-slate-500 cursor-not-allowed opacity-60'} border border-slate-600 text-[10px] font-bold whitespace-nowrap" title="${whyD}">육성 전환${canD ? '' : ' 🔒'}</button>`;
+                            })() : ''}
+                            ${isRookie
+                                ? `<span class="chip chip-gold shrink-0" title="당해 드래프트 지명 신인 — 다음 해 스트브리그부터 1군 등록·출전 가능">🎓 올해 지명 · 내년 1군 합류</span>`
+                                : `${p.squadLock === 2
+                                      ? `<button onclick="toggleSquadLock('${p.id}')" class="chip chip-gold row-ctl shrink-0 cursor-pointer" title="수동 2군 고정 해제 — 1군 자리가 비면 자동배치로 복귀할 수 있습니다">🔓 고정 해제</button>`
+                                      : `<button onclick="toggleSquadLock('${p.id}')" class="row-ctl px-1.5 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-300 text-[10px] font-bold cursor-pointer whitespace-nowrap shrink-0" title="자동배치 시 1군으로 올라오지 않게 2군에 고정합니다">🔒 2군 고정</button>`}
+                                   <button onclick="togglePlayerSquad('${p.id}', 1)" class="row-ctl px-1.5 py-1 rounded bg-emerald-700 hover:bg-emerald-600 text-white text-[10px] font-bold cursor-pointer whitespace-nowrap">콜업</button>`}
+                            ${rosterReleaseBtn(p)}
                         </div>
                         <div class="text-[9px] text-slate-500 mt-1 tabular-nums">${futuresStatLine(p)}</div>
                     </div>
-                `).join('') || '<p class="text-xs text-slate-500">2군 정식 선수가 없습니다.</p>'}
+                `;
+                }).join('') || '<p class="text-xs text-slate-500">2군 정식 선수가 없습니다.</p>'}
             </div>
         </div>
 
@@ -48440,20 +48484,20 @@ function renderRosterTab(body, team) {
                     <div class="p-2 rounded-xl bg-[#070b14] border border-slate-800 text-[10px]">
                         <div class="flex items-center justify-between gap-1.5">
                             <button onclick="openPlayerDetailModal('${p.id}')" class="min-w-0 flex-1 text-left flex flex-wrap items-center gap-x-1 gap-y-0.5"><span class="text-slate-400 whitespace-nowrap">${POS_LABEL[p.pos]}</span> <b class="text-slate-200 break-keep">${p.name}</b> <span class="chip chip-sky shrink-0" title="등번호 없는 육성선수 슬롯 — 정식 등록(전환)하면 등번호를 받습니다">🌱 무번호 육성</span> <span class="text-slate-400">${p.age}세 · ${p.ovr}/${p.pot}${p.squadLock === 2 ? ' · 🔒 2군 고정' : ''}</span> ${traitMini(p)}${subPosChip(p)}${rehabBadgeHtml(p)}${complaintBadgeHtml(p)}${futuresHotBadgeHtml(p)}</button>
-                            <div class="flex items-center gap-1 shrink-0">
-                                ${(() => {
-                                    const canP = !(game.phase === 'SEASON' && Number(game.seasonMonth) < 5) && rosterNumberedCount(team, p.id) < ROSTER_HARD_CAP;
-                                    const whyP = (game.phase === 'SEASON' && Number(game.seasonMonth) < 5) ? '📜 KBO 규약 제117조: 육성선수는 5월 1일 이후부터 정식 등록할 수 있습니다'
-                                        : (rosterNumberedCount(team, p.id) >= ROSTER_HARD_CAP ? `정식 등록 정원(${ROSTER_HARD_CAP}명)이 가득 찼습니다` : '등번호 없는 육성선수 → 정식 등록(등번호 부여)');
-                                    return `<button onclick="promoteDevSlotPlayer('${p.id}')" class="row-ctl px-1.5 py-1 rounded ${canP ? 'bg-sky-700 hover:bg-sky-600 text-white cursor-pointer' : 'bg-slate-800 text-slate-500 cursor-not-allowed opacity-60'} border border-slate-600 text-[10px] font-bold whitespace-nowrap" title="${whyP}">정식 등록${canP ? '' : ' 🔒'}</button>`;
-                                })()}
-                                ${isSameYearDraftRookie(p)
-                                    ? `<span class="chip chip-gold shrink-0" title="당해 드래프트 지명 신인 — 다음 해 스트브리그부터 1군 등록·출전 가능">🎓 올해 지명 · 내년 1군 합류</span>`
-                                    : (p.squadLock === 2
-                                          ? `<button onclick="toggleSquadLock('${p.id}')" class="chip chip-gold shrink-0 cursor-pointer" title="수동 2군 고정 해제 — 정식 등록 전에는 1군 콜업 대상이 아닙니다">🔓 고정 해제</button>`
-                                          : `<button onclick="toggleSquadLock('${p.id}')" class="row-ctl px-1.5 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-300 text-[10px] font-bold cursor-pointer whitespace-nowrap shrink-0" title="자동배치 시 1군으로 올라오지 않게 2군에 고정합니다">🔒 2군 고정</button>`)}
-                                ${rosterReleaseBtn(p)}
-                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                            ${(() => {
+                                const canP = !(game.phase === 'SEASON' && Number(game.seasonMonth) < 5) && rosterNumberedCount(team, p.id) < ROSTER_HARD_CAP;
+                                const whyP = (game.phase === 'SEASON' && Number(game.seasonMonth) < 5) ? '📜 KBO 규약 제117조: 육성선수는 5월 1일 이후부터 정식 등록할 수 있습니다'
+                                    : (rosterNumberedCount(team, p.id) >= ROSTER_HARD_CAP ? `정식 등록 정원(${ROSTER_HARD_CAP}명)이 가득 찼습니다` : '등번호 없는 육성선수 → 정식 등록(등번호 부여)');
+                                return `<button onclick="promoteDevSlotPlayer('${p.id}')" class="row-ctl px-1.5 py-1 rounded ${canP ? 'bg-sky-700 hover:bg-sky-600 text-white cursor-pointer' : 'bg-slate-800 text-slate-500 cursor-not-allowed opacity-60'} border border-slate-600 text-[10px] font-bold whitespace-nowrap" title="${whyP}">정식 등록${canP ? '' : ' 🔒'}</button>`;
+                            })()}
+                            ${isSameYearDraftRookie(p)
+                                ? `<span class="chip chip-gold shrink-0" title="당해 드래프트 지명 신인 — 다음 해 스트브리그부터 1군 등록·출전 가능">🎓 올해 지명 · 내년 1군 합류</span>`
+                                : (p.squadLock === 2
+                                      ? `<button onclick="toggleSquadLock('${p.id}')" class="chip chip-gold row-ctl shrink-0 cursor-pointer" title="수동 2군 고정 해제 — 정식 등록 전에는 1군 콜업 대상이 아닙니다">🔓 고정 해제</button>`
+                                      : `<button onclick="toggleSquadLock('${p.id}')" class="row-ctl px-1.5 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-300 text-[10px] font-bold cursor-pointer whitespace-nowrap shrink-0" title="자동배치 시 1군으로 올라오지 않게 2군에 고정합니다">🔒 2군 고정</button>`)}
+                            ${rosterReleaseBtn(p)}
                         </div>
                         <div class="text-[9px] text-slate-500 mt-1 tabular-nums">${futuresStatLine(p)}</div>
                     </div>
@@ -48983,9 +49027,9 @@ function toggleSquadLock(id) {
 function rosterReleaseBtn(p) {
     const noPs = (p && p.postseasonIneligible) ? `<span class="chip chip-rose shrink-0" title="7/31 마감 이후 등록(8월 이후) · 9월 이후 합류 — 올해 가을야구 출전 불가 (KBO 리그 규정 제45조)">🚫 가을야구 불가</span>` : '';
     if (p.isForeign) {
-        return `${noPs}<button onclick="releaseForeignPlayer('${p.id}')" class="px-1.5 py-1 rounded bg-rose-900/80 hover:bg-rose-800 text-rose-200 text-[10px] font-bold cursor-pointer shrink-0 whitespace-nowrap">방출</button>`;
+        return `${noPs}<button onclick="releaseForeignPlayer('${p.id}')" class="row-ctl px-1.5 py-1 rounded bg-rose-900/80 hover:bg-rose-800 text-rose-200 text-[10px] font-bold cursor-pointer shrink-0 whitespace-nowrap">방출</button>`;
     }
-    return `${noPs}<button onclick="openReleaseConfirmModal('${p.id}')" class="px-1.5 py-1 rounded bg-rose-900/80 hover:bg-rose-800 text-rose-200 text-[10px] font-bold cursor-pointer shrink-0 whitespace-nowrap">방출</button>`;
+    return `${noPs}<button onclick="openReleaseConfirmModal('${p.id}')" class="row-ctl px-1.5 py-1 rounded bg-rose-900/80 hover:bg-rose-800 text-rose-200 text-[10px] font-bold cursor-pointer shrink-0 whitespace-nowrap">방출</button>`;
 }
 
 /* 방출 위약금 — FA·다년계약 잔여 기간이 있는 선수(contractYears >= 2)만 잔여 연봉의 50% × 잔여 연수.
