@@ -158,6 +158,7 @@ textarea{resize:vertical}
 .border-slate-500\/60{border-color:rgb(100 116 139 / 0.6)}
 .border-slate-600{border-color:rgb(71 85 105)}
 .border-slate-600\/45{border-color:rgb(71 85 105 / 0.45)}
+.border-slate-600\/70{border-color:rgb(71 85 105 / 0.7)}
 .border-slate-700{border-color:rgb(51 65 85)}
 .border-slate-700\/60{border-color:rgb(51 65 85 / 0.6)}
 .border-slate-700\/70{border-color:rgb(51 65 85 / 0.7)}
@@ -201,6 +202,7 @@ textarea{resize:vertical}
 .gap-3{gap:0.75rem}
 .gap-4{gap:1rem}
 .gap-x-1{column-gap:0.25rem}
+.gap-x-1\.5{column-gap:0.375rem}
 .gap-x-2{column-gap:0.5rem}
 .gap-y-0\.5{row-gap:0.125rem}
 .gap-y-1{row-gap:0.25rem}
@@ -297,6 +299,7 @@ textarea{resize:vertical}
 .mb-1\.5{margin-bottom:0.375rem}
 .mb-2{margin-bottom:0.5rem}
 .mb-3{margin-bottom:0.75rem}
+.min-h-\[0px\]{min-height:0px}
 .min-h-\[32px\]{min-height:32px}
 .min-h-screen{min-height:100vh}
 .min-w-0{min-width:0px}
@@ -2127,7 +2130,7 @@ option {
     .text-xs { font-size: 13px !important; line-height: 1.45; }
     .chip { font-size: 11.5px !important; padding: 2px 8px; }
     button { min-height: 40px; }
-    button.row-ctl { min-height: 30px; padding: 4px 7px; font-size: 11px; }
+    button.row-ctl, select.row-ctl { min-height: 30px; padding: 4px 7px; font-size: 11px; }
     .btn-mini { min-height: 38px; padding: 7px 10px; font-size: 12px; }
     .hdr-icon, .nav-icon, .cap-help, .ticker-open { min-height: 0; }
     .hdr-icon { min-height: 36px; }
@@ -2869,6 +2872,48 @@ option {
 .lb-park.cold { border-color: rgba(56, 189, 248, 0.45); }
 .lb-park.cold .lb-park-txt { color: #7dd3fc; }
 .lb-park.mid .lb-park-txt { color: #cbd5e1; }
+/* 🌧️ 야외 구장 우천 날씨 배지 — 구장 이름 칩 옆 작은 알약 (1 이슬비 · 2 비 내림 · 3 우천 중단) */
+.lb-weather {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 0 7px;
+    min-height: 26px;
+    box-sizing: border-box;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.78);
+    border: 1px solid rgba(125, 211, 252, 0.42);
+    font-size: 8.5px;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    color: #bae6fd;
+}
+.lb-weather.lv2 { border-color: rgba(56, 189, 248, 0.62); color: #7dd3fc; }
+.lb-weather.lv3 { border-color: rgba(251, 191, 36, 0.72); color: #fde68a; background: rgba(30, 41, 59, 0.92); }
+/* 🌧️ 우천 연출 — 빗줄기 낙하 · 방수포 펼침 (SVG 내부 · pointer-events:none · SMIL 0건 · CSS 애니메이션만) */
+.lb-weather-fx { pointer-events: none; }
+.lb-rain-drop {
+    animation-name: lbRainFall;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+}
+@keyframes lbRainFall {
+    0% { transform: translate(12px, -34px); opacity: 0; }
+    10% { opacity: 0.9; }
+    82% { opacity: 0.9; }
+    100% { transform: translate(-10px, 36px); opacity: 0; }
+}
+.lb-tarp {
+    transform-origin: 170px 196px;
+    animation: lbTarpIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes lbTarpIn {
+    0% { opacity: 0; transform: scale(0.5) translateY(20px); }
+    100% { opacity: 1; transform: none; }
+}
 /* 🧹 2026-12-31 라이브 「증축 공사 중」 큰 바(.lb-park-exp) 제거 — 공사 중 안내는 팀 정보 모달 → 홈구장 카드 배지만 */
 /* 🏗️ 구장 증축 건의 배너 · 모달 카드 (스토브 대시보드 최상단) */
 .stad-exp-offer {
@@ -4081,6 +4126,13 @@ html.theme-light .btn-lineup {
     box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.35);
 }
 html.theme-light .btn-lineup:hover { background-color: #a7f3d0 !important; color: #065f46 !important; }
+/* 🎨 2027-01-02 라이트 모드 — 선발·불펜·타순·벤치 카드 [2군] 버튼이 맨글씨처럼 보이던 문제 */
+html.theme-light .btn-squad2 {
+    background-color: #e2e8f0 !important;
+    color: #1e293b !important;
+    border-color: #94a3b8 !important;
+}
+html.theme-light .btn-squad2:hover { background-color: #cbd5e1 !important; }
 html.theme-light .chip { background: rgba(15, 23, 42, 0.06); border-color: rgba(15, 23, 42, 0.14); color: #334155; }
 html.theme-light .chip-rose { background: rgba(244, 63, 94, 0.10); border-color: rgba(190, 18, 60, 0.35); color: #be123c; }
 html.theme-light .chip-sky { background: rgba(56, 189, 248, 0.12); border-color: rgba(3, 105, 161, 0.35); color: #0369a1; }
@@ -33699,7 +33751,9 @@ function liveCreateMatch(teamA, teamB, opts) {
         /* 🔄 공수 교대 모션(한 번 그려지면 다음 타석에서 지움) · 🏆 한국시리즈 우승 확정 팀 사이드 */
         halfSwap: null, ksClinchSide: '',
         /* 📸 3아웃 모션 동안 직전 반이닝 화면(전광판·카드·유니폼)을 유지하는 스냅샷 — 다음 타석이 시작되면 지운다 */
-        halfSnap: null
+        halfSnap: null,
+        /* 🌧️ 야외 구장 우천 날씨 — 단계(0 맑음 · 1 이슬비 · 2 굵은 비 · 3 우천 중단/방수포) · 계획 반 · 방수포 덮인 타석 번호 */
+        rainLevel: 0, rainTarp: false, rainTarpNo: 0, rainFromInn: 0, rainHeavyInn: 0, rainKey: 0
     };
     livePitLineOf(st, 'a', A.starter.pid).start = 1;
     livePitLineOf(st, 'a', A.starter.pid).g = 1;
@@ -33732,6 +33786,8 @@ function liveCreateMatch(teamA, teamB, opts) {
         pushLineup(userSide === 'a' ? 'b' : 'a');
         pushLineup(userSide);
     }
+    /* 🌧️ 우천 날씨 계획 — Math.random 0회 · 경기 단위 결정적 해시(돔구장·포스트시즌 제외) */
+    liveInitWeather(st);
     return st;
 }
 
@@ -36984,8 +37040,10 @@ function liveRevealSpan(st) {
         (m.covers || []).forEach(cv => { t = Math.max(t, (Number(cv.begin) || 0) + (Number(cv.dur) || 0)); });
         /* ⏱ 체크스윙 시퀀스(어필 → VR → 판정)가 끝나기 전에는 결과를 공개하지 않는다 — 판독 중 스포일러 방지 */
         if (m.csSeq && m.csSeq.end) t = Math.max(t, m.csSeq.end);
-        /* ♻️ 폴대 직격 홈런 판독(poleVr) — 판독 결과 배너가 끝나기 전에는 결과(점수·피드)를 공개하지 않는다 */
-        if (m.vrSeqEnd && st && st.lastPlay && st.lastPlay.drama && st.lastPlay.drama.poleVr) t = Math.max(t, m.vrSeqEnd);
+        /* 📺 비디오 판독 결과 배너가 끝나기 전에는 결과(점수·피드·카드)를 공개하지 않는다.
+           아웃 주자 워크가 없는 번복 플레이(OUT→1B 번복 · 도루 세이프 번복 · 보살 번복)와 폴대 홈런 판독이
+           모두 여기에 걸린다 — 판독 중에 세이프·결과가 먼저 드러나던 스포일러 차단 */
+        if (m.vrSeqEnd) t = Math.max(t, m.vrSeqEnd);
         return Math.max(0.16, t);
     } catch (e) { return 1.1; }
 }
@@ -37037,6 +37095,99 @@ function liveDropPlaySnap(st) {
     if (st && st.playSnap) liveSetPlaySnap(st, null);
 }
 
+/* =====================================================================
+   🌧️ 야외 구장 우천 날씨 — 단계별 빌드업 · 방수포 · 우천 중단/콜드 연출
+   ---------------------------------------------------------------------
+   · 0 맑음 · 1 이슬비 · 2 굵은 비 · 3 우천 중단(방수포)
+   · 돔구장(DOME·고척 등) · 포스트시즌은 제외 — 야외 정규시즌만 비가 온다
+   · Math.random 0회 · liveWeatherRand(경기 단위 결정적 해시) 로만 날씨 시나리오를 고른다
+     → 기존 우천 중단·콜드게임(Math.random) 확률과 난수 순서는 그대로 보존한다
+   · 우천 중단/콜드가 걸리면(st.rainDelayDone · st.rainCalled) 즉시 3단계로 승격해
+     방수포 + 우천 중단 배너를 띄우고, 다음 타석이 시작되면(livePlayOne) 방수포를 걷고 2단계로 재개
+   ===================================================================== */
+const LIVE_RAIN_BADGE = { 1: '🌦️ 이슬비', 2: '🌧️ 비 내림', 3: '⛈️ 우천 중단' };
+const LIVE_RAIN_TITLE = {
+    1: '🌦️ 이슬비 — 하늘에 구름이 끼며 가는 비가 내리기 시작합니다',
+    2: '🌧️ 비 내림 — 빗줄기가 굵어지고 하늘이 어두워집니다',
+    3: '⛈️ 우천 중단 — 방수포가 내야를 덮었습니다'
+};
+
+function liveWeatherRand(key, salt) {
+    let h = Math.imul((Number(key) || 0) ^ Math.imul((Number(salt) || 1) + 0x9e3779b9, 0x85ebca6b), 0xc2b2ae35);
+    h ^= h >>> 16; h = Math.imul(h, 0x7feb352d); h ^= h >>> 15; h = Math.imul(h, 0x846ca68b); h ^= h >>> 16;
+    return (h >>> 0) / 4294967296;
+}
+
+/* 경기 단위 날씨 키 — 연·월·주·대진·구장·경기일을 섞어 같은 경기면 항상 같은 날씨가 나온다 */
+function liveWeatherKeyOf(st) {
+    let dayIdx = 0;
+    try { dayIdx = (typeof seasonAbsGameDay === 'function') ? (Number(seasonAbsGameDay()) || 0) : 0; } catch (e) { dayIdx = 0; }
+    const s = [st.year, st.month, st.week, st.aId || st.aName || '', st.bId || st.bName || '', st.homeId || st.bId || '', st.mode || '', st.stage || ''].join('|');
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    h = Math.imul(h ^ (dayIdx * 2654435761), 2654435761);
+    h ^= h >>> 15;
+    return h | 0;
+}
+
+/* 기상 단계 판정 — 그 반/이닝에서 계획상 몇 단계인가 */
+function liveRainPlanLevel(st, inning) {
+    if (!st || !st.rainFromInn) return 0;
+    if (st.park && st.park.trait === 'DOME') return 0;
+    const inn = Number(inning) || 1;
+    if (inn >= st.rainHeavyInn) return 2;
+    if (inn >= st.rainFromInn) return 1;
+    return 0;
+}
+
+/* 경기 시작 시 우천 계획 — 장마철(50~110경기)은 비 경기 빈도가 높고 대구(LIONS)는 낮다 */
+function liveInitWeather(st) {
+    if (!st) return 0;
+    st.rainLevel = 0; st.rainTarp = false; st.rainTarpNo = 0; st.rainFromInn = 0; st.rainHeavyInn = 0; st.rainKey = 0;
+    const dome = !!(st.park && st.park.trait === 'DOME');
+    if (dome || st.mode !== 'season') return 0;
+    let gp = 0;
+    try {
+        const userT = (typeof getUserTeam === 'function') ? getUserTeam() : null;
+        gp = userT ? seasonGamesPlayed(userT) : 0;
+    } catch (e) { gp = 0; }
+    const rainSeason = (gp >= 50 && gp <= 110);
+    const rainScale = ((st.homeId || st.bId) === 'LIONS') ? 0.35 : 1.0;
+    const key = liveWeatherKeyOf(st);
+    st.rainKey = key;
+    const wet = liveWeatherRand(key, 701) < (rainSeason ? 0.55 : 0.20) * rainScale;
+    if (!wet) return 0;
+    st.rainFromInn = 1 + Math.floor(liveWeatherRand(key, 702) * 4);      /* 1~4회에 이슬비 시작 */
+    st.rainHeavyInn = st.rainFromInn + 1 + Math.floor(liveWeatherRand(key, 703) * 3);   /* 1~3회 뒤 굵은 비 */
+    st.rainLevel = liveRainPlanLevel(st, 1);
+    return st.rainLevel;
+}
+
+/* 현재 이닝에 맞춰 날씨 단계 갱신 — 방수포(3단계)는 경기 재개(livePlayOne) 때만 걷는다 */
+function liveUpdateWeather(st) {
+    if (!st) return 0;
+    const dome = !!(st.park && st.park.trait === 'DOME');
+    if (dome || st.mode !== 'season') { st.rainLevel = 0; st.rainTarp = false; return 0; }
+    if (st.rainCalled) { st.rainLevel = 3; return 3; }
+    if (st.rainTarp) { st.rainLevel = 3; return 3; }
+    let lv = liveRainPlanLevel(st, st.inning);
+    if (st.rainDelayDone && lv < 2) lv = 2;   /* 한 번 우천 중단이 있었으면 이후로도 굵은 비 유지 */
+    st.rainLevel = lv;
+    return lv;
+}
+
+/* 다음 타석 시작 — 우천 중단이 끝나고 경기가 재개되면 방수포를 걷는다 (여전히 굵은 비) */
+function liveResumeWeather(st) {
+    if (!st) return 0;
+    if (st.rainTarp && !st.rainCalled && st.status === 'RUNNING') {
+        st.rainTarp = false;
+        st.rainTarpNo = 0;
+        st.rainLevel = 2;
+        return 2;
+    }
+    return liveUpdateWeather(st);
+}
+
 function liveEndHalf(st) {
     const prevFld = liveFieldingSide(st);   /* 공수 교대 전 수비 팀 — 더그아웃으로 들어갈 팀 */
     st.halfSnap = st.lastPlay ? liveCaptureHalfSnap(st) : null;
@@ -37067,6 +37218,9 @@ function liveEndHalf(st) {
         /* 1) 우천 중단 (2~6회말 종료 시, 경기당 최대 1회) → 어깨 식은 선발투수 조기 교체 */
         if (!st.rainDelayDone && st.inning >= 2 && st.inning <= 6 && Math.random() < (rainSeason ? 0.055 : 0.02) * rainScale) {
             st.rainDelayDone = true;
+            /* 🌧️ 3단계 승격 — 굵은 비가 쏟아지고 방수포가 내야를 덮는다 (그 타석 렌더에 우천 중단 캡슐 배너) */
+            st.rainLevel = 3; st.rainTarp = true;
+            st.rainTarpNo = st.lastPlay ? (Number(st.lastPlay.no) || 0) : 0;
             livePushEvent(st, { inn: st.inning, half: 'BOT', kind: 'info', text: `🌧️ [우천 중단] 소나기로 ${st.inning}회말 종료 후 경기가 잠시 중단됩니다 — 방수포 설치!` });
             ['a', 'b'].forEach(sd => {
                 /* 실제 라이브 상태의 현 마운드 투수 — st.curPit 같은 필드는 없다 (BUG-2) */
@@ -37086,6 +37240,8 @@ function liveEndHalf(st) {
         if (!tie && st.inning >= 5 && st.inning <= 8 && Math.random() < (rainSeason ? 0.05 : 0.02) * rainScale) {
             st.rainCalled = true;
             st.rainInning = st.inning;
+            st.rainLevel = 3; st.rainTarp = true;
+            st.rainTarpNo = st.lastPlay ? (Number(st.lastPlay.no) || 0) : 0;
             livePushEvent(st, { inn: st.inning, half: 'BOT', kind: 'info', text: `🌧️ [강우 콜드게임] 폭우가 쏟아져 ${st.inning}회말 종료 후 정식 경기가 선언되었습니다!` });
             liveFinalize(st);
             return;
@@ -37106,6 +37262,8 @@ function liveEndHalf(st) {
     liveMarkHalfStarted(st, st.inning, 'TOP');
     liveResetHalf(st);
     liveMarkHalfSwap(st, prevFld);
+    /* 🌧️ 다음 이닝 날씨 갱신 — 방수포(3단계)는 다음 타석이 시작될 때(livePlayOne) 걷는다 */
+    liveUpdateWeather(st);
 }
 
 /* 🔄 공수 교대 표시 — 다음 필드 렌더에서 직전 수비 팀의 더그아웃 퇴장 · 새 수비 팀의 입장 모션을 한 번 그린다.
@@ -38009,6 +38167,8 @@ function livePlayOne(st) {
     if (st.halfSnap) st.halfSnap = null;
     /* ⏳ 직전 타석의 공개 스냅샷은 새 타석이 시작되면 버린다 — 지금의 실제 상태가 곧 직전 타석 결과다 */
     liveDropPlaySnap(st);
+    /* 🌧️ 새 타석 시작 — 우천 중단 뒤 경기가 재개됐으면 방수포를 걷고 단계별 날씨를 갱신 (Math.random 0회) */
+    liveResumeWeather(st);
     /* 🔁 다시보기 판정용 타석 전 상태 */
     const before = {
         runsA: st.runsA, runsB: st.runsB, inning: st.inning, half: st.half,
@@ -39910,10 +40070,29 @@ function liveRunTokenSvg(fromXY, wps, label, uni, opts, begin, dur, fade) {
    ---------------------------------------------- */
 function liveActionModel(st) {
     const m = liveActionModelPlay(st);
+    /* 🌧️ 우천 중단·강우 콜드 캡슐 배너 — 방수포가 덮인 타석 렌더에만 얹는다 */
+    livePushWeatherBanners(m, st);
     /* 🧹 클리닝 타임 배너는 OUT!·삼진 OUT! 등 이 타석의 다른 배너가 모두 끝난 뒤에 — 겹침 방지 */
     livePushCleanBanner(m, (st && st.lastPlay && st.lastPlay.drama) || null);
     liveTransitionFx(m, st);
     return m;
+}
+
+/* 🌧️ 우천 중단 · 강우 콜드게임 캡슐 배너 — st.rainTarp 가 덮인 그 타석(st.rainTarpNo === lastPlay.no)에만 붙는다.
+   반이닝 종료(3아웃) 렌더와 강우 콜드 종료 렌더에 각각 한 번만 — 다음 타석에서 방수포를 걷으면 사라진다.
+   Math.random 0회 · 배속(m.T) 비례 */
+function livePushWeatherBanners(m, st) {
+    if (!m || !st || !st.rainTarp || !st.lastPlay) return;
+    if (st.park && st.park.trait === 'DOME') return;
+    if (Number(st.rainTarpNo) !== Number(st.lastPlay.no)) return;
+    const T = (typeof m.T === 'function') ? m.T : (v => v);
+    const d1 = Math.max(1.15, T(2.2));
+    const at1 = Math.round(T(0.30) * 1000) / 1000;
+    m.banners.push({ text: '🌧️ 우천 중단! 방수포 설치', tone: 'sky', at: at1, dur: d1 });
+    if (st.rainCalled) {
+        const at2 = Math.round((at1 + d1 + 0.04) * 1000) / 1000;
+        m.banners.push({ text: '⛈️ 강우 콜드게임 선언!', tone: 'rose', at: at2, dur: Math.max(1.0, T(1.9)) });
+    }
 }
 
 /* 🧹 5회말 종료 클리닝 타임 — 이 타석의 모든 배너·공 모션이 끝난 뒤에 띄운다 */
@@ -40307,6 +40486,9 @@ function liveActionModelPlay(st) {
     /* 📺 비디오 판독 결과 — 이 타석에 판독이 걸렸는지 */
     const vrInfo = (lp.vrInfo && lp.vrInfo.requested) ? lp.vrInfo : null;
     const vrOver = !!(vrInfo && vrInfo.overturned);
+    /* ⚾ 2027-01-02 — 1루 아웃 판정이 세이프로 번복된 땅볼(OUT → 1B). kind 는 이미 1루타지만
+       실제 플레이는 땅볼 → 1루 송구다 — 안타 컷오프(2루)로 그리지 않고 1루 송구로 그린다 */
+    const vrOut1B = !!(vrInfo && vrOver && vrInfo.type === 'OUT' && kind === '1B');
     /* 📺 판독 배너 — 심판 최초 판정 → 판독 요청 → 판독 중… → 최종 결과 4단계.
        단계마다 겹치지 않게 앞 배너가 끝난 뒤 다음 배너가 뜬다 (1x 기준 초 → T() 로 배속 반영) */
     const VR_SEQ = liveVrSeqOf(sp);   /* 📺 판독 4단계 시퀀스 길이 — liveVrSeqOf 공용 (파울 선행 컷 길이 계산과 같은 값) */
@@ -41475,6 +41657,22 @@ function liveActionModelPlay(st) {
         };
         /* 외야 보살 — 송구 릴리스 시각(banner: 외야 보살)과 송구 도착 시각(OUT! · 판독 기준)을 기록한다 */
         m.assistFx = { throwAt: T(pre + throwAt), outAt: Math.round((m.ball.begin + m.ball.dur) * 1000) / 1000 };
+    } else if (isHit && !bunt && vrOut1B) {
+        /* 📺 1루 아웃 판정 번복(OUT → 1B) — 원래 ‘유격수·2루수 땅볼 → 1루 송구 아웃’이었던 플레이.
+           타구는 내야로 낮게 굴러 야수가 잡고, 공은 반드시 1루(LIVE_THROW_XY['1'])로 송구하며
+           1루수가 베이스를 커버한다. 타자 주자는 송구 도착 직전 1루를 밟아 세이프(판독 배너만 [OUT!→요청→판독 중→번복 SAFE!]) */
+        const tgt = LIVE_THROW_XY['1'];
+        const parts = [
+            { t: pitchT, seg: pitchSeg, sp: '0.32 0 0.86 0.46' },
+            { t: fly, seg: groundSeg(P1, spot, 3, hopH, sprayBend(spot, 5)), sp: '0.2 0.5 0.6 0.9' },
+            holdAt(spot),
+            { t: LIVE_THROW_T, seg: throwArc(spot, tgt, 10), sp: '0.35 0 0.9 0.62' }
+        ];
+        m.ball = liveBallParts(parts, P0, T, pre);
+        m.cutoff = '1';
+        if (fpos) m.chase = mkChase(fpos, fposXY[fpos], [spot], contact + fly, contact);
+        addCover('1', fpos, contact + fly + LIVE_HOLD_T + LIVE_THROW_T);
+        hitBatterArrive = T(pre + contact + fly + LIVE_HOLD_T + LIVE_THROW_T * 0.86);
     } else if (isHit && !bunt) {
         /* 안타 — 타구는 야수를 피해 빈 잔디에 먼저 떨어져 바운드·구르고, 그 공을 뒤늦게 쫓아간
            외야수가 주워 올린 뒤에야 컷오프(SS/2B)로 송구해 플레이를 끊는다.
@@ -42259,8 +42457,8 @@ function liveActionModelPlay(st) {
     }
     if (kind === '1B' || kind === '2B' || kind === '3B') {
         const word = kind === '2B' ? '2루타' : (kind === '3B' ? '3루타' : '안타');
-        /* 파울폴 판독이 걸린 타구는 안타 배너 대신 판독 시퀀스(요청→판독 중→결과)로 안내해 배너 겹침을 막는다 */
-        if (!(vrInfo && vrInfo.type === 'POLE')) {
+        /* 파울폴 판독·1루 번복(OUT→1B) 타구는 안타 배너 대신 판독 시퀀스(요청→판독 중→결과)로 안내해 배너 겹침을 막는다 */
+        if (!(vrInfo && (vrInfo.type === 'POLE' || vrOut1B))) {
             const hitBanner = bunt
                 ? (dr.squeeze === '1B' ? '🎯 스퀴즈 번트 안타! 3루 주자 홈인!' : '🎯 번트 내야안타!')
                 : (dr.grDouble ? '⚾ 인정 2루타(그라운드 룰 더블)!'
@@ -45403,6 +45601,45 @@ function liveVarietyFxSvg(st, m) {
     return s;
 }
 
+/* 🌧️ 야외 구장 우천 연출 — 단계별 빗줄기 · 흐린 하늘 베일 · 3단계 방수포(내야 흙 덮음).
+   · th.dome 이거나 0단계면 아무것도 그리지 않는다 (고척 등 돔구장 제외)
+   · pointer-events:none · CSS 애니메이션(빗줄기 낙하 · 방수포 펼침)만 사용 — SMIL·JS 추가 0
+   · 베이스·라벨·선수·공·배너보다 먼저 그려 플레이를 가리지 않는다 */
+function liveWeatherFxSvg(st, th) {
+    if (!th || th.dome) return '';
+    const lv = Math.max(0, Math.min(3, Number(st && st.rainLevel) || 0));
+    if (lv <= 0) return '';
+    let s = `<g class="lb-weather-fx lb-weather-lv${lv}" pointer-events="none">`;
+    /* ① 흐린 하늘 베일 — 굵은 비(2단계)부터 경기장을 살짝 어둡게 덮는다 */
+    if (lv >= 2) {
+        s += `<rect class="lb-overcast" x="0" y="0" width="340" height="306" rx="14" fill="#0b1220" opacity="${lv === 2 ? '0.15' : '0.24'}"/>`;
+    }
+    /* ② 방수포 — 우천 중단(3단계) 시 내야 흙과 마운드를 통째로 덮는다 */
+    if (lv >= 3) {
+        s += `<g class="lb-tarp">
+            <polygon points="170,268 240,196 170,124 100,196" fill="#e2e8f0" fill-opacity="0.88" stroke="#94a3b8" stroke-width="2" stroke-linejoin="round"/>
+            <polygon points="170,259 233,196 170,133 107,196" fill="#f8fafc" fill-opacity="0.82" stroke="#cbd5e1" stroke-width="1.2" stroke-linejoin="round"/>
+            <path d="M108 196 L232 196 M170 134 L170 258" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 3" opacity="0.8" fill="none"/>
+            <text x="170" y="205" text-anchor="middle" font-size="9" font-weight="900" fill="#475569" stroke="rgba(248,250,252,0.85)" stroke-width="2" paint-order="stroke" letter-spacing="0.5">방수포</text>
+        </g>`;
+    }
+    /* ③ 빗줄기 — 1단계 이슬비는 가늘고 듬성듬성(16줄) · 2·3단계는 굵고 촘촘하게(42줄) */
+    const dropN = lv === 1 ? 16 : 42;
+    const sw = lv === 1 ? 0.9 : 1.35;
+    const len = lv === 1 ? 9 : 13;
+    const baseOp = lv === 1 ? '0.55' : '0.72';
+    let drops = '';
+    for (let i = 0; i < dropN; i++) {
+        const rx = Math.round(((i * 73 + 23) % 360 - 12) * 10) / 10;
+        const ry = Math.round(((i * 119 + 41) % 330 - 14) * 10) / 10;
+        const dur = Math.round((lv === 1 ? (0.78 + (i % 5) * 0.07) : (0.50 + (i % 5) * 0.05)) * 100) / 100;
+        const delay = Math.round((-((i * 0.137) % 1.0)) * 100) / 100;
+        drops += `<line class="lb-rain-drop" x1="${rx}" y1="${ry}" x2="${Math.round((rx - 3.2) * 10) / 10}" y2="${Math.round((ry + len) * 10) / 10}" stroke="#dbeafe" stroke-width="${sw}" stroke-linecap="round" opacity="${baseOp}" style="animation-duration:${dur}s;animation-delay:${delay}s"/>`;
+    }
+    s += `<g class="lb-rain">${drops}</g></g>`;
+    return s;
+}
+
 function liveFieldSvg(st) {
     /* 📸 3아웃 모션 동안에는 반이닝 전환 전 스냅샷(직전 타석의 유니폼·베이스·카운트)으로 그린다 */
     st = liveDisplayState(st);
@@ -45547,6 +45784,8 @@ function liveFieldSvg(st) {
         ${liveDugoutsSvg(st)}
         <!-- 백스톱 -->
         <path d="M116 279 Q170 270 224 279" fill="none" stroke="#1e3a5f" stroke-width="2" opacity="0.8"/>
+        <!-- 🌧️ 야외 구장 우천 연출 (흐린 하늘 베일 · 방수포 · 빗줄기) — 선수·공·베이스보다 아래 레이어 -->
+        ${liveWeatherFxSvg(st, th)}
         <!-- 베이스 -->
         ${baseSquares}
         ${baseLabels}
@@ -45751,7 +45990,12 @@ function liveParkBarHtml(st) {
     const runMult = (typeof parkRunMultiplier === 'function') ? parkRunMultiplier(homeTeam || { id: homeId }) : 1;
     const tip = `홈팀 ${homeAlias}의 홈구장 계수 — 양 팀에 똑같이 적용됩니다 · ${park.stadium || '홈구장'} (${park.label} · HR×${park.hr.toFixed(2)}${dome ? ' · 🏠 돔' : ''}) · 안타×${park.hit.toFixed(2)} · 득점×${runMult.toFixed(2)}`;
     const chip = `<span class="lb-park ${tone}" title="${tip}"><span class="lb-park-ic">🏟️</span><span class="lb-park-txt">${park.stadium || '홈구장'}</span>${dome ? '<span class="lb-park-dome" aria-label="돔구장">🏠</span>' : ''}</span>`;
-    return `<div class="lb-absrow" title="${tip}">${chip}${liveAbsHtml(st)}</div>`;
+    /* 🌧️ 야외 구장 우천 날씨 배지 — 구장 이름 칩 옆 작은 알약 (돔구장·우천 없음이면 없음) */
+    const rainLv = (!dome && st.mode === 'season') ? Math.max(0, Math.min(3, Number(st.rainLevel) || 0)) : 0;
+    const rainBadge = rainLv >= 1
+        ? `<span class="lb-weather lv${rainLv}" aria-label="${LIVE_RAIN_TITLE[rainLv] || ''}" title="${LIVE_RAIN_TITLE[rainLv] || ''}">${LIVE_RAIN_BADGE[rainLv] || ''}</span>`
+        : '';
+    return `<div class="lb-absrow" title="${tip}">${chip}${rainBadge}${liveAbsHtml(st)}</div>`;
 }
 
 /* 💪 가을야구 체력·홈 어드밴티지 바 — 투수진 소모와 로테이션 정비를 한 줄로 (내부 수치 미노출) */
@@ -46506,6 +46750,8 @@ function liveFieldSigOf(st) {
         (st.order.a && st.order.a[0] && st.order.a[0].pid) || '',
         (st.order.b && st.order.b[0] && st.order.b[0].pid) || '',
         st.homeId || '', rs === st ? 'L' : 'R',
+        /* 🌧️ 우천 날씨 단계 · 방수포(타석 번호) — 바뀌면 경기장을 다시 그린다 */
+        'W' + (Number(st.rainLevel) || 0) + (st.rainTarp ? 'T' + (Number(st.rainTarpNo) || 0) : '-'),
         (st.halfSnap && st.lastPlay && st.halfSnap.playRef === st.lastPlay)
             ? ('S' + st.halfSnap.inning + (st.halfSnap.half || '') + '|' + ((st.halfSnap.batter && st.halfSnap.batter.pid) || '') + '|' + ((st.halfSnap.pitcher && st.halfSnap.pitcher.pid) || ''))
             : '-'
@@ -49275,22 +49521,19 @@ function renderRosterTab(body, team) {
                     const resting = Number(p.restTurn) > 0;
                     const cardBorder = resting ? 'border-emerald-700/60' : (fat >= FATIGUE_REST_LEVEL ? 'border-rose-500/50' : (fat >= FATIGUE_WARN_LEVEL ? 'border-amber-500/40' : 'border-slate-800'));
                     return `
-                    <div class="p-2.5 rounded-xl bg-[#0b1220] border ${cardBorder} text-[10px]">
-                        <button onclick="openPlayerDetailModal('${p.id}')" class="w-full min-w-0 text-left flex flex-wrap items-center gap-x-1 gap-y-0.5">${gradeBadge(p.ovr)} <b class="font-extrabold text-white text-xs break-keep whitespace-nowrap">${p.name}</b> <span class="text-amber-300 font-bold text-[10px] whitespace-nowrap">[${p.rotationSlot}선발]</span> <span class="text-slate-300 text-[10px] font-bold whitespace-nowrap">OVR ${p.ovr}</span> ${traitMini(p)}${rehabBadgeHtml(p)}${complaintBadgeHtml(p)}</button>
+                    <div class="p-2 rounded-xl bg-[#0b1220] border ${cardBorder} text-[10px]">
+                        <button onclick="openPlayerDetailModal('${p.id}')" class="w-full min-w-0 min-h-[0px] text-left flex flex-wrap items-center gap-x-1.5 gap-y-0.5">${gradeBadge(p.ovr)} <b class="font-extrabold text-white text-[10px] break-keep whitespace-nowrap tracking-tight">${p.name}</b> <span class="text-[9.5px] text-slate-400 whitespace-nowrap tracking-tight"><span class="font-bold text-slate-300">OVR ${p.ovr}</span> · 피로 ${p.fatigue} · ${pitcherProfileShort(p)} · ${p.trait}</span>${traitMini(p)}${rehabBadgeHtml(p)}${complaintBadgeHtml(p)}</button>
                         <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
-                            <button onclick="switchPitcherRole('${p.id}', 'RP')" class="row-ctl px-1.5 py-1 rounded bg-indigo-700 text-white text-[10px] font-bold cursor-pointer whitespace-nowrap">불펜</button>
-                            <button onclick="togglePlayerSquad('${p.id}', 2)" class="row-ctl px-1.5 py-1 rounded bg-slate-800 text-slate-300 text-[10px] cursor-pointer whitespace-nowrap">2군</button>
-                            ${rosterReleaseBtn(p)}
-                        </div>
-                        <div class="flex items-center gap-1.5 flex-wrap mt-1.5">
-                            <select onchange="changeRotationSlot('${p.id}', Number(this.value))" class="bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1 text-[10px] text-white font-bold">
+                            <select onchange="changeRotationSlot('${p.id}', Number(this.value))" title="선발 로테이션 순번" class="row-ctl bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1 text-[10px] text-white font-bold cursor-pointer">
                                 ${[1, 2, 3, 4, 5, 6].filter(slot => slot <= rotN).map(slot => `<option value="${slot}" ${p.rotationSlot === slot ? 'selected' : ''}>${slot}선발</option>`).join('')}
                             </select>
-                            <span class="text-[10px] text-slate-400">피로 ${p.fatigue} · ${pitcherProfileShort(p)} · ${p.trait}</span>
+                            <button onclick="switchPitcherRole('${p.id}', 'RP')" class="row-ctl px-1.5 py-1 rounded bg-indigo-700 text-white text-[10px] font-bold cursor-pointer whitespace-nowrap">불펜</button>
+                            <button onclick="togglePlayerSquad('${p.id}', 2)" class="row-ctl btn-squad2 px-1.5 py-1 rounded bg-slate-800 border border-slate-600/70 text-slate-300 text-[10px] cursor-pointer whitespace-nowrap">2군</button>
+                            ${rosterReleaseBtn(p)}
                             ${fatigueBadgeHtml(p)}
                             ${resting ? '<span class="chip chip-green">🛌 1턴 휴식 중</span>' : ''}
                             ${(p.spotLoan && p.spotStarter) ? `<span class="chip chip-sky" title="이번 주 1턴만 대체 선발로 등판 — 다음 주 정산 때 원래 역할(${POS_LABEL[(p.spotLoan.pos) || p.spotLoan.pos] || p.spotLoan.pos})로 자동 복귀">⚾ 금주 대체 선발 · 다음 주 복귀</span>` : ''}
-                            ${(fat >= FATIGUE_WARN_LEVEL && !resting) ? `<button onclick="openStarterRestModal('${p.id}')" class="px-1.5 py-1 rounded bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-[10px] cursor-pointer whitespace-nowrap">🛌 휴식 · 대체 추천</button>` : ''}
+                            ${(fat >= FATIGUE_WARN_LEVEL && !resting) ? `<button onclick="openStarterRestModal('${p.id}')" class="row-ctl px-1.5 py-1 rounded bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-[10px] cursor-pointer whitespace-nowrap">🛌 휴식 · 대체 추천</button>` : ''}
                         </div>
                     </div>
                 `;
@@ -49328,15 +49571,12 @@ function renderRosterTab(body, team) {
                         const role = BULLPEN_ROLES[p.bullpenRole] ? BULLPEN_ROLES[p.bullpenRole] : null;
                         return `
                         <div class="p-2 rounded-xl bg-[#0b1220] border border-slate-800 text-[10px]">
-                            <button onclick="openPlayerDetailModal('${p.id}')" class="w-full min-w-0 text-left flex flex-wrap items-center gap-x-1 gap-y-0.5">${gradeBadge(p.ovr)} <b class="text-slate-200 break-keep whitespace-nowrap">${p.name}</b> <span class="${role ? role.tone : 'text-slate-500'} font-bold">${role ? role.icon : ''}</span> <span class="text-slate-400">${ovrLabel(p)} · 피로 ${p.fatigue}</span> ${traitMini(p)}${rehabBadgeHtml(p)}${complaintBadgeHtml(p)}</button>
+                            <button onclick="openPlayerDetailModal('${p.id}')" class="w-full min-w-0 min-h-[0px] text-left flex flex-wrap items-center gap-x-1.5 gap-y-0.5">${gradeBadge(p.ovr)} <b class="font-extrabold text-slate-200 text-[10px] break-keep whitespace-nowrap tracking-tight">${p.name}</b> <span class="text-[9.5px] text-slate-400 whitespace-nowrap tracking-tight"><span class="font-bold text-slate-300">${ovrLabel(p)}</span> · 피로 ${p.fatigue} · ${pitcherProfileShort(p)} · ${p.trait}</span>${traitMini(p)}${rehabBadgeHtml(p)}${complaintBadgeHtml(p)}</button>
                             <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
                                 <button onclick="switchPitcherRole('${p.id}', 'SP')" class="row-ctl px-1.5 py-1 rounded bg-sky-800 text-white text-[10px] font-bold cursor-pointer whitespace-nowrap">선발</button>
-                                <button onclick="togglePlayerSquad('${p.id}', 2)" class="row-ctl px-1.5 py-1 rounded bg-slate-800 text-slate-300 text-[10px] cursor-pointer whitespace-nowrap">2군</button>
+                                <button onclick="togglePlayerSquad('${p.id}', 2)" class="row-ctl btn-squad2 px-1.5 py-1 rounded bg-slate-800 border border-slate-600/70 text-slate-300 text-[10px] cursor-pointer whitespace-nowrap">2군</button>
                                 ${rosterReleaseBtn(p)}
-                            </div>
-                            <div class="text-[9px] text-slate-500 mt-1">${pitcherProfileShort(p)}</div>
-                            <div class="flex items-center gap-1.5 mt-1.5">
-                                <select onchange="setBullpenRole('${p.id}', this.value)" title="${role ? role.desc : '보직을 지정하면 불펜 운영에 반영됩니다'}" class="bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1 text-[10px] font-bold min-w-0 flex-1 ${role ? role.tone : 'text-slate-400'}">
+                                <select onchange="setBullpenRole('${p.id}', this.value)" title="${role ? role.desc : '보직을 지정하면 불펜 운영에 반영됩니다'}" class="row-ctl bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1 text-[10px] font-bold min-w-0 flex-1 cursor-pointer ${role ? role.tone : 'text-slate-400'}">
                                     ${BULLPEN_ROLE_ORDER.map(rid => `<option value="${rid}" ${p.bullpenRole === rid ? 'selected' : ''}>${BULLPEN_ROLES[rid].icon} ${BULLPEN_ROLES[rid].label}</option>`).join('')}
                                 </select>
                             </div>
@@ -49356,7 +49596,7 @@ function renderRosterTab(body, team) {
                             <button onclick="moveLineupOrder('${p.id}', -1)" class="row-ctl px-1.5 py-1 rounded bg-slate-800 text-[10px] cursor-pointer">▲</button>
                             <button onclick="moveLineupOrder('${p.id}', 1)" class="row-ctl px-1.5 py-1 rounded bg-slate-800 text-[10px] cursor-pointer">▼</button>
                             <button onclick="sendBatterToBench('${p.id}')" title="타순에서 빼고 벤치(대타/대수비)로 이동" class="row-ctl btn-bench px-1.5 py-1 rounded bg-amber-800/80 hover:bg-amber-700 text-amber-100 text-[10px] font-bold cursor-pointer whitespace-nowrap">벤치</button>
-                            <button onclick="togglePlayerSquad('${p.id}', 2)" class="row-ctl px-1.5 py-1 rounded bg-slate-800 text-[10px] cursor-pointer whitespace-nowrap">2군</button>
+                            <button onclick="togglePlayerSquad('${p.id}', 2)" class="row-ctl btn-squad2 px-1.5 py-1 rounded bg-slate-800 border border-slate-600/70 text-slate-300 text-[10px] cursor-pointer whitespace-nowrap">2군</button>
                             ${rosterReleaseBtn(p)}
                         </div>
                         <div class="flex items-center gap-1.5 mt-1.5">
@@ -49369,11 +49609,11 @@ function renderRosterTab(body, team) {
                     </div>
                 `).join('')}
                 ${bench.map(p => `
-                    <div class="p-2 rounded-xl bg-[#070b14] border border-slate-800 text-[10px]">
-                        <button onclick="openPlayerDetailModal('${p.id}')" class="w-full min-w-0 text-left flex flex-wrap items-center gap-x-1 gap-y-0.5"><b class="text-slate-400 whitespace-nowrap">벤치 ${POS_LABEL[p.pos]}</b> <b class="text-slate-200 break-keep whitespace-nowrap">${p.name}</b> <span class="text-slate-400">${ovrLabel(p)}</span> ${traitMini(p)}${subPosChip(p)}${rehabBadgeHtml(p)}${complaintBadgeHtml(p)}</button>
-                        <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                    <div class="p-2 rounded-xl bg-[#070b14] border border-slate-800 text-[10px] flex flex-wrap items-center justify-between gap-1.5">
+                        <button onclick="openPlayerDetailModal('${p.id}')" class="min-w-0 min-h-[0px] flex-1 text-left flex flex-wrap items-center gap-x-1 gap-y-0.5"><b class="text-slate-400 whitespace-nowrap">벤치 ${POS_LABEL[p.pos]}</b> <b class="text-slate-200 break-keep whitespace-nowrap">${p.name}</b> <span class="text-slate-400 whitespace-nowrap">${ovrLabel(p)}</span> ${traitMini(p)}${subPosChip(p)}${rehabBadgeHtml(p)}${complaintBadgeHtml(p)}</button>
+                        <div class="flex items-center gap-1 shrink-0">
                             <button onclick="bringBatterFromBench('${p.id}')" title="1군 타순으로 입장 — 빈 타순 우선, 없으면 9번과 교체" class="row-ctl btn-lineup px-1.5 py-1 rounded bg-emerald-800/80 hover:bg-emerald-700 text-emerald-100 text-[10px] font-bold cursor-pointer whitespace-nowrap">타순</button>
-                            <button onclick="togglePlayerSquad('${p.id}', 2)" class="row-ctl px-1.5 py-1 rounded bg-slate-800 text-[10px] cursor-pointer whitespace-nowrap">2군</button>
+                            <button onclick="togglePlayerSquad('${p.id}', 2)" class="row-ctl btn-squad2 px-1.5 py-1 rounded bg-slate-800 border border-slate-600/70 text-slate-300 text-[10px] cursor-pointer whitespace-nowrap">2군</button>
                             ${rosterReleaseBtn(p)}
                         </div>
                     </div>
