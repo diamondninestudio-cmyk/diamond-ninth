@@ -6324,6 +6324,27 @@ const STAR_PARODY_PLAYERS = [
 const STAR_PARODY_NAMES = STAR_PARODY_PLAYERS.map(s => s.name);
 const STAR_PARODY_CORE = STAR_PARODY_PLAYERS.filter(s => !s.depth);
 const STAR_PARODY_DEPTH = STAR_PARODY_PLAYERS.filter(s => s.depth);
+/* ⚾ 2027-01-02 DH 전담 선수의 출신·알바 수비 포지션 — 실제 KBO 지명타자들도 주포지션(출신 수비 위치)이 있다.
+   · 10구단 DH 주포지션(STAR_PARODY_PLAYERS pos:'DH' 12명)의 현실적인 출신 포지션을 하나씩 지정한다
+     (최형웅=최형우 LF · 고종옥=고종욱 LF · 채은셩=채은성 LF · 최지맨=최지만 1B · 오태공=오태곤 RF 등)
+   · 새 게임/구세이브 모두 이 포지션 경험(posExp)을 POS_PENALTY_LIGHT_FROM(6)으로 미리 쌓아 둔다
+     → 수비로 '알바' 투입될 때 완전 낯선 포지션(-4)이 아니라 가벼운 페널티(-2)로 뛸 수 있고,
+       그 포지션으로 6경기를 더 채워 총 12경기(POS_LEARN_GAMES)가 되면 서브 포지션으로 습득되어 페널티가 사라진다.
+   · DH 가 아닌 선수·다른 포지션 선수의 posExp·subPositions 는 건드리지 않는다 */
+const DH_FORMER_POS_2027 = {
+    '최승밍': 'LF',   /* 최승민 — 외야수 */
+    '김범륜': '1B',   /* 가상 거포형 뎁스 — 1루수 출신 */
+    '오태공': 'RF',   /* 오태곤 — 외야/내야 멀티, 강한 어깨 우익수 */
+    '최형웅': 'LF',   /* 최형우 — 좌익수(통산 골드글러브) */
+    '정우철': '1B',   /* 가상 거포형 뎁스 — 1루수 출신 */
+    '최지맨': '1B',   /* 최지만 — 1루수 */
+    '한도엽': '1B',   /* 가상 거포형 뎁스 — 1루수 출신 */
+    '채은셩': 'LF',   /* 채은성 — 좌익수/1루수 */
+    '장민수': '2B',   /* 가상 교타자 뎁스 — 2루수 출신 */
+    '박시웡': '1B',   /* 박시원 — 좌타 거포형, 1루수 출신 */
+    '고종옥': 'LF',   /* 고종욱 — 좌익수 */
+    '주성웡': '1B'    /* 주성원 — 거포형, 1루수 출신 */
+};
 /* =====================================================================
    ⚾ 2026-12-23 10구단 패러디 실제 잔여 계약기간(contractYears) · FA 연수(faYears) — 2027 시즌 개막 기준
    근거: tests/PARODY_FA_CONTRACT_RESEARCH_2026-12-23.md (표 A~E · 구단 발표·KBO 공시 교차 확인)
@@ -13241,6 +13262,23 @@ function posFitPenalty(p) {
     return exp >= POS_PENALTY_LIGHT_FROM ? POS_PENALTY_LIGHT : POS_PENALTY_HEAVY;
 }
 
+/* ⚾ 2027-01-02 DH 선수의 출신 포지션 '알바 경험' 심기 — 실제 DH 베테랑도 주포지션(출신 수비 위치)이 있다.
+   DH_FORMER_POS_2027 에 지정된 DH 선수에게만 그 포지션 posExp 를 POS_PENALTY_LIGHT_FROM(6)으로 미리 채운다
+   (수비 투입 시 -4 낯선 포지션 → -2 가벼운 페널티 · 그 포지션으로 6경기 더 뛰면 12경기 → 서브 포지션 습득 0).
+   이미 그 포지션을 습득했거나 경험이 더 많으면 그대로 두고, DH 가 아닌 선수는 절대 건드리지 않는다. */
+function applyDhFormerPosExperience(p) {
+    if (!p || p.pos !== 'DH') return false;
+    if (typeof DH_FORMER_POS_2027 === 'undefined' || !DH_FORMER_POS_2027) return false;
+    const fp = DH_FORMER_POS_2027[p.name];
+    if (!fp || fp === 'DH' || (typeof POS_LABEL !== 'undefined' && !POS_LABEL[fp])) return false;
+    if (!p.posExp || typeof p.posExp !== 'object') p.posExp = {};
+    if (Array.isArray(p.subPositions) && p.subPositions.indexOf(fp) >= 0) return false;
+    const cur = Number(p.posExp[fp]) || 0;
+    if (cur >= POS_PENALTY_LIGHT_FROM) return false;
+    p.posExp[fp] = POS_PENALTY_LIGHT_FROM;
+    return true;
+}
+
 /* 비주포지션 수비 경기 수 누적 — 12경기 도달 시 서브 포지션 습득 (습득 시 1 반환) */
 function trackBatterPosExp(p, posOverride) {
     if (!p || isPitcherPos(p.pos)) return 0;
@@ -13580,6 +13618,8 @@ function buildInitialRoster(teamMeta) {
             applyParodyMilitaryFlags(sp, s, true);
             /* 🎯 주포지션과 다른 수비/지명타자 출전(예: 포수 박동헌 → DH, 우익수 배정도)이 명시된 스펙은 자동 배치에서 그 자리로 간다 */
             if (s.playPos) { sp.playPos = s.playPos; sp.playPosManual = true; }
+            /* ⚾ 2027-01-02 DH 선수 출신 포지션 '알바 경험' — DH_FORMER_POS_2027 의 포지션에 posExp 6경기(-2 페널티)를 미리 심는다 */
+            applyDhFormerPosExperience(sp);
             /* 🏠 원클럽맨 고증 — 타 구단을 거친 베테랑(2026-12 FA 이적 포함)은 원소속을 남기고 이적생으로 표시한다 */
             const priorClub = (typeof PARODY_TRANSFER_ORIGINS !== 'undefined') ? PARODY_TRANSFER_ORIGINS[s.name] : '';
             if (priorClub && priorClub !== teamId) { sp.originTeamId = priorClub; sp.hasTransferred = true; }
@@ -18761,6 +18801,8 @@ function normalizeGame(g) {
             if (typeof p.playPosManual !== 'boolean') p.playPosManual = false;
             if (!Array.isArray(p.subPositions)) p.subPositions = [];
             if (!p.posExp || typeof p.posExp !== 'object') p.posExp = {};
+            /* ⚾ 2027-01-02 구세이브 호환 — DH 선수의 출신 포지션 알바 경험(6경기)이 없으면 심는다 (멱등 · DH 아니면 무시) */
+            applyDhFormerPosExperience(p);
         }
         if (typeof p.rookieAwarded !== 'boolean') p.rookieAwarded = (p.awards || []).some(a => String(a).indexOf('신인왕') >= 0);
         if (typeof p.yearsPro !== 'number' || !isFinite(p.yearsPro)) p.yearsPro = clamp((Number(p.age) || 21) - 21, 0, 17);
@@ -18793,7 +18835,11 @@ function normalizeGame(g) {
     /* ↕ 시장·드래프트 풀 선수도 같은 규칙으로 보정 (로드 직후 UI·시뮬에서 빠지지 않게) */
     ['fa', 'secondDraft', 'released', 'devPlayers', 'foreign'].forEach(k => {
         const list = g.markets && g.markets[k];
-        if (Array.isArray(list)) list.forEach(p => { if (p && isPitcherPos(p.pos)) ensurePitcherTendency(p); });
+        if (Array.isArray(list)) list.forEach(p => {
+            if (!p) return;
+            if (isPitcherPos(p.pos)) ensurePitcherTendency(p);
+            else applyDhFormerPosExperience(p);
+        });
     });
     if (Array.isArray(g.draftPool)) g.draftPool.forEach(p => { if (p && isPitcherPos(p.pos)) ensurePitcherTendency(p); });
     /* ⚾ 2026-12-19 · 1회성 성향 고증 마이그레이션 — 예전 세이브에서 해시 랜덤으로 붙었던 패러디·용병·아쿼 성향을
@@ -34034,6 +34080,11 @@ function liveAdvanceBases(st, batSide, kind, opts) {
     }
     if (kind === 'DP') {
         st.outs = Math.min(3, st.outs + 2);
+        /* ⚾ 2027-01-02 만루 홈→1루 병살 — 3루 주자 홈 포스아웃 · 1루 주자 2루 · 2루 주자 3루 · 타자 1루 아웃 */
+        if (opt.dpHome && cur[2]) {
+            st.bases = [null, cur[0] || null, cur[1] || null];
+            return { runs: 0, rbi: 0 };
+        }
         st.bases = [null, cur[1] || null, cur[2] || null];
         return { runs: 0, rbi: 0 };
     }
@@ -34439,6 +34490,33 @@ function liveTacticSign(st, batSide, batter) {
     return null;
 }
 
+/* ⚠️ 자동 고의사구(IBB) 판정 — KBO 2018+ 자동 고의사구(투구 0구) 고증
+   조건: ① 1루가 비어 있고 ② 2루 또는 3루에 주자(득점권) ③ 1사 이상 ④ 후반 접전(7회 이후 2점 차 이내
+   또는 6회 이후 3루 주자 & 1점 차 이내 하이 레버리지) ⑤ 강한/뜨거운 타자(거포 · 클린업 3~5번 · 실효 OVR 80+)
+   · Math.random 0회 — liveCsHash(st, 280) 로만 결정한다.
+     실제 적용은 이 타석의 자연 결과가 볼넷(BB)일 때만 그 볼넷을 '자동 고의사구'로 바꿔 쓴다
+     → 타석 확률·난수 소비 횟수는 기존 그대로(결과·기록 밸런스 보존), 투수 투구 수만 np 만큼 되돌려 0구로 만든다 */
+function liveIntentionalWalkNow(st, batSide, batter, opts) {
+    if (!st || !batter) return false;
+    const o = opts || {};
+    if (o.sign || o.cs || o.inj) return false;
+    const bases = st.bases || [];
+    if (bases[0]) return false;                       /* 1루가 비어 있어야 */
+    if (!(bases[1] || bases[2])) return false;        /* 득점권 주자 */
+    if ((Number(st.outs) || 0) < 1) return false;
+    const inning = Number(st.inning) || 1;
+    const diff = Math.abs((Number(st.runsA) || 0) - (Number(st.runsB) || 0));
+    const lateClose = (inning >= 7 && diff <= 2) || (inning >= 6 && !!bases[2] && diff <= 1);
+    if (!lateClose) return false;
+    const orderArr = (st.order && st.order[batSide]) || [];
+    const idx = orderArr.length ? ((Number(st.batIdx && st.batIdx[batSide]) || 0) % orderArr.length) : 0;
+    const strong = !!batter.power || /거포형/.test(String(batter.style || ''))
+        || (idx >= 2 && idx <= 4) || (Number(batter.eff) || 0) >= 80;
+    if (!strong) return false;
+    if (st.garbageOn || (typeof liveGarbageTime === 'function' && liveGarbageTime(st))) return false;
+    return liveCsHash(st, 280) < LIVE_IBB.chance;
+}
+
 /* 📺 비디오 판독 (KBO) — 아슬아슬한 판정에서만 드물게 요청된다.
    · 팀당 2회(st.vr) · 경기당 최대 2회(LIVE_VR.maxPerGame) · 원심 유지시 1회 차감 · 번복되면 유지
    · 유형: OUT(1루 아웃 확인) · POLE(파울폴 홈런 확인) · DP(병살 2루 태그) · CS(도루 저지 태그) · ASSIST(외야 보살 태그)
@@ -34468,7 +34546,19 @@ function liveVrOverWord(type) {
 
 /* 📺 심판 최초 판정 배너 문구 — 비디오 판독 4단계의 첫 배너 (유형별) */
 function liveVrFirstText(type) {
+    if (type === 'POLE_HR') return '심판 판정 · 홈런!';
+    if (type === 'FOUL_POLE') return '심판 판정 · 파울!';
     return type === 'POLE' ? '심판 판정 · 2루타!' : (type === 'DP' ? '심판 판정 · 병살 OUT!' : '심판 판정 · OUT!');
+}
+
+/* 📺 비디오 판독 4단계 시퀀스 길이 (배속 반영 · 단계별 최소 가독 바닥값) —
+   모델의 VR_SEQ 와 파울 선행 컷 길이(liveFoulCutRawOf)가 같은 값을 공유한다 */
+function liveVrSeqOf(sp) {
+    const T = (s) => Math.round((s / sp) * 1000) / 1000;
+    const d0 = Math.max(0.75, T(0.95)), g01 = T(0.02), d1 = Math.max(0.70, T(0.86)), g12 = T(0.02),
+        d2 = Math.max(0.75, T(0.90)), g23 = T(0.06), d3 = Math.max(0.95, T(1.2));
+    const o1 = d0 + g01, o2 = o1 + d1 + g12, o3 = o2 + d2 + g23;
+    return { d0: d0, d1: d1, d2: d2, d3: d3, o1: o1, o2: o2, o3: o3, end: o3 + d3 };
 }
 
 /* 판독 요청 확정 — 횟수 차감·중계 로그·결과 반환까지 한 곳에서 처리한다 */
@@ -34728,9 +34818,11 @@ function liveMovesOf(before, after, batterPid, kind, opts) {
                 return;
             }
             const out = (kind === 'DP' || kind === 'CS');
+            /* ⚾ 2027-01-02 홈→1루 병살(만루) — 3루 주자가 홈에서 아웃되므로 목적지가 'H' */
+            const outTo = (kind === 'DP' && i === 2) ? 'H' : String(Math.min(3, i + 2));
             const mv = {
                 pid: r.pid, from: from,
-                to: out ? String(Math.min(3, i + 2)) : 'H',
+                to: out ? outTo : 'H',
                 /* 홈으로 들어오는 주자는 홈을 밟은 뒤 옅은 잔상(0.1) 없이 깔끔하게 사라진다 (fadeOut) */
                 fade: true, out: out, fadeOut: !out
             };
@@ -34924,7 +35016,8 @@ function liveResolveAtBat(st) {
     const outsBefore = Number(st.outs) || 0;
     /* M3 — 타석 전 수비 시프트 스냅샷: 이 타석에서 실제로 쓰는 야수 위치·시프트 칩을 lastPlay 에 남긴다 */
     let preShift = liveDefenseShiftOf(st);
-    const drama = { foul: false, foulSide: '', brawl: false, headshot: false, argue: false, eject: false, walkoff: false, injury: false, steal: false, charge: false, full: false, breath: false, breathT: 0, dive: false, assist: false, infieldFly: false, foulFly: false, foulWord: '', groundAdv: '', groundPlay: '', groundCode: '', tagUp: false, tagUpPid: '', tagUpName: '', autoStart: false };
+    const drama = { foul: false, foulSide: '', brawl: false, headshot: false, argue: false, eject: false, walkoff: false, injury: false, steal: false, charge: false, full: false, breath: false, breathT: 0, dive: false, assist: false, infieldFly: false, foulFly: false, foulWord: '', groundAdv: '', groundPlay: '', groundCode: '', tagUp: false, tagUpPid: '', tagUpName: '', autoStart: false,
+        fenceBounce: false, chopper: false, pitcherSnag: false, pitcherSnagName: '', pitcherDeflect: false, sliceDrive: '', dpHome: false, moundVisit: null, fullCountJump: false, fcJump: null, ibb: false };
     st.paNo = (Number(st.paNo) || 0) + 1;
     /* ⚾ H3 — 타석마다 볼카운트 초기화: 새 타자의 승부는 0-0 에서 시작한다 (이전 타자 · 도루/견제 장면의 카운트 누수 방지) */
     st.balls = 0;
@@ -34947,6 +35040,16 @@ function liveResolveAtBat(st) {
     let stealMove = null;
     /* 🎹 만루 찬스 — 타석 시작 시점에 베이스가 꽉 차 있으면 오르간 "Charge!" */
     if (st.bases[0] && st.bases[1] && st.bases[2]) drama.charge = true;
+    /* 🛑 만루 위기 마운드 방문 — 투구 수·피로가 높거나 후반 접전의 만루 위기면 잠깐 흐름을 끊는다
+       (연출 전용 · liveCsHash · Math.random 0회 · 투구 전 빌드업으로 1.15초 쉼) */
+    if (st.bases[0] && st.bases[1] && st.bases[2] && st.outs < 2) {
+        const mvFat = (Number(pitcher.fat) || 0) + (Number(pitcher.pitches) || 0);
+        const mvClose = Math.abs((Number(st.runsA) || 0) - (Number(st.runsB) || 0)) <= 3;
+        if (mvClose && ((Number(pitcher.pitches) || 0) >= 40 || mvFat >= 35 || (Number(st.inning) || 1) >= 7)
+            && liveCsHash(st, 270) < LIVE_MOUND_VISIT.chance) {
+            drama.moundVisit = { dur: LIVE_MOUND_VISIT.dur };
+        }
+    }
     if (st.bases[0] && !st.bases[1] && st.outs < 2 && Math.random() < liveStealOddsForAtBat(st, batSide, st.bases[0], 1, sbMult).attempt) {
         const runner = st.bases[0];
         if (Math.random() < liveStealOddsForAtBat(st, batSide, runner, 1, sbMult).success) {
@@ -35115,6 +35218,8 @@ function liveResolveAtBat(st) {
         st.balls = 3;
         st.strikes = 2;
     }
+    /* 🏃 2사 만루 풀카운트 — 전원 자동 스타트(투구와 함께 공격적 리드 점프) 연출 표시 */
+    if (drama.full && (Number(st.outs) || 0) === 2 && st.bases[0] && st.bases[1] && st.bases[2]) drama.fullCountJump = true;
 
     /* 😤 숨 고르기 — 만루 · 풀카운트 · 9회 이후 1점 차 승부에서는 투구 전 한 박자 */
     const closeGame = (Number(st.inning) || 1) >= 9 && Math.abs((Number(st.runsA) || 0) - (Number(st.runsB) || 0)) <= 1
@@ -35183,7 +35288,11 @@ function liveResolveAtBat(st) {
     const pH = clamp(pHBase - Math.max(0, pHR - 0.020), 0.08, 0.40);
 
     const roll = Math.random();
+    /* ⚠️ 자동 고의사구 후보 판정 — 이 타석 자연 결과가 볼넷이면 자동 고의사구(0구)로 바꿔 쓴다 (Math.random 0회) */
+    const ibbNow = liveIntentionalWalkNow(st, batSide, batter, { sign: sign, cs: cs, inj: inj });
     let kind = 'OUT', text = '', runs = 0, ball = null, arc = 40, fpos = '', throwTo = '', bunt = false, outRoll = 0, outLabel = '';
+    let vrCheckSpot = null;   /* 2027-01-02 펜스·슬라이스 연출로 공 좌표를 옮기기 전의 원래 타구 좌표 (기존 2루타 폴대 VR 난수 흐름 보존용) */
+    let ofNear1B = '';   /* 1루타 스캐터 전 고전 타구 기준 가장 가까운 외야수 — 외야 보살 분기의 Math.random 소비 조건을 스캐터 전과 똑같이 유지한다 */
     let hrInfo = null, fcInfo = null;
     const runnersBefore = st.bases.filter(Boolean).length;
 
@@ -35371,6 +35480,14 @@ function liveResolveAtBat(st) {
         kind = 'BB';
         st.balls = 4;
         text = `${batter.name} 볼넷으로 출루`;
+        /* ⚠️ 자동 고의사구 — 자연 결과가 볼넷이고 IBB 조건이면 투구 0구 자동 고의사구로 전환 (난수 소비 횟수는 그대로) */
+        if (ibbNow) {
+            drama.ibb = true;
+            drama.full = false; drama.breath = false;
+            pitcher.pitches = Math.max(0, (Number(pitcher.pitches) || 0) - np);
+            if (pidLine) pidLine.pitches = Math.max(0, (Number(pidLine.pitches) || 0) - np);
+            text = `${batter.name} — ⚠️ 고의사구! 뜨거운 타자를 피해 자동 고의사구로 1루를 채웁니다!`;
+        }
     } else if (roll < pHBP + pBB + pK) {
         kind = 'K';
         st.strikes = 3;
@@ -35403,7 +35520,26 @@ function liveResolveAtBat(st) {
             arc = 96;
             /* 💥 {선수명} 시즌 {N}호 홈런! ({비거리}m · {타구속도}km/h) — N = 경기 전 시즌 누적 + 이번 경기 홈런(이 타석 포함) */
             hrInfo = liveHrInfoOf(st, batSide, batter, box, ang);
-            text = liveHrLine(hrInfo) + ((parkTrait === 'MONSTER_WALL' && ball[0] > 210) ? ' 8m 몬스터월 돌파!' : '') + liveTigersHrZoneHitText(st, ball);
+            const tigersHrTxt = liveTigersHrZoneHitText(st, ball);
+            text = liveHrLine(hrInfo) + ((parkTrait === 'MONSTER_WALL' && ball[0] > 210) ? ' 8m 몬스터월 돌파!' : '') + tigersHrTxt;
+            /* 💥 2027-01-02 폴대 직격 홈런 — 홈런 판정은 그대로 두고 타구 방향만 폴대 바로 안쪽(페어 라인 바깥으로 나가지 않는 선)으로 옮긴다.
+               연출 전용 · liveCsHash · Math.random 0회 · 결과·기록(hrInfo) 완전 유지.
+               ⚠️ 광주 우중간 홈런존 경품 멘트가 붙은 타구(tigersHrTxt)는 타구를 옮기면 멘트가 사라지므로 폴대 변형을 건너뛴다 */
+            if (!tigersHrTxt && liveCsHash(st, 210) < LIVE_POLE_HR.chance) {
+                const pullSide = (batSideHand === 'L') ? 'R' : 'L';
+                const poleSide = (liveCsHash(st, 211) < LIVE_POLE_HR.pullShare) ? pullSide : (pullSide === 'L' ? 'R' : 'L');
+                const pAng = (poleSide === 'L' ? (225 + LIVE_POLE_HR.angIn) : (315 - LIVE_POLE_HR.angIn)) * Math.PI / 180;
+                ball = [Math.round(170 + Math.cos(pAng) * LIVE_POLE_HR.r), Math.round(258 + Math.sin(pAng) * LIVE_POLE_HR.r)];
+                drama.poleHr = poleSide;
+                /* 비거리·타구속도는 폴대 각도 기준으로 다시 뽑아 타구 장면과 어긋나지 않는다 (시즌 홈런 번호·기록은 그대로) */
+                hrInfo = liveHrInfoOf(st, batSide, batter, box, liveHrAngleFromDx(ball[0] - 170));
+                text = liveHrLine(hrInfo) + ` — ${poleSide === 'L' ? '좌측' : '우측'} 폴대 직격 홈런! 아슬아슬하게 폴대 안쪽으로 휘었습니다!`;
+                /* 폴대 판독(홈런/파울 여부) — 기존 VR_SEQ 4단계 배너를 그대로 빌려 원심 유지로 끝낸다 (st.vr·vrUsed 미소모) */
+                if (liveCsHash(st, 212) < LIVE_POLE_HR.vrShare && liveVrUsed(st) < LIVE_VR.maxPerGame
+                    && liveVrLeft(st, batSide) > 0) {
+                    drama.poleVr = true;
+                }
+            }
         }
     } else if (roll < pHBP + pBB + pK + pHR + pH) {
         const sub = Math.random();
@@ -35415,6 +35551,7 @@ function liveResolveAtBat(st) {
         if (kind === '1B') {
             const sp = liveSprayPick(batSideHand, [['좌전', [104, 158], 'L'], ['중전', [170, 152], 'C'], ['우전', [236, 158], 'R']]);
             ball = [sp[1][0] + Math.round((Math.random() - 0.5) * 18), sp[1][1] + Math.round((Math.random() - 0.5) * 12)];
+            ofNear1B = liveNearestFielder(['LF', 'CF', 'RF'], ball);   /* 스캐터 전 기준 — 아래 외야 보살 분기의 난수 소비를 기존과 동일하게 */
             arc = 34;
             text = `${batter.name} ${sp[0]} 안타!`;
             throwTo = '2';
@@ -35453,6 +35590,79 @@ function liveResolveAtBat(st) {
                     }
                 }
             }
+            /* ↔️ 2027-01-02 1루타 착지 구역 다양화 — 연출 전용(liveCsHash · Math.random 0회).
+               라인드라이브·선상 강습 타구가 아닌 일반 1루타의 일부를 수비 키를 넘기는 텍사스·깊은 중전으로 바꿔 그린다
+               · 라인 스프레이(좌전→좌중간 쪽 · 우전→우중간 쪽 · 중전→중심) 흐름은 유지하고, 텍스트·좌표도 바뀐 구역에 맞춘다
+               · 전부 페어 라인 안쪽 · 담장 반경 안 (fairMargin 크게 여유) */
+            if (!drama.liner && !drama.cornerRip) {
+                const W1B = LIVE_HIT1B_SCATTER;
+                const scH = liveCsHash(st, 230);
+                if (scH >= W1B.classic) {
+                    const zH = liveCsHash(st, 231);
+                    const spray = sp[2];
+                    let zone = 'C';
+                    if (spray === 'L') zone = (zH < 0.60) ? 'SS' : 'C';
+                    else if (spray === 'R') zone = (zH < 0.60) ? '2B' : 'C';
+                    else zone = (zH < 0.30) ? 'SS' : ((zH < 0.60) ? '2B' : 'C');
+                    let gx, gy;
+                    if (zone === 'SS') {
+                        gx = W1B.ssX[0] + Math.round(liveCsHash(st, 232) * (W1B.ssX[1] - W1B.ssX[0]));
+                        gy = W1B.ssY[0] + Math.round(liveCsHash(st, 233) * (W1B.ssY[1] - W1B.ssY[0]));
+                    } else if (zone === '2B') {
+                        gx = W1B.twoBX[0] + Math.round(liveCsHash(st, 232) * (W1B.twoBX[1] - W1B.twoBX[0]));
+                        gy = W1B.twoBY[0] + Math.round(liveCsHash(st, 233) * (W1B.twoBY[1] - W1B.twoBY[0]));
+                    } else {
+                        gx = W1B.centerX[0] + Math.round(liveCsHash(st, 232) * (W1B.centerX[1] - W1B.centerX[0]));
+                        gy = W1B.centerY[0] + Math.round(liveCsHash(st, 233) * (W1B.centerY[1] - W1B.centerY[0]));
+                        /* 2루 베이스(사각형 대각 8.5) 위에 떨어지지 않게 베이스 위쪽으로 비켜 세운다 */
+                        if (Math.hypot(gx - 170, gy - 134) < 12) gy = 134 - 14;
+                    }
+                    const cl1 = liveClampFairOf(gx, gy, LIVE_FIELD_MAX_R, 12);
+                    ball = [Math.round(cl1[0]), Math.round(cl1[1])];
+                    drama.texas = zone;
+                    const vh = liveCsHash(st, 234);
+                    if (zone === 'SS') {
+                        text = vh < 0.5
+                            ? `${batter.name} 유격수 키를 넘기는 좌중간 텍사스 안타!`
+                            : `${batter.name} 유격수 머리 위를 넘어 좌중간에 떨어지는 안타!`;
+                    } else if (zone === '2B') {
+                        text = vh < 0.5
+                            ? `${batter.name} 2루수 키를 넘기는 우중간 텍사스 안타!`
+                            : `${batter.name} 2루수 머리 위를 넘어 우중간에 떨어지는 안타!`;
+                    } else {
+                        text = vh < 0.34 ? `${batter.name} 2루 베이스를 가르는 깊은 중전 안타!`
+                            : (vh < 0.67 ? `${batter.name} 2루수·유격수 사이를 가르는 중전 안타!` : `${batter.name} 중견수 앞에 떨어지는 깊은 중전 안타!`);
+                    }
+                }
+            }
+            /* ⚾ 2027-01-02 높은 바운드 찹퍼 내야안타 — 일반 1루타 일부 (연출 전용 · liveCsHash · Math.random 0회).
+               홈 앞 흙에서 높이 튀어 오른 공을 내야수가 기다렸다 1루로 늦게 송구하고 타자가 먼저 도달한다 */
+            if (!drama.liner && !drama.cornerRip && !drama.texas && liveCsHash(st, 251) < LIVE_BARREL.chopper) {
+                drama.chopper = true;
+                const chLeft = liveCsHash(st, 255) < 0.5;
+                const chPos = chLeft ? 'SS' : '2B';
+                fpos = chPos;
+                const chx = (chLeft ? 146 : 194) + Math.round((liveCsHash(st, 256) - 0.5) * 6);
+                const chy = 196 + Math.round(liveCsHash(st, 257) * 8);
+                const chC = liveClampFairOf(chx, chy, LIVE_FIELD_MAX_R, 12);
+                ball = [Math.round(chC[0]), Math.round(chC[1])];
+                arc = 40;
+                throwTo = '1';
+                text = `${batter.name} 높은 바운드 찹퍼 내야안타!`;
+            } else if (!drama.liner && !drama.cornerRip && !drama.texas && liveCsHash(st, 258) < LIVE_BARREL.pitcherDeflect) {
+                /* ⚾ 2027-01-02 투수 글러브 굴절 내야안타 — 투수 앞을 뚫는 강습 타구가 글러브를 맞고 SS/2B 쪽으로 굴절 */
+                drama.pitcherDeflect = true;
+                const pdLeft = liveCsHash(st, 259) < 0.5;
+                const pdPos = pdLeft ? 'SS' : '2B';
+                fpos = pdPos;
+                const pdx = (pdLeft ? 150 : 190) + Math.round((liveCsHash(st, 260) - 0.5) * 6);
+                const pdy = 198 + Math.round(liveCsHash(st, 261) * 8);
+                const pdC = liveClampFairOf(pdx, pdy, LIVE_FIELD_MAX_R, 12);
+                ball = [Math.round(pdC[0]), Math.round(pdC[1])];
+                arc = 18;
+                throwTo = '1';
+                text = `${batter.name} 투수 글러브 굴절 내야안타!`;
+            }
         } else if (kind === '2B') {
             const sp = liveSprayPick(batSideHand, [['좌중간', [74, 116], 'L'], ['우중간', [266, 116], 'R'], ['좌익선', [60, 112], 'L'], ['우익선', [280, 112], 'R']]);
             ball = [sp[1][0] + Math.round((Math.random() - 0.5) * 8), sp[1][1] + Math.round((Math.random() - 0.5) * 8)];
@@ -35467,6 +35677,8 @@ function liveResolveAtBat(st) {
             } else {
                 text = `${batter.name} ${sp[0]} 2루타!`;
             }
+            /* ⚾ 2027-01-02 기존 몬스터월·성담장 직격 2루타도 '펜스 맞고 튕겨 나오는 1바운드' 연출을 보여준다 (공 좌표는 그대로 — 모델이 담장 지점을 계산) */
+            if (wallTxt) drama.fenceBounce = true;
             if (!wallTxt && liveCsHash(st, 96) < LIVE_LINER.hit2B) {
                 drama.liner = 'HIT';
                 const l2 = LIVE_LINER_ARC.hit2B;
@@ -35498,6 +35710,72 @@ function liveResolveAtBat(st) {
                     }
                 }
             }
+            /* ↔️ 2027-01-02 2루타 착지 구역 다양화 — 깊은 좌·우중간 갭 · 중견수 키 넘기는 타구 (연출 전용 · liveCsHash · Math.random 0회)
+               담장 직격(monster/성담장)·라인드라이브·선상 강습 2루타는 기존 그대로 두고, 남은 2루타의 일부만 넣는다.
+               ⚠️ 좌·우익선 2루타(x<70 · x>272)는 스캐터하지 않는다 — 그 구역은 liveVideoReview 의 파울폴 판독 롤(pole)을
+                  타는 자리라 타구를 옮기면 Math.random 소비 횟수가 달라져 고정 시드 흐름이 흔들린다 */
+            if (!wallTxt && !drama.liner && !drama.cornerRip && !(ball[0] < 70 || ball[0] > 272)) {
+                const G2 = LIVE_OF_GAP;
+                const sc2 = liveCsHash(st, 240);
+                const left2 = (sp[2] === 'L');
+                if (sc2 < G2.twoBDeep) {
+                    const gx2 = left2 ? (G2.gapL[0] + Math.round(liveCsHash(st, 241) * (G2.gapL[1] - G2.gapL[0])))
+                        : (G2.gapR[0] + Math.round(liveCsHash(st, 241) * (G2.gapR[1] - G2.gapR[0])));
+                    const gy2 = G2.gapY[0] + Math.round(liveCsHash(st, 242) * (G2.gapY[1] - G2.gapY[0]));
+                    /* 몬스터월 구장 — 우측 깊은 갈은 담장 직격과 이어진다 → 보수적으로 건너뛰고 기존 타구 유지 */
+                    if (!(parkTrait === 'MONSTER_WALL' && !left2)) {
+                        const cl2 = liveClampFairOf(gx2, gy2, LIVE_FIELD_MAX_R, 12);
+                        ball = [Math.round(cl2[0]), Math.round(cl2[1])];
+                        drama.ofGap = left2 ? 'LC' : 'RC';
+                        const v2 = liveCsHash(st, 243);
+                        text = left2
+                            ? (v2 < 0.5 ? `${batter.name} 좌중간 깊숙한 곳을 가르는 2루타!` : `${batter.name} 좌익수·중견수 사이 깊은 좌중간 2루타!`)
+                            : (v2 < 0.5 ? `${batter.name} 우중간 깊숙한 곳을 가르는 2루타!` : `${batter.name} 중견수·우익수 사이 깊은 우중간 2루타!`);
+                    }
+                } else if (sc2 < G2.twoBDeep + G2.twoBCF) {
+                    const gx2 = G2.cfX[0] + Math.round(liveCsHash(st, 241) * (G2.cfX[1] - G2.cfX[0]));
+                    const gy2 = G2.cfY[0] + Math.round(liveCsHash(st, 242) * (G2.cfY[1] - G2.cfY[0]));
+                    const cl2 = liveClampFairOf(gx2, gy2, LIVE_FIELD_MAX_R, 12);
+                    ball = [Math.round(cl2[0]), Math.round(cl2[1])];
+                    drama.ofGap = 'CF';
+                    const v2 = liveCsHash(st, 243);
+                    text = v2 < 0.5 ? `${batter.name} 중견수 키를 넘기는 2루타!` : `${batter.name} 중견수 머리 위를 넘어 담장 앞까지 굴러가는 2루타!`;
+                }
+            }
+            /* ⚾ 2027-01-02 펜스 직격 1바운드 2루타 — 남은 일반 2루타 일부(연출 전용 · liveCsHash · Math.random 0회).
+               공이 담장을 맞고 안쪽으로 튕겨 나오고 외야수가 돌아서 회수 → 컷오프 중계로 이어진다 */
+            if (!wallTxt && !drama.liner && !drama.cornerRip && !drama.ofGap && liveCsHash(st, 250) < LIVE_BARREL.fenceBounce) {
+                drama.fenceBounce = true;
+                /* 📺 기존 2루타 VR 폴대 판독(spot x<70 / >272 · Math.random 2회) 흐름을 그대로 보존하기 위해
+                   연출로 공을 옮기기 전의 타구 좌표를 따로 기억한다 */
+                vrCheckSpot = ball.slice();
+                const angW = Math.atan2(ball[1] - 258, ball[0] - 170);
+                let rawFx = 170 + Math.cos(angW) * LIVE_BARREL.fenceR;
+                let rawFy = 258 + Math.sin(angW) * LIVE_BARREL.fenceR;
+                const fbC = liveClampFairOf(rawFx, rawFy, LIVE_BARREL.fenceR, 14);
+                ball = [Math.round(fbC[0]), Math.round(fbC[1])];
+                arc = 58 + Math.round(liveCsHash(st, 281) * 8);
+                text = fbC[0] < 170
+                    ? `${batter.name} 좌측 담장 직격! 펜스를 맞고 튕겨 나오는 1바운드 2루타!`
+                    : `${batter.name} 우측 담장 직격! 펜스를 맞고 튕겨 나오는 1바운드 2루타!`;
+            }
+            /* ⚾ 2027-01-02 좌우로 크게 휜 원정대형 라인드라이브 2루타 — 3-SS / 1-2 홀을 가르고 코너 담장 앞까지
+               크게 휘어 들어가 외야 2명 추격 + 컷오프 중계 (연출 전용 · liveCsHash · Math.random 0회) */
+            if (!wallTxt && !drama.liner && !drama.cornerRip && !drama.ofGap && !drama.fenceBounce && liveCsHash(st, 262) < LIVE_BARREL.sliceShare) {
+                vrCheckSpot = ball.slice();
+                const oppSide = (batSideHand === 'L') ? 'L' : 'R';
+                drama.sliceDrive = (liveCsHash(st, 263) < 0.68) ? oppSide : (oppSide === 'L' ? 'R' : 'L');
+                const sdL = drama.sliceDrive === 'L';
+                /* ⚾ 좌우 폴대 판독 경계(x 74~266) 안쪽 코너로 — 2루타 VR 폴대 판독(기존 난수 소비)과 섞이지 않는다 */
+                const sxS = sdL ? (74 + Math.round(liveCsHash(st, 264) * 22)) : (244 + Math.round(liveCsHash(st, 264) * 22));
+                const syS = 98 + Math.round(liveCsHash(st, 265) * 10);
+                const scS = liveClampFairOf(sxS, syS, LIVE_FIELD_MAX_R, 12);
+                ball = [Math.round(scS[0]), Math.round(scS[1])];
+                arc = 14 + Math.round(liveCsHash(st, 266) * 3);
+                text = sdL
+                    ? `${batter.name} 좌측으로 크게 휘어지는 원정대형 라인드라이브 2루타!`
+                    : `${batter.name} 우측으로 크게 휘어지는 원정대형 라인드라이브 2루타!`;
+            }
             throwTo = '3';
         } else {
             const sp = liveSprayPick(batSideHand, [['좌측', [50, 106], 'L'], ['우측', [290, 106], 'R']]);
@@ -35505,6 +35783,43 @@ function liveResolveAtBat(st) {
             arc = 70;
             text = `${batter.name} ${sp[0]} 3루타! 크게 돌았습니다`;
             throwTo = 'H';
+            /* ↔️ 2027-01-02 3루타 착지 구역 다양화 — 깊은 좌·우중간 갭 · 중견수 키 넘기는 타구 (연출 전용 · liveCsHash · Math.random 0회) */
+            const G3 = LIVE_OF_GAP;
+            const sc3 = liveCsHash(st, 244);
+            const left3 = (sp[2] === 'L');
+            if (sc3 < G3.threeBDeep && !(parkTrait === 'MONSTER_WALL' && !left3)) {
+                const gx3 = left3 ? (G3.gapL[0] + Math.round(liveCsHash(st, 245) * (G3.gapL[1] - G3.gapL[0])))
+                    : (G3.gapR[0] + Math.round(liveCsHash(st, 245) * (G3.gapR[1] - G3.gapR[0])));
+                const gy3 = G3.gapY[0] + Math.round(liveCsHash(st, 246) * (G3.gapY[1] - G3.gapY[0]));
+                const cl3 = liveClampFairOf(gx3, gy3, LIVE_FIELD_MAX_R, 12);
+                ball = [Math.round(cl3[0]), Math.round(cl3[1])];
+                drama.ofGap = left3 ? 'LC' : 'RC';
+                const v3 = liveCsHash(st, 247);
+                text = left3
+                    ? (v3 < 0.5 ? `${batter.name} 깊은 좌중간을 가르는 3루타! 크게 돌았습니다` : `${batter.name} 좌중간 갭에 떨어진 뒤 담장 앞까지 굴러가는 3루타!`)
+                    : (v3 < 0.5 ? `${batter.name} 깊은 우중간을 가르는 3루타! 크게 돌았습니다` : `${batter.name} 우중간 갭에 떨어진 뒤 담장 앞까지 굴러가는 3루타!`);
+            } else if (sc3 < G3.threeBDeep + G3.threeBCF) {
+                const gx3 = G3.cfX[0] + Math.round(liveCsHash(st, 245) * (G3.cfX[1] - G3.cfX[0]));
+                const gy3 = G3.cfY[0] + Math.round(liveCsHash(st, 246) * (G3.cfY[1] - G3.cfY[0]));
+                const cl3 = liveClampFairOf(gx3, gy3, LIVE_FIELD_MAX_R, 12);
+                ball = [Math.round(cl3[0]), Math.round(cl3[1])];
+                drama.ofGap = 'CF';
+                text = `${batter.name} 중견수 키를 넘어 담장 앞까지 굴러가는 3루타! 크게 돌았습니다`;
+            }
+            /* ⚾ 2027-01-02 좌우로 크게 휜 원정대형 라인드라이브 3루타 — 3-SS / 1-2 홀을 가르고 코너 담장 앞까지 크게 휜다 */
+            if (!drama.ofGap && liveCsHash(st, 262) < LIVE_BARREL.sliceShare) {
+                const oppSide3 = (batSideHand === 'L') ? 'L' : 'R';
+                drama.sliceDrive = (liveCsHash(st, 263) < 0.68) ? oppSide3 : (oppSide3 === 'L' ? 'R' : 'L');
+                const sdL3 = drama.sliceDrive === 'L';
+                const sxS3 = sdL3 ? (74 + Math.round(liveCsHash(st, 264) * 22)) : (244 + Math.round(liveCsHash(st, 264) * 22));
+                const syS3 = 96 + Math.round(liveCsHash(st, 265) * 10);
+                const scS3 = liveClampFairOf(sxS3, syS3, LIVE_FIELD_MAX_R, 12);
+                ball = [Math.round(scS3[0]), Math.round(scS3[1])];
+                arc = 16 + Math.round(liveCsHash(st, 266) * 3);
+                text = sdL3
+                    ? `${batter.name} 좌측으로 크게 휘어지는 원정대형 라인드라이브 3루타! 크게 돌았습니다`
+                    : `${batter.name} 우측으로 크게 휘어지는 원정대형 라인드라이브 3루타! 크게 돌았습니다`;
+            }
         }
     } else {
         outRoll = Math.random();
@@ -35547,7 +35862,16 @@ function liveResolveAtBat(st) {
             const dpPiv = (fpos === '2B') ? 'SS' : '2B';
             const dpCov = (fpos === '1B') ? 'P' : '1B';
             const dpName = (ps) => { const pl = liveFielderPlayer(st, fldSide, ps); return (pl && pl.name) ? pl.name : livePosWordOf(ps); };
-            text = `${batter.name} ${livePosWordOf(fpos)} 땅볼 — ${dpName(fpos)}→${dpName(dpPiv)}→${dpName(dpCov)} 병살! 흐름이 끊깁니다`;
+            /* ⚾ 2027-01-02 만루 홈→1루 병살 — 만루 & 무사(또는 내야 전진 수비) 병살 땅볼은 홈 포스아웃 → 1루 병살로 그린다.
+               결과(2아웃·0득점)는 기존 병살과 같고, 주자만 3루 주자 홈 아웃 · 1루→2루 · 2루→3루로 움직인다 */
+            const basesLoadedDP = !!(st.bases[0] && st.bases[1] && st.bases[2]);
+            const dpHomeNow = basesLoadedDP && (st.outs === 0 || !!(preShift && preShift.infieldIn));
+            if (dpHomeNow) {
+                drama.dpHome = true;
+                text = `${batter.name} ${livePosWordOf(fpos)} 땅볼 — 홈 송구 홈→1루 병살! 흐름이 끊깁니다`;
+            } else {
+                text = `${batter.name} ${livePosWordOf(fpos)} 땅볼 — ${dpName(fpos)}→${dpName(dpPiv)}→${dpName(dpCov)} 병살! 흐름이 끊깁니다`;
+            }
         } else if (st.bases[2] && st.outs < 2 && outRoll < 0.36) {
             kind = 'SAC';
             ball = [250, 96]; arc = 50;
@@ -35665,6 +35989,19 @@ function liveResolveAtBat(st) {
                             const ia = LIVE_LINER_ARC.IF;
                             arc = ia[0] + Math.round(liveCsHash(st, 93) * (ia[1] - ia[0]));
                             outLabel = posW + ' 직선타';
+                            /* 🧤 2027-01-02 점프 캐치 호수비 — 낮게 날아오는 직선타를 정면으로 뛰어올라 잠아낸다
+                               ⚾ 2027-01-02 승진님 "1루 3루 수비도 호수비나오고있긴한데 점프케치도 나오면 좋겄다"
+                               → SS·2B 뿐 아니라 1B·3B 모서리 직선타 아웃도 점프 캐치로 (연출 전용 · liveCsHash · Math.random 0회).
+                               타구 지점은 그 야수의 실제 자리(시프트 반영) 바로 곁(±6px·2px 위) · 1B/3B 도 페어 라인 안팎 8px 여유로 클램프 */
+                            if ((op === 'SS' || op === '2B' || op === '1B' || op === '3B') && liveCsHash(st, 241) < LIVE_JUMP_CATCH.share) {
+                                const jbase = liveFielderBasePos({ lastPlay: { preShift: preShift } })[op] || home;
+                                const jx = jbase[0] + (liveCsHash(st, 242) < 0.5 ? -6 : 6);
+                                const jy = jbase[1] - 2;
+                                const jcC = liveClampFairOf(jx, jy, LIVE_FIELD_MAX_R, 8);
+                                ball = [Math.round(jcC[0]), Math.round(jcC[1])];
+                                drama.jumpCatch = op;
+                                drama.jumpCatchPos = op;
+                            }
                         }
                     }
                 }
@@ -35714,6 +36051,8 @@ function liveResolveAtBat(st) {
                         text = `${batter.name} ${outLabel}`
                             + ((isGroundOut && throwOutP) ? ` — ${throwName} 송구 아웃` : ' 아웃');
                     }
+                    /* 🧤 2027-01-02 점프 캐치 호수비 — 직선타 아웃 문구로 끝나야 기존 직선타 문구 규칙(…직선타 아웃$)과 맞는다 */
+                    if (drama.jumpCatch) text = `${batter.name} 점프 캐치 호수비! — ${outLabel} 아웃`;
                 }
             }
             /* 🛡️ 호수비 — 안타성 타구를 몸을 날려 잡아냈다 (파울 플라이·직선타 제외)
@@ -35790,7 +36129,7 @@ function liveResolveAtBat(st) {
             }
         }
     }
-    if (kind === '1B' && !bunt && !drama.liner && !drama.cornerRip) {
+    if (kind === '1B' && !bunt && !drama.liner && !drama.cornerRip && !drama.chopper && !drama.pitcherDeflect) {
         /* 빠른 안타(총알 타구) — 교타자·호타준족에게 더 자주, 낮고 빠른 궤적 */
         const styleNm = String((batter && batter.style) || '');
         const fastP = clamp(0.18 + (/교타자|리드오프형|호타준족/.test(styleNm) ? 0.14 : 0), 0, 0.45);
@@ -35816,7 +36155,7 @@ function liveResolveAtBat(st) {
     /* 📺 비디오 판독 — 아슬아슬한 1루 아웃 / 파울폴 홈런 확인, 그리고 병살(DP) 추가 */
     let vr = null;
     if (kind === 'OUT' || kind === '2B') {
-        vr = liveVideoReview(st, batSide, kind, { spot: ball || [170, 200], text: text, linerOut: drama.liner === 'IF', noOutVr: !!drama.diveHidden });
+        vr = liveVideoReview(st, batSide, kind, { spot: vrCheckSpot || ball || [170, 200], text: text, linerOut: drama.liner === 'IF', noOutVr: !!drama.diveHidden });
         if (vr && vr.overturn) {
             if (vr.pole) {
                 /* 🔁 파울폴 홈런 번복 — 원래 2B 분기에서 이미 box.ab/box.h · pidLine.h 를 적립했다.
@@ -35826,6 +36165,7 @@ function liveResolveAtBat(st) {
                 if (pidLine) pidLine.hr += 1;
                 /* 직선타 연출 표시가 남지 않게 정리 */
                 drama.liner = ''; drama.hotShot = false; drama.cornerRip = ''; drama.cornerHug = false;
+                drama.ofGap = ''; drama.texas = ''; drama.fenceBounce = false; drama.sliceDrive = '';
                 /* 좌·우 파울폴 살짝 안쪽(228°/312° 방향)으로 타구를 잡아 홈런 궤적 끝이 화면(viewBox) 밖으로 나가지 않게 한다.
                    (기존 x=-26/+366 은 240 반경 궤적 계산에서 화면 왼쪽·오른쪽 밖으로 사라졌다) */
                 ball = [ball[0] < 170 ? 17 : 323, 89];
@@ -35838,6 +36178,7 @@ function liveResolveAtBat(st) {
                 box.h += 1;
                 if (pidLine) pidLine.h += 1;
                 drama.liner = ''; drama.hotShot = false;
+                drama.jumpCatch = ''; drama.jumpCatchPos = '';
                 /* 1루 땅볼 번복 → 타구를 페어 내야(유격수·2루수 앞)로 다시 배치해 파울 지역 타구가 되지 않게 한다 */
                 const vrSide = (ball && ball[0] != null) ? (ball[0] < 170 ? 'SS' : '2B') : 'SS';
                 fpos = vrSide;
@@ -35852,13 +36193,16 @@ function liveResolveAtBat(st) {
             if (liveArgue(st, batSide, '판독 유지') === 'EJECT') drama.eject = true;
         }
     } else if (kind === 'DP') {
-        /* 📺 병살 시도 — 2루 태그 아웃 판정 확인. 번복되면 2루 주자 세이프 · 타자만 1루 아웃(DP1)으로 바꿔 베이스·아웃·기록을 일관되게 유지한다 */
-        vr = liveVideoReviewHash(st, batSide, 'DP', '병살 2루 아웃 확인');
-        if (vr && vr.overturn) {
-            kind = 'DP1';
-            text = `${batter.name} ${bunt ? '번트' : '땅볼'} — 비디오 판독 끝에 2루 세이프! (병살 무효, 타자 1루 아웃)`;
-        } else if (vr) {
-            if (liveArgue(st, batSide, '판독 유지') === 'EJECT') drama.eject = true;
+        /* 📺 병살 시도 — 2루 태그 아웃 판정 확인. 번복되면 2루 주자 세이프 · 타자만 1루 아웃(DP1)으로 바꿔 베이스·아웃·기록을 일관되게 유지한다
+           ⚾ 2027-01-02 홈→1루 병살(dr.dpHome)은 홈 포스 판정이 핵심이라 2루 판독 롤을 굴리지 않는다(홈 포스는 명백한 아웃) */
+        if (!drama.dpHome) {
+            vr = liveVideoReviewHash(st, batSide, 'DP', '병살 2루 아웃 확인');
+            if (vr && vr.overturn) {
+                kind = 'DP1';
+                text = `${batter.name} ${bunt ? '번트' : '땅볼'} — 비디오 판독 끝에 2루 세이프! (병살 무효, 타자 1루 아웃)`;
+            } else if (vr) {
+                if (liveArgue(st, batSide, '판독 유지') === 'EJECT') drama.eject = true;
+            }
         }
     }
 
@@ -35886,6 +36230,25 @@ function liveResolveAtBat(st) {
             if (!drama.infieldFly && !drama.foulFly) {
                 drama.foul = true;
                 drama.foulSide = foulSideRoll;
+                /* 💥 2027-01-02 아슬아슬 파울봄 · 관중석 파울 주의 안내 — 연출 전용(liveCsHash · Math.random 0회)
+                   · 당기는 쪽 · 거포일수록 대형 파울봄이 자주 나온다
+                   · 파울봄 일부(50%)는 기존 VR_SEQ 흐름(비디오 판독 요청 → 원심 유지 · 파울 선언!)만 빌려 쓰고
+                     판정·결과·기록·st.vr/vrUsed 는 건드리지 않는다 (이 타석에 진짜 VR 이 이미 걸렸으면 생략) */
+                const foulPullSide = (batSideHand === 'L') ? 'R' : 'L';
+                const bombP = LIVE_FOUL_BOMB.chance
+                    * ((foulSideRoll === foulPullSide) ? LIVE_FOUL_BOMB.pullMult : 1)
+                    * ((batter && batter.power) ? LIVE_FOUL_BOMB.powerMult : 1);
+                if (liveCsHash(st, 201) < bombP) {
+                    drama.foulBomb = foulSideRoll;
+                    drama.foulBombVar = (liveCsHash(st, 202) < 0.5) ? 0 : 1;
+                    if (!vr && liveCsHash(st, 203) < LIVE_FOUL_BOMB.vrShare
+                        && liveVrUsed(st) < LIVE_VR.maxPerGame && liveVrLeft(st, batSide) > 0) {
+                        drama.foulBombVr = true;
+                    }
+                } else if (liveCsHash(st, 204) < LIVE_FOUL_NOTICE.chance) {
+                    const nt = LIVE_FOUL_NOTICE.texts;
+                    drama.foulNotice = nt[Math.min(nt.length - 1, Math.floor(liveCsHash(st, 205) * nt.length))];
+                }
             }
         }
     }
@@ -35894,11 +36257,13 @@ function liveResolveAtBat(st) {
     let assistMove = null;
     let vrAssist = null;
     if ((kind === '1B' || kind === 'SAC') && !bunt && st.outs < 2) {
-        const ofPos = (fpos === 'LF' || fpos === 'CF' || fpos === 'RF') ? fpos : liveNearestFielder(['LF', 'CF', 'RF'], ball || [170, 200]);
+        const ofPos = (fpos === 'LF' || fpos === 'CF' || fpos === 'RF') ? fpos : (ofNear1B || liveNearestFielder(['LF', 'CF', 'RF'], ball || [170, 200]));
         const baseIdx = st.bases[2] ? 2 : (st.bases[1] ? 1 : -1);
         if (ofPos && baseIdx >= 0) {
             const fp = liveFielderPlayer(st, fldSide, ofPos);
-            if (fp && fp.ovr >= 80 && Math.random() < 0.035) {
+            /* ⚾ 2027-01-02 찹퍼·굴절 연출(chopper/pitcherDeflect)은 보살 결과를 내지 않지만, 난수 소비는 똑같이 하도록
+               Math.random() 호출 뒤에 연출 플래그를 검사한다 (고정 시드 흐름 보존) */
+            if (fp && fp.ovr >= 80 && Math.random() < 0.035 && !drama.chopper && !drama.pitcherDeflect) {
                 const runner = st.bases[baseIdx];
                 /* 📺 비디오 판독 — 홈/3루 태그 아웃 확인. 보살 성립 여부를 먼저 결정해 베이스·아웃·기록을 일관되게 맞춘다 */
                 vrAssist = liveVideoReviewHash(st, batSide, 'ASSIST', baseIdx === 2 ? '홈 태그 아웃' : '3루 태그 아웃');
@@ -35925,6 +36290,10 @@ function liveResolveAtBat(st) {
     }
 
     const basesBefore = st.bases.map(x => x || null);
+    /* 🏃 2사 만루 풀카운트 — 이 타석 주자 3명(1·2·3루)을 모델이 전원 스타트 점프로 그린다 */
+    if (drama.fullCountJump) {
+        drama.fcJump = basesBefore.map((r, i) => (r ? { pid: r.pid, name: r.name || '', from: String(i + 1) } : null)).filter(Boolean);
+    }
 
     /* ⚾ 2027-01-01 내야 땅볼 다양화 · 야수선택(FC) · 특수 아웃 · 희귀 명장면 · 2아웃 자동 스타트
        · 신규 랜덤 호출 0건 — 이 타석의 아웃 롤(outRoll) 조건부 재매핑과 liveCsHash 결정적 해시만 사용
@@ -36046,7 +36415,17 @@ function liveResolveAtBat(st) {
             }
             if (!groundPlan) {
                 /* ⑧ 기본 진루타 — 1루 주자 반드시 2루 포스 진루(1루에 얼어붙지 않는다) · 1·2루/만루 전원 한 베이스 포스 진루 */
-                if (!drama.dive && fpos === '1B' && liveCsHash(st, 614) < GVAR.self3U) {
+                if (!drama.dive && fpos === 'P' && liveCsHash(st, 252) < LIVE_BARREL.pitcherSnag) {
+                    /* 🧤 2027-01-02 투수 강습 타구 반사 캐치 — 투수 앞 땅볼 변주 중 일부(연출 전용 · liveCsHash · 결과/아웃 동일) */
+                    drama.pitcherSnag = true;
+                    drama.pitcherSnagName = (pitcher && pitcher.name) || '투수';
+                    const psx = 170 + Math.round((liveCsHash(st, 253) - 0.5) * 12);
+                    const psy = 196 + Math.round(liveCsHash(st, 254) * 10);
+                    const psC = liveClampFairOf(psx, psy, LIVE_FIELD_MAX_R, 8);
+                    ball = [Math.round(psC[0]), Math.round(psC[1])];
+                    arc = 11;
+                    text = `${batter.name} 투수 강습 타구 — ${drama.pitcherSnagName} 반사 캐치!!${gDivSuffix}`;
+                } else if (!drama.dive && fpos === '1B' && liveCsHash(st, 614) < GVAR.self3U) {
                     /* 1루수 직접 베이스 터치(3U) — 송구 없이 스스로 1루를 밟는다(모델의 selfStep 이 그린다) */
                     const bag = LIVE_THROW_XY['1'];
                     ball = [bag[0] + Math.round((liveCsHash(st, 615) - 0.5) * 10), bag[1] + Math.round((liveCsHash(st, 616) - 0.5) * 8)];
@@ -36086,8 +36465,8 @@ function liveResolveAtBat(st) {
         const fb0 = liveFielderBasePos({ lastPlay: { preShift: preShift } })[fpos] || null;
         const clearOfFielder = (xy) => !fb0 || Math.hypot(xy[0] - fb0[0], xy[1] - fb0[1]) > 6;
         if (dd0 >= 140 && liveCsHash(st, 623) < OVAR.robHr) {
-            /* 🧤 담장 점프 캐치(홈런 도둑질) — 극저확률 · 담장 앞까지 물러나 점프해 낚아챈다 */
-            const rr0 = Math.min(LIVE_FIELD_MAX_R - 1, Math.max(184, dd0 + 22));
+            /* 🧤 담장 점프 캐치(홈런 도둑질) — 극저확률 · 담장 앞까지 물러나 점프해 낚아챈다 (점프 12px) */
+            const rr0 = Math.min(LIVE_FIELD_MAX_R - 0.5, Math.max(188, dd0 + 24));
             const b0 = [Math.round(170 + dx0 / dd0 * rr0), Math.round(258 + dy0 / dd0 * rr0)];
             if (clearOfFielder(b0)) {
                 ball = b0; arc = Math.max(arc, 80);
@@ -36117,6 +36496,7 @@ function liveResolveAtBat(st) {
     if (kind === '2B' && !bunt && liveCsHash(st, 621) < OVAR.grDouble) {
         /* ⚾ 인정 2루타(그라운드 룰 더블) — 잔디에 한 번 바운드된 공이 펜스를 넘는다 · 주자 전원 2베이스(1루 주자 홈인 보장) */
         drama.grDouble = true;
+        drama.fenceBounce = false; drama.sliceDrive = '';
         throwTo = '';
         text = `${batter.name} 인정 2루타(그라운드 룰 더블)! 잔디에 한 번 바운드된 공이 펜스를 넘었습니다`;
     }
@@ -36142,7 +36522,8 @@ function liveResolveAtBat(st) {
         fcTurnTwo: !!(fcInfo && fcInfo.turnTwo),
         fcR3Score: !!(fcInfo && fcInfo.r3Score),
         fcHitBall: !!(fcInfo && fcInfo.hitBall),
-        grDouble: !!drama.grDouble
+        grDouble: !!drama.grDouble,
+        dpHome: !!drama.dpHome
     });
     st.pushAgg = false;
     runs = adv.runs;
@@ -36271,7 +36652,9 @@ function liveResolveAtBat(st) {
             drama.groundAdv = advCodes.join('+');
             text = (drama.groundPlay === '3U')
                 ? `${batter.name} 1루수 땅볼 — 직접 베이스 밟고 아웃!${gDivSuffix} ` + movesTxt.join(', ')
-                : `${batter.name} ${outLabel} 아웃 — 땅볼 아웃 사이 ` + movesTxt.join(', ') + gDivSuffix;
+                : (drama.pitcherSnag
+                    ? `${batter.name} 투수 강습 타구 — ${drama.pitcherSnagName || '투수'} 반사 캐치!! ` + movesTxt.join(', ') + gDivSuffix
+                    : `${batter.name} ${outLabel} 아웃 — 땅볼 아웃 사이 ` + movesTxt.join(', ') + gDivSuffix);
         }
     }
 
@@ -36279,7 +36662,7 @@ function liveResolveAtBat(st) {
        · 안타 후: 타자주자가 2루로 (2루 비어 있고 홈인 또는 2루 주자 3루 진루가 있었을 때)
        · 희생플라이·태그업 뒤: 1루 주자가 2루로 */
     if (outsBefore < 2 && liveCsHash(st, 628) < OVAR.cutoffAdv) {
-        if (kind === '1B' && !bunt && !drama.assist && st.bases[0] && !st.bases[1]
+        if (kind === '1B' && !bunt && !drama.assist && !drama.chopper && !drama.pitcherDeflect && st.bases[0] && !st.bases[1]
             && String(st.bases[0].pid) === String(batter.pid) && (runs > 0 || basesBefore[1])) {
             const bRun = st.bases[0];
             st.bases[1] = bRun; st.bases[0] = null;
@@ -36353,7 +36736,7 @@ function liveResolveAtBat(st) {
     if (assistMove) movesOut = [assistMove].concat(movesOut);
     /* ⚾ 2027-01-01 — 투구 비행 시간 구속 연동: 이 타석 실제 구종·구속(결정적 해시 · Math.random 0회)을 먼저 뽑는다.
        도루 출발(L1)·체크스윙 시작(csStart)·타석 모션(모델의 pitchT)이 모두 같은 pitchTNow 를 공유한다 */
-    const pitchFinal = livePickPitchOf(livePlayerOf(st, fldSide, pitcher.pid), kind, text, st.paNo);
+    const pitchFinal = drama.ibb ? null : livePickPitchOf(livePlayerOf(st, fldSide, pitcher.pid), kind, text, st.paNo);
     const pitchTNow = livePitchT({ pitch: pitchFinal });
     /* 도루 성공 — 타구가 이어져도 도루 주루(1→2 · 투구 릴리스 출발)를 버리지 않는다 (L1) */
     if (stealMove) {
@@ -36378,7 +36761,7 @@ function liveResolveAtBat(st) {
        · csStart 는 타석 시작 기준 절대 시각(1x 초) — 빌드업 배너가 아직 떠 있으면 그 뒤로 미룬다 */
     if (cs && drama.cs !== cs) {
         drama.cs = cs;
-        const preBase = (drama.foul ? (pitchTNow + LIVE_FOUL_T) : 0) + (drama.full ? LIVE_FULL_T : 0) + (drama.breath ? (Number(drama.breathT) || 0.45) : 0);
+        const preBase = (drama.foul ? (pitchTNow + liveFoulCutRawOf(drama, liveSpeedNorm(st.speed), pitchTNow)) : 0) + (drama.full ? LIVE_FULL_T : 0) + (drama.breath ? (Number(drama.breathT) || 0.45) : 0);
         const preBannerEnd = Math.max(
             drama.foul ? 0.50 : 0,
             drama.full ? 1.52 : 0,
@@ -36397,7 +36780,7 @@ function liveResolveAtBat(st) {
     const vrFinal = vr || vrAssist || null;
     /* ⚾ 실제 구종 연동 — 타석 결과(kind·text)가 정해진 뒤 연출용 구종·구속을 결정적 해시로 고른다(Math.random 0회).
        ABS 판정(2D 바·3D ABS 리플레이 HUD) 과 타석 객체가 같은 선택 결과(pitch)를 쓴다 */
-    const absFinal = (cs && cs.decisive) ? liveCheckSwingAbs(st, cs) : liveAbsOf(st, kind, text);
+    const absFinal = drama.ibb ? null : ((cs && cs.decisive) ? liveCheckSwingAbs(st, cs) : liveAbsOf(st, kind, text));
     if (absFinal && pitchFinal) absFinal.pitch = pitchFinal;
     st.lastPlay = {
         kind: kind, side: batSide, ball: ball, arc: arc, runs: runs,
@@ -36601,6 +36984,8 @@ function liveRevealSpan(st) {
         (m.covers || []).forEach(cv => { t = Math.max(t, (Number(cv.begin) || 0) + (Number(cv.dur) || 0)); });
         /* ⏱ 체크스윙 시퀀스(어필 → VR → 판정)가 끝나기 전에는 결과를 공개하지 않는다 — 판독 중 스포일러 방지 */
         if (m.csSeq && m.csSeq.end) t = Math.max(t, m.csSeq.end);
+        /* ♻️ 폴대 직격 홈런 판독(poleVr) — 판독 결과 배너가 끝나기 전에는 결과(점수·피드)를 공개하지 않는다 */
+        if (m.vrSeqEnd && st && st.lastPlay && st.lastPlay.drama && st.lastPlay.drama.poleVr) t = Math.max(t, m.vrSeqEnd);
         return Math.max(0.16, t);
     } catch (e) { return 1.1; }
 }
@@ -37692,7 +38077,7 @@ function liveCuePlay(st) {
     const breathS = (lp.drama && lp.drama.breath) ? Math.max(0.2, Number(lp.drama.breathT) || 0.45) : 0;
     /* ⚾ 2027-01-01 — 투구 비행 시간도 구속 연동(livePitchT) — 모델(m.pitchT)과 같은 투구 시각을 공유한다 */
     const pitchS = livePitchT(lp);
-    const foulPreS = ((lp.drama && lp.drama.foul) ? (pitchS + LIVE_FOUL_T) : 0);
+    const foulPreS = ((lp.drama && lp.drama.foul) ? (pitchS + liveFoulCutRawOf(lp.drama, sp, pitchS)) : 0);
     const preS = foulPreS + ((lp.drama && lp.drama.full) ? LIVE_FULL_T : 0) + breathS;
     const at = (preS + pitchS) / sp;   /* 타격 순간 */
     const kind = lp.kind;
@@ -38954,6 +39339,31 @@ const LIVE_PITCH_T = 0.40;      /* 0.22 × 1.82 — 기준(140km/h) 투구 비�
 const LIVE_HOLD_T = 0.11;       /* 0.06 × 1.83 */
 const LIVE_THROW_T = 0.46;      /* 0.26 × 1.77 */
 const LIVE_FOUL_T = 0.52;       /* 0.30 × 1.73 — 파울 타구가 관중석까지 날아가는 시간 */
+/* 💥 2027-01-02 아슬아슬 파울봄(파울폴 바깥으로 살짝 벗어난 대형 파울) — 연출 전용 · liveCsHash · Math.random 0회
+   · 일반 파울 선행 컷(0.52s · [33,149]/[307,149])과 달리, 심장을 조이는 높은 포물선으로 파울폴 바깥 깊은 코너에 떨어진다
+   · 경로(2차 베지어)는 홈(pitchEnd)에서 출발해 이른 구간에 파울 라인을 벗어난 뒤 착지점 [14,118]/[326,118] (파울 라인 바깥 16px · r≈210)까지
+     줄곧 라인 바깥에 머문다 — 페어/파울 시각 모순 없음 */
+const LIVE_FOUL_BOMB_T = 0.95;   /* 대형 파울봄 비행 시간 (1x) */
+const LIVE_FOUL_BOMB_B1 = 0.90;  /* '아슬아슬 파울!' 배너 최소 가독 (1x) */
+const LIVE_FOUL_BOMB_B2 = 1.20;  /* 생생한 멘트 배너 최소 가독 (1x) */
+const LIVE_FOUL_BOMB = {
+    chance: 0.05, pullMult: 1.35, powerMult: 1.25, vrShare: 0.50,
+    landL: [14, 118], landR: [326, 118], ctrlL: [-24, 96], ctrlR: [364, 96]
+};
+/* 📢 관중석 파울 — 가끔 들리는 장내 아나운서 멘트 (파울! 배너 위에 겹치지 않는 자막 한 줄) */
+const LIVE_FOUL_NOTICE = {
+    chance: 0.13,
+    texts: ['📢 관중석 파울! 파울타구에 주의하세요~', '📢 파울타구에 주의하세요!', '📢 관중석으로 날아든 파울타구 — 주의하세요!']
+};
+function liveFoulCutRawOf(dr, sp, pitchT) {
+    /* 파울 선행 컷 길이(1x 초 · raw) — 일반 파울 LIVE_FOUL_T 그대로 · 대형 파울봄은 배너·VR 시퀀스까지 포함 */
+    if (!dr || !dr.foul) return 0;
+    if (!dr.foulBomb) return LIVE_FOUL_T;
+    const T = (s) => Math.round((s / sp) * 1000) / 1000;
+    const b1 = Math.max(0.75, T(LIVE_FOUL_BOMB_B1)), b2 = Math.max(0.80, T(LIVE_FOUL_BOMB_B2));
+    const real = Math.max(T(LIVE_FOUL_BOMB_T), b1 + 0.02 + b2 + 0.02 + (dr.foulBombVr ? (liveVrSeqOf(sp).end + T(0.06)) : T(0.10)));
+    return Math.round((T(pitchT) + real) * sp * 1000) / 1000 - pitchT;
+}
 const LIVE_FOUL_PRE_T = LIVE_PITCH_T + LIVE_FOUL_T;   /* 파울 선행 컷 총 길이 0.92s — 짧은 투구(0.40) → 스윙·파울 타구(0.52) (구속 정보 없는 기본값) */
 /* 💥 파울 선행 컷 임팩트 버스트 지속 시간(배속 환산 초) — 배속을 따라가되 4x(0.42/4=0.105초)에서도
    눈에 남도록 최소 바닥값 0.22초를 둔다. liveSwingArcSvg(정적 마크업) · rAF(liveMotionStart) · endT 가 함께 읽는다 */
@@ -39089,6 +39499,44 @@ function liveCornerRipSpot(st, side, kind, saltY, saltM, hug) {
     const dx = (258 - y) - m;
     return [Math.round(170 + (left ? -1 : 1) * dx), y];
 }
+/* ⚾ 2027-01-02 타구 착지 구역 다양화 · 점프 캐치 · 2차 수비 — 전부 연출 전용(liveCsHash · Math.random 0회)
+   ① 1루타: 수비 사이를 가르는 텍사스 · 깊은 중전 안타까지 넓힌다 (좌전·중전·우전 고전 지터는 그대로 유지)
+   ② 2루타·3루타: 깊은 좌·우중간 갭 · 중견수 키 넘기는 타구
+   ③ SS·2B 점프 캐치(직선타 아웃 일부) · 텍사스/갭 타구의 2차 수비(백업·컷오프 회전) */
+const LIVE_HIT1B_SCATTER = {
+    classic: 0.48, ssTexas: 0.17, twoBTexas: 0.17, center: 0.18,
+    ssX: [124, 146], ssY: [124, 140], twoBX: [194, 216], twoBY: [124, 140],
+    centerX: [158, 182], centerY: [118, 138]
+};
+const LIVE_OF_GAP = {
+    gapL: [96, 128], gapR: [212, 244], gapY: [76, 98],
+    cfX: [148, 192], cfY: [72, 90],
+    twoBDeep: 0.34, twoBCF: 0.16, threeBDeep: 0.30, threeBCF: 0.14,
+    cutK: 0.42,        /* 갭 → 목표 베이스 사이 컷오프 지점 비율 */
+    landYMin: 44, pickYMin: 52
+};
+const LIVE_JUMP_CATCH = { share: 0.34, jumpH: 12, jumpScale: 0.18, jumpDur: 0.42, lead: 0.16 };
+const LIVE_POLE_HR = { chance: 0.045, vrShare: 0.62, angIn: 1.3, r: 196, pullShare: 0.70 };
+/* ⚾ 2027-01-02 배럴·변칙 타구 5종 + 만루 작전 + 자동 고의사구 — 연출·결정 보조 (liveCsHash 전용 · Math.random 0회)
+   ① 펜스 직격 1바운드 2루타 ② 담장 앞 홈런 도둑(점프 캐치) ③ 높은 바운드 찹퍼 내야안타
+   ④ 투수 강습 반사 캐치 / 글러브 굴절 내야안타 ⑤ 좌우로 크게 휜 원정대형 라인드라이브 2·3루타 */
+const LIVE_BARREL = {
+    fenceBounce: 0.34,       /* 남은 일반 2루타 중 펜스 직격 1바운드 2루타 비율 */
+    fenceR: 204,             /* 공이 담장을 맞는 반경 (펜스 라인 208 안쪽) */
+    robHrJumpH: 12,          /* 홈런 도둑 점프 높이 */
+    chopper: 0.11,           /* 일반 1루타 중 높은 바운드 찹퍼 내야안타 비율 */
+    pitcherSnag: 0.55,       /* 투수 앞 땅볼 변주 중 반사 캐치 비율 */
+    pitcherDeflect: 0.13,    /* 일반 1루타 중 투수 글러브 굴절 내야안타 비율 */
+    sliceShare: 0.34         /* 남은 일반 2·3루타 중 크게 휜 라인드라이브 비율 */
+};
+/* 🛑 만루 위기 마운드 방문 — 잠깐의 흐름 끊기 (1x 기준 1.15초) */
+const LIVE_MOUND_VISIT = { dur: 1.15, chance: 0.20, banner: 0.95 };
+/* ⚠️ 자동 고의사구 — 1루 비어 있는 득점권 · 1사 이상 · 후반 접전 · 강한 타자일 때 BB 중 일부를 자동 고의사구로 */
+const LIVE_IBB = { chance: 0.24 };
+/* 🏃 2사 만루 풀카운트 전원 자동 스타트 */
+const LIVE_FC_JUMP = { lead: 0.08, step: 0.34, jumpH: 4, jumpScale: 0.05 };
+const LIVE_TEXAS_HOP = { back: 13, side: 4, jumpH: 7, jumpScale: 0.05 };
+const LIVE_TEXAS_BAN = { jumpDur: 0.30 };
 const LIVE_LINER_FLY = { OF: 0.72, IF: 0.62, hot: 0.40, HIT: 0.74 };   /* 기본 비행 시간 배율 — 낮고 빠르게 */
 const LIVE_LINER_ARC = { OF: [12, 16], IF: [12, 16], hot: [7, 10], hit1B: [12, 16], hit2B: [13, 16] };
 /* 🧤 2026-12-29 — 얕은 외야 뜬공(내야 흙 바로 뒤 잔디) — 2026-12-29 승진님:
@@ -39223,15 +39671,19 @@ function liveDefenseShiftOf(st) {
     const signKind = (st && st.lastPlay && st.lastPlay.sign) || '';
     const tacId = (st && st.tac && st.tac[batSide] && st.tac[batSide].id) || '';
     const diff = Math.abs((Number(st && st.runsA) || 0) - (Number(st && st.runsB) || 0));
-    /* ① 내야 전진 — 3루 주자 있고 0·1사(홈에서 한 점 끊기), 또는 9회 이후 1점 차 이내 승부 */
-    const infieldIn = (!!bases[2] && outs < 2) || (inning >= 9 && half === 'BOT' && diff <= 1);
+    /* ① 내야 전진 — 3루 주자 있고 0·1사(홈에서 한 점 끊기), 또는 9회 이후 1점 차 이내 승부
+       ⚾ 2027-01-02 만루에서 점수 차 2점 이상이면 전진 수비 대신 평범한/병살 깊이로 물러나 1점을 주고 2아웃을 잡는다
+       (동점·1점 차 승부에서만 전진 수비 · KBO 현실 고증) */
+    const basesLoaded = !!(bases[0] && bases[1] && bases[2]);
+    const infieldIn = ((!!bases[2] && outs < 2) && !(basesLoaded && diff >= 2))
+        || (inning >= 9 && half === 'BOT' && diff <= 1);
     /* ② 번트 경계 — 1루(또는 1·2루) 주자, 0·1사에서 하위타선·발 빠른 타자·번트/작전 상황 */
     const oneRunOn = !!bases[0] && !bases[2];
     const bunt = outs < 2 && (oneRunOn || signKind === 'SQUEEZE')
         && (orderIdx >= 6 || !!batter.sb || signKind === 'BUNT' || signKind === 'SQUEEZE' || signKind === 'HIT_RUN'
             || tacId === 'SMALL_BALL' || tacId === 'SPEED');
-    /* ③ 병살 시프트 — 1루(또는 1·2루) 주자, 0·1사 */
-    const dp = outs < 2 && oneRunOn;
+    /* ③ 병살 시프트 — 1루(또는 1·2루) 주자, 0·1사 · 만루 & 2점 차 이상은 '병살 수비' 깊이로 전환 */
+    const dp = outs < 2 && (oneRunOn || (basesLoaded && diff >= 2));
     /* ④ 외야 깊게 — 거포 · 클린업(3~5번) 타자, 또는 2사에 앞서가는 팀의 타석 */
     const deep = !!batter.power || (orderIdx >= 2 && orderIdx <= 4)
         || (outs === 2 && !!(st && st.lead) && st.lead.side === batSide);
@@ -39857,27 +40309,31 @@ function liveActionModelPlay(st) {
     const vrOver = !!(vrInfo && vrInfo.overturned);
     /* 📺 판독 배너 — 심판 최초 판정 → 판독 요청 → 판독 중… → 최종 결과 4단계.
        단계마다 겹치지 않게 앞 배너가 끝난 뒤 다음 배너가 뜬다 (1x 기준 초 → T() 로 배속 반영) */
-    const VR_SEQ = (() => {
-        /* 🐢 2027-01-01 승진님 "배속에서 판독 배너가 너무 빨리 지나간다" — 배속(T)을 따라가되 최소 가독 시간(바닥값)을 둔다:
-           2x 에서 0.43~0.60초로 지나가던 것이 2x·3x·4x 에서도 각 단계 0.70초 이상 유지된다 */
-        const d0 = Math.max(0.75, T(0.95)), g01 = T(0.02), d1 = Math.max(0.70, T(0.86)), g12 = T(0.02),
-            d2 = Math.max(0.75, T(0.90)), g23 = T(0.06), d3 = Math.max(0.95, T(1.2));
-        const o1 = d0 + g01, o2 = o1 + d1 + g12, o3 = o2 + d2 + g23;
-        return { d0: d0, d1: d1, d2: d2, d3: d3, o1: o1, o2: o2, o3: o3, end: o3 + d3 };
-    })();
+    const VR_SEQ = liveVrSeqOf(sp);   /* 📺 판독 4단계 시퀀스 길이 — liveVrSeqOf 공용 (파울 선행 컷 길이 계산과 같은 값) */
     const vrR3 = v => Math.round(Number(v) * 1000) / 1000;
     /* 📺 판독 배너 — 심판 최초 판정 → 요청 → 판독 중… → 결과 (판독이 걸린 타석은 OUT! 배너가 이 시퀀스로 대신된다) */
-    const pushVrBanners = (baseAt) => {
-        if (!vrInfo) return;
+    /* 📺 판독 배너 — 심판 최초 판정 → 요청 → 판독 중… → 결과 (판독이 걸린 타석은 OUT! 배너가 이 시퀀스로 대신된다)
+       ♻️ 2027-01-02 폴대 직격 홈런(POLE_HR) · 아슬아슬 파울봄(FOUL_POLE)도 이 4단계를 그대로 쓰되 vi 인자로
+       시각 전용 판독 정보를 넘긴다 (기존 st.vr·vrUsed 미소모 · 결과는 항상 원심 유지) */
+    const pushVrBanners = (baseAt, vi) => {
+        const info = vi || vrInfo;
+        if (!info) return;
+        const ov = vi ? !!info.overturned : vrOver;
+        const tp = info.type || '';
         const bAt = Math.round(Number(baseAt || 0) * 1000) / 1000;
-        const resTxt = vrOver
-            ? (vrInfo.type === 'POLE' ? '🔁 판정 번복 · 홈런!' : '🔁 판정 번복 · SAFE!')
-            : (vrInfo.type === 'POLE' ? '원심 유지 · 2루타' : (vrInfo.type === 'DP' ? '원심 유지 · 병살 OUT' : '원심 유지 · OUT'));
-        m.banners.push({ text: liveVrFirstText(vrInfo.type), tone: 'rose', at: vrR3(bAt), dur: VR_SEQ.d0 });
-        m.banners.push({ text: '📺 비디오 판독 요청!', tone: 'sky', at: vrR3(bAt + VR_SEQ.o1), dur: VR_SEQ.d1 });
+        const resTxt = ov
+            ? (tp === 'POLE' ? '🔁 판정 번복 · 홈런!' : '🔁 판정 번복 · SAFE!')
+            : (tp === 'POLE' ? '원심 유지 · 2루타'
+                : (tp === 'DP' ? '원심 유지 · 병살 OUT'
+                    : (tp === 'POLE_HR' ? '원심 유지 · 폴대 직격 홈런!'
+                        : (tp === 'FOUL_POLE' ? '원심 유지 · 파울 선언!' : '원심 유지 · OUT'))));
+        const reqTxt = tp === 'POLE_HR' ? '📺 비디오 판독 요청! (홈런/파울 여부)'
+            : (tp === 'FOUL_POLE' ? '📺 비디오 판독 요청! (파울/홈런 여부)' : '📺 비디오 판독 요청!');
+        m.banners.push({ text: liveVrFirstText(tp), tone: 'rose', at: vrR3(bAt), dur: VR_SEQ.d0 });
+        m.banners.push({ text: reqTxt, tone: 'sky', at: vrR3(bAt + VR_SEQ.o1), dur: VR_SEQ.d1 });
         m.banners.push({ text: '📺 판독 중…', tone: 'slate', plain: true, at: vrR3(bAt + VR_SEQ.o2), dur: VR_SEQ.d2 });
-        m.banners.push({ text: resTxt, tone: vrOver ? 'green' : 'gold', at: vrR3(bAt + VR_SEQ.o3), dur: VR_SEQ.d3 });
-        m.vr = { at: vrR3(bAt + VR_SEQ.o1), overturned: vrOver, type: vrInfo.type || '' };
+        m.banners.push({ text: resTxt, tone: ov ? 'green' : 'gold', at: vrR3(bAt + VR_SEQ.o3), dur: VR_SEQ.d3 });
+        m.vr = { at: vrR3(bAt + VR_SEQ.o1), overturned: ov, type: tp };
         m.vrSeqEnd = vrR3(bAt + VR_SEQ.end);
     };
     /* 판독 결과 배너가 끝난 뒤에 워크가 출발하도록 워크 시각을 계산한다 (판독이 없으면 null → 기본 outT+0.16) */
@@ -39942,6 +40398,8 @@ function liveActionModelPlay(st) {
             : ((kind === '2B') ? LIVE_CORNER_RIP.fly2B : LIVE_CORNER_RIP.fly1B);
         fly = Math.round(fly * flyK * 1000) / 1000;
     }
+    /* ⚾ 2027-01-02 좌우로 크게 휜 원정대형 라인드라이브 2·3루타 — 낮고 빠르게 날아가 홀을 가르고 코너로 휜다 */
+    if (dr.sliceDrive && !bunting && !linerKind && !dr.cornerRip) fly = Math.round(fly * 0.66 * 1000) / 1000;
     /* ⚾ 당겼치기·밀어치기 — 타자 손 기준 당기는 쪽 x 방향 (우타 -1 · 좌타 +1).
        타구가 당기는 쪽으로 갔으면 'pull', 반대쪽이면 'oppo', 가운데는 'C' */
     const batSideHand2 = (lp.batSide === 'L') ? 'L' : 'R';
@@ -39952,9 +40410,10 @@ function liveActionModelPlay(st) {
         return (dx * pullDir > 0) ? 'pull' : 'oppo';
     };
     const contact = pitchT;
-    /* ⚾ 2026-12-30 — pre 는 빌드업(파울 선행 컷·풀카운트·숨 고르기)만. 체크스윙 시퀀스는 투구 뒤로 분리한다.
+    /* ⚾ 2026-12-30 — pre 는 빌드업(파울 선행 컷·풀카운트·숨 고르기·마운드 방문)만. 체크스윙 시퀀스는 투구 뒤로 분리한다.
        파울 선행 컷의 짧은 투구도 같은 pitchT 를 쓴다 */
-    const pre = (dr.foul ? (pitchT + LIVE_FOUL_T) : 0) + (dr.full ? LIVE_FULL_T : 0) + (dr.breath ? (Number(dr.breathT) || 0.45) : 0);
+    const pre = (dr.foul ? (pitchT + liveFoulCutRawOf(dr, sp, pitchT)) : 0) + (dr.full ? LIVE_FULL_T : 0) + (dr.breath ? (Number(dr.breathT) || 0.45) : 0)
+        + (dr.moundVisit ? (Number(dr.moundVisit.dur) || LIVE_MOUND_VISIT.dur) : 0);
     m.pre = T(pre);
     m.contactAt = T(pre + contact);   /* 타격(임팩트) 시각 — 투구 궤적·스윙·배트·타구가 모두 이 순간을 공유 */
     if (dr.breath) m.breath = { dur: T(Number(dr.breathT) || 0.45) };
@@ -40045,9 +40504,30 @@ function liveActionModelPlay(st) {
         m.covers.push(cv);
         return cv;
     };
-    /* 🧭 컷오프 지점 — 시프트가 반영된 실제 수비 위치(liveFielderBasePos) 기준. 좌익 쪽은 유격수, 우익 쪽은 2루수 자리로 공이 간다 */
+    /* 🛑 2027-01-02 만루 위기 마운드 방문 — 포수가 마운드 앞까지 걸어가 이야기를 나누고 돌아온다 (Math.random 0회) */
+    if (dr.moundVisit && fposXY.C) {
+        const mvRaw = Number(dr.moundVisit.dur) || LIVE_MOUND_VISIT.dur;
+        const mVisit = [LIVE_MOUND_XY[0], LIVE_MOUND_XY[1] + 9];
+        const mvTok = mkChase('C', fposXY.C, [mVisit, fposXY.C], Math.max(0.3, mvRaw - 0.04), 0.04, 0);
+        if (mvTok) {
+            mvTok.cruise = true;
+            mvTok.role = 'moundVisit';
+            m.covers.push(mvTok);
+        }
+        m.moundVisit = { dur: T(mvRaw), at: T(0.04), to: [mVisit[0], mVisit[1]] };
+    }
+    /* 🧭 컷오프 지점 — 시프트가 반영된 실제 수비 위치(liveFielderBasePos) 기준. 좌익 쪽은 유격수, 우익 쪽은 2루수 자리로 공이 간다
+       ↔️ 2027-01-02 깊은 갭·중견수 키 넘김(ofGap) · 크게 휜 라인드라이브(sliceDrive) 2·3루타는 내야수(SS/2B)가 회전해 받는다 */
     const cutPointOf = (cutKey) => {
         if (cutKey === '2' || !fposXY[cutKey]) return LIVE_THROW_XY['2'].slice();
+        if ((dr.ofGap || dr.sliceDrive) && spot && (cutKey === 'SS' || cutKey === '2B') && (kind === '2B' || kind === '3B')) {
+            const bagT = (kind === '3B') ? LIVE_THROW_XY['3'] : LIVE_THROW_XY['2'];
+            const k = LIVE_OF_GAP.cutK;
+            const gx = bagT[0] + (spot[0] - bagT[0]) * k;
+            const gy = bagT[1] + (spot[1] - bagT[1]) * k;
+            const cl = liveClampFairOf(gx, gy, LIVE_FIELD_MAX_R, 12);
+            return [r1(cl[0]), r1(cl[1])];
+        }
         return [fposXY[cutKey][0], fposXY[cutKey][1]];
     };
     /* 🧭 컷오프 야수 토큰 — 컷 지점이 그의 수비 위치와 다를 때만(>3px) 움직이는 토큰을 만들어 주고,
@@ -40259,8 +40739,15 @@ function liveActionModelPlay(st) {
         let vx = sp[0] - fp[0], vy = sp[1] - fp[1];
         let d = Math.hypot(vx, vy);
         if (d < 0.001) { vx = 0; vy = 1; d = 1; }
-        let ux = vx / d, uy = vy / d;
         let lx = sp[0], ly = sp[1];
+        /* ↔️ 2027-01-02 중견수 키 넘기는 타구(ofGap === 'CF') — 착지점을 중견수 실제 자리(시프트 반영) 뒤쪽(외야 쪽)으로 옮겨
+           '머리 위를 넘어 뒤에 떨어지는' 그림이 되게 한다 (그 뒤 담장 앞까지 굴러 멈춘다) */
+        const overCF = (dr.ofGap === 'CF');
+        if (overCF) ly = Math.min(ly, fp[1] - 18);
+        vx = lx - fp[0]; vy = ly - fp[1];
+        d = Math.hypot(vx, vy);
+        if (d < 0.001) { vx = 0; vy = -1; d = 1; }
+        const ux = vx / d, uy = vy / d;
         /* ⚡ 허그 페어볼(파울 라인 바짝) — 착지점은 이미 파울 라인 안쪽 6~9px(베이스 페어 통과 지점).
            야수와의 간격 때문에 안쪽으로 밀지 않고 라인을 타고 코너로 빠지게 둔다 */
         if (!hugLine && d < LIVE_HIT_GAP) {
@@ -40268,7 +40755,7 @@ function liveActionModelPlay(st) {
             lx += ux * add; ly += uy * add;
         }
         lx = Math.max(hugLine ? 30 : 36, Math.min(hugLine ? 310 : 304, lx));
-        ly = Math.max(88, Math.min(212, ly));
+        ly = Math.max(dr.ofGap ? LIVE_OF_GAP.landYMin : 88, Math.min(212, ly));
         /* 좌우 파울 라인(홈 [170,258] 기준) 안쪽으로 클램프 — 내야 모서리 야수 앞으로 밀린 착지점이 파울 지역에 떨어지지 않게 */
         const fairClamp = (x, y, mgn) => {
             const half = Math.max(6, (258 - y) - mgn);
@@ -40308,7 +40795,7 @@ function liveActionModelPlay(st) {
             py = Math.max(70, Math.min(214, py));
         } else {
             px = Math.max(30, Math.min(310, px));
-            py = Math.max(84, Math.min(214, py));
+            py = Math.max(dr.ofGap ? LIVE_OF_GAP.pickYMin : 84, Math.min(214, py));
             px = fairClamp(px, py, 6);
             const pickC = liveClampFairOf(px, py, LIVE_FIELD_MAX_R, 6);
             px = pickC[0]; py = pickC[1];
@@ -40433,14 +40920,21 @@ function liveActionModelPlay(st) {
        이제 선행 컷 안에서 투구→스윙→파울 타구 순서를 눈으로 보여 주고, 파울 공이 날아가는 동안
        '파울!' 배너가 스윙(임팩트) 시점에 떠서 진짜 승부 투구가 시작되기(T(pre)) 전에 끝난다. */
     if (dr.foul) {
-        const left = (dr.foulSide === 'L');
+        const bombSide = (dr.foulBomb === 'L' || dr.foulBomb === 'R') ? dr.foulBomb : '';
+        const left = bombSide ? (bombSide === 'L') : (dr.foulSide === 'L');
         const foulContact = T(pitchT);          /* 짧은 투구가 홈에 닿아 스윙이 맞는 순간 */
         const foulSwingBegin = Math.max(0, Math.round((foulContact - 0.05 / sp) * 1000) / 1000);
+        /* 💥 2027-01-02 아슬아슬 파울봄 — 높은 포물선으로 파울폴 바깥 깊은 코너 [14,118]/[326,118]로 날아간다.
+           경로는 초반(배트를 떠난 직후) 이후 줄곧 파울 라인 바깥에 머물러 페어/파울 시각 모순이 없다 (연출 전용 · Math.random 0회) */
+        const bomb = !!bombSide;
+        const foulPath = bomb
+            ? `M${pitchEnd[0]} ${pitchEnd[1]} Q${left ? LIVE_FOUL_BOMB.ctrlL[0] : LIVE_FOUL_BOMB.ctrlR[0]} ${LIVE_FOUL_BOMB.ctrlL[1]} ${left ? LIVE_FOUL_BOMB.landL[0] : LIVE_FOUL_BOMB.landR[0]} ${LIVE_FOUL_BOMB.landL[1]}`
+            : (left ? `M${pitchEnd[0]} ${pitchEnd[1]} Q72 214 33 149` : `M${pitchEnd[0]} ${pitchEnd[1]} Q268 214 307 149`);
         m.foul = {
             side: left ? 'L' : 'R',
             /* 📐 파울 타구는 확장된 파울존 관중석 앞자리(d≈20)로 떨어진다 (왼쪽 [33,149] · 오른쪽 [307,149])
                — 짧은 투구가 홈을 지난 지점(pitchEnd)에서 끊김 없이 이어진다 */
-            path: left ? `M${pitchEnd[0]} ${pitchEnd[1]} Q72 214 33 149` : `M${pitchEnd[0]} ${pitchEnd[1]} Q268 214 307 149`,
+            path: foulPath,
             pitchPath: `M${P0[0]} ${P0[1]} ${pitchSeg}`,
             pitchBegin: 0,
             pitchDur: foulContact,
@@ -40450,14 +40944,57 @@ function liveActionModelPlay(st) {
             swingFadeDur: T(0.52),
             swingFollowBegin: Math.round((foulSwingBegin + 0.06 / sp) * 1000) / 1000,
             begin: foulContact,                       /* 파울 타구는 스윙(임팩트) 이후에 출발한다 */
-            dur: T(LIVE_FOUL_T)
+            dur: T(bomb ? LIVE_FOUL_BOMB_T : LIVE_FOUL_T)
         };
-        /* '파울!' 배너 — 2027-01-01 승진님 "파울 안떠서 오류같아보여"
-           예전엔 흐린 slate 톤에 T(LIVE_FOUL_T - 0.08) = 0.44 / 0.22 / 0.11초라 4x 에서는 눈에 담기도 전에 사라졌다.
-           · 밝은 amber(gold) 톤 + 배속과 무관한 최소 가독 시간 0.75초 바닥값 (삼진·볼넷·사구 OUT! 배너와 같은 규칙)
-           · 진짜 투구가 시작된 뒤까지 배너가 조금 남아도 다음 배너는 아랫줄에 쌓이고(liveBannerSvg),
-             liveAnimSpan 이 배너가 끝나는 시각까지 기다려 자동 재생에도 잘리지 않는다 */
-        m.banners.push({ text: '파울!', tone: 'gold', at: foulContact, dur: FOUL_BAN_T });
+        if (bomb) {
+            m.foul.bomb = bombSide;
+            const b1Dur = Math.max(0.75, T(LIVE_FOUL_BOMB_B1));
+            const b2Dur = Math.max(0.80, T(LIVE_FOUL_BOMB_B2));
+            m.banners.push({ text: '아슬아슬 파울!', tone: 'gold', at: foulContact, dur: b1Dur });
+            const b2At = Math.round((foulContact + b1Dur + 0.02) * 1000) / 1000;
+            const sideW = bombSide === 'L' ? '좌측' : '우측';
+            const vivid = dr.foulBombVar === 1
+                ? '😱 아찔한 파울홈런성 타구! 아슬아슬하게 파울폴을 벗어났습니다'
+                : `💨 ${sideW} 파울폴 바깥으로 살짝 벗어난 대형 파울!`;
+            m.banners.push({ text: vivid, tone: 'sky', at: b2At, dur: b2Dur });
+            if (dr.foulBombVr) {
+                const vrBase = Math.round((b2At + b2Dur + 0.02) * 1000) / 1000;
+                pushVrBanners(vrBase, { type: 'FOUL_POLE', overturned: false });
+            }
+            /* 코너 쪽 외야수 — 파울봄이 날아가는 동안 파울 라인 쪽으로 달려갔다 돌아온다 (실제 PA 수비 토큰과 겹치지 않게 덮치기 전에 복귀) */
+            const gOfPos = bombSide === 'L' ? 'LF' : 'RF';
+            const gOfFrom = fposXY[gOfPos] || LIVE_POS_XY[gOfPos];
+            const cornerC = liveClampFairOf(bombSide === 'L' ? 40 : 300, 122, LIVE_OF_BACKUP_R, 12);
+            if (gOfFrom && cornerC) {
+                m.covers.push({
+                    pos: gOfPos, from: gOfFrom.slice(), wps: [[r1(cornerC[0]), r1(cornerC[1])], [gOfFrom[0], gOfFrom[1]]],
+                    begin: T(pitchT + 0.04), dur: T(Math.min(0.86, LIVE_FOUL_BOMB_T * 0.92)),
+                    cruise: true, role: 'foulGlance'
+                });
+            }
+        } else {
+            /* '파울!' 배너 — 2027-01-01 승진님 "파울 안떠서 오류같아보여"
+               예전엔 흐린 slate 톤에 T(LIVE_FOUL_T - 0.08) = 0.44 / 0.22 / 0.11초라 4x 에서는 눈에 담기도 전에 사라졌다.
+               · 밝은 amber(gold) 톤 + 배속과 무관한 최소 가독 시간 0.75초 바닥값 (삼진·볼넷·사구 OUT! 배너와 같은 규칙)
+               · 진짜 투구가 시작된 뒤까지 배너가 조금 남아도 다음 배너는 아랫줄에 쌓이고(liveBannerSvg),
+                 liveAnimSpan 이 배너가 끝나는 시각까지 기다려 자동 재생에도 잘리지 않는다 */
+            m.banners.push({ text: '파울!', tone: 'gold', at: foulContact, dur: FOUL_BAN_T });
+            /* 📢 2027-01-02 관중석 파울 주의 안내 — 일반 파울 일부(13%)에만 장내 아나운서 멘트 한 줄 (파울! 캡슐 위에 겹치지 않는 자막) */
+            if (dr.foulNotice) {
+                m.banners.push({ text: dr.foulNotice, tone: 'slate', plain: true, pill: true,
+                    at: Math.round((foulContact + 0.06) * 1000) / 1000, dur: Math.max(0.60, T(0.78)) });
+            }
+        }
+    }
+
+    /* ---- ⚠️ 자동 고의사구 — 투구 0구, 스윙 없이 타자가 1루로 걸어 나간다 (KBO 2018+ 자동 IBB) ---- */
+    if (kind === 'BB' && dr.ibb) {
+        liveMovesFx(m, lp, T(0.34), st, { walkTrot: true });
+        liveFullCountJumpFx(m, st, lp, dr, T, pre, contact);
+        m.ibb = { at: T(0.04), dur: Math.max(0.75, T(1.6)) };
+        m.banners.push({ text: '⚠️ 고의사구!', tone: 'gold', at: T(0.04), dur: Math.max(0.75, T(1.6)) });
+        liveDramaFx(m, st, lp, dr, T(0.40));
+        return m;
     }
 
     /* ---- 투구만 있는 타석 (삼진·볼넷·몸에 맞는 공) ---- */
@@ -40501,6 +41038,7 @@ function liveActionModelPlay(st) {
                 m.banners.push({ text: 'OUT!', tone: 'rose', at: m.outAt, dur: RES_BAN_T });
                 addOutWalk(m.outAt, null);
             }
+            liveFullCountJumpFx(m, st, lp, dr, T, pre, contact);
             liveDramaFx(m, st, lp, dr, T(pre + contact + 0.30));
             return m;
         }
@@ -40539,6 +41077,7 @@ function liveActionModelPlay(st) {
                 m.banners.push({ text: '💥 몸에 맞는 공! 사구 출루', tone: 'rose', at: resAt, dur: HBP_BAN_T });
             }
         }
+        liveFullCountJumpFx(m, st, lp, dr, T, pre, contact);
         liveDramaFx(m, st, lp, dr, T(pre + contact + 0.30));
         return m;
     }
@@ -40728,8 +41267,9 @@ function liveActionModelPlay(st) {
     let fpos = (lp.fpos && fposXY[lp.fpos]) ? lp.fpos : '';
     if (!fpos) {
         if (isHit || kind === 'SAC') {
-            /* ⚾ 2루 베이스 근처 낙구(중전·내야 안쪽 안타)는 유격수·2루수가 우선 처리 — 중견수 침입 방지 */
-            fpos = (isHit && !bunt && liveNearSecondBase(spot))
+            /* ⚾ 2루 베이스 근처 낙구(중전·내야 안쪽 안타)는 유격수·2루수가 우선 처리 — 중견수 침입 방지
+               ↔️ 2027-01-02 텍사스·깊은 중전 안타(dr.texas)는 내야수 키를 넘어 외야에 떨어짐 → 가장 가까운 외야수가 앞으로 달려들어 줍는다 */
+            fpos = (isHit && !bunt && !dr.texas && liveNearSecondBase(spot))
                 ? liveInfielderNearSecond(spot, fposXY)
                 : liveNearestFielder(['LF', 'CF', 'RF'], spot, fposXY);
         } else {
@@ -40768,9 +41308,19 @@ function liveActionModelPlay(st) {
             if (c) { c.begin = T(pre + contact); c.dur = T(fly); m.chase = c; }
         }
         const hrLineTxt = lp.hrInfo ? liveHrLine(lp.hrInfo) : '';
-        /* 파울폴 판독 번복 홈런은 홈런 배너를 판독 시퀀스(요청→판독 중→번복) 뒤로 미룬다 — 배너 겹침 방지 */
-        if (!(vrInfo && vrOver && vrInfo.type === 'POLE')) {
-            m.banners.push({ text: hrLineTxt || '🎇 와아아아!! 홈런!!', tone: 'gold', at: T(pre + contact + fly * 0.7), dur: Math.max(0.75, T(2.6)) });
+        /* 파울폴 판독 번복 홈런은 홈런 배너를 판독 시퀀스(요청→판독 중→번복) 뒤로 미룬다 — 배너 겹침 방지
+           ♻️ 2027-01-02 폴대 직격 홈런(dr.poleHr) 도 같은 자리를 빌려 — 판독(poleVr)이 걸리면 결과 뒤로, 아니면
+           홈런 배너 → '폴대 직격 홈런!' 배너 순서로 이어 붙인다 */
+        const poleHrSide = (dr.poleHr === 'L' || dr.poleHr === 'R') ? dr.poleHr : '';
+        const poleVrDone = !!(poleHrSide && dr.poleVr);
+        if (!(vrInfo && vrOver && vrInfo.type === 'POLE') && !poleVrDone) {
+            const hrAt = T(pre + contact + fly * 0.7);
+            const hrDur = Math.max(0.75, T(2.6));
+            m.banners.push({ text: hrLineTxt || '🎇 와아아아!! 홈런!!', tone: 'gold', at: hrAt, dur: hrDur });
+            if (poleHrSide) {
+                m.banners.push({ text: `💥 ${poleHrSide === 'L' ? '좌측' : '우측'} 폴대 직격 홈런!`, tone: 'gold',
+                    at: Math.round((hrAt + hrDur + 0.02) * 1000) / 1000, dur: Math.max(0.75, T(2.0)) });
+            }
         }
     } else if (kind === '2B' && dr.grDouble) {
         /* ⚾ 인정 2루타(그라운드 룰 더블) — 공이 잔디에 떨어져 한 번 바운드·구른 뒤 펜스를 넘어간다.
@@ -40804,6 +41354,75 @@ function liveActionModelPlay(st) {
             chaseBegin: m.chase ? m.chase.begin : null,
             chaseEnd: m.chase ? Math.round((m.chase.begin + m.chase.dur) * 1000) / 1000 : null
         };
+    } else if (isHit && !bunt && dr.chopper) {
+        /* ⚾ 2027-01-02 높은 바운드 찹퍼 내야안타 — 홈 앞 흙에서 높게 튀어 오른 공을 내야수가 기다렸다 1루로 늦게 송구, 타자가 먼저 도달 */
+        const fbaseC = fposXY[fpos] || fposXY.SS;
+        const ch1 = [r1(170 + (fpos === '2B' ? 7 : -5)), 240];
+        const chBC = liveClampFairOf(fbaseC[0] + (fpos === '2B' ? -5 : 5), fbaseC[1] + 16, LIVE_FIELD_MAX_R, 12);
+        const bouncePtC = [r1(chBC[0]), r1(chBC[1])];
+        const flyC = Math.round(fly * 0.82 * 1000) / 1000;
+        const landAtC = contact + flyC * 0.42;
+        const pickAtC = contact + flyC;
+        const throwAtC = pickAtC + LIVE_HOLD_T + 0.10;
+        const tgt1C = LIVE_THROW_XY['1'];
+        const parts = [
+            { t: pitchT, seg: pitchSeg, sp: '0.32 0 0.86 0.46' },
+            { t: flyC * 0.42, seg: groundSeg(P1, ch1, 1, 3), sp: '0.3 0.4 0.6 0.95' },
+            { t: flyC * 0.58, seg: groundSeg(ch1, bouncePtC, 1, 26, 0), sp: '0.25 0.25 0.55 1' },
+            holdAt(bouncePtC),
+            /* 한 박자(0.10초) 더 기다렸다 늦게 송구 — 타자가 먼저 1루에 닿는다 */
+            { t: 0.10, seg: `L${bouncePtC[0]} ${bouncePtC[1]}`, sp: '0 0 1 1' },
+            { t: LIVE_THROW_T, seg: throwArc(bouncePtC, tgt1C, 12), sp: '0.3 0 0.9 0.62' }
+        ];
+        m.ball = liveBallParts(parts, P0, T, pre);
+        m.cutoff = '1';
+        if (fpos && fposXY[fpos]) {
+            const chC = mkChase(fpos, fposXY[fpos], [bouncePtC], pickAtC, contact + 0.04, 0.02);
+            if (chC) { chC.cruise = true; m.chase = chC; }
+        }
+        addCover('1', fpos, throwAtC + LIVE_THROW_T);
+        hitBatterArrive = T(pre + throwAtC + LIVE_THROW_T * 0.86);
+        m.hit = {
+            kind: kind, land: [r1(ch1[0]), r1(ch1[1])], pick: bouncePtC, arc: arc,
+            trailPath: `M170 250 Q170 232 ${ch1[0]} ${ch1[1]}`,
+            rollPath: `M${ch1[0]} ${ch1[1]} L${bouncePtC[0]} ${bouncePtC[1]}`,
+            landAt: T(pre + landAtC), pickAt: T(pre + pickAtC), throwAt: T(pre + throwAtC),
+            reactAt: T(pre + contact + LIVE_HIT_REACT_T),
+            chaseBegin: m.chase ? m.chase.begin : null,
+            chaseEnd: m.chase ? Math.round((m.chase.begin + m.chase.dur) * 1000) / 1000 : null
+        };
+        m.chopper = { first: [r1(ch1[0]), r1(ch1[1])], bounce: bouncePtC, at: T(pre + landAtC), pickAt: T(pre + pickAtC), throwAt: T(pre + throwAtC), fpos: fpos };
+    } else if (isHit && !bunt && dr.pitcherDeflect) {
+        /* ⚾ 2027-01-02 투수 글러브 굴절 내야안타 — 투수 앞 강습 타구가 글러브를 맞고 SS/2B 쪽으로 굴절, 늦게 쫓아가 1루 송구 */
+        const moundHitD = [170 + (fpos === '2B' ? 5 : -5), 204];
+        const dSpot = [spot[0], spot[1]];
+        const flyD = Math.round(fly * 0.78 * 1000) / 1000;
+        const landAtD = contact + flyD * 0.52;
+        const pickAtD = contact + flyD + 0.12;
+        const throwAtD = pickAtD + LIVE_HOLD_T;
+        const tgt1D = LIVE_THROW_XY['1'];
+        const parts = [
+            { t: pitchT, seg: pitchSeg, sp: '0.32 0 0.86 0.46' },
+            { t: flyD * 0.52, seg: groundSeg(P1, moundHitD, 1, 4, 0), sp: '0.2 0.5 0.6 0.9' },
+            { t: flyD * 0.48, seg: groundSeg(moundHitD, dSpot, 1, 8, 0), sp: '0.4 0.3 0.6 1' },
+            holdAt(dSpot),
+            { t: LIVE_THROW_T, seg: throwArc(dSpot, tgt1D, 10), sp: '0.3 0 0.9 0.62' }
+        ];
+        m.ball = liveBallParts(parts, P0, T, pre);
+        m.cutoff = '1';
+        if (fpos && fposXY[fpos]) m.chase = mkChase(fpos, fposXY[fpos], [dSpot], pickAtD, contact + flyD * 0.3, 0.04);
+        addCover('1', fpos, throwAtD + LIVE_THROW_T);
+        hitBatterArrive = T(pre + throwAtD + LIVE_THROW_T * 0.86);
+        m.hit = {
+            kind: kind, land: dSpot, pick: dSpot, arc: arc,
+            trailPath: 'M170 250 ' + hitArc(moundHitD, 10),
+            rollPath: `M${moundHitD[0]} ${moundHitD[1]} L${dSpot[0]} ${dSpot[1]}`,
+            landAt: T(pre + landAtD), pickAt: T(pre + pickAtD), throwAt: T(pre + throwAtD),
+            reactAt: T(pre + contact + LIVE_HIT_REACT_T),
+            chaseBegin: m.chase ? m.chase.begin : null,
+            chaseEnd: m.chase ? Math.round((m.chase.begin + m.chase.dur) * 1000) / 1000 : null
+        };
+        m.deflect = { mound: moundHitD, spot: dSpot, at: T(pre + landAtD), pickAt: T(pre + pickAtD), fpos: fpos };
     } else if (isHit && !bunt && dr.assist && lp.throwTo) {
         /* 🎯 외야 보살 — 외야수가 홈/3루로 강한 송구. 깊은 타구면 컷오프 내야수를 거치는 2단 중계.
            타구는 빈 잔디에 먼저 떨어져 바운드·구른 뒤에야 외야수가 줍고 송구를 시작한다 */
@@ -40861,21 +41480,59 @@ function liveActionModelPlay(st) {
            외야수가 주워 올린 뒤에야 컷오프(SS/2B)로 송구해 플레이를 끊는다.
            깊은 2루타·3루타는 외야수 → 컷오프 내야수 → 2루/3루로 이어지는 2단 중계로 보여준다 */
         const useRelay = isDeepOF(spot) && (kind === '2B' || kind === '3B');
-        const cutKey = useRelay ? relayCutOf(spot) : ((spot[0] < 140) ? 'SS' : (spot[0] > 200 ? '2B' : '2'));
+        /* ↔️ 2027-01-02 중견수 키 넘김 3루타(ofGap CF)는 유격수가 갭→3루 사이로 회전해 받는다 (2루수가 가로질러 뛰지 않게) */
+        const cutKey = useRelay ? ((kind === '3B' && dr.ofGap === 'CF' && spot[0] < 188) ? 'SS' : relayCutOf(spot))
+            : ((spot[0] < 140) ? 'SS' : (spot[0] > 200 ? '2B' : '2'));
         const cut = cutPointOf(cutKey);
         m.cutoff = cutKey;
-        const hp = hitGroundOf(spot, fpos, kind);
+        const hp0 = hitGroundOf(spot, fpos, kind);
+        /* ⚾ 2027-01-02 펜스 직격 1바운드 2루타 — 공이 담장(impact)을 맞고 안쪽으로 튕겨 나와 잔디에 떨어져 굴러온다 */
+        let fb = null;
+        if (dr.fenceBounce && kind === '2B') {
+            /* 담장 충돌 지점 — 타구 방향(spot)을 그대로 따라 반경 LIVE_BARREL.fenceR(204) 위로 (몬스터월·성담장 직격 포함) */
+            const dx0F = spot[0] - 170, dy0F = spot[1] - 258;
+            const angF = Math.atan2(dy0F, dx0F);
+            const impRaw = [170 + Math.cos(angF) * LIVE_BARREL.fenceR, 258 + Math.sin(angF) * LIVE_BARREL.fenceR];
+            const impC = liveClampFairOf(impRaw[0], impRaw[1], LIVE_BARREL.fenceR, 14);
+            const ix = r1(impC[0]), iy = r1(impC[1]);
+            const dxr = ix - 170, dyr = iy - 258;
+            const dlF = Math.hypot(dxr, dyr) || 1;
+            const ux = dxr / dlF, uy = dyr / dlF;
+            const sd = Math.abs(Math.round(ix) * 7 + Math.round(iy) * 13);
+            const back1 = 17 + (sd % 6);
+            const back2 = back1 + 9 + (sd % 4);
+            const tan = ((sd % 2) ? 1 : -1) * (4 + (sd % 3));
+            const bClr = liveClampFairOf(170 + ux * (dlF - back1) - uy * tan, 258 + uy * (dlF - back1) + ux * tan, LIVE_FIELD_MAX_R, 12);
+            const pClr = liveClampFairOf(170 + ux * (dlF - back2) + uy * tan * 0.5, 258 + uy * (dlF - back2) - ux * tan * 0.5, LIVE_FIELD_MAX_R, 12);
+            fb = { impact: [ix, iy], land: [r1(bClr[0]), r1(bClr[1])], pick: [r1(pClr[0]), r1(pClr[1])] };
+        }
+        const hp = fb ? fb : hp0;
         const landAt = contact + fly;
         const pickAt = landAt + LIVE_HIT_BOUNCE_T + LIVE_HIT_ROLL_T;
         const throwAt = pickAt + LIVE_HOLD_T;
         const bounceTo = [r1((hp.land[0] * 2 + hp.pick[0]) / 3), r1((hp.land[1] * 2 + hp.pick[1]) / 3)];
-        const parts = [
-            { t: pitchT, seg: pitchSeg, sp: '0.32 0 0.86 0.46' },
-            { t: fly, seg: hitArc(hp.land, arc), sp: flySpOf(hp.land) },
-            { t: LIVE_HIT_BOUNCE_T, seg: groundSeg(hp.land, bounceTo, 1, 7, sprayBend(hp.land, 3)), sp: '0.35 0.35 0.6 1' },
-            { t: LIVE_HIT_ROLL_T, seg: groundSeg(bounceTo, hp.pick, 2, 2.5, sprayBend(hp.land, 3)), sp: '0.28 0.12 0.62 1' },
-            holdAt(hp.pick)
-        ];
+        const parts = [{ t: pitchT, seg: pitchSeg, sp: '0.32 0 0.86 0.46' }];
+        if (dr.sliceDrive && !fb) {
+            /* 좌우로 크게 휜 원정대형 라인드라이브 — 홀을 가르고 코너로 크게 휜다 (2단 Q 곡선) */
+            const holeS = (dr.sliceDrive === 'L') ? [140, 170] : [200, 170];
+            const c1xS = holeS[0] + (dr.sliceDrive === 'L' ? 20 : -20);
+            const c2xS = holeS[0] + (dr.sliceDrive === 'L' ? -34 : 34);
+            parts.push({ t: fly * 0.46, seg: `Q${c1xS} 212 ${holeS[0]} ${holeS[1]}`, sp: '0.14 0.48 0.42 0.96' });
+            parts.push({ t: fly * 0.54, seg: `Q${c2xS} 122 ${hp.land[0]} ${hp.land[1]}`, sp: '0.18 0.42 0.58 0.95' });
+            parts.push({ t: LIVE_HIT_BOUNCE_T, seg: groundSeg(hp.land, bounceTo, 1, 7, sprayBend(hp.land, 3)), sp: '0.35 0.35 0.6 1' });
+            parts.push({ t: LIVE_HIT_ROLL_T, seg: groundSeg(bounceTo, hp.pick, 2, 2.5, sprayBend(hp.land, 3)), sp: '0.28 0.12 0.62 1' });
+            parts.push(holdAt(hp.pick));
+        } else if (fb) {
+            parts.push({ t: fly, seg: hitArc(fb.impact, arc), sp: flySpOf(fb.land) });
+            parts.push({ t: LIVE_HIT_BOUNCE_T, seg: groundSeg(fb.impact, fb.land, 1, 12, 0), sp: '0.3 0.35 0.6 1' });
+            parts.push({ t: LIVE_HIT_ROLL_T, seg: groundSeg(fb.land, fb.pick, 2, 2.5, 0), sp: '0.28 0.12 0.62 1' });
+            parts.push(holdAt(fb.pick));
+        } else {
+            parts.push({ t: fly, seg: hitArc(hp.land, arc), sp: flySpOf(hp.land) });
+            parts.push({ t: LIVE_HIT_BOUNCE_T, seg: groundSeg(hp.land, bounceTo, 1, 7, sprayBend(hp.land, 3)), sp: '0.35 0.35 0.6 1' });
+            parts.push({ t: LIVE_HIT_ROLL_T, seg: groundSeg(bounceTo, hp.pick, 2, 2.5, sprayBend(hp.land, 3)), sp: '0.28 0.12 0.62 1' });
+            parts.push(holdAt(hp.pick));
+        }
         if (useRelay) {
             const toKey = (kind === '2B') ? '2' : '3';
             const tgt = LIVE_THROW_XY[toKey];
@@ -40883,22 +41540,105 @@ function liveActionModelPlay(st) {
             parts.push({ t: LIVE_HOLD_T * 0.8, seg: `L${r1(cut[0])} ${r1(cut[1])}`, sp: '0 0 1 1' });
             parts.push({ t: LIVE_THROW_T * 0.92, seg: throwArc(cut, tgt, 9), sp: '0.3 0 0.9 0.62' });
             m.relay = { cutoff: cutKey, to: toKey, cut: cut.slice(), target: tgt.slice(), stages: 2 };
-            addCutoffToken(cutKey, throwAt + LIVE_THROW_T);
+            if (dr.ofGap || dr.sliceDrive) {
+                /* ↔️ 2027-01-02 깊은 갭·중견수 키 넘김 2·3루타 · 크게 휜 라인드라이브 — SS/2B 가 갭과 목표 베이스 사이 컷오프 자리로 회전해
+                   중계를 받는다. 공이 컷 지점에 닿는 순간(throwAt + LIVE_THROW_T)에 맞춰 도착 (토큰 겹침 없음) */
+                const cFrom = fposXY[cutKey];
+                if (cFrom) {
+                    const cDist = Math.hypot(cut[0] - cFrom[0], cut[1] - cFrom[1]);
+                    const cArrRaw = throwAt + LIVE_THROW_T;
+                    const cMove = Math.max(0.22, cDist / LIVE_FIELD_RUN_SPEED);
+                    const cBeginRaw = Math.max(contact + fly * 0.45, cArrRaw - cMove);
+                    if (cDist > 3 && cBeginRaw < cArrRaw - 0.05) {
+                        m.covers.push({
+                            pos: cutKey, from: cFrom.slice(), wps: [[cut[0], cut[1]]],
+                            begin: T(pre + cBeginRaw), dur: Math.max(0.14, T(cArrRaw - cBeginRaw)),
+                            cruise: false, role: 'cutoff', rawBegin: cBeginRaw
+                        });
+                    }
+                }
+            } else {
+                addCutoffToken(cutKey, throwAt + LIVE_THROW_T);
+            }
             addCover(toKey, fpos, throwAt + LIVE_THROW_T + LIVE_HOLD_T * 0.8 + LIVE_THROW_T * 0.92);
         } else {
             parts.push({ t: LIVE_THROW_T, seg: throwArc(hp.pick, cut, 10), sp: '0.3 0 0.9 0.62' });
-            if (cutKey === '2') addCover('2', fpos, throwAt + LIVE_THROW_T);
+            /* ↔️ 텍사스·중전 안타(dr.texas)는 아래 2차 수비 블록이 투수/내야수의 컷오프·베이스 커버 토큰을 직접 만든다 */
+            if (cutKey === '2' && !(dr.texas && kind === '1B')) addCover('2', fpos, throwAt + LIVE_THROW_T);
         }
         m.ball = liveBallParts(parts, P0, T, pre);
         /* ⚾ 2027-01-01 — 일반 안타도 타구가 맞은 직후(contact+0.06)부터 회수 지점(hp.pick)으로 바로 출발한다.
            공은 그대로 빈 잔디에 먼저 떨어져 바운드·구른 뒤 pickAt 에 줍고 컷오프로 송구 (예전엔 착지한 뒤 landAt+0.08 에야 출발) */
-        if (fpos) m.chase = mkChase(fpos, fposXY[fpos], [hp.pick], pickAt, contact + LIVE_HIT_REACT_T, 0);
+        if (fb && fpos && fposXY[fpos]) {
+            /* 펜스 직격 1바운드 2루타 — 외야수가 담장까지 달려가 공을 맞히고, 돌아서서 튕겨 나온 공을 뒤쫓아 줍는다 */
+            const wallC = liveClampFairOf(fb.impact[0], fb.impact[1], LIVE_FIELD_MAX_R - 1, 12);
+            const wallPt = [r1(wallC[0]), r1(wallC[1])];
+            const chW = mkChase(fpos, fposXY[fpos], [wallPt], contact + fly, contact + LIVE_HIT_REACT_T, 0);
+            if (chW) {
+                m.chase = chW;
+                const rec = mkChase(fpos, wallPt, [fb.pick], pickAt, contact + fly + 0.05, 0);
+                if (rec) {
+                    rec.role = 'pickup';
+                    rec.hideUntilBegin = true;
+                    chW.fadeAt = rec.begin;
+                    m.covers.push(rec);
+                }
+            }
+            m.fenceBounce = { impact: fb.impact, land: fb.land, pick: fb.pick, wall: wallPt, at: T(pre + landAt), bounceAt: T(pre + landAt + LIVE_HIT_BOUNCE_T), pickAt: T(pre + pickAt) };
+        } else if (fpos) m.chase = mkChase(fpos, fposXY[fpos], [hp.pick], pickAt, contact + LIVE_HIT_REACT_T, 0);
+        if (dr.sliceDrive && !fb) m.sliceDrive = { side: dr.sliceDrive, hole: (dr.sliceDrive === 'L') ? [140, 170] : [200, 170], at: T(pre + landAt) };
         addConverge(hp.pick, pickAt);
         addOFBackup(fpos, hp.pick, pickAt);
+        /* ↔️ 2027-01-02 텍사스·깊은 중전 안타 2차 수비 — 내야수(SS/2B)가 공을 따라 뒤로 물러나 점프/따라가기 하다가,
+           가장 가까운 외야수가 앞으로 달려들어(추격 토큰 m.chase) 공을 줍고, 내야수는 컷오프/커버 자리로 회전해 받는다.
+           · 공이 머리 위를 지나는 시각(contact + fly*0.70)에 맞춰 뒤로 13px 물러나며 작게 뛰어오른다 (jumpAt — rAF 점프)
+           · 회전 토큰은 컷 지점에 공이 닿는 순간(throwAt + LIVE_THROW_T)에 도착 — 핸드오프(앞 토큰 페이드아웃 + 뒤 토큰 begin 전 숨김) */
+        if (dr.texas && kind === '1B' && !bunt) {
+            const reactPos = (dr.texas === '2B') ? '2B' : 'SS';
+            const txFrom = fposXY[reactPos];
+            if (txFrom && !(m.chase && m.chase.pos === reactPos)) {
+                const toward = (spot[0] < txFrom[0]) ? -1 : 1;
+                const hopRaw = [txFrom[0] + toward * LIVE_TEXAS_HOP.side + (spot[0] - txFrom[0]) * 0.12, txFrom[1] - LIVE_TEXAS_HOP.back];
+                const hc = liveClampFairOf(hopRaw[0], hopRaw[1], LIVE_FIELD_MAX_R, 12);
+                const hop = [r1(hc[0]), r1(hc[1])];
+                const rbRaw = contact + 0.22, rdRaw = 0.30;
+                const rEndRaw = rbRaw + rdRaw;
+                m.covers.push({
+                    pos: reactPos, from: txFrom.slice(), wps: [[hop[0], hop[1]]],
+                    begin: T(pre + rbRaw), dur: T(rdRaw), cruise: false, role: 'texasReact', rawBegin: rbRaw,
+                    jumpAt: T(pre + contact + fly * 0.70), jumpDur: T(LIVE_TEXAS_BAN.jumpDur),
+                    jumpH: LIVE_TEXAS_HOP.jumpH, jumpScale: LIVE_TEXAS_HOP.jumpScale
+                });
+                const cutTgt = (cutKey === '2') ? LIVE_THROW_XY['2'] : cut;
+                if (cutTgt) {
+                    const tp2 = [Number(cutTgt[0]), Number(cutTgt[1])];
+                    const dCut = Math.hypot(tp2[0] - hop[0], tp2[1] - hop[1]);
+                    if (dCut > 3) {
+                        const cArrRaw = throwAt + LIVE_THROW_T;
+                        const cMove = Math.max(0.20, dCut / LIVE_FIELD_RUN_SPEED);
+                        const cBeginRaw = Math.max(rEndRaw + 0.001, cArrRaw - cMove);
+                        m.covers.push({
+                            pos: reactPos, from: hop.slice(), wps: [[tp2[0], tp2[1]]],
+                            begin: T(pre + cBeginRaw), dur: Math.max(0.14, T(cArrRaw - cBeginRaw)),
+                            cruise: false, role: 'cutoff', rawBegin: cBeginRaw, hideUntilBegin: true,
+                            base: (cutKey === '2') ? '2' : ''
+                        });
+                    }
+                }
+                if (dr.texas === 'C' && fposXY['2B']) {
+                    /* 깊은 중전 — 2루수도 뒤로 살짝 물러나 받친다 */
+                    const gc = liveClampFairOf(fposXY['2B'][0] - 6, fposXY['2B'][1] - 10, LIVE_FIELD_MAX_R, 12);
+                    m.covers.push({
+                        pos: '2B', from: fposXY['2B'].slice(), wps: [[r1(gc[0]), r1(gc[1])]],
+                        begin: T(pre + contact + 0.26), dur: T(0.32), cruise: false, role: 'texasGuard', rawBegin: contact + 0.26
+                    });
+                }
+            }
+        }
         hitBatterArrive = T(pre + landAt + 0.12);
         m.hit = {
             kind: kind, land: hp.land, pick: hp.pick, arc: arc,
-            trailPath: 'M170 250 ' + hitArc(hp.land, arc),
+            trailPath: 'M170 250 ' + hitArc(fb ? fb.impact : hp.land, arc),
             rollPath: `M${hp.land[0]} ${hp.land[1]} L${hp.pick[0]} ${hp.pick[1]}`,
             landAt: T(pre + landAt), pickAt: T(pre + pickAt), throwAt: T(pre + throwAt),
             reactAt: T(pre + contact + LIVE_HIT_REACT_T),
@@ -41088,26 +41828,48 @@ function liveActionModelPlay(st) {
             addConverge(errSpot, contact + fly + errT);
         }
     } else if (kind === 'DP' || kind === 'DP1') {
-        /* 병살 — 땅볼 포구 → 2루 송구 → 2루 커버 야수의 1루 릴레이 (판독 번복 DP1 도 같은 궤적) */
+        /* 병살 — 땅볼 포구 → 2루 송구 → 2루 커버 야수의 1루 릴레이 (판독 번복 DP1 도 같은 궤적)
+           ⚾ 2027-01-02 만루 홈→1루 병살(dr.dpHome) — 포구 → 홈(H) 포스 송구 → 1루 송구로 2아웃 */
         const bag2 = LIVE_THROW_XY['2'], bag1 = LIVE_THROW_XY['1'];
-        const parts = [
-            { t: pitchT, seg: pitchSeg, sp: '0.32 0 0.86 0.46' },
-            { t: fly, seg: groundSeg(P1, spot, 3, hopH, sprayBend(spot, 4)), sp: '0.2 0.5 0.6 0.9' },
-            holdAt(spot),
-            { t: LIVE_THROW_T, seg: throwArc(spot, bag2, 10), sp: '0.35 0 0.9 0.62' },
-            { t: LIVE_HOLD_T * 0.8, seg: `L${bag2[0]} ${bag2[1]}`, sp: '0 0 1 1' },
-            { t: LIVE_THROW_T, seg: throwArc(bag2, bag1, 9), sp: '0.35 0 0.9 0.62' }
-        ];
-        m.ball = liveBallParts(parts, P0, T, pre);
-        if (fpos) m.chase = mkChase(fpos, fposXY[fpos], [spot], contact + fly, contact);
-        const pivPos = (fpos === '2B') ? 'SS' : '2B';
-        if (fposXY[pivPos]) {
-            const arrivePivot = contact + fly + LIVE_HOLD_T + LIVE_THROW_T;
-            const pv = mkChase(pivPos, fposXY[pivPos], [bag2], arrivePivot, contact);
-            if (pv) m.pivot = pv;
+        if (dr.dpHome && kind === 'DP') {
+            const bagH = LIVE_THROW_XY.H;
+            const homeAtD = contact + fly + LIVE_HOLD_T + LIVE_THROW_T;
+            const partsD = [
+                { t: pitchT, seg: pitchSeg, sp: '0.32 0 0.86 0.46' },
+                { t: fly, seg: groundSeg(P1, spot, 3, hopH, sprayBend(spot, 4)), sp: '0.2 0.5 0.6 0.9' },
+                holdAt(spot),
+                { t: LIVE_THROW_T, seg: throwArc(spot, bagH, 10), sp: '0.35 0 0.9 0.62' },
+                { t: LIVE_HOLD_T * 0.8, seg: `L${bagH[0]} ${bagH[1]}`, sp: '0 0 1 1' },
+                { t: LIVE_THROW_T, seg: throwArc(bagH, bag1, 12), sp: '0.35 0 0.9 0.62' }
+            ];
+            m.ball = liveBallParts(partsD, P0, T, pre);
+            if (fpos) m.chase = mkChase(fpos, fposXY[fpos], [spot], contact + fly, contact);
+            addPHomeBackup(homeAtD);
+            addCover('H', fpos, homeAtD);
+            addCover('1', fpos, homeAtD + LIVE_HOLD_T * 0.8 + LIVE_THROW_T);
+            m.cutoff = '1';
+            m.dpHome = { spot: [spot[0], spot[1]], homeAt: T(pre + homeAtD),
+                firstAt: T(pre + homeAtD + LIVE_HOLD_T * 0.8 + LIVE_THROW_T), fpos: fpos };
+        } else {
+            const parts = [
+                { t: pitchT, seg: pitchSeg, sp: '0.32 0 0.86 0.46' },
+                { t: fly, seg: groundSeg(P1, spot, 3, hopH, sprayBend(spot, 4)), sp: '0.2 0.5 0.6 0.9' },
+                holdAt(spot),
+                { t: LIVE_THROW_T, seg: throwArc(spot, bag2, 10), sp: '0.35 0 0.9 0.62' },
+                { t: LIVE_HOLD_T * 0.8, seg: `L${bag2[0]} ${bag2[1]}`, sp: '0 0 1 1' },
+                { t: LIVE_THROW_T, seg: throwArc(bag2, bag1, 9), sp: '0.35 0 0.9 0.62' }
+            ];
+            m.ball = liveBallParts(parts, P0, T, pre);
+            if (fpos) m.chase = mkChase(fpos, fposXY[fpos], [spot], contact + fly, contact);
+            const pivPos = (fpos === '2B') ? 'SS' : '2B';
+            if (fposXY[pivPos]) {
+                const arrivePivot = contact + fly + LIVE_HOLD_T + LIVE_THROW_T;
+                const pv = mkChase(pivPos, fposXY[pivPos], [bag2], arrivePivot, contact);
+                if (pv) m.pivot = pv;
+            }
+            /* 2루 피벗에 이어 1루 베이스 커버 — 2루로 던진 공이 다시 1루로 날아와 닿기 전에 1B 가 베이스를 밟는다 */
+            addCover('1', fpos, contact + fly + LIVE_HOLD_T + LIVE_THROW_T + LIVE_HOLD_T * 0.8 + LIVE_THROW_T);
         }
-        /* 2루 피벗에 이어 1루 베이스 커버 — 2루로 던진 공이 다시 1루로 날아와 닿기 전에 1B 가 베이스를 밟는다 */
-        addCover('1', fpos, contact + fly + LIVE_HOLD_T + LIVE_THROW_T + LIVE_HOLD_T * 0.8 + LIVE_THROW_T);
     } else if (kind === 'FC') {
         /* 🎯 야수 선택(FC) — 번트·스퀴즈 + 2027-01-01 내야 땅볼 다양화(FC2 · FC3 · 홈 승부 · 홈-1루 병살 · 협살 · 타구 맞음 · 3루 직접 터치)
            공은 실제 송구 목표 베이스(throwTo·fc.outBase)로 날아가고, 해당 주자만 아웃 · 타자주자는 1루 세이프로 그린다 */
@@ -41310,10 +42072,21 @@ function liveActionModelPlay(st) {
             /* 뜬공·라인드라이브 — 포물선으로 야수에게, 포구로 끝 (불필요한 송구 없음)
                단 깊은 외야 뜬공 2루→3루 태그업(dr.tagUp)이 있으면 포구 뒤 3루로 송구 — 깊은 타구는 컷오프 2단 중계 */
             const tagUpFly = !!dr.tagUp && !!LIVE_OF_POS[fpos];
+            /* 🧤 2027-01-02 SS·2B 점프 캐치 호수비 — 포구 뒤 주자가 있으면 베이스로 룩 체크 송구(연출 전용 · 아웃카운트·기록 불변) */
+            const jcOn = !!(dr.jumpCatch && dr.jumpCatchPos === fpos && kind === 'OUT');
+            let jcFollow = '';
+            if (jcOn) {
+                const jcBs = st.bases || [];
+                jcFollow = jcBs[0] ? '1' : (jcBs[1] ? '2' : (jcBs[2] ? '3' : ''));
+            }
             const parts = [
                 { t: pitchT, seg: pitchSeg, sp: '0.32 0 0.86 0.46' },
                 { t: fly, seg: hitArc(spot, arc), sp: flySpOf(spot) }
             ];
+            if (jcOn && jcFollow) {
+                parts.push(holdAt(spot));
+                parts.push({ t: LIVE_THROW_T, seg: throwArc(spot, LIVE_THROW_XY[jcFollow], 10), sp: '0.3 0 0.9 0.62' });
+            }
             if (tagUpFly) {
                 const targetKey = '3';
                 const tgt = LIVE_THROW_XY['3'];
@@ -41368,14 +42141,24 @@ function liveActionModelPlay(st) {
                     m.slideCatch = { pos: fpos, from: [spot[0], spot[1]], to: slideEnd, at: T(pre + contact + fly), dur: T(0.62) };
                 }
                 if (ch0 && dr.robHr) {
-                    /* 🧤 담장 점프 캐치 — 포구 순간 앞뒤로 살짝 위로 뛰어오르며 크기가 커진다(그림자 오프셋) */
+                    /* 🧤 담장 점프 캐치 — 포구 순간 앞뒤로 살짝 위로 뛰어오르며 크기가 커진다(그림자 오프셋 · jumpH 12) */
                     const ja = T(pre + contact + fly - 0.16);
-                    ch0.jumpAt = ja; ch0.jumpDur = T(0.42); ch0.jumpH = 11; ch0.jumpScale = 0.22;
-                    m.robHr = { pos: fpos, at: T(pre + contact + fly), spot: [spot[0], spot[1]], jumpAt: ja, jumpDur: T(0.42) };
+                    ch0.jumpAt = ja; ch0.jumpDur = T(0.42); ch0.jumpH = LIVE_BARREL.robHrJumpH; ch0.jumpScale = 0.22;
+                    m.robHr = { pos: fpos, at: T(pre + contact + fly), spot: [spot[0], spot[1]], jumpAt: ja, jumpDur: T(0.42), jumpH: LIVE_BARREL.robHrJumpH, jumpScale: 0.22 };
                 }
                 if (ch0 && dr.overShoulder) {
                     ch0.overShoulder = true;
                     m.overShoulder = { pos: fpos, at: T(pre + contact + fly), spot: [spot[0], spot[1]] };
+                }
+                if (ch0 && jcOn) {
+                    /* 🧤 점프 캐치 — 포구 순간(fly)에 맞춰 수직으로 12px 뛰어올랐다 부드럽게 착지한다 (rAF 점프 · 새 SMIL 0개).
+                       지면 그림자는 lb-jc-fx 의 lb-jump-shadow 가 제자리에서 살짝 작아진다 (토큰은 몸체만 떠오름) */
+                    const ja = T(pre + contact + fly - LIVE_JUMP_CATCH.lead);
+                    ch0.jumpAt = ja; ch0.jumpDur = T(LIVE_JUMP_CATCH.jumpDur);
+                    ch0.jumpH = LIVE_JUMP_CATCH.jumpH; ch0.jumpScale = LIVE_JUMP_CATCH.jumpScale;
+                    m.jumpCatch = { pos: fpos, at: T(pre + contact + fly), spot: [spot[0], spot[1]], jumpAt: ja,
+                        jumpDur: T(LIVE_JUMP_CATCH.jumpDur), jumpH: LIVE_JUMP_CATCH.jumpH, followUp: jcFollow };
+                    m.catchAt = T(pre + contact + fly);
                 }
             }
             addConverge(spot, contact + fly);
@@ -41383,6 +42166,7 @@ function liveActionModelPlay(st) {
             if (shallowIf) { m.shallowFly = true; m.catchAt = T(pre + contact + fly); addShallowFlyYield(spot, contact + fly, dr.shallowOf); }
             /* 백업은 주 수비수 추격 토큰이 만들어진 뒤에 — 백업 출발이 주 수비수보다 뒤가 되도록 */
             if (tagUpFly) addOFBackup(fpos, spot, contact + fly + LIVE_HOLD_T + 0.25);
+            if (jcOn && jcFollow) addCover(jcFollow, fpos, contact + fly + LIVE_HOLD_T + LIVE_THROW_T);
         } else {
             /* 땅볼 — 낮게 튀며 내야수에게 → 잡고 1루로 송구.
                1루수가 1루 베이스 바로 옆에서 공을 잡으면(3U) 송구 없이 스스로 베이스를 밟는다 */
@@ -41398,6 +42182,7 @@ function liveActionModelPlay(st) {
             ];
             m.ball = liveBallParts(parts, P0, T, pre);
             m.cutoff = '1';
+            if (dr.pitcherSnag) m.snag = { pos: 'P', at: T(pre + contact + fly), spot: [spot[0], spot[1]] };
             if (selfStep) {
                 /* 3U — 1B 가 공을 잡고(추격 토큰이 포구 지점에서 사라진다) 같은 자리에서 이어 베이스를 밟는다 */
                 const stepStart = contact + fly + LIVE_HOLD_T;
@@ -41478,7 +42263,10 @@ function liveActionModelPlay(st) {
         if (!(vrInfo && vrInfo.type === 'POLE')) {
             const hitBanner = bunt
                 ? (dr.squeeze === '1B' ? '🎯 스퀴즈 번트 안타! 3루 주자 홈인!' : '🎯 번트 내야안타!')
-                : (dr.grDouble ? '⚾ 인정 2루타(그라운드 룰 더블)!' : `🙌 와아아! ${word}!`);
+                : (dr.grDouble ? '⚾ 인정 2루타(그라운드 룰 더블)!'
+                    : (dr.chopper ? '⚡ 높은 바운드 찹퍼 내야안타!'
+                        : (dr.pitcherDeflect ? '⚡ 투수 글러브 굴절 내야안타!'
+                            : (dr.sliceDrive ? `🌀 크게 휜 원정대형 라인드라이브 ${word}!` : `🙌 와아아! ${word}!`))));
             m.banners.push({ text: hitBanner, tone: 'green', at: T(pre + contact + 0.06), dur: Math.max(0.75, T(1.9)) });
         }
     } else if (kind === 'ERR') {
@@ -41520,8 +42308,20 @@ function liveActionModelPlay(st) {
             const outTxt = dr.buntPopup ? '번트 뜬공 OUT!' : (dr.foulFly ? '파울 아웃!' : 'OUT!');
             if (!vrInfo) m.banners.push({ text: outTxt, tone: 'rose', at: outBat, dur: RES_BAN_T });
         } else if (kind === 'DP' || kind === 'DP1') {
-            m.outAt = dpOut2;
-            if (!vrInfo) m.banners.push({ text: (kind === 'DP' ? '병살 OUT!' : 'OUT!'), tone: 'rose', at: (kind === 'DP' ? dpOut2 : ballEndT), dur: RES_BAN_T });
+            if (dr.dpHome && kind === 'DP') {
+                /* ⚾ 2027-01-02 만루 홈→1루 병살 — 홈 포스아웃 뒤 1루 송구 완료 시점 '홈→1루 병살 OUT!' + 안내 캡슐 */
+                const homeOutD = T(pre + contact + fly + LIVE_HOLD_T + LIVE_THROW_T);
+                const secondOutD = Math.round((homeOutD + LIVE_HOLD_T * 0.8 + LIVE_THROW_T) * 1000) / 1000;
+                m.outAt = secondOutD;
+                if (!vrInfo) {
+                    m.banners.push({ text: '홈→1루 병살 OUT!', tone: 'rose', at: secondOutD, dur: RES_BAN_T });
+                    const capDurD = Math.max(0.75, T(1.4));
+                    m.banners.push({ text: '🏠 홈→1루 병살!', tone: 'gold', at: Math.round((secondOutD + RES_BAN_T + 0.02) * 1000) / 1000, dur: capDurD });
+                }
+            } else {
+                m.outAt = dpOut2;
+                if (!vrInfo) m.banners.push({ text: (kind === 'DP' ? '병살 OUT!' : 'OUT!'), tone: 'rose', at: (kind === 'DP' ? dpOut2 : ballEndT), dur: RES_BAN_T });
+            }
         } else if (kind === 'SAC') {
             m.outAt = bunt ? ballEndT : T(pre + contact + fly);
             const sacBat = bunt ? Math.max(m.outAt, Math.round((T(pre + contact + 0.1) + T(1.0) + 0.02) * 1000) / 1000) : m.outAt;
@@ -41544,6 +42344,19 @@ function liveActionModelPlay(st) {
                 m.banners.push({ text: lp.hrInfo ? liveHrLine(lp.hrInfo) : '🎇 와아아아!! 홈런!!', tone: 'gold', at: vrR3(vBase + VR_SEQ.end + T(0.06)), dur: Math.max(0.75, T(2.0)) });
             }
         }
+        /* ♻️ 2027-01-02 폴대 직격 홈런 판독(POLE_HR · 시각 전용 · liveCsHash) — 기존 VR_SEQ 4단계를 그대로 빌려
+           '심판 판정 · 홈런! → 비디오 판독 요청! (홈런/파울 여부) → 판독 중… → 원심 유지 · 폴대 직격 홈런!' 뒤에
+           홈런 배너 → '폴대 직격 홈런!' 배너를 순차로 잇는다 (배너 겹침 없음 · 홈런 결과·기록 불변) */
+        if (kind === 'HR' && dr.poleHr && dr.poleVr) {
+            const vBaseP = T(pre + contact + fly);
+            m.vrBase = vBaseP;
+            pushVrBanners(vBaseP, { type: 'POLE_HR', overturned: false });
+            const hrAtP = vrR3(vBaseP + VR_SEQ.end + T(0.06));
+            const hrDurP = Math.max(0.75, T(2.0));
+            const sideP = dr.poleHr === 'L' ? '좌측' : '우측';
+            m.banners.push({ text: lp.hrInfo ? liveHrLine(lp.hrInfo) : '🎇 와아아아!! 홈런!!', tone: 'gold', at: hrAtP, dur: hrDurP });
+            m.banners.push({ text: `💥 ${sideP} 폴대 직격 홈런!`, tone: 'gold', at: vrR3(hrAtP + hrDurP + 0.02), dur: Math.max(0.75, T(2.0)) });
+        }
     }
 
     /* 🛡️ 호수비 — OUT! 배너가 끝난 뒤에 띄워 겹침을 피한다 */
@@ -41562,12 +42375,38 @@ function liveActionModelPlay(st) {
         m.banners.push({ text: '⚡ 강습타구 호수비!', tone: 'gold', at: hsAt, dur: T(1.5) });
         m.banners.push({ text: '🔥 낚아챘습니다!', tone: 'rose', at: Math.round((hsAt + T(1.5) + 0.02) * 1000) / 1000, dur: T(1.3) });
     }
-    /* ⚾ 2027-01-01 외야 신규 플레이 배너 — OUT! 배너가 끝난 뒤에 이어서 (겹침 방지) */
+    /* 🧤 2027-01-02 SS·2B 점프 캐치 호수비 — OUT! 배너가 끝난 뒤 맨 윗줄(lane 0 · y=12)에 '점프 캐치!' → '호수비!!' 순차 */
+    if (dr.jumpCatch) {
+        const outBan = (m.banners || []).filter(b => b.text === 'OUT!').sort((a, b) => a.at - b.at)[0];
+        let jcAt = Math.round(((m.outAt != null ? m.outAt : T(pre + contact + fly)) + T(0.95) + 0.02) * 1000) / 1000;
+        if (outBan) jcAt = Math.max(jcAt, Math.round((outBan.at + outBan.dur + 0.02) * 1000) / 1000);
+        const jcDur1 = Math.max(0.75, T(1.55));
+        const jcDur2 = Math.max(0.75, T(1.25));
+        m.banners.push({ text: '🧤 점프 캐치!', tone: 'gold', at: jcAt, dur: jcDur1 });
+        m.banners.push({ text: '🛡️ 호수비!!', tone: 'sky', at: Math.round((jcAt + jcDur1 + 0.02) * 1000) / 1000, dur: jcDur2 });
+    }
+    /* ⚾ 2027-01-01 외야 신규 플레이 배너 — OUT! 배너가 끝난 뒤에 이어서 (겹침 방지)
+       ⚾ 2027-01-02 담장 앞 홈런 도둑(robHr) — OUT! 뒤에 '🔥 홈런 도둑!' → '🛡️ 호수비!!' 캡슐 2장이 순서대로 */
     if (dr.slideCatch || dr.robHr || dr.overShoulder) {
         const vAt = Math.round(((m.outAt != null ? m.outAt : T(pre + contact + fly)) + T(0.95) + 0.02) * 1000) / 1000;
-        if (dr.robHr) m.banners.push({ text: '🧤 담장 앞 점프 캐치!! 홈런을 훔쳐냅니다!', tone: 'gold', at: vAt, dur: T(2.0) });
+        if (dr.robHr) {
+            const outBanR = (m.banners || []).filter(b => b.text === 'OUT!').sort((a, b) => a.at - b.at)[0];
+            let rbAt = vAt;
+            if (outBanR) rbAt = Math.max(rbAt, Math.round((outBanR.at + outBanR.dur + 0.02) * 1000) / 1000);
+            const rbDur1 = Math.max(0.75, T(1.5));
+            const rbDur2 = Math.max(0.75, T(1.25));
+            m.banners.push({ text: '🔥 홈런 도둑!', tone: 'gold', at: rbAt, dur: rbDur1 });
+            m.banners.push({ text: '🛡️ 호수비!!', tone: 'sky', at: Math.round((rbAt + rbDur1 + 0.02) * 1000) / 1000, dur: rbDur2 });
+        }
         else if (dr.slideCatch) m.banners.push({ text: '🧤 슬라이딩 캐치!!', tone: 'sky', at: vAt, dur: T(1.7) });
         else if (dr.overShoulder) m.banners.push({ text: '🏃 워닝트랙까지 쫓아가 등 뒤로 잡아냅니다!', tone: 'sky', at: vAt, dur: T(1.7) });
+    }
+    /* 🧤 2027-01-02 투수 강습 반사 캐치 — OUT! 배너가 끝난 뒤에 '투수 반사 캐치!' 캡슐 */
+    if (dr.pitcherSnag && kind === 'OUT') {
+        const outBanP = (m.banners || []).filter(b => b.text === 'OUT!').sort((a, b) => a.at - b.at)[0];
+        let psAt = Math.round(((m.outAt != null ? m.outAt : T(pre + contact + fly)) + T(0.95) + 0.02) * 1000) / 1000;
+        if (outBanP) psAt = Math.max(psAt, Math.round((outBanP.at + outBanP.dur + 0.02) * 1000) / 1000);
+        m.banners.push({ text: '🧤 투수 반사 캐치!', tone: 'sky', at: psAt, dur: Math.max(0.75, T(1.5)) });
     }
     /* 🏃 2아웃 전원 자동 스타트 — 타구 맞는 순간 전원 출발 (시각: contact + 0.02, OUT! 배너 전에 끝난다) */
     if (dr.autoStart && kind === 'OUT' && !dr.infieldFly && !dr.foulFly && !vrInfo
@@ -41578,7 +42417,7 @@ function liveActionModelPlay(st) {
     /* ---- H1: 아웃 주자 질주 → 더그아웃 워크 ---- */
     const vrWalk = vrInfo ? vrWalkAt(m.vrBase != null ? m.vrBase : m.outAt) : null;
     if (kind === 'DP1') addOutWalk(ballEndT, vrWalk);
-    else if (kind === 'DP') addOutWalk(mv => (mv.batter ? ballEndT : dpOut2), vrWalk);
+    else if (kind === 'DP') addOutWalk(mv => (mv.batter ? ballEndT : (dr.dpHome ? m.outAt : dpOut2)), vrWalk);
     else if (kind === 'FC' && m.fc && m.fc.turnTwo) addOutWalk(mv => (mv.batter ? ballEndT : m.outAt), vrWalk);
     else if (kind === 'OUT' || kind === 'SAC' || kind === 'FC' || (kind === '1B' && dr.assist)) {
         const minB = (kind === 'OUT' && (dr.liner || dr.hotShot)) ? T(pre + contact) : null;
@@ -41586,6 +42425,7 @@ function liveActionModelPlay(st) {
     }
 
     /* ---- 빈볼 항의 · 끝내기 · 감독 항의 ---- */
+    liveFullCountJumpFx(m, st, lp, dr, T, pre, contact);
     liveDramaFx(m, st, lp, dr, T(pre + contact + fly));
     return m;
 }
@@ -41689,6 +42529,40 @@ function liveMovesFx(m, lp, at, st, opts) {
     });
 }
 
+/* 🏃 2027-01-02 2사 만루 풀카운트 전원 자동 스타트 — 투구와 함께 전원이 공격적으로 리드 점프
+   · 이미 실제로 뛰는 주자(2아웃 자동 스타트·진루)는 출발 시각을 투구 릴리스로 앞당기고
+   · 진루 기록이 없는 주자(삼진 등)는 다음 베이스로 과감히 30% 리드 점프했다가 돌아오는 토큰을 붙인다 (Math.random 0회) */
+function liveFullCountJumpFx(m, st, lp, dr, T, pre, contact) {
+    if (!m || !dr || !dr.fullCountJump || !dr.fcJump || !dr.fcJump.length) return;
+    const goAt = Math.round(T(pre + LIVE_FC_JUMP.lead) * 1000) / 1000;
+    const contactAbs = Math.round(T(pre + contact) * 1000) / 1000;
+    const runners = [];
+    const tokSide = (lp && (lp.side === 'a' || lp.side === 'b')) ? lp.side : liveBattingSide(st);
+    dr.fcJump.forEach((r, idx) => {
+        const baseXY = LIVE_BASE_XY[r.from] || LIVE_BASE_XY['1'];
+        const nextKey = (r.from === '3') ? 'H' : String(Number(r.from) + 1);
+        const nextXY = LIVE_BASE_XY[nextKey] || LIVE_BASE_XY.H;
+        const mv = (m.moves || []).filter(x => x && String(x.pid) === String(r.pid) && !x.batter)[0];
+        if (mv) {
+            /* 이미 뛰는 주자 — 투구 릴리스에 맞춰 공격 출발 (태그업·걷기 트롯은 그대로) */
+            mv.fullCountJump = true;
+            if (!mv.tagUp && !mv.trot && mv.begin > goAt) mv.begin = goAt;
+        } else {
+            const stepX = Math.round((baseXY[0] + (nextXY[0] - baseXY[0]) * LIVE_FC_JUMP.step) * 10) / 10;
+            const stepY = Math.round((baseXY[1] + (nextXY[1] - baseXY[1]) * LIVE_FC_JUMP.step) * 10) / 10;
+            const lbl = liveTokenLabelOf(st, tokSide, r.pid, '주');
+            m.moves.push({
+                pid: r.pid, from: [baseXY[0], baseXY[1]], wps: [[stepX, stepY], [baseXY[0], baseXY[1]]],
+                label: lbl, fontSize: liveTokenFontFor(lbl, 6), batter: false,
+                fade: false, fadeOut: false, out: false, fullCountJump: true,
+                begin: goAt, dur: Math.max(0.2, Math.round(T(0.62 + idx * 0.02) * 1000) / 1000)
+            });
+        }
+        runners.push({ pid: r.pid, from: r.from });
+    });
+    m.fullCountJump = { at: goAt, contactAt: contactAbs, runners: runners };
+}
+
 /* 벤치클리어링 · 끝내기 · 감독 항의 배너/토큰 */
 function liveDramaFx(m, st, lp, dr, at) {
     /* 타석 시작 전 빌드업 배너 — 항상 맨 위에 쌓인다 */
@@ -41696,6 +42570,15 @@ function liveDramaFx(m, st, lp, dr, at) {
     if (dr.charge) {
         const mine = (game && game.userTeamId) ? ((lp.side === 'a' ? st.aId : st.bId) === game.userTeamId) : false;
         m.banners.push({ text: mine ? '🎹 만루 찬스!!' : '🎹 만루 위기!', tone: 'gold', at: 0.03, dur: m.T(1.7) });
+    }
+    /* 🛑 2027-01-02 만루 위기 마운드 방문 — 투구 전 잠깐의 흐름 끊기 (최소 가독 0.75초) */
+    if (dr.moundVisit) {
+        m.banners.push({ text: '🧢 마운드 방문 · 흐름 끊기', tone: 'sky', at: 0.05, dur: Math.max(0.75, m.T(LIVE_MOUND_VISIT.banner)) });
+    }
+    /* 🏃 2027-01-02 2사 만루 풀카운트 전원 스타트 안내 */
+    if (dr.fullCountJump) {
+        const fcAt = Math.max(m.T(0.05), Math.round((Number(m.pre) - m.T(0.30)) * 1000) / 1000);
+        m.banners.push({ text: '🏃 2사 만루 풀카운트 — 전원 스타트!', tone: 'sky', at: fcAt, dur: Math.max(0.75, m.T(1.10)) });
     }
     if (dr.breath) {
         /* 파울 선행 컷(파울! 배너 0.40s)이 있으면 숨 고르기 배너를 그 전에 끝내 겹침을 피한다 */
@@ -42060,6 +42943,19 @@ function liveBannerSvg(m) {
         const len = String(b.text).length;
         if (b.plain) {
             /* 배경 없이 떠 있는 한 줄 — 숨 고르기 같은 조용한 문장 */
+            if (b.pill) {
+                /* ⚾ 2027-01-02 관중석 파울 주의 안내 등 — 어두운 반투명 캡슐 배경을 깔아 파울! 캡슐·응원석 라벨과 겹쳐도 읽히게 */
+                const pfs = len > 24 ? 8.4 : (len > 16 ? 10 : 11.4);
+                const pw = Math.min(336, Math.round(26 + len * pfs * 1.02));
+                const py = 12 + i * 28;
+                const ph = pfs > 11 ? 24 : 21;
+                return `
+        <g opacity="0">
+            <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.08;0.86;1" begin="${b.at}s" dur="${b.dur}s" fill="freeze"/>
+            <rect x="${Math.round(170 - pw / 2)}" y="${py}" width="${pw}" height="${ph}" rx="${ph / 2}" fill="rgba(15,23,42,0.84)" stroke="rgba(148,163,184,0.7)" stroke-width="1.3"/>
+            <text x="170" y="${py + ph * 0.69}" text-anchor="middle" font-size="${pfs}" font-weight="800" fill="#e2e8f0">${b.text}</text>
+        </g>`;
+            }
             return `
         <g opacity="0">
             <animate attributeName="opacity" values="0;0.92;0.75;0" keyTimes="0;0.25;0.7;1" begin="${b.at}s" dur="${b.dur}s" fill="freeze"/>
@@ -42191,6 +43087,10 @@ function liveFielderTokensSvg(st, m, fldUni) {
         if (!cv || !cv.from || !cv.wps || !cv.wps.length) return;
         const co = cv.hideUntilBegin ? { hideUntilBegin: true } : {};
         if (cv.cruise) co.cruise = true;
+        /* ↔️ 2027-01-02 텍사스·깊은 중전 안타 — 내야수 뒤로 물러나며 작게 뛰어오르는 점프 메타를 토큰에 싫는다 */
+        if (cv.jumpAt != null) {
+            co.jumpAt = cv.jumpAt; co.jumpDur = cv.jumpDur; co.jumpH = cv.jumpH; co.jumpScale = cv.jumpScale;
+        }
         addCand(cv.pos, cv, co);
     });
     /* 🧤 야수 경합(두 번째·세 번째 야수 동시 추격) · 🌿 외야 백업 토큰 */
@@ -42759,7 +43659,9 @@ function liveHrPopupSvg(st, m) {
     const lp = (st && st.lastPlay) || {};
     if (lp.kind !== 'HR' || !lp.hrInfo) return '';
     const info = lp.hrInfo;
-    const begin = (m && m.ball) ? Math.round((Number(m.ball.begin) + Number(m.ball.dur) * 0.74) * 1000) / 1000 : 0.4;
+    let begin = (m && m.ball) ? Math.round((Number(m.ball.begin) + Number(m.ball.dur) * 0.74) * 1000) / 1000 : 0.4;
+    /* ♻️ 2027-01-02 폴대 직격 홈런 판독(poleVr) — 판독 시퀀스가 끝난 뒤에 홈런 팝업이 뜨도록 미룬다 (스포일러 방지) */
+    if (lp.drama && lp.drama.poleVr && m && m.vrSeqEnd != null) begin = Math.round((Number(m.vrSeqEnd) + 0.06) * 1000) / 1000;
     const dur = (m && m.T) ? m.T(2.5) : 2.5;
     const spot = lp.ball || [170, 92];
     const cx = Math.max(104, Math.min(236, Number(spot[0]) || 170));
@@ -43551,6 +44453,20 @@ function liveMotionStart(st) {
                     else op = Math.max(0, (kk === 'slide' ? 0.95 : 1) * (1 - (t - (vb + vd)) / 0.55));
                 }
                 setAttr(el, 'opacity', String(Math.max(0, Math.min(1, op)).toFixed(2)));
+                /* 🧤 점프 연출 — 지면 그림자는 제자리에 머문 채 살짝 작아진다 (토큰 본체는 moveMeta 점프로 위로 솟는다) */
+                if (kk === 'jump') {
+                    let jsh = null;
+                    try { jsh = el.__jumpShadow || (el.__jumpShadow = (typeof el.querySelector === 'function' ? el.querySelector('.lb-jump-shadow') : null)); } catch (e2) { jsh = null; }
+                    if (jsh && typeof jsh.setAttribute === 'function') {
+                        const uj = vd > 0 ? (t - vb) / vd : 0;
+                        const hopJ = (uj >= 0 && uj <= 1) ? Math.sin(Math.PI * uj) : 0;
+                        try {
+                            jsh.setAttribute('rx', (8.5 * (1 - 0.16 * hopJ)).toFixed(2));
+                            jsh.setAttribute('ry', (3.4 * (1 - 0.16 * hopJ)).toFixed(2));
+                            jsh.setAttribute('opacity', (0.42 * (1 - 0.22 * hopJ)).toFixed(2));
+                        } catch (e3) {}
+                    }
+                }
             }
         }
 
@@ -44427,6 +45343,14 @@ function liveVarietyFxSvg(st, m) {
             <text x="${r2(p[0])}" y="${r2(Math.max(12, p[1] - 22))}" text-anchor="middle" font-size="13" font-weight="900" fill="#fde047" stroke="rgba(2,6,23,0.78)" stroke-width="2.6" paint-order="stroke">⬆</text>
         </g>`;
     }
+    /* 🧤 2027-01-02 SS·2B 점프 캐치 — 수직으로 뛰어오르는 토큰(rAF) 아래 지면 그림자만 제자리에서 살짝 작아진다 (새 SMIL 0개) */
+    if (m.jumpCatch) {
+        const p = m.jumpCatch.spot;
+        s += `<g class="lb-vfx lb-jc-fx" data-k="jump" data-b="${m.jumpCatch.jumpAt}" data-d="${m.jumpCatch.jumpDur}" opacity="0" pointer-events="none">
+            <ellipse class="lb-jump-shadow" cx="${r2(p[0])}" cy="${r2(p[1] + 12)}" rx="8.5" ry="3.4" fill="#020617" opacity="0.42"/>
+            <text x="${r2(p[0])}" y="${r2(Math.max(12, p[1] - 22))}" text-anchor="middle" font-size="13" font-weight="900" fill="#fde047" stroke="rgba(2,6,23,0.78)" stroke-width="2.6" paint-order="stroke">⬆</text>
+        </g>`;
+    }
     if (m.grDouble) {
         const p = m.grDouble.over;
         s += `<g class="lb-vfx lb-gr-mark" data-k="gr" data-b="${m.grDouble.at}" data-d="1.5" opacity="0" pointer-events="none">
@@ -44439,6 +45363,41 @@ function liveVarietyFxSvg(st, m) {
         s += `<g class="lb-vfx lb-hitball-mark" data-k="hitball" data-b="${m.hitBallFx.at}" data-d="0.7" opacity="0" pointer-events="none">
             <circle cx="${r2(p[0])}" cy="${r2(p[1])}" r="12" fill="none" stroke="#fbbf24" stroke-width="2" stroke-dasharray="3 3"/>
             <text x="${r2(p[0])}" y="${r2(p[1] - 15)}" text-anchor="middle" font-size="11" font-weight="900" fill="#fde047" stroke="rgba(2,6,23,0.8)" stroke-width="2.4" paint-order="stroke">!</text>
+        </g>`;
+    }
+    /* ⚾ 2027-01-02 배럴·변칙 타구 5종 연출 효과 */
+    if (m.fenceBounce) {
+        const p = m.fenceBounce.impact;
+        s += `<g class="lb-vfx lb-fence-fx" data-k="bounce" data-b="${m.fenceBounce.at}" data-d="0.65" opacity="0" pointer-events="none">
+            <circle cx="${r2(p[0])}" cy="${r2(p[1])}" r="8" fill="none" stroke="#fde047" stroke-width="2.4" stroke-dasharray="3 2.4"/>
+            <text x="${r2(Math.max(28, Math.min(312, p[0])))} " y="${r2(Math.max(14, Math.min(292, p[1] - 13)))}" text-anchor="middle" font-size="8.6" font-weight="900" fill="#fef3c7" stroke="rgba(2,6,23,0.82)" stroke-width="2.2" paint-order="stroke">펜스 직격!</text>
+        </g>`;
+    }
+    if (m.chopper) {
+        const p = m.chopper.first;
+        s += `<g class="lb-vfx lb-chop-fx" data-k="chop" data-b="${m.chopper.at}" data-d="0.7" opacity="0" pointer-events="none">
+            <ellipse cx="${r2(p[0])}" cy="${r2(p[1] + 3)}" rx="8" ry="3.4" fill="#e7d7b8" opacity="0.75"/>
+            <text x="${r2(p[0])}" y="${r2(p[1] - 12)}" text-anchor="middle" font-size="8.4" font-weight="900" fill="#fef3c7" stroke="rgba(2,6,23,0.82)" stroke-width="2.2" paint-order="stroke">높은 바운드!</text>
+        </g>`;
+    }
+    if (m.deflect) {
+        const p = m.deflect.mound;
+        s += `<g class="lb-vfx lb-deflect-fx" data-k="deflect" data-b="${m.deflect.at}" data-d="0.6" opacity="0" pointer-events="none">
+            <circle cx="${r2(p[0])}" cy="${r2(p[1])}" r="9" fill="none" stroke="#7dd3fc" stroke-width="2.2" stroke-dasharray="2.6 2.2"/>
+            <text x="${r2(p[0])}" y="${r2(p[1] - 13)}" text-anchor="middle" font-size="8.4" font-weight="900" fill="#e0f2fe" stroke="rgba(2,6,23,0.82)" stroke-width="2.2" paint-order="stroke">글러브 맞고 굴절!</text>
+        </g>`;
+    }
+    if (m.snag) {
+        const p = m.snag.spot;
+        s += `<g class="lb-vfx lb-snag-fx" data-k="snag" data-b="${m.snag.at}" data-d="0.65" opacity="0" pointer-events="none">
+            <circle cx="${r2(p[0])}" cy="${r2(p[1])}" r="10" fill="none" stroke="#fda4af" stroke-width="2.4" stroke-dasharray="3 2.4"/>
+            <text x="${r2(Math.max(28, Math.min(312, p[0])))} " y="${r2(p[1] - 14)}" text-anchor="middle" font-size="12" font-weight="900" fill="#ffe4e6" stroke="rgba(2,6,23,0.82)" stroke-width="2.4" paint-order="stroke">🧤</text>
+        </g>`;
+    }
+    if (m.dpHome) {
+        const p = m.dpHome.spot;
+        s += `<g class="lb-vfx lb-dphome-fx" data-k="dphome" data-b="${m.dpHome.firstAt}" data-d="0.8" opacity="0" pointer-events="none">
+            <text x="170" y="${r2(Math.max(14, Math.min(292, p[1] - 14)))}" text-anchor="middle" font-size="9" font-weight="900" fill="#fde68a" stroke="rgba(2,6,23,0.82)" stroke-width="2.2" paint-order="stroke">홈→1루 병살!</text>
         </g>`;
     }
     return s;
@@ -48317,13 +49276,11 @@ function renderRosterTab(body, team) {
                     const cardBorder = resting ? 'border-emerald-700/60' : (fat >= FATIGUE_REST_LEVEL ? 'border-rose-500/50' : (fat >= FATIGUE_WARN_LEVEL ? 'border-amber-500/40' : 'border-slate-800'));
                     return `
                     <div class="p-2.5 rounded-xl bg-[#0b1220] border ${cardBorder} text-[10px]">
-                        <div class="flex items-center justify-between gap-1.5">
-                            <button onclick="openPlayerDetailModal('${p.id}')" class="min-w-0 flex-1 text-left flex flex-wrap items-center gap-x-1 gap-y-0.5">${gradeBadge(p.ovr)} <b class="font-extrabold text-white text-xs break-keep">${p.name}</b> <span class="text-amber-300 font-bold text-[10px] whitespace-nowrap">[${p.rotationSlot}선발]</span> <span class="text-slate-300 text-[10px] font-bold whitespace-nowrap">OVR ${p.ovr}</span> ${traitMini(p)}${rehabBadgeHtml(p)}${complaintBadgeHtml(p)}</button>
-                            <div class="flex items-center gap-1 shrink-0">
-                                <button onclick="switchPitcherRole('${p.id}', 'RP')" class="row-ctl px-1.5 py-1 rounded bg-indigo-700 text-white text-[10px] font-bold cursor-pointer whitespace-nowrap">불펜</button>
-                                <button onclick="togglePlayerSquad('${p.id}', 2)" class="px-1.5 py-1 rounded bg-slate-800 text-slate-300 text-[10px] cursor-pointer whitespace-nowrap">2군</button>
-                                ${rosterReleaseBtn(p)}
-                            </div>
+                        <button onclick="openPlayerDetailModal('${p.id}')" class="w-full min-w-0 text-left flex flex-wrap items-center gap-x-1 gap-y-0.5">${gradeBadge(p.ovr)} <b class="font-extrabold text-white text-xs break-keep whitespace-nowrap">${p.name}</b> <span class="text-amber-300 font-bold text-[10px] whitespace-nowrap">[${p.rotationSlot}선발]</span> <span class="text-slate-300 text-[10px] font-bold whitespace-nowrap">OVR ${p.ovr}</span> ${traitMini(p)}${rehabBadgeHtml(p)}${complaintBadgeHtml(p)}</button>
+                        <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                            <button onclick="switchPitcherRole('${p.id}', 'RP')" class="row-ctl px-1.5 py-1 rounded bg-indigo-700 text-white text-[10px] font-bold cursor-pointer whitespace-nowrap">불펜</button>
+                            <button onclick="togglePlayerSquad('${p.id}', 2)" class="row-ctl px-1.5 py-1 rounded bg-slate-800 text-slate-300 text-[10px] cursor-pointer whitespace-nowrap">2군</button>
+                            ${rosterReleaseBtn(p)}
                         </div>
                         <div class="flex items-center gap-1.5 flex-wrap mt-1.5">
                             <select onchange="changeRotationSlot('${p.id}', Number(this.value))" class="bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1 text-[10px] text-white font-bold">
@@ -48371,13 +49328,11 @@ function renderRosterTab(body, team) {
                         const role = BULLPEN_ROLES[p.bullpenRole] ? BULLPEN_ROLES[p.bullpenRole] : null;
                         return `
                         <div class="p-2 rounded-xl bg-[#0b1220] border border-slate-800 text-[10px]">
-                            <div class="flex items-center justify-between gap-1.5">
-                                <button onclick="openPlayerDetailModal('${p.id}')" class="min-w-0 flex-1 text-left flex flex-wrap items-center gap-x-1 gap-y-0.5">${gradeBadge(p.ovr)} <b class="text-slate-200 break-keep">${p.name}</b> <span class="${role ? role.tone : 'text-slate-500'} font-bold">${role ? role.icon : ''}</span> <span class="text-slate-400">${ovrLabel(p)} · 피로 ${p.fatigue}</span> ${traitMini(p)}${rehabBadgeHtml(p)}${complaintBadgeHtml(p)}</button>
-                                <div class="flex items-center gap-1 shrink-0">
-                                    <button onclick="switchPitcherRole('${p.id}', 'SP')" class="row-ctl px-1.5 py-1 rounded bg-sky-800 text-white text-[10px] font-bold cursor-pointer whitespace-nowrap">선발</button>
-                                    <button onclick="togglePlayerSquad('${p.id}', 2)" class="px-1.5 py-1 rounded bg-slate-800 text-slate-300 text-[10px] cursor-pointer whitespace-nowrap">2군</button>
-                                    ${rosterReleaseBtn(p)}
-                                </div>
+                            <button onclick="openPlayerDetailModal('${p.id}')" class="w-full min-w-0 text-left flex flex-wrap items-center gap-x-1 gap-y-0.5">${gradeBadge(p.ovr)} <b class="text-slate-200 break-keep whitespace-nowrap">${p.name}</b> <span class="${role ? role.tone : 'text-slate-500'} font-bold">${role ? role.icon : ''}</span> <span class="text-slate-400">${ovrLabel(p)} · 피로 ${p.fatigue}</span> ${traitMini(p)}${rehabBadgeHtml(p)}${complaintBadgeHtml(p)}</button>
+                            <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                                <button onclick="switchPitcherRole('${p.id}', 'SP')" class="row-ctl px-1.5 py-1 rounded bg-sky-800 text-white text-[10px] font-bold cursor-pointer whitespace-nowrap">선발</button>
+                                <button onclick="togglePlayerSquad('${p.id}', 2)" class="row-ctl px-1.5 py-1 rounded bg-slate-800 text-slate-300 text-[10px] cursor-pointer whitespace-nowrap">2군</button>
+                                ${rosterReleaseBtn(p)}
                             </div>
                             <div class="text-[9px] text-slate-500 mt-1">${pitcherProfileShort(p)}</div>
                             <div class="flex items-center gap-1.5 mt-1.5">
@@ -48396,15 +49351,13 @@ function renderRosterTab(body, team) {
             <div class="space-y-1.5">
                 ${lineup.map((p, i) => `
                     <div class="p-2 rounded-xl bg-[#0b1220] border border-slate-800 text-[10px]">
-                        <div class="flex items-center justify-between gap-1.5">
-                            <button onclick="openPlayerDetailModal('${p.id}')" class="min-w-0 flex-1 text-left flex flex-wrap items-center gap-x-1 gap-y-0.5"><b class="text-emerald-400 mr-1 whitespace-nowrap">${i + 1}번 [${POS_LABEL[p.playPos || p.lineupPos] || p.pos}]</b>${gradeBadge(p.ovr)} <b class="text-slate-200 break-keep">${p.name}</b> <span class="text-slate-400">${ovrLabel(p)}</span> <span class="text-[9px] text-slate-500 whitespace-nowrap">${BAT_STYLE_INFO[p.style] ? BAT_STYLE_INFO[p.style].icon + ' ' + p.style : (p.style || '')}</span> ${traitMini(p)}${subPosChip(p)}${rehabBadgeHtml(p)}${complaintBadgeHtml(p)}</button>
-                            <div class="flex items-center gap-1 shrink-0">
-                                <button onclick="moveLineupOrder('${p.id}', -1)" class="row-ctl px-1.5 py-1 rounded bg-slate-800 text-[10px] cursor-pointer">▲</button>
-                                <button onclick="moveLineupOrder('${p.id}', 1)" class="row-ctl px-1.5 py-1 rounded bg-slate-800 text-[10px] cursor-pointer">▼</button>
-                                <button onclick="sendBatterToBench('${p.id}')" title="타순에서 빼고 벤치(대타/대수비)로 이동" class="row-ctl btn-bench px-1.5 py-1 rounded bg-amber-800/80 hover:bg-amber-700 text-amber-100 text-[10px] font-bold cursor-pointer whitespace-nowrap">벤치</button>
-                                <button onclick="togglePlayerSquad('${p.id}', 2)" class="row-ctl px-1.5 py-1 rounded bg-slate-800 text-[10px] cursor-pointer whitespace-nowrap">2군</button>
-                                ${rosterReleaseBtn(p)}
-                            </div>
+                        <button onclick="openPlayerDetailModal('${p.id}')" class="w-full min-w-0 text-left flex flex-wrap items-center gap-x-1 gap-y-0.5"><b class="text-emerald-400 mr-1 whitespace-nowrap">${i + 1}번 [${POS_LABEL[p.playPos || p.lineupPos] || p.pos}]</b>${gradeBadge(p.ovr)} <b class="text-slate-200 break-keep whitespace-nowrap">${p.name}</b> <span class="text-slate-400 whitespace-nowrap">${ovrLabel(p)}</span> <span class="text-[9px] text-slate-500 whitespace-nowrap">${BAT_STYLE_INFO[p.style] ? BAT_STYLE_INFO[p.style].icon + ' ' + p.style : (p.style || '')}</span> ${traitMini(p)}${subPosChip(p)}${rehabBadgeHtml(p)}${complaintBadgeHtml(p)}</button>
+                        <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                            <button onclick="moveLineupOrder('${p.id}', -1)" class="row-ctl px-1.5 py-1 rounded bg-slate-800 text-[10px] cursor-pointer">▲</button>
+                            <button onclick="moveLineupOrder('${p.id}', 1)" class="row-ctl px-1.5 py-1 rounded bg-slate-800 text-[10px] cursor-pointer">▼</button>
+                            <button onclick="sendBatterToBench('${p.id}')" title="타순에서 빼고 벤치(대타/대수비)로 이동" class="row-ctl btn-bench px-1.5 py-1 rounded bg-amber-800/80 hover:bg-amber-700 text-amber-100 text-[10px] font-bold cursor-pointer whitespace-nowrap">벤치</button>
+                            <button onclick="togglePlayerSquad('${p.id}', 2)" class="row-ctl px-1.5 py-1 rounded bg-slate-800 text-[10px] cursor-pointer whitespace-nowrap">2군</button>
+                            ${rosterReleaseBtn(p)}
                         </div>
                         <div class="flex items-center gap-1.5 mt-1.5">
                             <span class="text-[9px] text-slate-500 whitespace-nowrap shrink-0">수비</span>
@@ -48417,13 +49370,11 @@ function renderRosterTab(body, team) {
                 `).join('')}
                 ${bench.map(p => `
                     <div class="p-2 rounded-xl bg-[#070b14] border border-slate-800 text-[10px]">
-                        <div class="flex items-center justify-between gap-1.5">
-                            <button onclick="openPlayerDetailModal('${p.id}')" class="min-w-0 flex-1 text-left flex flex-wrap items-center gap-x-1 gap-y-0.5"><b class="text-slate-400 whitespace-nowrap">벤치 ${POS_LABEL[p.pos]}</b> <b class="text-slate-200 break-keep">${p.name}</b> <span class="text-slate-400">${ovrLabel(p)}</span> ${traitMini(p)}${subPosChip(p)}${rehabBadgeHtml(p)}${complaintBadgeHtml(p)}</button>
-                            <div class="flex items-center gap-1 shrink-0">
-                                <button onclick="bringBatterFromBench('${p.id}')" title="1군 타순으로 입장 — 빈 타순 우선, 없으면 9번과 교체" class="row-ctl btn-lineup px-1.5 py-1 rounded bg-emerald-800/80 hover:bg-emerald-700 text-emerald-100 text-[10px] font-bold cursor-pointer whitespace-nowrap">타순</button>
-                                <button onclick="togglePlayerSquad('${p.id}', 2)" class="row-ctl px-1.5 py-1 rounded bg-slate-800 text-[10px] cursor-pointer whitespace-nowrap">2군</button>
-                                ${rosterReleaseBtn(p)}
-                            </div>
+                        <button onclick="openPlayerDetailModal('${p.id}')" class="w-full min-w-0 text-left flex flex-wrap items-center gap-x-1 gap-y-0.5"><b class="text-slate-400 whitespace-nowrap">벤치 ${POS_LABEL[p.pos]}</b> <b class="text-slate-200 break-keep whitespace-nowrap">${p.name}</b> <span class="text-slate-400">${ovrLabel(p)}</span> ${traitMini(p)}${subPosChip(p)}${rehabBadgeHtml(p)}${complaintBadgeHtml(p)}</button>
+                        <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                            <button onclick="bringBatterFromBench('${p.id}')" title="1군 타순으로 입장 — 빈 타순 우선, 없으면 9번과 교체" class="row-ctl btn-lineup px-1.5 py-1 rounded bg-emerald-800/80 hover:bg-emerald-700 text-emerald-100 text-[10px] font-bold cursor-pointer whitespace-nowrap">타순</button>
+                            <button onclick="togglePlayerSquad('${p.id}', 2)" class="row-ctl px-1.5 py-1 rounded bg-slate-800 text-[10px] cursor-pointer whitespace-nowrap">2군</button>
+                            ${rosterReleaseBtn(p)}
                         </div>
                     </div>
                 `).join('')}
