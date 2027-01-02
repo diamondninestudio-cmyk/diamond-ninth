@@ -36723,6 +36723,9 @@ function liveResolveAtBat(st) {
             const bRun = st.bases[0];
             st.bases[1] = bRun; st.bases[0] = null;
             drama.cutoffAdv = 'BAT2';
+            /* ⚾ 2027-01-02 연출 연동 — 이 안타의 실제 송구 방향은 2루가 아니라 홈(득점 있었음) 또는 3루(2루 주자 3루 진루)다.
+               상태·확률·난수와 무관한 표시용 필드(throwTo)만 바꾼다 — 모델이 이 값으로 홈/3루 송구를 그린다 */
+            throwTo = (runs > 0) ? 'H' : '3';
             text += ` · 송구 사이 타자주자 ${bRun.name} 2루 추가 진루!`;
         } else if (kind === 'SAC' && !bunt && st.bases[0] && !st.bases[1] && !basesBefore[1]) {
             const r1c = st.bases[0];
@@ -40663,11 +40666,26 @@ function liveActionModelPlay(st) {
         if (k === 'H') return (fpos === 'C' || busy('C')) ? '' : 'C';
         return '';
     };
+    /* 🧤 2027-01-02 2루 베이스 커버 겹침 완화 — 2루에 주자가 서 있는 순간, 커버 야수(2B·SS)가 베이스 정중앙
+       [170,134]에 그대로 서면 주자 토큰(r 7.2 · 링 11.7)이 야수 토큰(r 9.5) 밑에 완전히 가려 사라져 보인다.
+       → 주자가 있는 2루 커버는 베이스에서 페어 내야 쪽(+y)으로 비켜 선 자리에 세운다 (2B·1B = 1루 쪽 +x · SS·3B = 유격수 쪽 -x).
+       베이스에서 15px 남짓 떨어져 두 토큰이 모두 보인다. 주자가 없는 도루 저지·병살 피벗·컷오프 토큰은 기존 좌표 그대로.
+       시프트(pullR 2B [180,144] · pullL SS [160,144])로 야수가 이미 그 자리 부근에 있으면 한 칸 더 비켜 선다. */
+    const coverBagOf2 = (cp) => {
+        const side = (cp === '2B' || cp === '1B') ? 1 : -1;
+        const cands = [[170 + side * 12, 144], [170 + side * 11, 145], [170 + side * 7, 147], [170 + side * 14, 141], [170, 148]];
+        const from = fposXY[cp] || [0, 0];
+        for (let i = 0; i < cands.length; i++) {
+            if (Math.hypot(cands[i][0] - from[0], cands[i][1] - from[1]) >= 4.5) return [cands[i][0], cands[i][1]];
+        }
+        return [170 + side * 11, 145];
+    };
     const mkCover = (targetKey, fpos, arrive, startAt) => {
         const cp = coverPosOf(targetKey, fpos);
         if (!cp || !fposXY[cp]) return null;
-        const bag = LIVE_THROW_XY[String(targetKey)];
+        let bag = LIVE_THROW_XY[String(targetKey)];
         if (!bag) return null;
+        if (String(targetKey) === '2' && (st.bases || [])[1]) bag = coverBagOf2(cp);
         const c = mkChase(cp, fposXY[cp], [[bag[0], bag[1]]], arrive, (startAt == null ? contact : startAt));
         if (!c) return null;
         c.base = String(targetKey);
@@ -41444,6 +41462,13 @@ function liveActionModelPlay(st) {
     const hopH = Math.max(3, Math.min(8, arc * 0.28));
     /* 안타 타자 도착 시각 — 타자가 공 착지보다 먼저 베이스를 밟지 않도록 공 착지 뒤로 잡는다 */
     let hitBatterArrive = null;
+    /* ⚾ 2027-01-02 중계(컷오프) 틈타기 추가 진루(cutoffAdv) — 연출 전용 상태
+       · cutAdvHit: BAT2 안타의 실제 송구 목표('H' = 득점 있었음 · '3' = 2루 주자 3루 진루)
+       · cutAdvThrowAt: BAT2 송구 출발 시각 (m 타임라인 · 1x 초 × 배속 반영)
+       · cutAdvR1: R1_2(희생플라이·태그업 뒤 1루 주자 2루 추가 진루) 의 송구 출발 시각 */
+    let cutAdvHit = '';
+    let cutAdvThrowAt = null;
+    let cutAdvR1 = null;
 
     /* 야수 선택 — 해설이 말한 야수 우선. 외야 안타·희생플라이는 외야수가 포구한다 */
     let fpos = (lp.fpos && fposXY[lp.fpos]) ? lp.fpos : '';
@@ -41683,6 +41708,12 @@ function liveActionModelPlay(st) {
             : ((spot[0] < 140) ? 'SS' : (spot[0] > 200 ? '2B' : '2'));
         const cut = cutPointOf(cutKey);
         m.cutoff = cutKey;
+        /* ⚾ 2027-01-02 컷오프 틈타기 BAT2 — 이 안타는 2루가 아니라 홈(득점 있었음) 또는 3루(2루 주자 3루 진루)로 송구한다.
+           (livePlayOne 이 BAT2 확정 때 throwTo 를 'H'/'3' 으로 맞춰 둔다 · 없는 예전 저장분은 runs 로 폴백) */
+        if (dr.cutoffAdv === 'BAT2' && kind === '1B') {
+            cutAdvHit = (lp.throwTo === 'H' || lp.throwTo === '3') ? lp.throwTo : ((Number(lp.runs) || 0) > 0 ? 'H' : '3');
+            m.cutoff = cutAdvHit;
+        }
         const hp0 = hitGroundOf(spot, fpos, kind);
         /* ⚾ 2027-01-02 펜스 직격 1바운드 2루타 — 공이 담장(impact)을 맞고 안쪽으로 튕겨 나와 잔디에 떨어져 굴러온다 */
         let fb = null;
@@ -41731,7 +41762,29 @@ function liveActionModelPlay(st) {
             parts.push({ t: LIVE_HIT_ROLL_T, seg: groundSeg(bounceTo, hp.pick, 2, 2.5, sprayBend(hp.land, 3)), sp: '0.28 0.12 0.62 1' });
             parts.push(holdAt(hp.pick));
         }
-        if (useRelay) {
+        if (cutAdvHit) {
+            /* 🧤 BAT2 — 외야수 포구 뒤 홈/3루로 실제 송구 (절대 2루로 던지지 않는다)
+               · 깊은 타구: 외야수 → 컷오프(SS/2B 제자리) → 홈/3루 2단 중계
+               · 얕은 타구: 외야수 → 홈/3루 직송 — 2B/SS 는 2루 베이스로 달려붙지 않고 제자리(또는 컷오프 자리)에 선다 */
+            const tgtA = LIVE_THROW_XY[cutAdvHit];
+            if (isDeepOF(spot)) {
+                const cutKeyA = relayCutOf(spot);
+                const cutA = cutPointOf(cutKeyA);
+                parts.push({ t: LIVE_THROW_T, seg: throwArc(hp.pick, cutA, 10), sp: '0.3 0 0.9 0.62' });
+                parts.push({ t: LIVE_HOLD_T * 0.8, seg: `L${r1(cutA[0])} ${r1(cutA[1])}`, sp: '0 0 1 1' });
+                parts.push({ t: LIVE_THROW_T * 0.92, seg: throwArc(cutA, tgtA, 9), sp: '0.3 0 0.9 0.62' });
+                m.relay = { cutoff: cutKeyA, to: cutAdvHit, cut: cutA.slice(), target: tgtA.slice(), stages: 2 };
+                addCutoffToken(cutKeyA, throwAt + LIVE_THROW_T);
+                addCover(cutAdvHit, fpos, throwAt + LIVE_THROW_T + LIVE_HOLD_T * 0.8 + LIVE_THROW_T * 0.92);
+                if (cutAdvHit === 'H') addPHomeBackup(throwAt + LIVE_THROW_T * 1.6);
+            } else {
+                parts.push({ t: LIVE_THROW_T * 1.15, seg: throwArc(hp.pick, tgtA, 12), sp: '0.3 0 0.9 0.62' });
+                m.relay = { cutoff: '', to: cutAdvHit, cut: null, target: tgtA.slice(), stages: 1 };
+                addCover(cutAdvHit, fpos, throwAt + LIVE_THROW_T * 1.15);
+                if (cutAdvHit === 'H') addPHomeBackup(throwAt + LIVE_THROW_T * 1.15);
+            }
+            cutAdvThrowAt = Math.round(T(pre + throwAt) * 1000) / 1000;
+        } else if (useRelay) {
             const toKey = (kind === '2B') ? '2' : '3';
             const tgt = LIVE_THROW_XY[toKey];
             parts.push({ t: LIVE_THROW_T, seg: throwArc(hp.pick, cut, 10), sp: '0.3 0 0.9 0.62' });
@@ -41807,7 +41860,7 @@ function liveActionModelPlay(st) {
                     jumpAt: T(pre + contact + fly * 0.70), jumpDur: T(LIVE_TEXAS_BAN.jumpDur),
                     jumpH: LIVE_TEXAS_HOP.jumpH, jumpScale: LIVE_TEXAS_HOP.jumpScale
                 });
-                const cutTgt = (cutKey === '2') ? LIVE_THROW_XY['2'] : cut;
+                const cutTgt = cutAdvHit ? null : ((cutKey === '2') ? LIVE_THROW_XY['2'] : cut);
                 if (cutTgt) {
                     const tp2 = [Number(cutTgt[0]), Number(cutTgt[1])];
                     const dCut = Math.hypot(tp2[0] - hop[0], tp2[1] - hop[1]);
@@ -42260,6 +42313,8 @@ function liveActionModelPlay(st) {
         if (fpos) m.chase = mkChase(fpos, fposXY[fpos], [spot], contact + fly, contact);
         addOFBackup(fpos, spot, contact + fly + LIVE_HOLD_T + 0.2);
         m.catchAt = T(pre + contact + fly);
+        /* ⚾ 2027-01-02 R1_2 — 희생플라이 송구 출발 시각(포구 + 홀드) — 1루 주자 1→2 주루 출발 기준 */
+        if (dr.cutoffAdv === 'R1_2') cutAdvR1 = Math.round(T(pre + contact + fly + LIVE_HOLD_T) * 1000) / 1000;
     } else if (kind === 'OUT') {
         /* 🧤 2026-12-29 얕은 외야 뜬공 — 내야수(SS·2B·3B·1B)가 내야 흙 바로 뒤 잔디로 뒤로 물러가 잡는다 */
         const shallowIf = liveIsShallowInfFly(fpos, spot, dr, bunt);
@@ -42305,6 +42360,8 @@ function liveActionModelPlay(st) {
                     addCover(targetKey, fpos, contact + fly + LIVE_HOLD_T + LIVE_THROW_T * 1.25);
                 }
                 m.catchAt = T(pre + contact + fly);
+                /* ⚾ 2027-01-02 R1_2 — 태그업 3루 송구 출발 시각(포구 + 홀드) — 1루 주자 1→2 주루 출발 기준 */
+                if (dr.cutoffAdv === 'R1_2') cutAdvR1 = Math.round(T(pre + contact + fly + LIVE_HOLD_T) * 1000) / 1000;
             }
             m.ball = liveBallParts(parts, P0, T, pre);
             if (dr.hotShot && fpos) {
@@ -42435,6 +42492,38 @@ function liveActionModelPlay(st) {
     if (isHR) tagUpOpt = { shared: T(fly * 0.55) };
     if (hitBatterArrive != null) tagUpOpt = Object.assign({}, tagUpOpt || {}, { batterArrive: hitBatterArrive, batterSprint: kind === 'ERR' });
     liveMovesFx(m, lp, T(pre + contact), st, tagUpOpt);
+
+    /* ⚾ 2027-01-02 중계(컷오프) 틈타기 추가 진루(cutoffAdv) — 주루 토큰 연출 보정 (상태·확률·Math.random 0회)
+       · BAT2: 타자주자는 1루에 닿은 뒤 송구가 떠나는 순간(throwAt 직후) 1→2 2차 주루를 이어 달린다.
+         H→1→2 로 한 번에 달리던 타자 토큰을 1루까지만 자르고 1루에 머물게 한 뒤, 2차 주루 토큰이 이어받는다
+         (핸드오프 = 1루 토큰 walkAt 페이드아웃 + 2차 토큰 hideUntilBegin · 순간이동 없음 · 거리/LIVE_FIELD_RUN_SPEED)
+       · R1_2: 희생플라이·태그업 송구가 떠나는 순간(포구 + 홀드) 1루 주자가 1→2 로 이어 달린다 */
+    const b2xy = LIVE_BASE_XY['2'], b1xy = LIVE_BASE_XY['1'];
+    const atBase2 = (pt) => !!pt && Math.abs(pt[0] - b2xy[0]) < 0.01 && Math.abs(pt[1] - b2xy[1]) < 0.01;
+    if (cutAdvHit && cutAdvThrowAt != null) {
+        const bmv = (m.moves || []).filter(mv => mv && mv.batter)[0] || null;
+        if (bmv && bmv.wps && bmv.wps.length >= 2) {
+            bmv.wps = [bmv.wps[0]];   /* 1차 주루: 타자석 → 1루 */
+            const contBegin = Math.round(Math.max(cutAdvThrowAt + 0.02, bmv.begin + bmv.dur + 0.02) * 1000) / 1000;
+            const legDist = Math.hypot(b2xy[0] - b1xy[0], b2xy[1] - b1xy[1]);
+            const contDur = Math.max(0.14, Math.round(T(legDist / LIVE_FIELD_RUN_SPEED) * 1000) / 1000);
+            bmv.walkAt = contBegin;
+            m.moves.push({
+                pid: bmv.pid, from: [b1xy[0], b1xy[1]], wps: [[b2xy[0], b2xy[1]]],
+                label: bmv.label, fontSize: bmv.fontSize, batter: true,
+                fade: false, fadeOut: false, out: false,
+                begin: contBegin, dur: contDur, cutoffAdv: 'BAT2'
+            });
+            m.cutoffAdv = { kind: 'BAT2', to: cutAdvHit, throwAt: cutAdvThrowAt, begin: contBegin, dur: contDur, pid: bmv.pid };
+        }
+    } else if (dr.cutoffAdv === 'R1_2' && cutAdvR1 != null) {
+        const mv12 = (m.moves || []).filter(mv => mv && !mv.batter && !mv.walk && !mv.out && mv.wps && mv.wps.length === 1 && atBase2(mv.wps[0]))[0] || null;
+        if (mv12) {
+            mv12.begin = Math.round(Math.max(mv12.begin, cutAdvR1) * 1000) / 1000;
+            mv12.cutoffAdv = 'R1_2';
+            m.cutoffAdv = { kind: 'R1_2', to: (kind === 'OUT' ? '3' : String(lp.throwTo || 'H')), throwAt: cutAdvR1, begin: mv12.begin, dur: mv12.dur, pid: mv12.pid };
+        }
+    }
 
     /* ---- 관중 배너 ---- */
     if (dr.infieldFly) {
